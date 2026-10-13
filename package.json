@@ -1,0 +1,23 @@
+{
+  "name": "palle-girate",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24.0.0 <25" },
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "secrets:scan": "node scripts/secrets-scan.mjs",
+    "verify": "npm run lint && npm run typecheck && npm run test && npm audit --audit-level=high && npm run secrets:scan"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "24.19.2",
+    "eslint": "10.12.0",
+    "eslint-plugin-security": "4.2.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.71.2",
+    "vitest": "5.0.4"
+  }
+}
