@@ -104,6 +104,83 @@ export interface NotificationOutboxTable {
   created_at: Generated<Date>;
 }
 
+export type BookingState = 'active' | 'cancelled' | 'late_cancelled' | 'closure_cancelled';
+export type PaymentState = 'due' | 'paid' | 'unpaid_strike' | 'waived' | 'none';
+export type BookingKind = 'standard' | 'special';
+
+export interface BookingSeriesTable {
+  id: Generated<string>;
+  court_id: string;
+  customer_id: string | null;
+  label: string | null;
+  weekday: number;
+  slot_start_local: string;
+  slot_count: number;
+  date_from: string;
+  date_to: string;
+  created_by: string;
+  created_at: Generated<Date>;
+}
+
+export interface BookingsTable {
+  id: Generated<string>;
+  court_id: string;
+  customer_id: string | null;
+  label: string | null;
+  kind: BookingKind;
+  series_id: string | null;
+  rescheduled_from: string | null;
+  starts_at: Date;
+  ends_at: Date;
+  price_cents: number;
+  price_note: string | null;
+  state: Generated<BookingState>;
+  payment_state: Generated<PaymentState>;
+  created_by: string | null;
+  created_at: Generated<Date>;
+  cancelled_at: Date | null;
+  cancelled_by: string | null;
+  cancel_reason: string | null;
+  reminder_sent_at: Date | null;
+}
+
+export interface CourtClosuresTable {
+  id: Generated<string>;
+  court_id: string;
+  starts_at: Date;
+  ends_at: Date;
+  reason: string;
+  created_by: string;
+  created_at: Generated<Date>;
+}
+
+export interface PaymentsTable {
+  id: Generated<string>;
+  booking_id: string;
+  kind: 'payment' | 'refund';
+  amount_cents: number;
+  received_by: string;
+  received_at: Date;
+  note: string | null;
+  voided_at: Date | null;
+  voided_by: string | null;
+  void_reason: string | null;
+}
+
+export interface StrikesTable {
+  id: Generated<string>;
+  customer_id: string;
+  booking_id: string | null;
+  kind: 'automatic' | 'manual';
+  reason: string | null;
+  created_by: string | null;
+  created_at: Generated<Date>;
+  cleared_at: Date | null;
+  cleared_by: string | null;
+  clear_reason: 'payment' | 'admin_waiver' | null;
+  clear_note: string | null;
+}
+
 export interface Database {
   users: UsersTable;
   customers: CustomersTable;
@@ -113,4 +190,9 @@ export interface Database {
   settings: SettingsTable;
   audit_log: AuditLogTable;
   notification_outbox: NotificationOutboxTable;
+  booking_series: BookingSeriesTable;
+  bookings: BookingsTable;
+  court_closures: CourtClosuresTable;
+  payments: PaymentsTable;
+  strikes: StrikesTable;
 }
