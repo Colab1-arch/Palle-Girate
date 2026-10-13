@@ -504,7 +504,7 @@ Regole comuni a tutti i flussi:
 ### 6.1 Prenotazione standard
 1. Validare l'input con Zod: campo, data e ora d'inizio.
 2. Verificare che la fascia sia sulla griglia e calcolare `ends_at`.
-3. `SELECT … FROM courts WHERE id = $1 FOR SHARE`. Il campo deve essere attivo.
+3. `SELECT … FROM courts WHERE id = $1 FOR NO KEY UPDATE` (serializza le prenotazioni dello stesso campo ed evita i deadlock sul vincolo `EXCLUDE`). Il campo deve essere attivo.
 4. `SELECT … FROM customers WHERE user_id = $1 FOR UPDATE`.
 5. Verificare:
    - l'idoneità (§2.3);

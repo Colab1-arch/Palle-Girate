@@ -70,15 +70,23 @@ describe('concorrenza: blocco durante la prenotazione (priorità 4)', () => {
     const tennis1 = await courtByName(ownerDb, 'Tennis 1');
 
     const trx = await ownerDb.startTransaction().execute();
-    await trx.selectFrom('customers').select('user_id').where('user_id', '=', customerId).forUpdate().execute();
-    await trx.insertInto('strikes').values({ customer_id: customerId, kind: 'manual', reason: 'concorrenza' }).execute();
+    let open = true;
+    let pending: Promise<unknown> | undefined;
+    try {
+      await trx.selectFrom('customers').select('user_id').where('user_id', '=', customerId).forUpdate().execute();
+      await trx.insertInto('strikes').values({ customer_id: customerId, kind: 'manual', reason: 'concorrenza' }).execute();
 
-    const pending = createStandardBooking(makeCtx(appDb, NOW), customerActor(customerId), {
-      customerId, courtId: tennis1.id, startsAt: rome('2026-11-03T18:00'),
-    });
-    await waitForLockWaiters(ownerDb);
-    await trx.commit().execute();
-    await expectDomainError(pending, 'STRIKE_BLOCKED');
+      pending = createStandardBooking(makeCtx(appDb, NOW), customerActor(customerId), {
+        customerId, courtId: tennis1.id, startsAt: rome('2026-11-03T18:00'),
+      });
+      await waitForLockWaiters(ownerDb);
+      await trx.commit().execute();
+      open = false;
+      await expectDomainError(pending, 'STRIKE_BLOCKED');
+    } finally {
+      if (open) await trx.rollback().execute();
+      await pending?.catch(() => undefined);
+    }
   });
 
   it('la tessera viene bloccata mentre la prenotazione attende: prenotazione rifiutata', async () => {
@@ -87,14 +95,22 @@ describe('concorrenza: blocco durante la prenotazione (priorità 4)', () => {
     const tennis1 = await courtByName(ownerDb, 'Tennis 1');
 
     const trx = await ownerDb.startTransaction().execute();
-    await trx.selectFrom('customers').select('user_id').where('user_id', '=', customerId).forUpdate().execute();
-    await trx.updateTable('cards').set({ status: 'blocked', block_reason: 'lost' }).where('customer_id', '=', customerId).execute();
+    let open = true;
+    let pending: Promise<unknown> | undefined;
+    try {
+      await trx.selectFrom('customers').select('user_id').where('user_id', '=', customerId).forUpdate().execute();
+      await trx.updateTable('cards').set({ status: 'blocked', block_reason: 'lost' }).where('customer_id', '=', customerId).execute();
 
-    const pending = createStandardBooking(makeCtx(appDb, NOW), customerActor(customerId), {
-      customerId, courtId: tennis1.id, startsAt: rome('2026-11-03T18:00'),
-    });
-    await waitForLockWaiters(ownerDb);
-    await trx.commit().execute();
-    await expectDomainError(pending, 'CARD_NOT_ACTIVE');
+      pending = createStandardBooking(makeCtx(appDb, NOW), customerActor(customerId), {
+        customerId, courtId: tennis1.id, startsAt: rome('2026-11-03T18:00'),
+      });
+      await waitForLockWaiters(ownerDb);
+      await trx.commit().execute();
+      open = false;
+      await expectDomainError(pending, 'CARD_NOT_ACTIVE');
+    } finally {
+      if (open) await trx.rollback().execute();
+      await pending?.catch(() => undefined);
+    }
   });
 });

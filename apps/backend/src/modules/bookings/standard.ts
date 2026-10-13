@@ -6,7 +6,7 @@ import { requireSelfOrStaff } from '../../domain/authz.js';
 import type { Actor, ServiceContext } from '../../domain/context.js';
 import { DomainError } from '../../domain/errors.js';
 import { enqueueNotification, TEMPLATES } from '../../domain/outbox.js';
-import { lockCourtShared, type CourtRow } from '../courts/repository.js';
+import { lockCourtForBooking, type CourtRow } from '../courts/repository.js';
 import { getCurrentPriceCents } from '../courts/pricing.js';
 import { getSettings, type FacilitySettings } from '../courts/settings.js';
 import { assertEligible } from '../customers/eligibility.js';
@@ -26,9 +26,9 @@ export interface PreparedSlot {
   settings: FacilitySettings;
 }
 
-/** Ordine dei lock: prima il campo (FOR SHARE), poi il cliente (FOR UPDATE). */
+/** Ordine dei lock: prima il campo (FOR NO KEY UPDATE), poi il cliente (FOR UPDATE). */
 export async function prepareStandardSlot(trx: Kysely<Database>, courtId: string, startsAt: Date, now: Date): Promise<PreparedSlot> {
-  const court = await lockCourtShared(trx, courtId);
+  const court = await lockCourtForBooking(trx, courtId);
   if (!court) throw new DomainError('NOT_FOUND', 'Campo inesistente');
   if (!court.active) throw new DomainError('COURT_INACTIVE');
   const settings = await getSettings(trx);
