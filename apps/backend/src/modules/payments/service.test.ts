@@ -115,4 +115,38 @@ describe('voidPayment', () => {
     expect(b.payment_state).toBe('due');
     await expectDomainError(voidPayment(ctx, admin, { paymentId, reason: 'di nuovo' }), 'INVALID_STATE');
   });
+
+  it('annullando il pagamento di una multa con strike ancora attivo, la prenotazione torna in multa (D18)', async () => {
+    const { t, ctx, reception, customerId } = await setup();
+    const admin = await insertStaff(t.ownerDb, 'admin');
+    const a = await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-10-30T18:00'), paymentState: 'unpaid_strike', priceCents: 1800 });
+    const b = await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-10-31T18:00'), paymentState: 'unpaid_strike', priceCents: 1000 });
+    await insertStrikeRow(t.ownerDb, customerId, { bookingId: a });
+    await insertStrikeRow(t.ownerDb, customerId, { bookingId: b });
+
+    const paidA = await registerPayment(ctx, reception, { bookingId: a });
+    expect(paidA.strikesCleared).toBe(0);
+    await voidPayment(ctx, admin, { paymentId: paidA.paymentId, reason: 'Errore di cassa' });
+
+    const rowA = await t.ownerDb.selectFrom('bookings').select('payment_state').where('id', '=', a).executeTakeFirstOrThrow();
+    expect(rowA.payment_state).toBe('unpaid_strike');
+    expect(await getOpenDebt(t.appDb, customerId)).toMatchObject({ fineCents: 2800, totalCents: 2800 });
+    expect((await registerPayment(ctx, reception, { bookingId: b })).strikesCleared).toBe(0);
+    const active = await t.ownerDb.selectFrom('strikes').select('id').where('cleared_at', 'is', null).execute();
+    expect(active).toHaveLength(2);
+  });
+
+  it('annullando il pagamento di una prenotazione chiusa per chiusura campo, lo stato torna "none"', async () => {
+    const { t, ctx, reception, customerId } = await setup();
+    const admin = await insertStaff(t.ownerDb, 'admin');
+    const booking = await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-11-03T18:00'), state: 'closure_cancelled', paymentState: 'paid' });
+    const { id: paymentId } = await t.ownerDb
+      .insertInto('payments')
+      .values({ booking_id: booking, kind: 'payment', amount_cents: 1800, received_by: reception.id, received_at: NOW, note: null })
+      .returning('id')
+      .executeTakeFirstOrThrow();
+    await voidPayment(ctx, admin, { paymentId, reason: 'Errore' });
+    const b = await t.ownerDb.selectFrom('bookings').select('payment_state').where('id', '=', booking).executeTakeFirstOrThrow();
+    expect(b.payment_state).toBe('none');
+  });
 });

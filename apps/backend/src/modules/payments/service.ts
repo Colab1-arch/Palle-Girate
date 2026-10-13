@@ -67,13 +67,14 @@ export async function registerPayment(
 ): Promise<{ paymentId: string; strikesCleared: number }> {
   requireStaff(actor);
   const now = ctx.now();
+  const note = input.note?.trim() ?? '';
   return ctx.db.transaction().execute(async (trx) => {
     const head = await trx.selectFrom('bookings').select('customer_id').where('id', '=', input.bookingId).executeTakeFirst();
     if (!head) throw new DomainError('NOT_FOUND', 'Prenotazione inesistente');
     if (head.customer_id) await lockCustomerOrFail(trx, head.customer_id);
     const booking = await lockBooking(trx, input.bookingId);
     if (!booking) throw new DomainError('NOT_FOUND', 'Prenotazione inesistente');
-    const { paymentId, wasFine } = await payBooking(trx, actor, booking, now, input.note ?? null);
+    const { paymentId, wasFine } = await payBooking(trx, actor, booking, now, note === '' ? null : note);
     const strikesCleared = head.customer_id && wasFine ? await clearStrikesIfNoFines(trx, actor, head.customer_id, now) : 0;
     return { paymentId, strikesCleared };
   });
@@ -149,8 +150,23 @@ export async function voidPayment(ctx: ServiceContext, actor: Actor, input: { pa
       throw new DomainError('INVALID_STATE', 'Il pagamento non può essere annullato');
     }
     await trx.updateTable('payments').set({ voided_at: now, voided_by: actor.id, void_reason: reason }).where('id', '=', locked.id).execute();
-    // Torna "dovuta"; se la fascia è già finita, il job di fine fascia applicherà la regola dello strike.
-    const paymentState = booking.state === 'closure_cancelled' ? 'none' : 'due';
+    // Se la prenotazione ha ancora uno strike automatico attivo era una multa non ancora azzerata: torna in multa
+    // (altrimenti D18 e il debito aperto la ignorerebbero e il job di fine fascia ne creerebbe un secondo strike).
+    // Altrimenti torna "dovuta"; se la fascia è già finita, il job di fine fascia applicherà la regola dello strike.
+    let paymentState: 'none' | 'unpaid_strike' | 'due' = 'due';
+    if (booking.state === 'closure_cancelled') {
+      paymentState = 'none';
+    } else {
+      const activeStrike = await trx
+        .selectFrom('strikes')
+        .select('id')
+        .where('booking_id', '=', booking.id)
+        .where('kind', '=', 'automatic')
+        .where('cleared_at', 'is', null)
+        .limit(1)
+        .executeTakeFirst();
+      if (activeStrike) paymentState = 'unpaid_strike';
+    }
     await trx.updateTable('bookings').set({ payment_state: paymentState }).where('id', '=', booking.id).execute();
     await writeAudit(trx, actor, now, {
       action: 'payment.voided', entityType: 'booking', entityId: booking.id, reason, details: { paymentId: locked.id },
