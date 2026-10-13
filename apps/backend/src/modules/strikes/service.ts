@@ -1,0 +1,114 @@
+import type { Kysely } from 'kysely';
+import type { Database } from '../../db/database.js';
+import { writeAudit } from '../../domain/audit.js';
+import { requireAdmin, requireStaff } from '../../domain/authz.js';
+import type { Actor, ServiceContext } from '../../domain/context.js';
+import { DomainError } from '../../domain/errors.js';
+import { enqueueNotification, TEMPLATES } from '../../domain/outbox.js';
+import { lockBooking } from '../bookings/repository.js';
+import { getSettings } from '../courts/settings.js';
+import { countActiveStrikes, lockCustomerOrFail } from '../customers/repository.js';
+
+function requiredText(value: string, field: string): string {
+  const trimmed = value.trim();
+  if (trimmed.length === 0 || trimmed.length > 500) throw new DomainError('INVALID_INPUT', `${field} obbligatorio (max 500 caratteri)`);
+  return trimmed;
+}
+
+/** Conteggio e notifiche dopo un nuovo strike (manuale o automatico). Il cliente deve essere già bloccato. */
+export async function afterStrikeAdded(
+  trx: Kysely<Database>,
+  customerId: string,
+  strikeId: string,
+  bookingId: string | null,
+  now: Date,
+): Promise<{ activeStrikes: number; blocked: boolean }> {
+  const { rules } = await getSettings(trx);
+  const activeStrikes = await countActiveStrikes(trx, customerId);
+  await enqueueNotification(trx, {
+    channel: 'customer', userId: customerId, template: TEMPLATES.strikeAssigned,
+    params: { strikeId, bookingId }, dedupeKey: `strike:${strikeId}`, scheduledFor: now,
+  });
+  if (activeStrikes === rules.strikeBlockThreshold) {
+    await enqueueNotification(trx, {
+      channel: 'customer', userId: customerId, template: TEMPLATES.strikeBlocked,
+      params: { strikeId }, dedupeKey: `blocked:${strikeId}`, scheduledFor: now,
+    });
+  }
+  await enqueueNotification(trx, {
+    channel: 'staff', template: TEMPLATES.staffStrike, params: { strikeId, customerId, activeStrikes }, scheduledFor: now,
+  });
+  return { activeStrikes, blocked: activeStrikes >= rules.strikeBlockThreshold };
+}
+
+export async function assignManualStrike(
+  ctx: ServiceContext,
+  actor: Actor,
+  input: { customerId: string; reason: string },
+): Promise<{ strikeId: string; activeStrikes: number; blocked: boolean }> {
+  requireStaff(actor);
+  const reason = requiredText(input.reason, 'Motivo');
+  const now = ctx.now();
+  return ctx.db.transaction().execute(async (trx) => {
+    await lockCustomerOrFail(trx, input.customerId);
+    const { id } = await trx
+      .insertInto('strikes')
+      .values({ customer_id: input.customerId, kind: 'manual', reason, created_by: actor.id, created_at: now })
+      .returning('id')
+      .executeTakeFirstOrThrow();
+    const outcome = await afterStrikeAdded(trx, input.customerId, id, null, now);
+    await writeAudit(trx, actor, now, { action: 'strike.assigned', entityType: 'customer', entityId: input.customerId, reason, details: { strikeId: id } });
+    return { strikeId: id, ...outcome };
+  });
+}
+
+export async function removeStrike(ctx: ServiceContext, actor: Actor, input: { strikeId: string; note: string }): Promise<void> {
+  requireAdmin(actor);
+  const note = requiredText(input.note, 'Motivazione');
+  const now = ctx.now();
+  await ctx.db.transaction().execute(async (trx) => {
+    const head = await trx.selectFrom('strikes').select('customer_id').where('id', '=', input.strikeId).executeTakeFirst();
+    if (!head) throw new DomainError('NOT_FOUND', 'Strike inesistente');
+    await lockCustomerOrFail(trx, head.customer_id);
+    const strike = await trx.selectFrom('strikes').selectAll().where('id', '=', input.strikeId).forUpdate().executeTakeFirstOrThrow();
+    if (strike.cleared_at !== null) throw new DomainError('INVALID_STATE', 'Lo strike è già stato rimosso');
+    await trx
+      .updateTable('strikes')
+      .set({ cleared_at: now, cleared_by: actor.id, clear_reason: 'admin_waiver', clear_note: note })
+      .where('id', '=', strike.id)
+      .execute();
+    await writeAudit(trx, actor, now, { action: 'strike.removed', entityType: 'customer', entityId: head.customer_id, reason: note, details: { strikeId: strike.id } });
+  });
+}
+
+export async function waiveBookingDebt(
+  ctx: ServiceContext,
+  actor: Actor,
+  input: { bookingId: string; note: string },
+): Promise<{ strikesCleared: number }> {
+  requireAdmin(actor);
+  const note = requiredText(input.note, 'Motivazione');
+  const now = ctx.now();
+  return ctx.db.transaction().execute(async (trx) => {
+    const head = await trx.selectFrom('bookings').select('customer_id').where('id', '=', input.bookingId).executeTakeFirst();
+    if (!head) throw new DomainError('NOT_FOUND', 'Prenotazione inesistente');
+    if (head.customer_id) await lockCustomerOrFail(trx, head.customer_id);
+    const booking = await lockBooking(trx, input.bookingId);
+    const waivable = booking !== undefined &&
+      (booking.payment_state === 'unpaid_strike' || (booking.state === 'late_cancelled' && booking.payment_state === 'due'));
+    if (!waivable) throw new DomainError('INVALID_STATE', 'Nessun debito da condonare');
+    await trx.updateTable('bookings').set({ payment_state: 'waived' }).where('id', '=', input.bookingId).execute();
+    const cleared = await trx
+      .updateTable('strikes')
+      .set({ cleared_at: now, cleared_by: actor.id, clear_reason: 'admin_waiver', clear_note: note })
+      .where('booking_id', '=', input.bookingId)
+      .where('kind', '=', 'automatic')
+      .where('cleared_at', 'is', null)
+      .returning('id')
+      .execute();
+    await writeAudit(trx, actor, now, {
+      action: 'booking.debt_waived', entityType: 'booking', entityId: input.bookingId, reason: note, details: { strikesCleared: cleared.length },
+    });
+    return { strikesCleared: cleared.length };
+  });
+}
