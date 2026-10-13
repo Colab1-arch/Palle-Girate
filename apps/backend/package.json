@@ -1,0 +1,24 @@
+{
+  "name": "@palle/backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "db:migrate": "tsx src/cli/migrate.ts"
+  },
+  "dependencies": {
+    "@palle/shared": "*",
+    "kysely": "0.29.6",
+    "luxon": "3.7.2",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@testcontainers/postgresql": "12.2.1",
+    "@types/luxon": "3.7.6",
+    "@types/pg": "8.23.1",
+    "tsx": "4.23.15"
+  }
+}
