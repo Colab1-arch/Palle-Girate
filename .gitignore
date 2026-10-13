@@ -1,0 +1,69 @@
+# --- Segreti e configurazione locale ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+secrets/
+
+# --- Dipendenze ---
+node_modules/
+.pnpm-store/
+.npm/
+.yarn/
+
+# --- Build e output ---
+dist/
+build/
+out/
+coverage/
+.vite/
+*.tsbuildinfo
+.turbo/
+.cache/
+
+# --- Test ---
+playwright-report/
+test-results/
+blob-report/
+.vitest/
+
+# --- Dump e backup del database (contengono dati personali) ---
+backups/
+*.dump
+*.sql.gz
+*.backup
+*.bak
+pgdata/
+
+# --- Log ---
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# --- IDE ---
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*~
+*.sublime-*
+
+# --- Sistema operativo ---
+.DS_Store
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# --- Caddy (certificati e stato, solo produzione) ---
+caddy_data/
+caddy_config/

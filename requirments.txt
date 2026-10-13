@@ -1,0 +1,291 @@
+HANDOFF PROGETTO — PALLE GIRATE
+1. Obiettivo del progetto
+
+Realizzare una web app per il centro sportivo Palle Girate, dedicata alla gestione delle prenotazioni dei campi, delle tessere clienti, dei pagamenti in contanti, degli strike, degli account interni e delle comunicazioni automatiche.
+
+L'obiettivo principale è eliminare le prenotazioni manuali e i conflitti tra prenotazioni, consentendo ai clienti di verificare le disponibilità e prenotare autonomamente.
+
+IMPORTANTE: non iniziare immediatamente a scrivere codice. Prima analizzare questo handoff, individuare eventuali ambiguità e completare le decisioni ancora aperte.
+
+2. Stack tecnologico approvato
+Frontend: React.
+Backend: Node.js.
+Database: PostgreSQL 18.
+Docker: container separati per frontend, backend e database.
+Docker Compose per avviare e gestire i servizi.
+Applicazione accessibile tramite browser, senza necessità di installarla sul telefono.
+Nuovo indirizzo web, senza integrazione con il sito esistente.
+Interfaccia responsive, con priorità all'esperienza mobile senza trascurare desktop.
+
+TypeScript non è ancora stato confermato: chiedere se utilizzarlo sia nel frontend sia nel backend oppure se preferire JavaScript.
+
+3. Campi sportivi e prezzi iniziali
+Campo	Quantità	Durata	Prezzo iniziale
+Calcio	1	90 minuti	60 €
+Tennis	2	60 minuti	18 €
+Canestro	1	60 minuti	25 €
+Bocce	1	60 minuti	10 €
+Orario di apertura: tutti i giorni, dalle 08:00 alle 23:00.
+Le prenotazioni avvengono a fasce fisse, non a intervalli arbitrari.
+Per il calcio, le fasce iniziano ogni 90 minuti; per gli altri campi, ogni 60 minuti.
+L'ultima fascia deve terminare entro le 23:00.
+I prezzi sono fissi per impostazione iniziale, ma l'amministratore può modificarli.
+I prezzi possono essere configurati separatamente per ciascun campo.
+Non sono previsti abbonamenti commerciali.
+4. Bacheca pubblica
+
+La bacheca è accessibile senza autenticazione e deve mostrare:
+
+Disponibilità attuali dei campi.
+Calendario giornaliero, settimanale e delle due settimane successive.
+Orari disponibili e occupati.
+Prezzi dei campi.
+Informazioni generali sulla struttura.
+
+I campi occupati devono mostrare esclusivamente la dicitura «Prenotato», senza nome del cliente o altri dati personali.
+
+I dati personali delle prenotazioni sono visibili soltanto agli utenti autorizzati del gestionale.
+
+L'interfaccia deve avere una vista semplice con tutti i campi affiancati, per confrontare rapidamente le disponibilità.
+
+5. Account cliente e tessera
+
+Ogni cliente deve avere un account personale.
+
+Registrazione e autenticazione
+Creazione account con nome, cognome, data di nascita, email e telefono.
+L'età viene calcolata automaticamente dalla data di nascita.
+Il cliente sceglie una password.
+Al primo accesso deve confermare la propria email per evitare account falsi.
+La tessera è associata direttamente all'account.
+Alla creazione dell'account viene generato un numero tessera casuale e univoco.
+La tessera fisica contiene un QR code collegato all'identificativo.
+Una tessera appartiene a una sola persona.
+La tessera fisica viene rilasciata esclusivamente in presenza, presso la struttura.
+Non è possibile ottenere una nuova tessera interamente online.
+
+La procedura esatta per collegare l'account alla tessera fisica e completare il rilascio deve essere definita nella progettazione.
+
+Funzioni cliente
+Consultare le disponibilità.
+Prenotare un campo.
+Modificare o cancellare una prenotazione.
+Consultare le proprie prenotazioni.
+Ricevere conferme, cancellazioni e promemoria via email.
+Richiedere la cancellazione del proprio account.
+Accedere alla bacheca anche se la tessera è bloccata, senza poter effettuare prenotazioni o altre operazioni riservate.
+
+Non sono previsti abbonamenti, pacchetti commerciali o crediti prepagati.
+
+6. Regole di prenotazione
+È necessaria una tessera valida per prenotare.
+Una prenotazione viene confermata automaticamente se il campo è disponibile.
+Il sistema deve impedire qualsiasi conflitto tra prenotazioni simultanee.
+Se due utenti tentano di prenotare lo stesso campo e la stessa fascia, soltanto uno deve ottenere la conferma.
+Un utente può avere al massimo 3 prenotazioni nella finestra mobile dei successivi 14 giorni.
+Quando una prenotazione esce dalla finestra dei 14 giorni, il cliente può effettuare una nuova prenotazione, rispettando tutte le altre regole.
+Un cliente può prenotare campi di sport diversi, purché non siano nella stessa fascia oraria.
+Può avere più prenotazioni nella stessa giornata, fino al limite previsto.
+Sono ammesse prenotazioni ricorrenti, ma devono rispettare tutte le regole e i limiti.
+Le prenotazioni di un'intera giornata, gli eventi e i casi speciali vengono gestiti manualmente dalla reception.
+Una prenotazione occupa il campo immediatamente, anche se non è stata ancora pagata.
+Il prezzo applicato alla prenotazione deve essere memorizzato al momento della conferma.
+Modifiche e cancellazioni
+Il cliente può modificare e cancellare le proprie prenotazioni.
+La cancellazione è gratuita se effettuata almeno 2 ore prima dell'inizio.
+Se la cancellazione avviene a meno di 2 ore dall'inizio, è dovuto l'intero importo.
+Anche in caso di cancellazione tardiva, il campo torna disponibile per altri clienti.
+L'ultima prenotazione deve terminare entro le 23:00.
+7. Prezzi e manutenzione
+
+L'amministratore può modificare prezzi, tariffe e orari dei campi.
+
+Le modifiche ai prezzi non devono alterare le prenotazioni già presenti nella finestra delle due settimane successive. Ogni prenotazione conserva il prezzo originario.
+
+La durata delle prenotazioni non è modificabile attraverso la normale configurazione: le durate iniziali sono 90 minuti per il calcio e 60 minuti per gli altri campi.
+
+Amministratore e reception possono dichiarare un campo fuori servizio per manutenzione o chiusura.
+
+Se un campo viene chiuso e ha prenotazioni future:
+
+La prenotazione viene annullata.
+Il cliente riceve un'email di annullamento.
+Non viene effettuato alcuno spostamento automatico su altri campi.
+Il sistema deve rendere coerenti calendario e disponibilità.
+8. Pagamenti
+Tutti i pagamenti avvengono esclusivamente in contanti alla reception.
+Il pagamento deve essere effettuato prima dell'inizio della partita.
+Il personale registra manualmente il pagamento nel gestionale.
+La registrazione deve essere collegata alla prenotazione e all'operatore che l'ha effettuata.
+Se il cliente arriva in ritardo ma paga, può utilizzare il campo per il tempo residuo della prenotazione.
+Non sono previsti pagamenti online.
+9. Strike, blocchi e multe
+Se una prenotazione termina senza che il pagamento risulti registrato, viene assegnato automaticamente uno strike.
+Anche la mancata presentazione comporta uno strike se il pagamento non è stato registrato entro la fine della prenotazione.
+Gli strike possono essere assegnati anche manualmente.
+Al raggiungimento di 2 strike la tessera viene bloccata.
+Il cliente può continuare a consultare la bacheca, ma non può prenotare.
+La multa corrisponde alla somma degli importi delle prenotazioni non pagate.
+Il pagamento della multa azzera tutti gli strike.
+Ogni singolo strike scade dopo 6 mesi.
+L'amministratore può rimuovere il blocco e togliere l'ultimo strike.
+Il cliente può inviare un'email per contestare un pagamento non riconosciuto.
+L'amministratore può intervenire manualmente per correggere la situazione.
+
+La gestione delle contestazioni e delle operazioni amministrative deve lasciare una traccia nello storico.
+
+10. Ruoli e permessi
+Cliente
+Gestisce esclusivamente il proprio account e le proprie prenotazioni.
+Consulta la disponibilità pubblica.
+Non vede i dati personali degli altri clienti.
+Reception
+Crea e gestisce prenotazioni.
+Modifica e cancella prenotazioni.
+Gestisce clienti e tessere.
+Registra pagamenti in contanti.
+Gestisce strike e multe.
+Può bloccare e riattivare tessere.
+Può dichiarare campi fuori servizio.
+Inserisce prenotazioni speciali ed eventi.
+Non può modificare i dati dei clienti.
+Non può modificare prezzi, regole globali e permessi riservati all'amministratore.
+Amministratore
+È un solo account amministratore.
+Ha accesso completo al gestionale.
+Crea, modifica e disattiva gli account della reception.
+Gestisce prezzi, orari, regole, campi e permessi.
+Gestisce clienti, prenotazioni, tessere, pagamenti, strike e multe.
+Consulta statistiche e report.
+Consulta lo storico delle operazioni.
+
+Gli account interni vengono creati dall'amministratore con nome utente e password temporanea; al primo accesso la password deve essere cambiata.
+
+È previsto il recupero della password.
+
+11. Lingue
+
+La piattaforma deve supportare:
+
+Italiano.
+Inglese.
+Tedesco.
+Francese.
+
+La lingua viene rilevata automaticamente dal browser, ma l'utente può cambiarla manualmente.
+
+Anche il gestionale interno deve essere disponibile nelle quattro lingue.
+
+12. Email e Telegram
+Email automatiche
+Conferma dell'indirizzo email al primo accesso.
+Conferma delle prenotazioni.
+Notifiche di cancellazione.
+Notifiche in caso di chiusura o manutenzione.
+Promemoria 24 ore prima della prenotazione.
+Recupero password.
+Comunicazioni relative alla cancellazione dell'account, secondo la procedura da definire.
+Telegram
+
+Integrare notifiche automatiche verso un gruppo privato o una destinazione autorizzata utilizzata dall'amministratore e dalla reception.
+
+Eventi da notificare:
+
+Nuove prenotazioni.
+Cancellazioni.
+Prenotazioni non pagate.
+Strike.
+Richieste di assistenza.
+Eventi operativi importanti.
+
+Le notifiche devono evitare la diffusione non necessaria di dati personali.
+
+Telegram serve per le notifiche, non sostituisce il gestionale.
+
+13. Tornei
+
+La gestione dei tornei è esclusa dal perimetro principale della piattaforma, perché viene gestita direttamente dalla struttura.
+
+Non implementare iscrizioni, tabelloni o gestione delle quote senza una nuova richiesta esplicita.
+
+14. Report ed esportazione
+Possibilità di esportare dati in Excel o CSV.
+Esportazione facoltativa di prenotazioni, clienti e pagamenti.
+Storico delle operazioni degli operatori.
+Statistiche di utilizzo dei campi e incassi, accessibili in base ai permessi.
+15. Docker e distribuzione
+
+Il progetto deve essere suddiviso in servizi separati:
+
+Frontend React.
+Backend Node.js.
+Database PostgreSQL 18.
+
+Usare Docker Compose per coordinare i servizi.
+
+Prevedere:
+
+Configurazione tramite variabili d'ambiente.
+Segreti non inseriti nel codice sorgente.
+Persistenza dei dati del database tramite volume Docker.
+Controlli di salute dei servizi.
+Gestione delle migrazioni del database.
+Istruzioni chiare per avvio, arresto e aggiornamento.
+Configurazione per la pubblicazione su un server con nuovo indirizzo web.
+Documentazione per la gestione futura da parte del proprietario e dell'amministratore.
+
+Decisione importante: non sono richiesti backup automatici giornalieri; questa scelta va mantenuta come requisito attuale, spiegando comunque i rischi di perdita dei dati e predisponendo una procedura manuale di backup e ripristino.
+
+16. Identità visiva
+
+Stile moderno, sportivo, chiaro e semplice.
+
+Palette:
+
+Verde scuro: #043725
+Crema: #FBF1D6
+Verde salvia: #93A670
+
+Mobile-first: la prenotazione deve essere particolarmente facile da usare su smartphone, ma l'esperienza desktop deve restare professionale e completa.
+
+17. Decisioni ancora da chiarire
+
+Prima di iniziare lo sviluppo, verificare almeno i seguenti punti:
+
+JavaScript oppure TypeScript.
+Procedura esatta di rilascio e associazione della tessera fisica all'account.
+Conferma del calcolo della finestra mobile dei 14 giorni e del limite di 3 prenotazioni.
+Comportamento degli strike in caso di contestazione e gestione della rimozione del blocco.
+Regole precise per la cancellazione dell'account e la conservazione dei dati amministrativi.
+Servizio email da utilizzare e configurazione del mittente.
+Configurazione del bot Telegram e dei destinatari.
+Hosting, dominio, HTTPS e modalità di pubblicazione.
+Gestione delle chiusure e delle prenotazioni coinvolte.
+Strategia manuale di backup e ripristino.
+18. Istruzioni per la nuova chat
+
+Agisci come architetto software e sviluppatore senior.
+
+Per prima cosa:
+
+Leggi e analizza tutti i requisiti.
+Evidenzia contraddizioni, rischi e ambiguità.
+Non inventare regole commerciali mancanti.
+Fai domande brevi e mirate per chiudere le decisioni necessarie.
+Mantieni le risposte sintetiche, con un massimo di 10 frasi per risposta, almeno nella fase iniziale.
+Non scrivere codice finché la progettazione non è stata approvata.
+
+Quando i requisiti sono completi, prepara:
+
+Architettura applicativa.
+Schema del database PostgreSQL 18.
+Modello dei ruoli e dei permessi.
+Flussi di prenotazione, pagamento e strike.
+Struttura delle API.
+Struttura delle cartelle.
+Docker Compose e configurazione degli ambienti.
+Piano di sviluppo incrementale con test e verifiche.
+
+Procedi per fasi, chiedendo conferma prima di passare all'implementazione.
+
+Priorità assoluta: evitare doppie prenotazioni, applicare correttamente i limiti, conservare il prezzo originario e impedire che una tessera bloccata possa effettuare nuove prenotazioni.
