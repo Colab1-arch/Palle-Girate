@@ -457,7 +457,7 @@ Ogni modulo del backend ha tre livelli: route (validazione e permesso), servizio
 **`strikes`**
 - `id`, `customer_id`, `booking_id` (null per i manuali), `kind` (`automatic` | `manual`), `reason`, `created_by` (null = sistema), `created_at`.
 - `cleared_at`, `cleared_by`, `clear_reason` (`payment` | `admin_waiver`), `clear_note`.
-- Indice unico parziale su `booking_id WHERE kind = 'automatic'`: il job non può creare due strike per la stessa prenotazione.
+- Indice unico parziale su `booking_id WHERE kind = 'automatic' AND cleared_at IS NULL`: mai due strike automatici attivi per la stessa prenotazione. Uno strike già azzerato non impedisce un nuovo strike se il pagamento che l'aveva azzerato viene annullato.
 
 **`disputes`**
 - `id`, `customer_id`, `type` (`dispute` | `support`), `booking_id`, `payment_id`, `strike_id`, `message`.
