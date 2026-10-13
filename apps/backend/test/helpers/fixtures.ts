@@ -3,6 +3,9 @@ import type { Kysely } from 'kysely';
 import { DateTime } from 'luxon';
 import { expect } from 'vitest';
 import type { BookingKind, BookingState, Database, PaymentState } from '../../src/db/database.js';
+import type { StaffActor } from '../../src/domain/authz.js';
+import type { Actor, ServiceContext, UserActor } from '../../src/domain/context.js';
+import { createFieldCipher, parseKeyRing } from '../../src/security/field-cipher.js';
 
 export type CourtName = 'Calcio' | 'Tennis 1' | 'Tennis 2' | 'Canestro' | 'Bocce';
 
@@ -15,12 +18,6 @@ export function rome(local: string): Date {
 
 export async function courtByName(db: Kysely<Database>, name: CourtName) {
   return db.selectFrom('courts').selectAll().where('name', '=', name).executeTakeFirstOrThrow();
-}
-
-export interface StaffActor {
-  type: 'user';
-  id: string;
-  role: 'reception' | 'admin';
 }
 
 /** Crea un utente staff. Per 'admin' riusa l'unico admin se esiste già. */
@@ -143,3 +140,40 @@ export async function insertStrikeRow(
     .executeTakeFirstOrThrow();
   return id;
 }
+
+export const testCipher = createFieldCipher(parseKeyRing(`1:${Buffer.alloc(32, 7).toString('base64')}`), '1');
+
+export interface TestContext extends ServiceContext {
+  setNow(date: Date): void;
+}
+
+export function makeCtx(db: Kysely<Database>, now: Date): TestContext {
+  let current = now;
+  return {
+    db,
+    cipher: testCipher,
+    now: () => current,
+    setNow(date) {
+      current = date;
+    },
+  };
+}
+
+export function customerActor(id: string): UserActor {
+  return { type: 'user', id, role: 'customer' };
+}
+
+export async function expectDomainError(promise: Promise<unknown>, code: string): Promise<void> {
+  await expect(promise).rejects.toMatchObject({ name: 'DomainError', code });
+}
+
+export const VALID_PROFILE = {
+  firstName: 'Giulia',
+  lastName: 'Bianchi',
+  birthDate: '1995-04-12',
+  email: 'Giulia.Bianchi@Example.test',
+  phone: '+39 333 123 4567',
+  locale: 'it' as const,
+};
+
+export type { Actor };
