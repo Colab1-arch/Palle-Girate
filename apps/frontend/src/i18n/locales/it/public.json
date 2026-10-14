@@ -219,6 +219,7 @@
     "TOO_MANY_ATTEMPTS": "Troppi tentativi. Aspetta qualche minuto e riprova.",
     "TOO_MANY_REQUESTS": "Troppe richieste in poco tempo. Aspetta un attimo e riprova.",
     "LOGIN_TAKEN": "Questo nome utente è già in uso.",
+    "TOO_MANY_OPEN_REQUESTS": "Hai già 5 richieste aperte: aspetta una risposta prima di inviarne altre.",
     "INTERNAL": "C'è stato un problema da parte nostra. Riprova tra poco.",
     "NETWORK": "Non riesco a collegarmi. Controlla la connessione e riprova.",
     "UNKNOWN": "Qualcosa è andato storto. Riprova."

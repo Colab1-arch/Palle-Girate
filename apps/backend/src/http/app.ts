@@ -8,6 +8,7 @@ import { HTTP_STATUS, sendError } from './errors.js';
 import { registerSecurityHooks } from './hooks.js';
 import { adminRoutes } from './routes/admin.js';
 import { authRoutes } from './routes/auth.js';
+import { disputeRoutes } from './routes/disputes.js';
 import { healthRoutes } from './routes/health.js';
 import { meRoutes } from './routes/me.js';
 import { publicRoutes } from './routes/public.js';
@@ -113,6 +114,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   await app.register(meRoutes);
   await app.register(staffCustomerRoutes);
   await app.register(staffBookingRoutes);
+  await app.register(disputeRoutes);
   await app.register(adminRoutes);
   return app;
 }

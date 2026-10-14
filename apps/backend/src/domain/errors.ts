@@ -27,7 +27,8 @@ export type DomainErrorCode =
   | 'PASSWORD_CHANGE_REQUIRED'
   | 'CSRF_FAILED'
   | 'TOO_MANY_ATTEMPTS'
-  | 'LOGIN_TAKEN';
+  | 'LOGIN_TAKEN'
+  | 'TOO_MANY_OPEN_REQUESTS';
 
 /** Errore di regola di business: l'API (piano 2) lo traduce in una risposta HTTP con messaggio tradotto. */
 export class DomainError extends Error {

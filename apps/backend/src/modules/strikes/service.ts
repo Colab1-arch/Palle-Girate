@@ -2,7 +2,7 @@ import type { Kysely } from 'kysely';
 import type { Database } from '../../db/database.js';
 import { writeAudit } from '../../domain/audit.js';
 import { requireAdmin, requireStaff } from '../../domain/authz.js';
-import type { Actor, ServiceContext } from '../../domain/context.js';
+import type { Actor, ServiceContext, Trx, UserActor } from '../../domain/context.js';
 import { DomainError } from '../../domain/errors.js';
 import { enqueueNotification, TEMPLATES } from '../../domain/outbox.js';
 import { lockBooking } from '../bookings/repository.js';
@@ -62,23 +62,56 @@ export async function assignManualStrike(
   });
 }
 
+/** Azzera uno strike in una transazione già aperta (D7). Il cliente viene bloccato prima dello strike. */
+export async function clearStrikeInTrx(trx: Trx, actor: UserActor, strikeId: string, note: string, now: Date): Promise<void> {
+  const head = await trx.selectFrom('strikes').select('customer_id').where('id', '=', strikeId).executeTakeFirst();
+  if (!head) throw new DomainError('NOT_FOUND', 'Strike inesistente');
+  await lockCustomerOrFail(trx, head.customer_id);
+  const strike = await trx.selectFrom('strikes').selectAll().where('id', '=', strikeId).forUpdate().executeTakeFirstOrThrow();
+  if (strike.cleared_at !== null) throw new DomainError('INVALID_STATE', 'Lo strike è già stato rimosso');
+  await trx
+    .updateTable('strikes')
+    .set({ cleared_at: now, cleared_by: actor.id, clear_reason: 'admin_waiver', clear_note: note })
+    .where('id', '=', strike.id)
+    .execute();
+  await writeAudit(trx, actor, now, { action: 'strike.removed', entityType: 'customer', entityId: head.customer_id, reason: note, details: { strikeId: strike.id } });
+}
+
 export async function removeStrike(ctx: ServiceContext, actor: Actor, input: { strikeId: string; note: string }): Promise<void> {
   requireAdmin(actor);
   const note = requiredText(input.note, 'Motivazione');
   const now = ctx.now();
-  await ctx.db.transaction().execute(async (trx) => {
-    const head = await trx.selectFrom('strikes').select('customer_id').where('id', '=', input.strikeId).executeTakeFirst();
-    if (!head) throw new DomainError('NOT_FOUND', 'Strike inesistente');
-    await lockCustomerOrFail(trx, head.customer_id);
-    const strike = await trx.selectFrom('strikes').selectAll().where('id', '=', input.strikeId).forUpdate().executeTakeFirstOrThrow();
-    if (strike.cleared_at !== null) throw new DomainError('INVALID_STATE', 'Lo strike è già stato rimosso');
-    await trx
-      .updateTable('strikes')
-      .set({ cleared_at: now, cleared_by: actor.id, clear_reason: 'admin_waiver', clear_note: note })
-      .where('id', '=', strike.id)
-      .execute();
-    await writeAudit(trx, actor, now, { action: 'strike.removed', entityType: 'customer', entityId: head.customer_id, reason: note, details: { strikeId: strike.id } });
+  await ctx.db.transaction().execute((trx) => clearStrikeInTrx(trx, actor, input.strikeId, note, now));
+}
+
+/** Condona il debito di una prenotazione in una transazione già aperta e azzera i suoi strike automatici. */
+export async function waiveBookingDebtInTrx(
+  trx: Trx,
+  actor: UserActor,
+  bookingId: string,
+  note: string,
+  now: Date,
+): Promise<{ strikesCleared: number }> {
+  const head = await trx.selectFrom('bookings').select('customer_id').where('id', '=', bookingId).executeTakeFirst();
+  if (!head) throw new DomainError('NOT_FOUND', 'Prenotazione inesistente');
+  if (head.customer_id) await lockCustomerOrFail(trx, head.customer_id);
+  const booking = await lockBooking(trx, bookingId);
+  const waivable = booking !== undefined &&
+    (booking.payment_state === 'unpaid_strike' || (booking.state === 'late_cancelled' && booking.payment_state === 'due'));
+  if (!waivable) throw new DomainError('INVALID_STATE', 'Nessun debito da condonare');
+  await trx.updateTable('bookings').set({ payment_state: 'waived' }).where('id', '=', bookingId).execute();
+  const cleared = await trx
+    .updateTable('strikes')
+    .set({ cleared_at: now, cleared_by: actor.id, clear_reason: 'admin_waiver', clear_note: note })
+    .where('booking_id', '=', bookingId)
+    .where('kind', '=', 'automatic')
+    .where('cleared_at', 'is', null)
+    .returning('id')
+    .execute();
+  await writeAudit(trx, actor, now, {
+    action: 'booking.debt_waived', entityType: 'booking', entityId: bookingId, reason: note, details: { strikesCleared: cleared.length },
   });
+  return { strikesCleared: cleared.length };
 }
 
 export async function waiveBookingDebt(
@@ -89,26 +122,5 @@ export async function waiveBookingDebt(
   requireAdmin(actor);
   const note = requiredText(input.note, 'Motivazione');
   const now = ctx.now();
-  return ctx.db.transaction().execute(async (trx) => {
-    const head = await trx.selectFrom('bookings').select('customer_id').where('id', '=', input.bookingId).executeTakeFirst();
-    if (!head) throw new DomainError('NOT_FOUND', 'Prenotazione inesistente');
-    if (head.customer_id) await lockCustomerOrFail(trx, head.customer_id);
-    const booking = await lockBooking(trx, input.bookingId);
-    const waivable = booking !== undefined &&
-      (booking.payment_state === 'unpaid_strike' || (booking.state === 'late_cancelled' && booking.payment_state === 'due'));
-    if (!waivable) throw new DomainError('INVALID_STATE', 'Nessun debito da condonare');
-    await trx.updateTable('bookings').set({ payment_state: 'waived' }).where('id', '=', input.bookingId).execute();
-    const cleared = await trx
-      .updateTable('strikes')
-      .set({ cleared_at: now, cleared_by: actor.id, clear_reason: 'admin_waiver', clear_note: note })
-      .where('booking_id', '=', input.bookingId)
-      .where('kind', '=', 'automatic')
-      .where('cleared_at', 'is', null)
-      .returning('id')
-      .execute();
-    await writeAudit(trx, actor, now, {
-      action: 'booking.debt_waived', entityType: 'booking', entityId: input.bookingId, reason: note, details: { strikesCleared: cleared.length },
-    });
-    return { strikesCleared: cleared.length };
-  });
+  return ctx.db.transaction().execute((trx) => waiveBookingDebtInTrx(trx, actor, input.bookingId, note, now));
 }

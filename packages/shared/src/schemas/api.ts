@@ -63,3 +63,48 @@ export const settingsPatchRequestSchema = z.object({
   }).strict().optional(),
 }).strict();
 export const staffAccountRequestSchema = z.object({ login: z.string().trim().min(3).max(32) }).strict();
+
+export const DISPUTE_MESSAGE_MAX_LENGTH = 2000;
+export const DISPUTE_NOTE_MAX_LENGTH = 1000;
+export const disputeTypeSchema = z.enum(['dispute', 'support']);
+export const disputeLinkKindSchema = z.enum(['booking', 'payment', 'strike']);
+/** Al massimo un collegamento tra prenotazione, pagamento e strike (spec §5.2). */
+export const disputeRequestSchema = z.object({
+  type: disputeTypeSchema,
+  message: z.string().trim().min(1).max(DISPUTE_MESSAGE_MAX_LENGTH),
+  bookingId: z.uuid().nullish(),
+  paymentId: z.uuid().nullish(),
+  strikeId: z.uuid().nullish(),
+}).strict().refine((d) => [d.bookingId, d.paymentId, d.strikeId].filter((id) => id != null).length <= 1, {
+  message: 'Al massimo un collegamento',
+});
+export const disputeResolveSchema = z.object({
+  outcome: z.enum(['accepted', 'rejected', 'closed']),
+  note: z.string().trim().min(1).max(DISPUTE_NOTE_MAX_LENGTH),
+  waive: z.boolean().optional(),
+}).strict();
+export const disputeListQuerySchema = z.object({ status: z.enum(['open', 'all']).default('open') }).strict();
+
+export type DisputeRequest = z.infer<typeof disputeRequestSchema>;
+export type DisputeResolveRequest = z.infer<typeof disputeResolveSchema>;
+export type DisputeType = z.infer<typeof disputeTypeSchema>;
+export type DisputeLinkKind = z.infer<typeof disputeLinkKindSchema>;
+
+export interface CustomerDisputeDto {
+  id: string;
+  type: DisputeType;
+  status: 'open' | 'accepted' | 'rejected' | 'closed';
+  /** `null` solo dopo l'anonimizzazione dell'account. */
+  message: string | null;
+  createdAt: string;
+  resolvedAt: string | null;
+  resolutionNote: string | null;
+  booking: { id: string; courtName: string; startsAt: string } | null;
+}
+
+export interface StaffDisputeDto extends CustomerDisputeDto {
+  customer: { id: string; firstName: string; lastName: string };
+  linkKind: DisputeLinkKind | null;
+  /** Vero se il collegamento è uno strike attivo o un debito di prenotazione condonabile. */
+  waivable: boolean;
+}

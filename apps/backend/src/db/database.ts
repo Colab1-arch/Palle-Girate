@@ -193,6 +193,25 @@ export interface SessionsTable {
   user_agent: string | null;
 }
 
+export type DisputeType = 'dispute' | 'support';
+export type DisputeStatus = 'open' | 'accepted' | 'rejected' | 'closed';
+
+export interface DisputesTable {
+  id: Generated<string>;
+  customer_id: string;
+  type: DisputeType;
+  booking_id: string | null;
+  payment_id: string | null;
+  strike_id: string | null;
+  /** NULL solo dopo l'anonimizzazione dell'account. */
+  message: string | null;
+  status: Generated<DisputeStatus>;
+  resolution_note: string | null;
+  resolved_by: string | null;
+  resolved_at: Date | null;
+  created_at: Date;
+}
+
 export interface Database {
   users: UsersTable;
   customers: CustomersTable;
@@ -208,4 +227,5 @@ export interface Database {
   payments: PaymentsTable;
   strikes: StrikesTable;
   sessions: SessionsTable;
+  disputes: DisputesTable;
 }

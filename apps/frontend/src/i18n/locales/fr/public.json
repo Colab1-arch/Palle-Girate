@@ -219,6 +219,7 @@
     "TOO_MANY_ATTEMPTS": "Trop de tentatives. Attendez quelques minutes et réessayez.",
     "TOO_MANY_REQUESTS": "Trop de demandes en peu de temps. Attendez un instant et réessayez.",
     "LOGIN_TAKEN": "Ce nom d'utilisateur est déjà utilisé.",
+    "TOO_MANY_OPEN_REQUESTS": "Vous avez déjà 5 demandes en cours : attendez une réponse avant d'en envoyer d'autres.",
     "INTERNAL": "Un problème est survenu de notre côté. Réessayez dans un instant.",
     "NETWORK": "Connexion impossible. Vérifiez votre connexion et réessayez.",
     "UNKNOWN": "Quelque chose s'est mal passé. Réessayez."
