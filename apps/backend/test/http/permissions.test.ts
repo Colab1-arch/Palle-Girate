@@ -55,6 +55,7 @@ describe('matrice dei permessi', () => {
           ...(route.method === 'GET' ? {} : { payload: {} }),
         });
         const blocked = res.statusCode === 401 || (res.statusCode === 403 && res.json<{ error: { code: string } }>().error.code === 'FORBIDDEN');
+        if (res.statusCode >= 500) failures.push(`${who} ${route.method} ${route.url} → 5xx (${res.statusCode})`);
         if (blocked === allowed[route.access].includes(who)) failures.push(`${who} ${route.method} ${route.url} → ${res.statusCode}`);
       }
     }
@@ -71,5 +72,8 @@ describe('matrice dei permessi', () => {
       if (res.statusCode >= 500) errors.push(`${route.method} ${route.url} → ${res.statusCode} ${res.body}`);
     }
     expect(errors).toEqual([]);
+    // La sessione admin deve essere ancora valida: lo sweep non l'ha revocata.
+    const me = await app.inject({ method: 'GET', url: '/api/auth/me', headers: authHeaders(admin) });
+    expect(me.statusCode).toBe(200);
   });
 });

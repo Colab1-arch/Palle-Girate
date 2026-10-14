@@ -22,14 +22,26 @@ describe('log', () => {
       db: t.appDb, cipher: testCipher, now: () => NOW,
       config: { appOrigin: APP_ORIGIN, cookieSecure: true, trustProxy: false, logLevel: 'info', logStream },
     });
+    // Route sonda: registra gli header grezzi della richiesta, così la redazione configurata ha qualcosa da oscurare.
+    app.get('/api/test/log-headers', { config: { access: 'public' } }, (request) => {
+      request.log.info({ req: { headers: request.headers } }, 'probe');
+      return { ok: true };
+    });
     await app.ready();
     const login = await setPassword(t.ownerDb, await insertCustomer(t.ownerDb), 'Tennis sul lago 7');
+    await app.inject({ method: 'POST', url: '/api/auth/login', headers: { origin: APP_ORIGIN }, payload: { login, password: 'Password-Sbagliata-42' } });
     const res = await app.inject({ method: 'POST', url: '/api/auth/login', headers: { origin: APP_ORIGIN }, payload: { login, password: 'Tennis sul lago 7' } });
     const token = String(res.headers['set-cookie']).split(';')[0]?.split('=')[1] ?? '';
-    await app.inject({ method: 'GET', url: '/api/auth/me', headers: { cookie: `__Host-pg_session=${token}`, 'x-csrf-token': 'qualcosa' } });
+    const csrfToken = res.json<{ csrfToken: string }>().csrfToken;
+    const headers = { cookie: `__Host-pg_session=${token}`, 'x-csrf-token': csrfToken };
+    await app.inject({ method: 'GET', url: '/api/auth/me', headers });
+    await app.inject({ method: 'GET', url: '/api/test/log-headers', headers });
     await app.close();
     const all = lines.join('\n');
     expect(all.length).toBeGreaterThan(0);
-    for (const secret of ['Tennis sul lago 7', token, res.json<{ csrfToken: string }>().csrfToken]) expect(all).not.toContain(secret);
+    expect(token).not.toBe('');
+    expect(csrfToken).not.toBe('');
+    expect(all).toContain('"msg":"probe"');
+    for (const secret of ['Tennis sul lago 7', 'Password-Sbagliata-42', token, csrfToken]) expect(all).not.toContain(secret);
   });
 });
