@@ -1,4 +1,4 @@
-# Backlog: punti rinviati dalle revisioni (piani 1 e 2)
+# Backlog: punti rinviati dalle revisioni (piani 1, 2 e 4)
 
 Aggiornato al 2026-10-14. Sono punti minori emersi dalle revisioni dei piani 1 e 2, nessuno bloccante. Vanno ripresi nel piano indicato.
 
@@ -23,6 +23,23 @@ Aggiornato al 2026-10-14. Sono punti minori emersi dalle revisioni dei piani 1 e
 - **Ricerca clienti:** un cognome di 10 lettere fatto solo di caratteri Crockford viene trattato come numero di tessera. Se nessuna tessera corrisponde, ricadere sulla ricerca per nome.
 - **Note libere dello staff nello storico:** possono contenere dati personali, serve un'avvertenza nell'interfaccia.
 - **Richieste POST senza corpo:** non inviare `content-type: application/json` (vedi README).
+
+## Frontend dopo la v1 (rinviati dalla revisione del piano 4)
+
+- **Prima del rilascio (obbligatori, nel piano 5):** prova su un telefono vero (scorrimento della bacheca, prenotazione) e stampa reale della tessera ID-1.
+- **Avvisi preventivi:**
+  - banner sulla bacheca per la tessera in attesa, letto da `/api/me/status`, invece di scoprirlo all'ultimo passo;
+  - in reception, «Prenota per questo cliente» deve mostrare il motivo se il cliente non può prenotare.
+- **Prestazioni:** caricare in modo pigro le rotte `/gestionale` (il pacchetto unico è 722 kB; `chunkSizeWarningLimit` alzato a 800).
+- **Struttura:** `ConfirmDialog` sta nei componenti condivisi ma importa hook dello staff; spostarlo o iniettare le dipendenze.
+- **Accessibilità:** `<title>` per pagina, link «salta al contenuto», `Modal` con sfondo `inert` e test di Esc/focus.
+- **Testi che invecchiano:** gratuita/tardiva può diventare sbagliata se la pagina resta aperta oltre la scadenza delle 2 ore (attenuato dall'aggiornamento ogni 60 s).
+- **Cambio password obbligatorio:** perde il percorso di ritorno alla bacheca (riguarda solo i clienti creati in reception).
+- **Test:** fallback di `errorMessage`; il test D22 con regex è debole.
+- **Da valutare con il cliente:**
+  - email obbligatoria anche per i clienti creati in reception, scomoda per chi non ha email;
+  - la password temporanea di 16 caratteri maiuscoli e minuscoli è difficile da digitare sul telefono.
+- **Traduzioni:** DE e FR vanno rilette da un madrelingua (D23).
 
 ## Piano 5 (Docker, deploy, hardening)
 
