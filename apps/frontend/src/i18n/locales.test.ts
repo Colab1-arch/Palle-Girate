@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LOCALES } from '@palle/shared';
@@ -55,8 +55,52 @@ describe('namespace public', () => {
   });
 });
 
+/** Percorsi dei file sorgente (non di test) sotto una cartella. */
+function sourceFiles(dir: string): string[] {
+  // eslint-disable-next-line security/detect-non-literal-fs-filename -- cartelle dei sorgenti del frontend, scelte dal test
+  return readdirSync(dir, { withFileTypes: true, recursive: true })
+    .filter((entry) => entry.isFile() && /\.tsx?$/.test(entry.name) && !entry.name.includes('.test.'))
+    .map((entry) => resolve(entry.parentPath, entry.name));
+}
+
 describe('namespace staff', () => {
+  const staffKeys = new Set(flatten(resources.it.staff));
+
   it('esiste in italiano', () => {
-    expect(flatten(resources.it.staff).length).toBeGreaterThan(0);
+    expect(staffKeys.size).toBeGreaterThan(0);
+  });
+
+  it('non contiene testi vuoti', () => {
+    for (const text of strings(resources.it.staff)) expect(text.trim()).not.toBe('');
+  });
+
+  it('ha ogni chiave usata come testo fisso dal gestionale', () => {
+    const files = [
+      ...sourceFiles(resolve(import.meta.dirname, '../pages/staff')),
+      resolve(import.meta.dirname, '../components/ConfirmDialog.tsx'),
+    ];
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- file dei sorgenti del frontend elencati sopra
+    const used = files.flatMap((file) => [...readFileSync(file, 'utf8').matchAll(/\bt\('([A-Za-z0-9_.]+)'/g)].map((m) => m[1] ?? ''));
+    expect(used.length).toBeGreaterThan(100);
+    expect([...new Set(used)].filter((key) => !staffKeys.has(key))).toEqual([]);
+  });
+
+  it('ha le chiavi scelte in base ai dati (stati, motivi, ruoli, lingue, menu)', () => {
+    const prefixed = (prefix: string, names: readonly string[]) => names.map((name) => `${prefix}.${name}`);
+    const dynamic = [
+      ...prefixed('booking.state', ['active', 'cancelled', 'late_cancelled', 'closure_cancelled']),
+      ...prefixed('booking.payment', ['due', 'paid', 'unpaid_strike', 'waived', 'none']),
+      ...prefixed('booking.kind', ['standard', 'special']),
+      ...prefixed('card.status', ['pending', 'active', 'blocked', 'replaced', 'deactivated', 'none']),
+      ...prefixed('card.reason', ['lost', 'other']),
+      ...prefixed('customer.status', ['active', 'deletion_pending', 'anonymized']),
+      ...prefixed('customer.cannotBook', ['ACCOUNT_NOT_ACTIVE', 'CARD_NOT_ACTIVE', 'STRIKE_BLOCKED']),
+      ...prefixed('cancel', ['free', 'late', 'freePaid', 'latePaid']),
+      ...prefixed('detail.movement', ['payment', 'refund']),
+      ...prefixed('role', ['reception', 'admin']),
+      ...prefixed('locales', LOCALES),
+      ...prefixed('menu', ['agenda', 'search', 'newCustomer', 'special', 'closure', 'unpaid', 'refunds']),
+    ];
+    expect(dynamic.filter((key) => !staffKeys.has(key))).toEqual([]);
   });
 });

@@ -1,0 +1,30 @@
+import { useStaffT } from '../../lib/useStaffT';
+import type { BookingState, PaymentState } from '../../lib/staffTypes';
+
+const STATE_CLASSES: Record<BookingState, string> = {
+  active: 'bg-free-bg text-free-fg',
+  cancelled: 'bg-past-bg text-past-fg',
+  late_cancelled: 'bg-busy-bg text-busy-fg',
+  closure_cancelled: 'bg-closed-bg text-closed-fg',
+};
+
+const PAYMENT_CLASSES: Record<PaymentState, string> = {
+  due: 'bg-unpaid-bg text-unpaid-fg',
+  unpaid_strike: 'bg-busy-bg text-busy-fg',
+  paid: 'bg-free-bg text-free-fg',
+  waived: 'bg-closed-bg text-closed-fg',
+  none: 'bg-past-bg text-past-fg',
+};
+
+/** Stato della prenotazione e del pagamento: sempre a parole, mai solo a colori. */
+export function BookingBadges({ state, paymentState }: { state: BookingState; paymentState: PaymentState }) {
+  const { t } = useStaffT();
+  return (
+    <span className="flex flex-wrap gap-1">
+      {state === 'active' ? null : (
+        <span className={`rounded-lg px-2 py-0.5 text-base font-semibold ${STATE_CLASSES[state]}`}>{t(`booking.state.${state}`)}</span>
+      )}
+      <span className={`rounded-lg px-2 py-0.5 text-base font-semibold ${PAYMENT_CLASSES[paymentState]}`}>{t(`booking.payment.${paymentState}`)}</span>
+    </span>
+  );
+}

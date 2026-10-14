@@ -20,5 +20,7 @@ export default defineConfig({
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],
     setupFiles: ['./src/test/setup.ts'],
+    // I test di moduli lunghi (digitano molti campi) superano i 5 s predefiniti quando i file girano in parallelo.
+    testTimeout: 20_000,
   },
 });

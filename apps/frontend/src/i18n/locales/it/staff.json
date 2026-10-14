@@ -4,7 +4,327 @@
     "reception": "Reception",
     "admin": "Amministratore"
   },
-  "home": {
-    "title": "Gestionale"
+  "menu": {
+    "label": "Menu del gestionale",
+    "agenda": "Agenda",
+    "search": "Cerca cliente",
+    "newCustomer": "Nuovo cliente",
+    "special": "Evento speciale",
+    "closure": "Chiudi campo",
+    "unpaid": "Non pagate",
+    "refunds": "Rimborsi"
+  },
+  "common": {
+    "wait": "Un momento…",
+    "close": "Chiudi"
+  },
+  "form": {
+    "invalid": "Controlla questo campo."
+  },
+  "locales": {
+    "it": "Italiano",
+    "en": "English",
+    "de": "Deutsch",
+    "fr": "Français"
+  },
+  "booking": {
+    "state": {
+      "active": "Confermata",
+      "cancelled": "Cancellata",
+      "late_cancelled": "Cancellata in ritardo",
+      "closure_cancelled": "Annullata per chiusura"
+    },
+    "payment": {
+      "due": "Da incassare",
+      "paid": "Pagata",
+      "unpaid_strike": "Non pagata",
+      "waived": "Condonata",
+      "none": "Niente da pagare"
+    },
+    "kind": {
+      "standard": "Prenotazione normale",
+      "special": "Evento speciale"
+    }
+  },
+  "agenda": {
+    "title": "Agenda del giorno",
+    "day": "Giorno",
+    "previousDay": "Giorno prima",
+    "nextDay": "Giorno dopo",
+    "today": "Oggi",
+    "caption": "Prenotazioni di {{day}}",
+    "time": "Orario",
+    "empty": "Non ci sono prenotazioni in questo giorno.",
+    "noName": "Senza nome",
+    "card": "Tessera {{number}}",
+    "collect": "Incassa",
+    "detail": "Dettaglio",
+    "busyUntil": "Occupato fino alle {{time}}"
+  },
+  "pay": {
+    "title": "Vuoi incassare questa prenotazione?",
+    "amount": "Da incassare: {{price}}",
+    "cash": "Si incassa in contanti l'intero importo.",
+    "confirm": "Sì, incassa",
+    "cancel": "No, torna indietro",
+    "done": "Incasso registrato.",
+    "doneWithStrikes": "Incasso registrato. Gli strike del cliente sono stati azzerati ({{count}})."
+  },
+  "detail": {
+    "title": "Dettaglio della prenotazione",
+    "court": "Campo",
+    "when": "Quando",
+    "kind": "Tipo",
+    "who": "Chi",
+    "openCustomer": "Apri la scheda del cliente",
+    "price": "Prezzo",
+    "status": "Stato",
+    "movements": "Movimenti di cassa",
+    "noMovements": "Nessun movimento.",
+    "movement": {
+      "payment": "Incasso",
+      "refund": "Rimborso"
+    },
+    "voided": "annullato"
+  },
+  "search": {
+    "title": "Cerca cliente",
+    "field": "Nome, email o numero tessera",
+    "hint": "Scrivi o passa il lettore sulla tessera, poi premi Invio.",
+    "submit": "Cerca",
+    "tooShort": "Scrivi almeno 2 caratteri.",
+    "results": "Risultati della ricerca",
+    "noResults": "Nessun cliente trovato.",
+    "noEmail": "Nessuna email",
+    "noCard": "Nessuna tessera",
+    "card": "Tessera {{number}} ({{status}})",
+    "open": "Apri la scheda"
+  },
+  "picker": {
+    "selected": "Cliente scelto: {{name}}",
+    "change": "Cambia cliente",
+    "choose": "Scegli"
+  },
+  "card": {
+    "status": {
+      "pending": "In attesa di attivazione",
+      "active": "Attiva",
+      "blocked": "Bloccata",
+      "replaced": "Sostituita",
+      "deactivated": "Non più valida",
+      "none": "Nessuna"
+    },
+    "reason": {
+      "lost": "Smarrita",
+      "other": "Altro motivo"
+    },
+    "blockedFor": "Motivo del blocco: {{reason}}",
+    "activate": "Attiva",
+    "activateTitle": "Vuoi attivare la tessera?",
+    "activateText": "Attiva la tessera {{number}} solo dopo aver controllato un documento d'identità e consegnato la tessera stampata.",
+    "activateConfirm": "Sì, attiva",
+    "activateCancel": "No, torna indietro",
+    "activated": "Tessera attivata.",
+    "block": "Blocca",
+    "blockTitle": "Vuoi bloccare la tessera?",
+    "blockText": "La tessera {{number}} non potrà più essere usata per prenotare finché non la sblocchi.",
+    "blockReason": "Motivo",
+    "blockNote": "Nota (facoltativa)",
+    "blockConfirm": "Sì, blocca",
+    "blockCancel": "No, torna indietro",
+    "blocked": "Tessera bloccata.",
+    "unblock": "Sblocca",
+    "unblockTitle": "Vuoi sbloccare la tessera?",
+    "unblockText": "La tessera {{number}} tornerà attiva.",
+    "unblockConfirm": "Sì, sblocca",
+    "unblockCancel": "No, torna indietro",
+    "unblocked": "Tessera sbloccata."
+  },
+  "customer": {
+    "status": {
+      "active": "Account attivo.",
+      "deletion_pending": "Questo cliente ha chiesto di cancellare l'account.",
+      "anonymized": "Questo account è stato anonimizzato."
+    },
+    "bookFor": "Prenota per questo cliente",
+    "temporaryPassword": "Password temporanea",
+    "printCard": "Stampa tessera",
+    "dataTitle": "Dati",
+    "email": "Email",
+    "phone": "Telefono",
+    "birthDate": "Data di nascita",
+    "cardTitle": "Tessera",
+    "noCard": "Questo cliente non ha una tessera valida.",
+    "canBook": "Può prenotare.",
+    "cannotBook": {
+      "ACCOUNT_NOT_ACTIVE": "Non può prenotare: l'account non è attivo.",
+      "CARD_NOT_ACTIVE": "Non può prenotare: serve una tessera attiva.",
+      "STRIKE_BLOCKED": "Non può prenotare: ha due o più strike."
+    },
+    "strikesTitle": "Strike",
+    "noStrikes": "Nessuno strike attivo.",
+    "strikes": "Strike attivi: {{count}}",
+    "debtTitle": "Da pagare",
+    "noDebt": "Nessun debito.",
+    "debt": "Debito aperto: {{price}}",
+    "settle": "Salda tutto",
+    "upcoming": "Prossime prenotazioni",
+    "past": "Prenotazioni passate",
+    "noUpcoming": "Nessuna prenotazione in programma.",
+    "noPast": "Nessuna prenotazione passata.",
+    "collect": "Incassa",
+    "cancel": "Cancella"
+  },
+  "settle": {
+    "title": "Vuoi saldare tutti i debiti?",
+    "amount": "Da incassare: {{price}}",
+    "fines": "Prenotazioni non pagate: {{price}}",
+    "late": "Cancellazioni tardive: {{price}}",
+    "confirm": "Sì, salda tutto",
+    "cancel": "No, torna indietro",
+    "done": "Debiti saldati: incassati {{price}}."
+  },
+  "password": {
+    "title": "Vuoi creare una password temporanea?",
+    "text": "La password attuale del cliente smetterà di funzionare. Al primo accesso il cliente dovrà sceglierne una sua.",
+    "confirm": "Sì, crea la password",
+    "cancel": "No, torna indietro",
+    "shownTitle": "Password temporanea",
+    "shownText": "Comunica questa password al cliente.",
+    "onlyOnce": "Questa password si vede una sola volta: se chiudi la finestra non si può più rivedere.",
+    "done": "Ho finito"
+  },
+  "book": {
+    "title": "Prenota per {{name}}",
+    "intro": "Scegli il giorno e una fascia libera.",
+    "noCourts": "Al momento non ci sono campi da mostrare.",
+    "confirmTitle": "Confermi la prenotazione?",
+    "customer": "Cliente",
+    "court": "Campo",
+    "when": "Quando",
+    "price": "Prezzo",
+    "confirm": "Sì, prenota",
+    "another": "Scegli un'altra fascia",
+    "done": "Prenotazione fatta: {{court}}, {{day}}, {{time}}."
+  },
+  "cancel": {
+    "title": "Vuoi cancellare questa prenotazione?",
+    "free": "La cancellazione è gratuita: il cliente non deve pagare nulla.",
+    "late": "La cancellazione è tardiva: l'importo ({{price}}) è comunque dovuto e va incassato.",
+    "freePaid": "La cancellazione è gratuita. Il cliente ha già pagato: restituiscigli {{price}} in contanti.",
+    "latePaid": "La cancellazione è tardiva: il cliente ha già pagato {{price}} e l'importo resta incassato.",
+    "confirm": "Sì, cancella",
+    "keep": "No, tienila",
+    "doneFree": "Prenotazione cancellata.",
+    "doneLate": "Prenotazione cancellata. L'importo di {{price}} è comunque dovuto.",
+    "doneRefund": "Prenotazione cancellata. Restituisci {{price}} in contanti al cliente."
+  },
+  "newCustomer": {
+    "title": "Nuovo cliente",
+    "explain": "La tessera viene attivata subito. Alla fine avrai una password temporanea da consegnare al cliente.",
+    "firstName": "Nome",
+    "lastName": "Cognome",
+    "birthDate": "Data di nascita",
+    "email": "Email",
+    "phone": "Telefono",
+    "locale": "Lingua preferita",
+    "submit": "Crea il cliente",
+    "doneTitle": "Cliente creato",
+    "cardNumber": "Numero della tessera",
+    "password": "Password temporanea",
+    "passwordOnlyOnce": "Questa password si vede una sola volta: consegnala ora al cliente.",
+    "openCustomer": "Apri la scheda",
+    "another": "Nuovo cliente"
+  },
+  "print": {
+    "title": "Tessera da stampare",
+    "help": "Stampa su un cartoncino nel formato di una tessera (85,6 × 54 mm).",
+    "button": "Stampa",
+    "noCard": "Questo cliente non ha una tessera da stampare.",
+    "qrFailed": "Non riesco a creare il codice QR. Riprova.",
+    "cardLabel": "Tessera",
+    "brand": "Palle Girate",
+    "qrAlt": "Codice QR della tessera {{number}}"
+  },
+  "special": {
+    "title": "Evento speciale",
+    "noCourts": "Al momento non ci sono campi da mostrare.",
+    "court": "Campo",
+    "day": "Giorno",
+    "start": "Ora di inizio",
+    "chooseStart": "Scegli l'ora",
+    "noFree": "Nessuna fascia libera in questo giorno",
+    "slotCount": "Numero di fasce di fila",
+    "slotCountHint": "Da 1 a 20.",
+    "until": "Finisce alle {{time}}.",
+    "forWhom": "Per chi",
+    "ownerCustomer": "Un cliente",
+    "ownerLabel": "Un nome libero (torneo, scuola…)",
+    "label": "Nome dell'evento",
+    "labelHint": "Per esempio «Torneo di tennis».",
+    "customerMissing": "Scegli un cliente.",
+    "priceTitle": "Prezzo",
+    "listPrice": "Prezzo di listino: {{price}}",
+    "customPrice": "Voglio un prezzo diverso",
+    "priceEuro": "Prezzo in euro",
+    "priceNote": "Perché questo prezzo?",
+    "priceNoteHint": "Obbligatoria quando il prezzo è diverso dal listino.",
+    "incomplete": "Completa i campi segnati.",
+    "review": "Controlla e conferma",
+    "confirmTitle": "Confermi l'evento speciale?",
+    "time": "Orario",
+    "slots": "{{count}} fasce",
+    "confirm": "Sì, prenota",
+    "back": "No, torna indietro",
+    "done": "Evento speciale prenotato."
+  },
+  "closure": {
+    "title": "Chiudi campo",
+    "noCourts": "Al momento non ci sono campi da mostrare.",
+    "court": "Campo",
+    "day": "Giorno",
+    "from": "Dalle ore",
+    "to": "Alle ore",
+    "toInvalid": "L'ora di fine deve essere dopo quella di inizio.",
+    "reason": "Motivo",
+    "review": "Controlla e conferma",
+    "confirmTitle": "Vuoi chiudere il campo?",
+    "when": "Quando",
+    "warning": "Attenzione: le prenotazioni coinvolte verranno annullate.",
+    "confirm": "Sì, chiudi il campo",
+    "back": "No, torna indietro",
+    "done": "Campo chiuso. Prenotazioni annullate: {{count}}.",
+    "refundsDue": "Rimborsi da fare: {{count}}.",
+    "goToRefunds": "Vai ai rimborsi"
+  },
+  "unpaid": {
+    "title": "Prenotazioni non pagate",
+    "empty": "Non c'è nulla da incassare."
+  },
+  "refunds": {
+    "title": "Rimborsi da fare",
+    "help": "Prenotazioni già pagate e poi annullate perché il campo è stato chiuso.",
+    "empty": "Non ci sono rimborsi da fare.",
+    "amount": "Da restituire: {{price}}",
+    "booking": "Prenotazione del {{when}}",
+    "openCustomer": "Apri la scheda del cliente",
+    "done": "Rimborsato",
+    "confirmTitle": "Hai restituito i contanti?",
+    "confirmText": "Conferma solo dopo aver restituito l'importo al cliente.",
+    "confirm": "Sì, rimborsato",
+    "cancel": "No, torna indietro",
+    "recorded": "Rimborso registrato."
+  },
+  "errors": {
+    "ACCOUNT_NOT_ACTIVE": "L'account del cliente non è attivo.",
+    "CARD_NOT_ACTIVE": "La tessera del cliente non è attiva: attivala prima di prenotare.",
+    "STRIKE_BLOCKED": "Il cliente ha due o più strike: non può prenotare finché non salda le multe.",
+    "BOOKING_LIMIT_REACHED": "Il cliente ha già il numero massimo di prenotazioni attive.",
+    "CUSTOMER_OVERLAP": "Il cliente ha già una prenotazione in questo orario.",
+    "EMAIL_TAKEN": "Esiste già un cliente con questa email.",
+    "SLOT_TAKEN": "Questo orario è già occupato o non è più libero.",
+    "SLOT_OUTSIDE_HORIZON": "Questo giorno è troppo lontano per prenotare.",
+    "PAYMENT_NOT_DUE": "Per questa prenotazione non c'è nulla da incassare.",
+    "NOT_FOUND": "Non trovo quello che cerchi."
   }
 }

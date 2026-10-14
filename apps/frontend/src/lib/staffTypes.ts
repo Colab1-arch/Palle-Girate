@@ -1,0 +1,91 @@
+/** Forme delle risposte dell'API del gestionale. */
+import type { CustomerBooking, CustomerStatus } from './types';
+
+export type BookingKind = 'standard' | 'special';
+export type BookingState = 'active' | 'cancelled' | 'late_cancelled' | 'closure_cancelled';
+export type PaymentState = 'due' | 'paid' | 'unpaid_strike' | 'waived' | 'none';
+
+export interface AgendaEntry {
+  bookingId: string;
+  courtId: string;
+  courtName: string;
+  kind: BookingKind;
+  startsAt: string;
+  endsAt: string;
+  state: BookingState;
+  paymentState: PaymentState;
+  priceCents: number;
+  customerId: string | null;
+  customerName: string | null;
+  cardNumber: string | null;
+  label: string | null;
+}
+
+export interface UnpaidEntry {
+  bookingId: string;
+  courtName: string;
+  startsAt: string;
+  state: BookingState;
+  paymentState: PaymentState;
+  priceCents: number;
+  customerId: string | null;
+  customerName: string | null;
+  label: string | null;
+}
+
+export interface RefundDue {
+  bookingId: string;
+  customerId: string | null;
+  priceCents: number;
+  startsAt: string;
+}
+
+export interface BookingDetail {
+  booking: {
+    id: string;
+    courtId: string;
+    customerId: string | null;
+    label: string | null;
+    kind: BookingKind;
+    startsAt: string;
+    endsAt: string;
+    state: BookingState;
+    paymentState: PaymentState;
+    priceCents: number;
+    priceNote: string | null;
+  };
+  payments: Array<{
+    id: string;
+    kind: 'payment' | 'refund';
+    amountCents: number;
+    receivedAt: string;
+    note: string | null;
+    voidedAt: string | null;
+    voidReason: string | null;
+  }>;
+}
+
+export interface CustomerSearchHit {
+  customerId: string;
+  firstName: string;
+  lastName: string;
+  email: string | null;
+  cardNumber: string | null;
+  cardStatus: 'pending' | 'active' | 'blocked' | 'replaced' | 'deactivated' | null;
+  status: 'active' | 'deletion_pending' | 'anonymized';
+}
+
+/** Scheda del cliente: lo stato visto dal cliente più le prenotazioni. */
+export interface StaffCustomer extends CustomerStatus {
+  upcomingBookings: CustomerBooking[];
+  pastBookings: CustomerBooking[];
+}
+
+/** Si può incassare una prenotazione attiva o cancellata in ritardo ancora dovuta, o una multa. */
+export function isPayable(b: { state: BookingState; paymentState: PaymentState }): boolean {
+  return (b.state === 'active' || b.state === 'late_cancelled') && (b.paymentState === 'due' || b.paymentState === 'unpaid_strike');
+}
+
+export function customerLabel(c: { firstName: string; lastName: string }): string {
+  return `${c.firstName} ${c.lastName}`;
+}

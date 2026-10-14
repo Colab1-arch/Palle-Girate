@@ -7,7 +7,16 @@ import { ChangePasswordPage } from './pages/ChangePasswordPage';
 import { CustomerAreaPage } from './pages/CustomerAreaPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
-import { StaffHomePage } from './pages/StaffHomePage';
+import { AgendaPage } from './pages/staff/AgendaPage';
+import { CardPrintPage } from './pages/staff/CardPrintPage';
+import { ClosurePage } from './pages/staff/ClosurePage';
+import { CustomerPage } from './pages/staff/CustomerPage';
+import { NewCustomerPage } from './pages/staff/NewCustomerPage';
+import { RefundsPage } from './pages/staff/RefundsPage';
+import { SearchPage } from './pages/staff/SearchPage';
+import { SpecialEventPage } from './pages/staff/SpecialEventPage';
+import { StaffLayout } from './pages/staff/StaffLayout';
+import { UnpaidPage } from './pages/staff/UnpaidPage';
 
 export const routes: RouteObject[] = [
   {
@@ -34,7 +43,23 @@ export const routes: RouteObject[] = [
           },
           {
             element: <RequireRole roles={STAFF_ROLES} />,
-            children: [{ path: 'gestionale', element: <StaffHomePage /> }],
+            children: [
+              {
+                path: 'gestionale',
+                element: <StaffLayout />,
+                children: [
+                  { index: true, element: <AgendaPage /> },
+                  { path: 'cerca', element: <SearchPage /> },
+                  { path: 'clienti/:id', element: <CustomerPage /> },
+                  { path: 'nuovo-cliente', element: <NewCustomerPage /> },
+                  { path: 'tessera/:customerId', element: <CardPrintPage /> },
+                  { path: 'evento-speciale', element: <SpecialEventPage /> },
+                  { path: 'chiudi-campo', element: <ClosurePage /> },
+                  { path: 'non-pagate', element: <UnpaidPage /> },
+                  { path: 'rimborsi', element: <RefundsPage /> },
+                ],
+              },
+            ],
           },
           { path: '*', element: <Navigate to="/" replace /> },
         ],

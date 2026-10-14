@@ -1,0 +1,282 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { AVAILABILITY, bookingView, rome, STATUS_OK, TENNIS_ID, TODAY } from '../../test/fixtures';
+import { meAs, mockApi, renderApp } from '../../test/render';
+import { CUSTOMER_ID, staffCustomer } from '../../test/staffFixtures';
+
+const CUSTOMER_URL = `/gestionale/clienti/${CUSTOMER_ID}`;
+
+function customerApi(customer: unknown, extra: Parameters<typeof mockApi>[0] = {}) {
+  return mockApi({
+    'GET /api/auth/me': meAs('reception'),
+    [`GET /api/staff/customers/${CUSTOMER_ID}`]: { body: customer },
+    'GET /api/public/availability?days=15': { body: AVAILABILITY },
+    ...extra,
+  });
+}
+
+const HIT = {
+  customerId: CUSTOMER_ID, firstName: 'Mario', lastName: 'Rossi', email: 'mario@example.com', cardNumber: 'ABCDEF1234', cardStatus: 'active', status: 'active',
+};
+
+describe('gestionale: cerca cliente', () => {
+  it('un numero tessera esatto apre subito la scheda, senza elenco', async () => {
+    const calls = customerApi(staffCustomer(), {
+      'GET /api/staff/cards/by-number/ABCDEF1234': { body: { customerId: CUSTOMER_ID, cardStatus: 'active' } },
+    });
+    const { user, router } = renderApp('/gestionale/cerca');
+    await user.type(await screen.findByLabelText('Nome, email o numero tessera'), 'abcdef1234{Enter}');
+
+    expect(await screen.findByRole('heading', { name: 'Mario Rossi', level: 2 })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(CUSTOMER_URL);
+    expect(calls.some((c) => c.path === '/api/staff/cards/by-number/ABCDEF1234')).toBe(true);
+    expect(calls.some((c) => c.path.startsWith('/api/staff/customers?q='))).toBe(false);
+  });
+
+  it('un nome mostra l\'elenco dei risultati con la scheda da aprire', async () => {
+    const calls = customerApi(staffCustomer(), { 'GET /api/staff/customers?q=ross': { body: [HIT] } });
+    const { user, router } = renderApp('/gestionale/cerca');
+    await user.type(await screen.findByLabelText('Nome, email o numero tessera'), 'ross{Enter}');
+
+    const list = await screen.findByRole('list', { name: 'Risultati della ricerca' });
+    const item = within(list).getByRole('listitem');
+    expect(item).toHaveTextContent('Mario Rossi');
+    expect(item).toHaveTextContent('mario@example.com');
+    expect(item).toHaveTextContent('Tessera ABCDEF1234 (Attiva)');
+    expect(calls.some((c) => c.path.startsWith('/api/staff/cards/by-number'))).toBe(false);
+    expect(router.state.location.search).toBe('?q=ross');
+
+    await user.click(within(item).getByRole('link', { name: 'Apri la scheda' }));
+    expect(await screen.findByRole('heading', { name: 'Mario Rossi', level: 2 })).toBeInTheDocument();
+  });
+
+  it('dieci lettere che non sono una tessera si cercano come nome', async () => {
+    const calls = customerApi(staffCustomer(), { 'GET /api/staff/customers?q=Montefiore': { body: [HIT] } });
+    const { user } = renderApp('/gestionale/cerca');
+    await user.type(await screen.findByLabelText('Nome, email o numero tessera'), 'Montefiore{Enter}');
+    expect(await screen.findByRole('list', { name: 'Risultati della ricerca' })).toBeInTheDocument();
+    expect(calls.map((c) => c.path)).toContain('/api/staff/cards/by-number/MONTEFIORE');
+  });
+
+  it('chiede almeno due caratteri e dice quando non trova nessuno', async () => {
+    customerApi(staffCustomer(), { 'GET /api/staff/customers?q=zz': { body: [] } });
+    const { user } = renderApp('/gestionale/cerca');
+    const field = await screen.findByLabelText('Nome, email o numero tessera');
+    await user.type(field, 'a{Enter}');
+    expect(await screen.findByText('Scrivi almeno 2 caratteri.')).toBeInTheDocument();
+    await user.clear(field);
+    await user.type(field, 'zz{Enter}');
+    expect(await screen.findByText('Nessun cliente trovato.')).toBeInTheDocument();
+  });
+});
+
+describe('gestionale: scheda cliente', () => {
+  it('mostra dati, telefono, tessera, strike, debito e prenotazioni', async () => {
+    customerApi(
+      staffCustomer({
+        activeStrikes: [{ id: 's1', kind: 'automatic', reason: null, bookingId: 'b9', createdAt: rome(TODAY, '10:00') }],
+        openDebt: { fineCents: 1200, lateCancellationCents: 6000, totalCents: 7200, bookingIds: ['b9', 'b8'] },
+        eligibility: { eligible: false, reason: 'STRIKE_BLOCKED' },
+      }),
+    );
+    renderApp(CUSTOMER_URL);
+    expect(await screen.findByRole('heading', { name: 'Mario Rossi', level: 2 })).toBeInTheDocument();
+    expect(screen.getByText('mario@example.com')).toBeInTheDocument();
+    expect(screen.getByText('+393331234567')).toBeInTheDocument();
+    expect(screen.getByText('ABCDEF1234')).toBeInTheDocument();
+    expect(screen.getByText('Attiva')).toBeInTheDocument();
+    expect(screen.getByText('Strike attivi: 1')).toBeInTheDocument();
+    expect(screen.getByText('Non può prenotare: ha due o più strike.')).toBeInTheDocument();
+    expect(screen.getByText(/Debito aperto: 72,00/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Prossime prenotazioni' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Stampa tessera' })).toHaveAttribute('href', `/gestionale/tessera/${CUSTOMER_ID}`);
+    // Funzioni nascoste (D22).
+    expect(screen.queryByText(/strike manual|sostitu|fotocamera/i)).not.toBeInTheDocument();
+  });
+
+  it('attiva la tessera in attesa solo dopo la conferma', async () => {
+    const calls = customerApi(staffCustomer({ card: { id: 'c1', number: 'ABCDEF1234', status: 'pending', blockReason: null } }), {
+      'POST /api/staff/cards/c1/activate': { status: 204 },
+    });
+    const { user } = renderApp(CUSTOMER_URL);
+    await user.click(await screen.findByRole('button', { name: 'Attiva' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Vuoi attivare la tessera?' });
+    expect(calls.some((c) => c.method === 'POST')).toBe(false);
+    await user.click(within(dialog).getByRole('button', { name: 'Sì, attiva' }));
+    expect(await screen.findByText('Tessera attivata.')).toBeInTheDocument();
+    expect(calls.some((c) => c.method === 'POST' && c.path === '/api/staff/cards/c1/activate')).toBe(true);
+  });
+
+  it('blocca la tessera con il motivo «smarrita» o «altro»', async () => {
+    const calls = customerApi(staffCustomer(), { 'POST /api/staff/cards/c1/block': { status: 204 } });
+    const { user } = renderApp(CUSTOMER_URL);
+    await user.click(await screen.findByRole('button', { name: 'Blocca' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Vuoi bloccare la tessera?' });
+    const reason = within(dialog).getByLabelText('Motivo');
+    expect(within(reason).getAllByRole('option').map((o) => o.textContent)).toEqual(['Smarrita', 'Altro motivo']);
+    await user.selectOptions(reason, 'other');
+    await user.click(within(dialog).getByRole('button', { name: 'Sì, blocca' }));
+    expect(await screen.findByText('Tessera bloccata.')).toBeInTheDocument();
+    expect(calls.find((c) => c.path === '/api/staff/cards/c1/block')?.body).toEqual({ reason: 'other' });
+  });
+
+  it('sblocca una tessera bloccata', async () => {
+    const calls = customerApi(staffCustomer({ card: { id: 'c1', number: 'ABCDEF1234', status: 'blocked', blockReason: 'lost' } }), {
+      'POST /api/staff/cards/c1/unblock': { status: 204 },
+    });
+    const { user } = renderApp(CUSTOMER_URL);
+    expect(await screen.findByText('Motivo del blocco: Smarrita')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Blocca' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Sblocca' }));
+    await user.click(await screen.findByRole('button', { name: 'Sì, sblocca' }));
+    expect(await screen.findByText('Tessera sbloccata.')).toBeInTheDocument();
+    expect(calls.some((c) => c.method === 'POST' && c.path === '/api/staff/cards/c1/unblock')).toBe(true);
+  });
+
+  it('«Salda tutto» mostra l\'importo, chiede conferma e salda il debito', async () => {
+    const calls = customerApi(staffCustomer({ openDebt: { fineCents: 1200, lateCancellationCents: 6000, totalCents: 7200, bookingIds: ['b9', 'b8'] } }), {
+      [`POST /api/staff/customers/${CUSTOMER_ID}/settle`]: { body: { paymentIds: ['p1', 'p2'], totalCents: 7200, strikesCleared: 1 } },
+    });
+    const { user } = renderApp(CUSTOMER_URL);
+    await user.click(await screen.findByRole('button', { name: 'Salda tutto' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Vuoi saldare tutti i debiti?' });
+    expect(dialog).toHaveTextContent(/Da incassare: 72,00/);
+    expect(calls.some((c) => c.method === 'POST')).toBe(false);
+    await user.click(within(dialog).getByRole('button', { name: 'Sì, salda tutto' }));
+    expect(await screen.findByText(/Debiti saldati: incassati 72,00/)).toBeInTheDocument();
+    expect(calls.some((c) => c.method === 'POST' && c.path === `/api/staff/customers/${CUSTOMER_ID}/settle`)).toBe(true);
+  });
+
+  it('senza debito non offre «Salda tutto»', async () => {
+    customerApi(staffCustomer());
+    renderApp(CUSTOMER_URL);
+    expect(await screen.findByText('Nessun debito.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Salda tutto' })).not.toBeInTheDocument();
+  });
+
+  it('incassa una prenotazione dalla scheda, dopo la conferma', async () => {
+    const calls = customerApi(staffCustomer(), {
+      'POST /api/staff/bookings/b1/payments': { status: 201, body: { paymentId: 'p1', strikesCleared: 1 } },
+    });
+    const { user } = renderApp(CUSTOMER_URL);
+    await user.click(await screen.findByRole('button', { name: /^Incassa/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Vuoi incassare questa prenotazione?' });
+    await user.click(within(dialog).getByRole('button', { name: 'Sì, incassa' }));
+    expect(await screen.findByText(/Incasso registrato\. Gli strike del cliente sono stati azzerati \(1\)/)).toBeInTheDocument();
+    expect(calls.some((c) => c.method === 'POST' && c.path === '/api/staff/bookings/b1/payments')).toBe(true);
+  });
+
+  it('cancella una prenotazione gratuita dopo la conferma', async () => {
+    const calls = customerApi(staffCustomer(), {
+      'POST /api/staff/bookings/b1/cancel': { body: { booking: { id: 'b1' }, kind: 'free', refundId: null } },
+    });
+    const { user } = renderApp(CUSTOMER_URL);
+    await user.click(await screen.findByRole('button', { name: /^Cancella/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Vuoi cancellare questa prenotazione?' });
+    expect(dialog).toHaveTextContent('La cancellazione è gratuita');
+    await user.click(within(dialog).getByRole('button', { name: 'Sì, cancella' }));
+    expect(await screen.findByText('Prenotazione cancellata.')).toBeInTheDocument();
+    expect(calls.some((c) => c.method === 'POST' && c.path === '/api/staff/bookings/b1/cancel')).toBe(true);
+  });
+
+  it('una cancellazione tardiva avvisa che l\'importo resta dovuto; una già pagata ricorda il rimborso', async () => {
+    customerApi(
+      staffCustomer({
+        upcomingBookings: [
+          bookingView({ id: 'late', cancellation: 'late' }),
+          bookingView({ id: 'paid', paymentState: 'paid', cancellation: 'free', startsAt: rome('2026-10-21', '10:00'), endsAt: rome('2026-10-21', '11:00') }),
+        ],
+      }),
+    );
+    const { user } = renderApp(CUSTOMER_URL);
+    const [first, second] = await screen.findAllByRole('button', { name: /^Cancella/ });
+    if (!first || !second) throw new Error('attese due prenotazioni cancellabili');
+    await user.click(first);
+    expect(await screen.findByRole('dialog')).toHaveTextContent(/tardiva.*comunque dovuto e va incassato/);
+    await user.click(screen.getByRole('button', { name: 'No, tienila' }));
+    await user.click(second);
+    expect(await screen.findByRole('dialog')).toHaveTextContent(/Il cliente ha già pagato: restituiscigli 12,00.* in contanti/);
+  });
+});
+
+describe('gestionale: password temporanea', () => {
+  const PASSWORD = 'Tmp-Pass-4821';
+  const URL_PATH = `/api/staff/customers/${CUSTOMER_ID}/temporary-password`;
+
+  it('si vede solo dopo la generazione, in grande e una sola volta, e non viene salvata', async () => {
+    const calls = customerApi(staffCustomer(), { [`POST ${URL_PATH}`]: { body: { temporaryPassword: PASSWORD } } });
+    const { user } = renderApp(CUSTOMER_URL);
+    await user.click(await screen.findByRole('button', { name: 'Password temporanea' }));
+
+    const confirm = await screen.findByRole('dialog', { name: 'Vuoi creare una password temporanea?' });
+    expect(screen.queryByText(PASSWORD)).not.toBeInTheDocument();
+    expect(calls.some((c) => c.method === 'POST')).toBe(false);
+
+    await user.click(within(confirm).getByRole('button', { name: 'Sì, crea la password' }));
+    const shown = await screen.findByRole('dialog', { name: 'Password temporanea' });
+    const value = within(shown).getByText(PASSWORD);
+    expect(value).toHaveClass('text-4xl');
+    expect(shown).toHaveTextContent('Questa password si vede una sola volta');
+
+    // Non finisce negli archivi del browser.
+    for (const storage of [localStorage, sessionStorage]) {
+      for (let i = 0; i < storage.length; i += 1) {
+        expect(storage.getItem(storage.key(i) ?? '') ?? '').not.toContain(PASSWORD);
+      }
+    }
+
+    await user.click(within(shown).getByRole('button', { name: 'Ho finito' }));
+    expect(screen.queryByText(PASSWORD)).not.toBeInTheDocument();
+
+    // Riaprendo la finestra si riparte dalla conferma: la vecchia password non si rivede.
+    await user.click(screen.getByRole('button', { name: 'Password temporanea' }));
+    expect(await screen.findByRole('dialog', { name: 'Vuoi creare una password temporanea?' })).toBeInTheDocument();
+    expect(screen.queryByText(PASSWORD)).not.toBeInTheDocument();
+    expect(calls.filter((c) => c.path === URL_PATH)).toHaveLength(1);
+    expect(calls.every((c) => c.method !== 'GET' || !c.path.includes(PASSWORD))).toBe(true);
+  });
+
+  it('se la generazione fallisce non mostra nessuna password', async () => {
+    customerApi(staffCustomer(), { [`POST ${URL_PATH}`]: { status: 500, body: { error: { code: 'INTERNAL' } } } });
+    const { user } = renderApp(CUSTOMER_URL);
+    await user.click(await screen.findByRole('button', { name: 'Password temporanea' }));
+    await user.click(await screen.findByRole('button', { name: 'Sì, crea la password' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('C\'è stato un problema da parte nostra');
+    expect(screen.queryByRole('dialog', { name: 'Password temporanea' })).not.toBeInTheDocument();
+  });
+});
+
+describe('gestionale: prenota per questo cliente', () => {
+  it('sceglie una fascia libera, mostra il riepilogo e prenota solo dopo la conferma', async () => {
+    const calls = customerApi(staffCustomer(), { 'POST /api/staff/bookings': { status: 201, body: { id: 'new' } } });
+    const { user } = renderApp(CUSTOMER_URL);
+    await user.click(await screen.findByRole('button', { name: 'Prenota per questo cliente' }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Prenota per Mario Rossi' });
+    await user.click(within(dialog).getByRole('button', { name: /Libero: Tennis 1, 12:00–13:00/ }));
+
+    const confirm = await screen.findByRole('dialog', { name: 'Confermi la prenotazione?' });
+    expect(confirm).toHaveTextContent('Mario Rossi');
+    expect(confirm).toHaveTextContent('Tennis 1');
+    expect(confirm).toHaveTextContent('12:00–13:00');
+    expect(calls.some((c) => c.method === 'POST')).toBe(false);
+
+    await user.click(within(confirm).getByRole('button', { name: 'Sì, prenota' }));
+    expect(await screen.findByText(/Prenotazione fatta: Tennis 1/)).toBeInTheDocument();
+    const post = calls.find((c) => c.method === 'POST');
+    expect(post?.path).toBe('/api/staff/bookings');
+    expect(post?.body).toEqual({ courtId: TENNIS_ID, startsAt: rome(TODAY, '12:00'), customerId: CUSTOMER_ID });
+    await waitFor(() => { expect(screen.queryByRole('dialog')).not.toBeInTheDocument(); });
+  });
+
+  it('se il cliente non può prenotare lo dice a parole pensate per la reception', async () => {
+    customerApi(staffCustomer({ ...STATUS_OK }), {
+      'POST /api/staff/bookings': { status: 403, body: { error: { code: 'CARD_NOT_ACTIVE' } } },
+    });
+    const { user } = renderApp(CUSTOMER_URL);
+    await user.click(await screen.findByRole('button', { name: 'Prenota per questo cliente' }));
+    await user.click(await screen.findByRole('button', { name: /Libero: Tennis 1, 12:00–13:00/ }));
+    await user.click(await screen.findByRole('button', { name: 'Sì, prenota' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('La tessera del cliente non è attiva: attivala prima di prenotare.');
+  });
+});

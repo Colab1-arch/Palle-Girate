@@ -2,6 +2,8 @@ import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 're
 
 interface ModalProps {
   title: string;
+  /** Finestra larga, per tabelle e griglie. */
+  wide?: boolean;
   onClose: () => void;
   children: ReactNode;
 }
@@ -9,7 +11,7 @@ interface ModalProps {
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])';
 
 /** Finestra di conferma: il focus entra nella finestra, Esc la chiude, Tab resta dentro e il focus torna dove era. */
-export function Modal({ title, onClose, children }: ModalProps) {
+export function Modal({ title, wide = false, onClose, children }: ModalProps) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
 
@@ -54,7 +56,7 @@ export function Modal({ title, onClose, children }: ModalProps) {
         aria-labelledby={titleId}
         tabIndex={-1}
         onKeyDown={handleKeyDown}
-        className="flex w-full max-w-lg flex-col gap-4 rounded-xl border-2 border-brand bg-cream p-5 shadow-xl"
+        className={`flex w-full ${wide ? 'max-w-4xl' : 'max-w-lg'} flex-col gap-4 rounded-xl border-2 border-brand bg-cream p-5 shadow-xl`}
       >
         <h2 id={titleId} className="text-2xl font-bold">
           {title}
