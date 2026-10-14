@@ -255,6 +255,22 @@ describe('«accogli e condona»', () => {
     expect(audit.details).toEqual({ outcome: 'accepted', waived: 'booking' });
   });
 
+  it('cliente anonimizzato: il condono usa la nota fissa e il testo dello staff non finisce in strike né in audit', async () => {
+    const { t, ctx, admin, customerId, customer } = await setup();
+    const unpaid = await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-11-01T18:00'), paymentState: 'unpaid_strike' });
+    const strike = await insertStrikeRow(t.ownerDb, customerId, { bookingId: unpaid });
+    const { disputeId } = await submitDispute(ctx, customer, { type: 'dispute', message: 'Avevo pagato', bookingId: unpaid });
+    await t.ownerDb.updateTable('customers').set({ status: 'anonymized' }).where('user_id', '=', customerId).execute();
+    expect(await resolveDispute(ctx, admin, { disputeId, outcome: 'accepted', note: 'Testo riservato dello staff', waive: true })).toEqual({ waived: 'booking' });
+    const s = await t.ownerDb.selectFrom('strikes').select(['clear_reason', 'clear_note']).where('id', '=', strike).executeTakeFirstOrThrow();
+    expect(s).toEqual({ clear_reason: 'admin_waiver', clear_note: 'Contestazione accolta' });
+    const audits = await t.ownerDb.selectFrom('audit_log').select(['reason', 'details']).execute();
+    expect(JSON.stringify(audits)).not.toContain('Testo riservato');
+    expect(audits.find((a) => a.reason === 'Contestazione accolta')).toBeDefined();
+    const d = await t.ownerDb.selectFrom('disputes').select('resolution_note').where('id', '=', disputeId).executeTakeFirstOrThrow();
+    expect(d.resolution_note).toBeNull();
+  });
+
   it('su uno strike collegato: lo azzera', async () => {
     const { t, ctx, admin, customerId, customer } = await setup();
     const strike = await insertStrikeRow(t.ownerDb, customerId);

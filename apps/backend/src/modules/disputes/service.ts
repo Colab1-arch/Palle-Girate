@@ -157,6 +157,9 @@ export async function listDisputes(db: Kysely<Database>, filter: { status: 'open
   return rows.map(staffDto);
 }
 
+/** Nota del condono quando il cliente è anonimizzato: niente testo libero dello staff. */
+const ANONYMIZED_WAIVER_NOTE = 'Contestazione accolta';
+
 export async function resolveDispute(
   ctx: ServiceContext,
   actor: Actor,
@@ -185,12 +188,14 @@ export async function resolveDispute(
     }
     let waived: 'booking' | 'strike' | null = null;
     if (waive) {
+      // Per un cliente anonimizzato la nota dello staff non entra in strikes.clear_note né nell'audit: nota fissa.
+      const waiverNote = anonymized ? ANONYMIZED_WAIVER_NOTE : note;
       // Qualunque errore (debito già pagato, strike già azzerato, niente da condonare) annulla l'intera transazione.
       if (dispute.strike_id) {
-        await clearStrikeInTrx(trx, actor, dispute.strike_id, note, now);
+        await clearStrikeInTrx(trx, actor, dispute.strike_id, waiverNote, now);
         waived = 'strike';
       } else if (dispute.booking_id) {
-        await waiveBookingDebtInTrx(trx, actor, dispute.booking_id, note, now);
+        await waiveBookingDebtInTrx(trx, actor, dispute.booking_id, waiverNote, now);
         waived = 'booking';
       } else {
         throw new DomainError('INVALID_STATE', 'Niente da condonare');
