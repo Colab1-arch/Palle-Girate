@@ -29,7 +29,10 @@ export interface StaffAccount {
 let dummyHash: Promise<string> | undefined;
 /** Hash fittizio: con un login inesistente si verifica comunque una password, così i tempi non rivelano nulla. */
 function getDummyHash(): Promise<string> {
-  dummyHash ??= hashPassword(randomBytes(16).toString('hex'));
+  dummyHash ??= hashPassword(randomBytes(16).toString('hex')).catch((err: unknown) => {
+    dummyHash = undefined; // non si memorizza un rifiuto: il tentativo successivo riprova
+    throw err;
+  });
   return dummyHash;
 }
 

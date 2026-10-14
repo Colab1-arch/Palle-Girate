@@ -17,13 +17,15 @@ describe('password', () => {
     expect(checkPasswordPolicy('aaaaaaaaaaaa')).toBe('TOO_COMMON');
     expect(checkPasswordPolicy('Mario.Rossi-2026', 'mario.rossi')).toBe('CONTAINS_LOGIN');
     expect(checkPasswordPolicy('Tennis sul lago 7')).toBeNull();
+    expect(checkPasswordPolicy('Tennis sul lago 7', 'a@x.it')).toBeNull();
+    expect(checkPasswordPolicy('Tennis sul lago 7', '@x.it')).toBeNull();
   });
 
   it('password temporanee: 16 caratteri, senza caratteri ambigui, diverse ogni volta', () => {
     const all = new Set(Array.from({ length: 200 }, generateTemporaryPassword));
     expect(all.size).toBe(200);
     for (const p of all) {
-      expect(p).toMatch(/^[a-km-zA-HJ-NP-Z2-9]{16}$/);
+      expect(p).toMatch(/^[a-hjkmnp-zA-HJ-NP-Z2-9]{16}$/);
       expect(checkPasswordPolicy(p)).toBeNull();
     }
   });

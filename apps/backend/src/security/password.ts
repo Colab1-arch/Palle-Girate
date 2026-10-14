@@ -28,8 +28,9 @@ export function checkPasswordPolicy(plain: string, login?: string): PasswordProb
   if (plain.length > PASSWORD_MAX_LENGTH) return 'TOO_LONG';
   const lower = plain.toLowerCase();
   if (COMMON_PASSWORDS.has(lower) || new Set(lower).size <= 2) return 'TOO_COMMON';
-  const loginLower = login?.trim().toLowerCase();
-  if (loginLower && loginLower.length >= 3 && lower.includes(loginLower.split('@')[0] ?? loginLower)) return 'CONTAINS_LOGIN';
+  // Si confronta la parte locale del login (prima della "@"); sotto i 3 caratteri non è significativa.
+  const needle = login?.trim().toLowerCase().split('@')[0] ?? '';
+  if (needle.length >= 3 && lower.includes(needle)) return 'CONTAINS_LOGIN';
   return null;
 }
 
