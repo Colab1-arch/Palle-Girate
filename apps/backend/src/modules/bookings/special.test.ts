@@ -39,6 +39,14 @@ describe('createSpecialBooking', () => {
     expect(b).toMatchObject({ price_cents: 5000, price_note: 'Sconto associazione' });
   });
 
+  it('prezzo oltre il massimo consentito (10.000.000 centesimi): INVALID_INPUT, non un errore grezzo del database', async () => {
+    const { ctx, reception, calcio } = await setup();
+    const input = { courtId: calcio.id, startsAt: rome('2026-11-07T08:00'), slotCount: 2, label: 'Evento', priceNote: 'Prezzo eccessivo' };
+    await expectDomainError(createSpecialBooking(ctx, reception, { ...input, priceCents: 10_000_001 }), 'INVALID_INPUT');
+    const atLimit = await createSpecialBooking(ctx, reception, { ...input, priceCents: 10_000_000 });
+    expect(atLimit.price_cents).toBe(10_000_000);
+  });
+
   it('collegata a un cliente: serve idoneità, ma niente limite 3/14, orizzonte o divieto di sovrapposizione', async () => {
     const { t, ctx, reception } = await setup();
     const tennis1 = await courtByName(t.ownerDb, 'Tennis 1');

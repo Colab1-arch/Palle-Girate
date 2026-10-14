@@ -13,7 +13,7 @@
   - `CHECK` sugli stati;
   - permessi minimi per il ruolo `palle_app`;
   - storico append-only.
-- I limiti applicativi (3/14, idoneità, chiusure) si controllano in transazione con lock di riga (`FOR SHARE` sul campo, `FOR UPDATE` sul cliente).
+- I limiti applicativi (3/14, idoneità, chiusure) si controllano in transazione con lock di riga (`FOR NO KEY UPDATE` sul campo (serializza le prenotazioni per campo, evita deadlock sul vincolo EXCLUDE), `FOR UPDATE` sul cliente).
 - Ogni servizio riceve un `ServiceContext` con un orologio iniettato, così i test controllano il tempo.
 - Questo piano non prevede né HTTP né frontend: arrivano nei piani 2–4.
 

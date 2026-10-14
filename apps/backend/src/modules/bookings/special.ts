@@ -12,6 +12,9 @@ import { withBookingConstraints } from './constraints.js';
 import { hasOverlappingClosure, insertBooking, type Booking } from './repository.js';
 import { notifyBookingCreated } from './standard.js';
 
+/** Limite del CHECK su bookings.price_cents: oltre, il database darebbe un errore grezzo (23514). */
+const MAX_PRICE_CENTS = 10_000_000;
+
 export interface SpecialBookingInput {
   courtId: string;
   startsAt: Date;
@@ -57,7 +60,9 @@ export async function createSpecialBooking(ctx: ServiceContext, actor: Actor, in
       const defaultPrice = (await getCurrentPriceCents(trx, court.id, now)) * input.slotCount;
       const priceCents = input.priceCents ?? defaultPrice;
       const priceNote = input.priceNote?.trim() ?? '';
-      if (!Number.isInteger(priceCents) || priceCents < 0) throw new DomainError('INVALID_INPUT', 'Prezzo non valido');
+      if (!Number.isInteger(priceCents) || priceCents < 0 || priceCents > MAX_PRICE_CENTS) {
+        throw new DomainError('INVALID_INPUT', 'Prezzo non valido');
+      }
       if (priceCents !== defaultPrice && priceNote.length === 0) {
         throw new DomainError('INVALID_INPUT', 'Un prezzo diverso da quello di listino richiede una nota');
       }
