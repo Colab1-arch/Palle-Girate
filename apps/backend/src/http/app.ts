@@ -30,8 +30,14 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       : {
           level: config.logLevel,
           ...(config.logStream ? { stream: config.logStream } : {}),
+          // I serializzatori predefiniti di Fastify non registrano gli header: la redazione protegge
+          // dai segreti scritti nei log per errore in chiamate personalizzate (a qualunque chiave di primo livello).
           redact: {
-            paths: ['req.headers.cookie', 'req.headers["x-csrf-token"]', 'req.headers.authorization', 'res.headers["set-cookie"]'],
+            paths: [
+              'headers.cookie', 'headers["x-csrf-token"]', 'headers.authorization', 'headers["set-cookie"]',
+              '*.headers.cookie', '*.headers["x-csrf-token"]', '*.headers.authorization', '*.headers["set-cookie"]',
+              'password', '*.password', 'newPassword', '*.newPassword', 'currentPassword', '*.currentPassword',
+            ],
             censor: '[redatto]',
           },
         },

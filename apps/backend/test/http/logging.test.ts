@@ -24,7 +24,8 @@ describe('log', () => {
     });
     // Route sonda: registra gli header grezzi della richiesta, così la redazione configurata ha qualcosa da oscurare.
     app.get('/api/test/log-headers', { config: { access: 'public' } }, (request) => {
-      request.log.info({ req: { headers: request.headers } }, 'probe');
+      request.log.info({ headers: request.headers }, 'probe');
+      request.log.info({ body: { password: 'Tennis sul lago 7' } }, 'probe-body');
       return { ok: true };
     });
     await app.ready();
@@ -42,6 +43,8 @@ describe('log', () => {
     expect(token).not.toBe('');
     expect(csrfToken).not.toBe('');
     expect(all).toContain('"msg":"probe"');
+    expect(all).toContain('"msg":"probe-body"');
+    expect(all).toContain('[redatto]');
     for (const secret of ['Tennis sul lago 7', 'Password-Sbagliata-42', token, csrfToken]) expect(all).not.toContain(secret);
   });
 });
