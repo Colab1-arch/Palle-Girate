@@ -8,6 +8,7 @@ import { HTTP_STATUS, sendError } from './errors.js';
 import { registerSecurityHooks } from './hooks.js';
 import { authRoutes } from './routes/auth.js';
 import { healthRoutes } from './routes/health.js';
+import { publicRoutes } from './routes/public.js';
 import type { AppDeps, RouteInfo } from './types.js';
 
 const CLIENT_ERROR_CODES: Readonly<Record<number, string>> = {
@@ -67,5 +68,6 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
 
   await app.register(healthRoutes);
   await app.register(authRoutes);
+  await app.register(publicRoutes);
   return app;
 }

@@ -1,0 +1,39 @@
+import { isoDateSchema, localDateOf } from '@palle/shared';
+import type { FastifyInstance } from 'fastify';
+import { z } from 'zod';
+import { getAvailability, MAX_BOARD_DAYS } from '../../modules/board/service.js';
+import { listCurrentPrices } from '../../modules/courts/pricing.js';
+import { getSettings } from '../../modules/courts/settings.js';
+import { parse } from '../validation.js';
+
+const availabilityQuery = z.object({
+  from: isoDateSchema.optional(),
+  days: z.coerce.number().int().min(1).max(MAX_BOARD_DAYS).default(1),
+}).strict();
+
+export function publicRoutes(app: FastifyInstance): void {
+  const { db } = app.deps;
+
+  app.get('/api/public/info', { config: { access: 'public' } }, async () => {
+    const now = app.deps.now();
+    const { hours, rules } = await getSettings(db);
+    const { facility_info: facilityInfo } = await db.selectFrom('settings').select('facility_info').executeTakeFirstOrThrow();
+    const courts = await listCurrentPrices(db, now);
+    return {
+      hours,
+      rules: {
+        cancellationWindowMinutes: rules.cancellationWindowMinutes,
+        bookingHorizonDays: rules.bookingHorizonDays,
+        maxActiveBookings: rules.maxActiveBookings,
+      },
+      facilityInfo,
+      courts: courts.map((c) => ({ courtId: c.courtId, name: c.name, sport: c.sport, slotMinutes: c.slotMinutes, active: c.active, priceCents: c.priceCents })),
+    };
+  });
+
+  app.get('/api/public/availability', { config: { access: 'public' } }, async (request) => {
+    const now = app.deps.now();
+    const query = parse(availabilityQuery, request.query);
+    return { courts: await getAvailability(db, { from: query.from ?? localDateOf(now), days: query.days }, now) };
+  });
+}
