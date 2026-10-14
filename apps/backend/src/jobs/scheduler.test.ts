@@ -239,7 +239,7 @@ describe('startScheduler', () => {
     await scheduler.stop();
   });
 
-  it("il timer dell'intervallo non tiene vivo il processo (unref)", async () => {
+  it("il timer dell'intervallo non tiene vivo il processo (unref)", () => {
     const t = db();
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
     const spy = vi.spyOn(globalThis, 'setInterval');

@@ -223,14 +223,14 @@
   "deleteAccount": {
     "title": "Delete my account",
     "intro": "If you delete your account, you lose access, your card and your personal details. This cannot be undone.",
-    "futureBookings": "Your future bookings are cancelled.",
+    "futureBookings": "If you owe nothing, your future bookings are cancelled.",
     "paidBookings": "Bookings you have already paid for are refunded at the front desk.",
-    "debt": "If you still owe something, the deletion waits: your account will be deleted once you have paid the amount at the front desk.",
+    "debt": "If you still owe something, the deletion waits: your account will be deleted once you have paid the amount at the front desk. Your bookings stay valid until the bill is paid: if you cannot come, please cancel them.",
     "open": "Delete my account",
     "confirmTitle": "Do you really want to delete your account?",
     "confirm": "Yes, delete my account",
     "keep": "No, keep it",
-    "pending": "Your account will be deleted once you have paid {{importo}} at the front desk.",
+    "pending": "Your account will be deleted once you have paid {{importo}} at the front desk. Your bookings stay valid until the bill is paid: if you cannot come, please cancel them.",
     "withdraw": "Cancel the deletion request",
     "deleted": "Your account has been deleted."
   },

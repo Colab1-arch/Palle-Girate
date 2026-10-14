@@ -223,14 +223,14 @@
   "deleteAccount": {
     "title": "Cancella il mio account",
     "intro": "Se cancelli il tuo account, perdi l'accesso, la tessera e i tuoi dati personali. Non si può tornare indietro.",
-    "futureBookings": "Le tue prenotazioni future vengono annullate.",
+    "futureBookings": "Se non devi pagare nulla, le tue prenotazioni future vengono annullate.",
     "paidBookings": "Quelle già pagate si rimborsano in reception.",
-    "debt": "Se devi ancora pagare qualcosa, la cancellazione aspetta: il tuo account sarà cancellato quando avrai saldato l'importo in reception.",
+    "debt": "Se devi ancora pagare qualcosa, la cancellazione aspetta: il tuo account sarà cancellato quando avrai saldato l'importo in reception. Le tue prenotazioni restano valide finché il conto non è saldato: se non puoi venire, cancellale.",
     "open": "Cancella il mio account",
     "confirmTitle": "Vuoi davvero cancellare il tuo account?",
     "confirm": "Sì, cancella il mio account",
     "keep": "No, tienilo",
-    "pending": "Il tuo account sarà cancellato quando avrai saldato {{importo}} in reception.",
+    "pending": "Il tuo account sarà cancellato quando avrai saldato {{importo}} in reception. Le tue prenotazioni restano valide finché il conto non è saldato: se non puoi venire, cancellale.",
     "withdraw": "Annulla la richiesta di cancellazione",
     "deleted": "Il tuo account è stato cancellato."
   },

@@ -223,14 +223,14 @@
   "deleteAccount": {
     "title": "Supprimer mon compte",
     "intro": "Si vous supprimez votre compte, vous perdez l'accès, votre carte et vos données personnelles. Il n'y a pas de retour en arrière.",
-    "futureBookings": "Vos réservations à venir sont annulées.",
+    "futureBookings": "Si vous ne devez rien, vos réservations à venir sont annulées.",
     "paidBookings": "Celles déjà payées sont remboursées à la réception.",
-    "debt": "Si vous devez encore de l'argent, la suppression attend : votre compte sera supprimé quand vous aurez réglé le montant à la réception.",
+    "debt": "Si vous devez encore de l'argent, la suppression attend : votre compte sera supprimé quand vous aurez réglé le montant à la réception. Vos réservations restent valables tant que la note n'est pas réglée : si vous ne pouvez pas venir, annulez-les.",
     "open": "Supprimer mon compte",
     "confirmTitle": "Voulez-vous vraiment supprimer votre compte ?",
     "confirm": "Oui, supprimer mon compte",
     "keep": "Non, le garder",
-    "pending": "Votre compte sera supprimé quand vous aurez réglé {{importo}} à la réception.",
+    "pending": "Votre compte sera supprimé quand vous aurez réglé {{importo}} à la réception. Vos réservations restent valables tant que la note n'est pas réglée : si vous ne pouvez pas venir, annulez-les.",
     "withdraw": "Annuler la demande de suppression",
     "deleted": "Votre compte a été supprimé."
   },

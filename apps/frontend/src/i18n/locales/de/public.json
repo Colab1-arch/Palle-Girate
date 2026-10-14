@@ -223,14 +223,14 @@
   "deleteAccount": {
     "title": "Mein Konto löschen",
     "intro": "Wenn Sie Ihr Konto löschen, verlieren Sie den Zugang, Ihre Karte und Ihre persönlichen Daten. Das lässt sich nicht rückgängig machen.",
-    "futureBookings": "Ihre künftigen Buchungen werden storniert.",
+    "futureBookings": "Wenn Sie nichts zu bezahlen haben, werden Ihre künftigen Buchungen storniert.",
     "paidBookings": "Bereits bezahlte Buchungen werden an der Rezeption erstattet.",
-    "debt": "Wenn Sie noch etwas bezahlen müssen, wartet die Löschung: Ihr Konto wird gelöscht, sobald Sie den offenen Betrag an der Rezeption bezahlt haben.",
+    "debt": "Wenn Sie noch etwas bezahlen müssen, wartet die Löschung: Ihr Konto wird gelöscht, sobald Sie den offenen Betrag an der Rezeption bezahlt haben. Ihre Buchungen bleiben gültig, bis die Rechnung bezahlt ist: Wenn Sie nicht kommen können, stornieren Sie sie bitte.",
     "open": "Mein Konto löschen",
     "confirmTitle": "Möchten Sie Ihr Konto wirklich löschen?",
     "confirm": "Ja, mein Konto löschen",
     "keep": "Nein, behalten",
-    "pending": "Ihr Konto wird gelöscht, sobald Sie {{importo}} an der Rezeption bezahlt haben.",
+    "pending": "Ihr Konto wird gelöscht, sobald Sie {{importo}} an der Rezeption bezahlt haben. Ihre Buchungen bleiben gültig, bis die Rechnung bezahlt ist: Wenn Sie nicht kommen können, stornieren Sie sie bitte.",
     "withdraw": "Löschantrag zurückziehen",
     "deleted": "Ihr Konto wurde gelöscht."
   },
