@@ -37,6 +37,13 @@ describe('API pubblica', () => {
     expect(body.rules).toEqual({ cancellationWindowMinutes: 120, bookingHorizonDays: 14, maxActiveBookings: 3 });
     expect(body.courts.map((c) => [c.name, c.priceCents])).toContainEqual(['Bocce', 1000]);
   });
+
+  it('info: le informazioni sulla struttura vengono dalle impostazioni', async () => {
+    const t = db();
+    await t.ownerDb.updateTable('settings').set({ facility_info: JSON.stringify({ address: 'Via del Lago 1' }) }).execute();
+    const { app } = await makeApp(t.appDb, NOW);
+    expect((await app.inject({ method: 'GET', url: '/api/public/info' })).json()).toMatchObject({ facilityInfo: { address: 'Via del Lago 1' } });
+  });
 });
 
 describe('rate limit pubblico', () => {

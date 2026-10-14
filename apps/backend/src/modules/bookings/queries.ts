@@ -3,6 +3,7 @@ import type { Kysely } from 'kysely';
 import { DateTime } from 'luxon';
 import type { BookingKind, BookingState, Database, PaymentState } from '../../db/database.js';
 import { DomainError } from '../../domain/errors.js';
+import type { Booking } from './repository.js';
 
 export interface AgendaEntry {
   bookingId: string;
@@ -81,4 +82,29 @@ export async function listUnpaid(db: Kysely<Database>, now: Date): Promise<Unpai
     bookingId: r.id, courtName: r.court_name, startsAt: r.starts_at.toISOString(), state: r.state, paymentState: r.payment_state,
     priceCents: r.price_cents, customerId: r.customer_id, customerName: fullName(r.first_name, r.last_name), label: r.label,
   }));
+}
+
+export interface PaymentEntry {
+  id: string;
+  kind: 'payment' | 'refund';
+  amountCents: number;
+  receivedAt: string;
+  receivedBy: string;
+  note: string | null;
+  voidedAt: string | null;
+  voidReason: string | null;
+}
+
+/** Dettaglio di una prenotazione con i suoi movimenti (anche annullati), per la scheda della reception. */
+export async function getBookingWithPayments(db: Kysely<Database>, bookingId: string): Promise<{ booking: Booking; payments: PaymentEntry[] }> {
+  const booking = await db.selectFrom('bookings').selectAll().where('id', '=', bookingId).executeTakeFirst();
+  if (!booking) throw new DomainError('NOT_FOUND');
+  const rows = await db.selectFrom('payments').selectAll().where('booking_id', '=', bookingId).orderBy('received_at').orderBy('id').execute();
+  return {
+    booking,
+    payments: rows.map((p) => ({
+      id: p.id, kind: p.kind, amountCents: p.amount_cents, receivedAt: p.received_at.toISOString(), receivedBy: p.received_by,
+      note: p.note, voidedAt: p.voided_at?.toISOString() ?? null, voidReason: p.void_reason,
+    })),
+  };
 }

@@ -11,12 +11,17 @@ export interface FacilitySettings {
   rules: BookingRules;
 }
 
+export interface FullSettings extends FacilitySettings {
+  facilityInfo: Record<string, unknown>;
+}
+
 export interface SettingsPatch {
   hours?: OpeningHours;
   rules?: Partial<BookingRules>;
 }
 
-export async function getSettings(db: Kysely<Database>): Promise<FacilitySettings> {
+/** Tutte le impostazioni, comprese le informazioni sull'impianto (testo libero dell'admin). */
+export async function getFullSettings(db: Kysely<Database>): Promise<FullSettings> {
   const s = await db.selectFrom('settings').selectAll().executeTakeFirstOrThrow();
   return {
     hours: { open: s.open_time.slice(0, 5), close: s.close_time.slice(0, 5) },
@@ -26,7 +31,14 @@ export async function getSettings(db: Kysely<Database>): Promise<FacilitySetting
       maxActiveBookings: s.max_active_bookings,
       strikeBlockThreshold: s.strike_block_threshold,
     },
+    facilityInfo: s.facility_info,
   };
+}
+
+/** Orari e regole (senza le informazioni sull'impianto): è ciò che si registra nell'audit. */
+export async function getSettings(db: Kysely<Database>): Promise<FacilitySettings> {
+  const { hours, rules } = await getFullSettings(db);
+  return { hours, rules };
 }
 
 function validatePatch(patch: SettingsPatch): void {

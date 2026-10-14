@@ -3,7 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { getAvailability, MAX_BOARD_DAYS } from '../../modules/board/service.js';
 import { listCurrentPrices } from '../../modules/courts/pricing.js';
-import { getSettings } from '../../modules/courts/settings.js';
+import { getFullSettings } from '../../modules/courts/settings.js';
 import { parse } from '../validation.js';
 
 const availabilityQuery = z.object({
@@ -18,8 +18,7 @@ export function publicRoutes(app: FastifyInstance): void {
 
   app.get('/api/public/info', publicRead, async () => {
     const now = app.deps.now();
-    const { hours, rules } = await getSettings(db);
-    const { facility_info: facilityInfo } = await db.selectFrom('settings').select('facility_info').executeTakeFirstOrThrow();
+    const { hours, rules, facilityInfo } = await getFullSettings(db);
     const courts = await listCurrentPrices(db, now);
     return {
       hours,

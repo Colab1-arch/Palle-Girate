@@ -5,7 +5,7 @@ import {
 import type { FastifyInstance } from 'fastify';
 import { createStaffAccount, listStaffAccounts, setStaffAccountStatus, setTemporaryPassword } from '../../modules/accounts/service.js';
 import { setCourtPrice } from '../../modules/courts/pricing.js';
-import { updateSettings } from '../../modules/courts/settings.js';
+import { getFullSettings, updateSettings } from '../../modules/courts/settings.js';
 import { updateCustomerProfile } from '../../modules/customers/service.js';
 import { voidPayment } from '../../modules/payments/service.js';
 import { removeStrike, waiveBookingDebt } from '../../modules/strikes/service.js';
@@ -36,6 +36,8 @@ export function adminRoutes(app: FastifyInstance): void {
     await setCourtPrice(app.deps, requireActor(request), parse(idParams, request.params).id, priceCents);
     return reply.code(204).send();
   });
+
+  app.get('/api/admin/settings', access, () => getFullSettings(app.deps.db));
 
   app.patch('/api/admin/settings', access, (request) =>
     updateSettings(app.deps, requireActor(request), parse(settingsPatchRequestSchema, request.body)));

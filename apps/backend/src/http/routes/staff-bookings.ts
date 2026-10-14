@@ -5,7 +5,7 @@ import {
 import type { FastifyInstance } from 'fastify';
 import { cancelBooking } from '../../modules/bookings/cancel.js';
 import { modifyBooking } from '../../modules/bookings/modify.js';
-import { listAgenda, listUnpaid } from '../../modules/bookings/queries.js';
+import { getBookingWithPayments, listAgenda, listUnpaid } from '../../modules/bookings/queries.js';
 import { createSeries, previewSeries } from '../../modules/bookings/series.js';
 import { createSpecialBooking } from '../../modules/bookings/special.js';
 import { createStandardBooking } from '../../modules/bookings/standard.js';
@@ -20,6 +20,11 @@ export function staffBookingRoutes(app: FastifyInstance): void {
 
   app.get('/api/staff/agenda', access, (request) => listAgenda(db, parse(agendaQuerySchema, request.query).date));
   app.get('/api/staff/unpaid', access, () => listUnpaid(db, app.deps.now()));
+
+  app.get('/api/staff/bookings/:id', access, async (request) => {
+    const { booking, payments } = await getBookingWithPayments(db, parse(idParams, request.params).id);
+    return { booking: bookingDto(booking), payments };
+  });
 
   app.post('/api/staff/bookings', access, async (request, reply) => {
     const body = parse(staffBookingRequestSchema, request.body);

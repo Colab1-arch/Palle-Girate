@@ -62,4 +62,18 @@ describe('gestionale admin', () => {
     expect((await adminCall('PATCH', `/api/admin/customers/${id}`, { lastName: 'Verdi' })).statusCode).toBe(204);
     expect((await receptionCall('PATCH', `/api/admin/customers/${id}`, { lastName: 'Neri' })).statusCode).toBe(403);
   });
+
+  it('lettura impostazioni: orari, regole e informazioni sulla struttura; vietata alla reception', async () => {
+    const { t, adminCall, receptionCall } = await setup();
+    expect((await receptionCall('GET', '/api/admin/settings')).statusCode).toBe(403);
+    const before = await adminCall('GET', '/api/admin/settings');
+    expect([before.statusCode, before.json()]).toEqual([200, {
+      hours: { open: '08:00', close: '23:00' },
+      rules: { cancellationWindowMinutes: 120, bookingHorizonDays: 14, maxActiveBookings: 3, strikeBlockThreshold: 2 },
+      facilityInfo: {},
+    }]);
+    await t.ownerDb.updateTable('settings').set({ facility_info: JSON.stringify({ address: 'Via del Lago 1' }) }).execute();
+    await adminCall('PATCH', '/api/admin/settings', { rules: { maxActiveBookings: 4 } });
+    expect((await adminCall('GET', '/api/admin/settings')).json()).toMatchObject({ rules: { maxActiveBookings: 4 }, facilityInfo: { address: 'Via del Lago 1' } });
+  });
 });

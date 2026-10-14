@@ -12,7 +12,7 @@ async function setup() {
   const reception = await sessionFor(t.appDb, await insertStaff(t.ownerDb, 'reception'), NOW);
   const call = (method: 'GET' | 'POST', url: string, payload?: object) =>
     app.inject({ method, url, headers: authHeaders(reception), ...(payload ? { payload } : {}) });
-  return { t, call, tennis1: await courtByName(t.ownerDb, 'Tennis 1'), calcio: await courtByName(t.ownerDb, 'Calcio') };
+  return { t, app, call, tennis1: await courtByName(t.ownerDb, 'Tennis 1'), calcio: await courtByName(t.ownerDb, 'Calcio') };
 }
 
 describe('gestionale: prenotazioni e cassa', () => {
@@ -60,5 +60,36 @@ describe('gestionale: prenotazioni e cassa', () => {
     const { app } = await makeApp(t.appDb, NOW);
     const customer = await sessionFor(t.appDb, { id: await insertCustomer(t.ownerDb), role: 'customer' }, NOW);
     expect((await app.inject({ method: 'GET', url: '/api/staff/agenda?date=2026-11-03', headers: authHeaders(customer) })).statusCode).toBe(403);
+  });
+});
+
+describe('gestionale: dettaglio prenotazione', () => {
+  it('prenotazione con i movimenti (anche annullati), 404 se manca, 403 al cliente', async () => {
+    const { t, app, call, tennis1 } = await setup();
+    const customerId = await insertCustomer(t.ownerDb);
+    const id = (await call('POST', '/api/staff/bookings', { customerId, courtId: tennis1.id, startsAt: '2026-11-03T17:00:00Z' })).json<{ id: string }>().id;
+    const empty = await call('GET', `/api/staff/bookings/${id}`);
+    expect([empty.statusCode, empty.json()]).toEqual([200, { booking: expect.objectContaining({ id, customerId, state: 'active' }) as unknown, payments: [] }]);
+
+    const { paymentId } = (await call('POST', `/api/staff/bookings/${id}/payments`, { note: 'contanti' })).json<{ paymentId: string }>();
+    const paid = (await call('GET', `/api/staff/bookings/${id}`)).json<{ booking: { paymentState: string }; payments: unknown[] }>();
+    expect(paid.booking.paymentState).toBe('paid');
+    expect(paid.payments).toEqual([{
+      id: paymentId, kind: 'payment', amountCents: 1800, receivedAt: NOW.toISOString(), receivedBy: expect.any(String) as unknown,
+      note: 'contanti', voidedAt: null, voidReason: null,
+    }]);
+
+    const admin = await sessionFor(t.appDb, await insertStaff(t.ownerDb, 'admin'), NOW);
+    const voided = await app.inject({ method: 'POST', url: `/api/admin/payments/${paymentId}/void`, headers: authHeaders(admin), payload: { reason: 'Errore di cassa' } });
+    expect(voided.statusCode).toBe(204);
+    const after = (await call('GET', `/api/staff/bookings/${id}`)).json<{ payments: Array<{ voidedAt: string | null; voidReason: string | null }> }>();
+    expect(after.payments.map((p) => [p.voidedAt, p.voidReason])).toEqual([[NOW.toISOString(), 'Errore di cassa']]);
+
+    expect((await call('GET', '/api/staff/bookings/3f2b8c1e-9d4a-4e6b-8a57-1c0d2e3f4a5b')).json()).toEqual({ error: { code: 'NOT_FOUND' } });
+    expect((await call('GET', '/api/staff/bookings/non-uuid')).statusCode).toBe(400);
+
+    const customer = await sessionFor(t.appDb, { id: customerId, role: 'customer' }, NOW);
+    const forbidden = await app.inject({ method: 'GET', url: `/api/staff/bookings/${id}`, headers: authHeaders(customer) });
+    expect(forbidden.statusCode).toBe(403);
   });
 });
