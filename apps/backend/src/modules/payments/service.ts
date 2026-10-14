@@ -36,7 +36,13 @@ async function payBooking(trx: Kysely<Database>, actor: StaffActor, booking: Boo
 }
 
 /** D6/D18: se non restano multe, azzera TUTTI gli strike attivi (anche manuali). */
-async function clearStrikesIfNoFines(trx: Kysely<Database>, actor: StaffActor, customerId: string, now: Date): Promise<number> {
+async function clearStrikesIfNoFines(
+  trx: Kysely<Database>,
+  actor: StaffActor,
+  customerId: string,
+  now: Date,
+  paymentId: string,
+): Promise<number> {
   const remaining = await trx
     .selectFrom('bookings')
     .select('id')
@@ -47,14 +53,14 @@ async function clearStrikesIfNoFines(trx: Kysely<Database>, actor: StaffActor, c
   if (remaining) return 0;
   const cleared = await trx
     .updateTable('strikes')
-    .set({ cleared_at: now, cleared_by: actor.id, clear_reason: 'payment' })
+    .set({ cleared_at: now, cleared_by: actor.id, clear_reason: 'payment', cleared_by_payment_id: paymentId })
     .where('customer_id', '=', customerId)
     .where('cleared_at', 'is', null)
     .returning('id')
     .execute();
   if (cleared.length > 0) {
     await writeAudit(trx, actor, now, {
-      action: 'strikes.cleared_by_payment', entityType: 'customer', entityId: customerId, details: { count: cleared.length },
+      action: 'strikes.cleared_by_payment', entityType: 'customer', entityId: customerId, details: { count: cleared.length, paymentId, strikeIds: cleared.map((s) => s.id) },
     });
   }
   return cleared.length;
@@ -75,7 +81,7 @@ export async function registerPayment(
     const booking = await lockBooking(trx, input.bookingId);
     if (!booking) throw new DomainError('NOT_FOUND', 'Prenotazione inesistente');
     const { paymentId, wasFine } = await payBooking(trx, actor, booking, now, note === '' ? null : note);
-    const strikesCleared = head.customer_id && wasFine ? await clearStrikesIfNoFines(trx, actor, head.customer_id, now) : 0;
+    const strikesCleared = head.customer_id && wasFine ? await clearStrikesIfNoFines(trx, actor, head.customer_id, now, paymentId) : 0;
     return { paymentId, strikesCleared };
   });
 }
@@ -104,14 +110,14 @@ export async function settleAllDebts(
       .execute();
     const paymentIds: string[] = [];
     let totalCents = 0;
-    let anyFine = false;
+    let lastFinePaymentId: string | null = null;
     for (const booking of debts) {
       const { paymentId, wasFine } = await payBooking(trx, actor, booking, now, 'Saldo complessivo');
       paymentIds.push(paymentId);
       totalCents += booking.price_cents;
-      anyFine ||= wasFine;
+      if (wasFine) lastFinePaymentId = paymentId;
     }
-    const strikesCleared = anyFine ? await clearStrikesIfNoFines(trx, actor, customerId, now) : 0;
+    const strikesCleared = lastFinePaymentId ? await clearStrikesIfNoFines(trx, actor, customerId, now, lastFinePaymentId) : 0;
     return { paymentIds, totalCents, strikesCleared };
   });
 }
@@ -150,6 +156,16 @@ export async function voidPayment(ctx: ServiceContext, actor: Actor, input: { pa
       throw new DomainError('INVALID_STATE', 'Il pagamento non può essere annullato');
     }
     await trx.updateTable('payments').set({ voided_at: now, voided_by: actor.id, void_reason: reason }).where('id', '=', locked.id).execute();
+    // D18: ripristina gli strike che questo pagamento aveva azzerato; va fatto PRIMA di calcolare lo stato della
+    // prenotazione, che dipende dallo strike automatico di nuovo attivo.
+    const restored = await trx
+      .updateTable('strikes')
+      .set({ cleared_at: null, cleared_by: null, clear_reason: null, clear_note: null, cleared_by_payment_id: null })
+      .where('cleared_by_payment_id', '=', locked.id)
+      .where('clear_reason', '=', 'payment')
+      .where('cleared_at', 'is not', null)
+      .returning('id')
+      .execute();
     // Se la prenotazione ha ancora uno strike automatico attivo era una multa non ancora azzerata: torna in multa
     // (altrimenti D18 e il debito aperto la ignorerebbero e il job di fine fascia ne creerebbe un secondo strike).
     // Altrimenti torna "dovuta"; se la fascia è già finita, il job di fine fascia applicherà la regola dello strike.
@@ -169,7 +185,8 @@ export async function voidPayment(ctx: ServiceContext, actor: Actor, input: { pa
     }
     await trx.updateTable('bookings').set({ payment_state: paymentState }).where('id', '=', booking.id).execute();
     await writeAudit(trx, actor, now, {
-      action: 'payment.voided', entityType: 'booking', entityId: booking.id, reason, details: { paymentId: locked.id },
+      action: 'payment.voided', entityType: 'booking', entityId: booking.id, reason,
+      details: { paymentId: locked.id, restoredStrikeIds: restored.map((r) => r.id) },
     });
   });
 }

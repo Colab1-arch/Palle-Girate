@@ -136,6 +136,46 @@ describe('voidPayment', () => {
     expect(active).toHaveLength(2);
   });
 
+  it('annullare il pagamento che aveva azzerato gli strike li ripristina, e la multa torna in multa (D18)', async () => {
+    const { t, ctx, reception, customerId } = await setup();
+    const admin = await insertStaff(t.ownerDb, 'admin');
+    const fine = await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-10-30T18:00'), paymentState: 'unpaid_strike', priceCents: 1800 });
+    const automatic = await insertStrikeRow(t.ownerDb, customerId, { bookingId: fine });
+    const manual = await insertStrikeRow(t.ownerDb, customerId);
+
+    const paid = await registerPayment(ctx, reception, { bookingId: fine });
+    expect(paid.strikesCleared).toBe(2);
+    expect(await checkEligibility(t.appDb, customerId, DEFAULT_RULES)).toEqual({ eligible: true });
+
+    await voidPayment(ctx, admin, { paymentId: paid.paymentId, reason: 'Pagata per errore' });
+
+    const strikes = await t.ownerDb
+      .selectFrom('strikes')
+      .select(['id', 'cleared_at', 'cleared_by', 'clear_reason', 'clear_note', 'cleared_by_payment_id'])
+      .where('id', 'in', [automatic, manual])
+      .execute();
+    expect(strikes).toHaveLength(2);
+    for (const strike of strikes) {
+      expect(strike).toMatchObject({ cleared_at: null, cleared_by: null, clear_reason: null, clear_note: null, cleared_by_payment_id: null });
+    }
+    const row = await t.ownerDb.selectFrom('bookings').select('payment_state').where('id', '=', fine).executeTakeFirstOrThrow();
+    expect(row.payment_state).toBe('unpaid_strike');
+    expect(await checkEligibility(t.appDb, customerId, DEFAULT_RULES)).toEqual({ eligible: false, reason: 'STRIKE_BLOCKED' });
+    const audit = await t.ownerDb.selectFrom('audit_log').select('details').where('action', '=', 'payment.voided').executeTakeFirstOrThrow();
+    expect((audit.details as { restoredStrikeIds: string[] }).restoredStrikeIds.sort()).toEqual([automatic, manual].sort());
+  });
+
+  it('annullare un pagamento non ripristina gli strike azzerati da un altro motivo (condono admin)', async () => {
+    const { t, ctx, reception, customerId } = await setup();
+    const admin = await insertStaff(t.ownerDb, 'admin');
+    const booking = await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-11-03T18:00') });
+    const waived = await insertStrikeRow(t.ownerDb, customerId, { cleared: true });
+    const { paymentId } = await registerPayment(ctx, reception, { bookingId: booking });
+    await voidPayment(ctx, admin, { paymentId, reason: 'Errore' });
+    const strike = await t.ownerDb.selectFrom('strikes').select(['clear_reason']).where('id', '=', waived).executeTakeFirstOrThrow();
+    expect(strike.clear_reason).toBe('admin_waiver');
+  });
+
   it('annullando il pagamento di una prenotazione chiusa per chiusura campo, lo stato torna "none"', async () => {
     const { t, ctx, reception, customerId } = await setup();
     const admin = await insertStaff(t.ownerDb, 'admin');

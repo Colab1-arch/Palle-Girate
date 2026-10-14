@@ -179,6 +179,7 @@ export interface StrikesTable {
   cleared_by: string | null;
   clear_reason: 'payment' | 'admin_waiver' | null;
   clear_note: string | null;
+  cleared_by_payment_id: string | null;
 }
 
 export interface Database {

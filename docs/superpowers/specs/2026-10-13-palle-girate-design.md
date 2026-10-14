@@ -157,6 +157,7 @@ Web app per il centro sportivo **Palle Girate**. Sostituisce le prenotazioni man
 - **«Salda tutto»** registra in un'unica transazione i pagamenti di tutti i debiti aperti del cliente.
 - **Storno per rimborso:** reception e admin, con motivazione obbligatoria.
 - **Annullamento di un pagamento registrato per errore:** solo admin, con motivazione obbligatoria.
+  Annullare un pagamento ripristina gli strike che quel pagamento aveva azzerato (D18), e la prenotazione torna in multa se il suo strike è di nuovo attivo.
 - I pagamenti non si cancellano mai.
 
 ### 2.7 Strike, blocco, multa (D4–D7, D18)
@@ -542,6 +543,8 @@ Regole comuni a tutti i flussi:
 5. Scrivere audit e outbox.
 
 «Salda tutto» ripete i passi 2–3 per ogni debito aperto e applica il passo 4 una sola volta.
+
+L'annullamento del pagamento (solo admin) ripristina gli strike che quel pagamento aveva azzerato (D18): la prenotazione torna in `unpaid_strike` se il suo strike automatico è di nuovo attivo, altrimenti in `due`.
 
 ### 6.6 Job di fine fascia (ogni minuto)
 - Si esegue solo se ottiene `pg_try_advisory_lock`.
