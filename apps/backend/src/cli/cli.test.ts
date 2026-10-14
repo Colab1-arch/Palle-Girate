@@ -93,4 +93,26 @@ describe('keys:rotate', () => {
     expect(() => testCipher.decrypt(row.phone_enc ?? '', PHONE_CONTEXT)).toThrow();
     expect(await rotateEncryptedFields(t.appDb, rotated, NOW)).toBe(0);
   });
+
+  it('non conta le righe cambiate da qualcun altro tra la lettura e la scrittura', async () => {
+    const t = db();
+    const id = await insertCustomer(t.ownerDb);
+    const rotated = createFieldCipher(parseKeyRing(`1:${Buffer.alloc(32, 7).toString('base64')},2:${Buffer.alloc(32, 9).toString('base64')}`), '2');
+    const concurrent = rotated.encrypt('+390000000001', PHONE_CONTEXT);
+    let interfered = false;
+    // Dopo la lettura iniziale, un altro processo riscrive il telefono: l'aggiornamento condizionato non deve toccare nulla.
+    const racing = t.appDb.withPlugin({
+      transformQuery: (args) => args.node,
+      transformResult: async (args) => {
+        if (!interfered) {
+          interfered = true;
+          await t.ownerDb.updateTable('customers').set({ phone_enc: concurrent }).where('user_id', '=', id).execute();
+        }
+        return args.result;
+      },
+    });
+    expect(await rotateEncryptedFields(racing, rotated, NOW)).toBe(0);
+    const row = await t.ownerDb.selectFrom('customers').select('phone_enc').where('user_id', '=', id).executeTakeFirstOrThrow();
+    expect(row.phone_enc).toBe(concurrent);
+  });
 });

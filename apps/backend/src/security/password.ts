@@ -8,7 +8,7 @@ export const PASSWORD_MAX_LENGTH = 128;
 const HASH_OPTIONS = { type: argon2id, memoryCost: 19_456, timeCost: 2, parallelism: 1 } as const;
 const TEMP_ALPHABET = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
-export type PasswordProblem = 'TOO_SHORT' | 'TOO_LONG' | 'TOO_COMMON' | 'CONTAINS_LOGIN';
+export type PasswordProblem = 'TOO_SHORT' | 'TOO_LONG' | 'TOO_COMMON' | 'CONTAINS_LOGIN' | 'SAME_AS_CURRENT';
 
 export async function hashPassword(plain: string): Promise<string> {
   return hash(plain, HASH_OPTIONS);

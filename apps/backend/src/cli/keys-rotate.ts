@@ -14,13 +14,14 @@ export async function rotateEncryptedFields(db: Kysely<Database>, cipher: FieldC
   for (const row of rows) {
     if (row.phone_enc === null || cipher.isCurrent(row.phone_enc)) continue;
     const plain = cipher.decrypt(row.phone_enc, PHONE_CONTEXT);
-    await db
+    const result = await db
       .updateTable('customers')
       .set({ phone_enc: cipher.encrypt(plain, PHONE_CONTEXT) })
       .where('user_id', '=', row.user_id)
       .where('phone_enc', '=', row.phone_enc)
-      .execute();
-    rotated += 1;
+      .executeTakeFirst();
+    // Si conta solo ciò che è stato davvero riscritto: se la riga è cambiata nel frattempo la condizione sul vecchio valore non la tocca.
+    if (result.numUpdatedRows > 0n) rotated += 1;
   }
   await writeAudit(db, { type: 'cli' }, now, { action: 'keys.rotated', entityType: 'settings', entityId: null, details: { rotated } });
   return rotated;

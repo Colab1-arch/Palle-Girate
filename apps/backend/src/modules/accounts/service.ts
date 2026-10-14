@@ -5,7 +5,7 @@ import { writeAudit } from '../../domain/audit.js';
 import { requireAdmin, requireStaff } from '../../domain/authz.js';
 import type { Actor, ServiceContext, UserActor } from '../../domain/context.js';
 import { DomainError } from '../../domain/errors.js';
-import { assertPasswordPolicy, generateTemporaryPassword, hashPassword, verifyPassword } from '../../security/password.js';
+import { assertPasswordPolicy, generateTemporaryPassword, hashPassword, verifyPassword, type PasswordProblem } from '../../security/password.js';
 import { revokeAllSessions } from '../../security/sessions.js';
 
 /** Nomi utente dello staff: niente "@", così non possono coincidere con l'email di un cliente. */
@@ -62,7 +62,8 @@ export async function changePassword(
   if (!(await verifyPassword(user.password_hash, input.currentPassword))) throw new DomainError('WRONG_PASSWORD');
   assertPasswordPolicy(input.newPassword, user.login);
   if (input.newPassword === input.currentPassword) {
-    throw new DomainError('WEAK_PASSWORD', 'La nuova password deve essere diversa', { problem: 'SAME_AS_CURRENT' });
+    const problem: PasswordProblem = 'SAME_AS_CURRENT';
+    throw new DomainError('WEAK_PASSWORD', 'La nuova password deve essere diversa', { problem });
   }
   const passwordHash = await hashPassword(input.newPassword);
   await ctx.db.transaction().execute(async (trx) => {

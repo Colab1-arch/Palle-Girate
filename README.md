@@ -42,8 +42,13 @@ curl http://127.0.0.1:3000/api/health
 curl "http://127.0.0.1:3000/api/public/availability?days=2"
 ```
 
-Le richieste che modificano dati richiedono l'header `origin` uguale ad `APP_ORIGIN` e, con una sessione attiva,
-`x-csrf-token` (restituito da `/api/auth/login` e `/api/auth/me`).
+Note sulle richieste che modificano dati (POST, PUT, PATCH, DELETE):
+
+- L'header `origin` viene controllato **solo se presente** (i browser lo inviano sempre): deve essere uguale ad `APP_ORIGIN`,
+  altrimenti 403 `CSRF_FAILED`. Senza `origin` (curl, script) la richiesta passa, a meno che `sec-fetch-site` la dichiari cross-site.
+- Con una sessione attiva serve anche `x-csrf-token` (restituito da `/api/auth/login` e `/api/auth/me`).
+- Una POST senza corpo (per esempio la cancellazione di una prenotazione) **non deve** inviare `content-type: application/json`:
+  con quell'header e un corpo vuoto Fastify risponde 400.
 
 ### Comandi di amministrazione
 
@@ -52,6 +57,8 @@ Le richieste che modificano dati richiedono l'header `origin` uguale ad `APP_ORI
 | `npm run admin:create -w @palle/backend` | Primo avvio: crea l'unico amministratore |
 | `npm run admin:emergency-reset -w @palle/backend` | L'admin ha perso l'accesso: tre conferme, password temporanea, sessioni chiuse |
 | `npm run keys:rotate -w @palle/backend` | Dopo aver aggiunto una nuova chiave in `ENCRYPTION_KEYS` e averla resa attiva |
+
+`admin:emergency-reset` va lanciato in un **terminale vero** (interattivo): da script, pipe o redirezione non fa nulla e termina con errore.
 
 ## Comandi
 

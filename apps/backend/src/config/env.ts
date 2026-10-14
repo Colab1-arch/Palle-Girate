@@ -28,7 +28,7 @@ function isBareHttpOrigin(value: string): boolean {
   return url !== null && (url.protocol === 'http:' || url.protocol === 'https:') && url.origin === value;
 }
 
-const serverEnvSchema =z.object({
+const serverEnvSchema = z.object({
   DATABASE_URL: z.string().regex(/^postgres(ql)?:\/\//, 'Deve essere un URL postgres://'),
   ENCRYPTION_KEYS: z.string().min(1),
   ENCRYPTION_ACTIVE_KEY_ID: z.string().min(1),

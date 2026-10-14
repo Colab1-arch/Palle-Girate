@@ -13,7 +13,9 @@ export function createConsoleIo(): CliIo & { close(): void } {
   return {
     interactive: [process.stdin, process.stdout].every((stream) => stream.isTTY),
     ask: async (question) => {
-      process.stdout.write(question);
+      // Il prompt lo gestisce readline: su un terminale vero resta visibile anche quando si corregge la riga digitata.
+      rl.setPrompt(question);
+      rl.prompt();
       const next = await lines.next();
       return next.done ? '' : next.value;
     },
