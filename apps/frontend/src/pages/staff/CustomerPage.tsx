@@ -1,24 +1,27 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router';
+import { useAuth } from '../../auth/AuthContext';
 import { Alert } from '../../components/Alert';
 import { Button, buttonClasses } from '../../components/Button';
 import { Loading } from '../../components/Loading';
 import { useStaffCustomer } from '../../lib/staffQueries';
-import { customerLabel, isPayable } from '../../lib/staffTypes';
+import { customerLabel, isPayable, isWaivable } from '../../lib/staffTypes';
 import type { CustomerBooking, CustomerStatus } from '../../lib/types';
 import { useFormatters } from '../../lib/useFormatters';
 import { useStaffT } from '../../lib/useStaffT';
 import { BookingBadges } from './BookingBadges';
 import { BookForCustomerDialog } from './customer/BookForCustomerDialog';
-import { CancelBookingDialog, type CancelResult } from './customer/CancelBookingDialog';
+import { cancelNotice, CancelBookingDialog, type CancelResult } from './customer/CancelBookingDialog';
 import { ActivateCardDialog, BlockCardDialog, UnblockCardDialog } from './customer/CardDialogs';
 import { SettleDialog, type SettleResult } from './customer/SettleDialog';
+import { RemoveStrikeDialog, WaiveDebtDialog } from './customer/AdminDialogs';
 import { TemporaryPasswordDialog } from './customer/TemporaryPasswordDialog';
 import { paidNotice, PayDialog, type PayTarget } from './PayDialog';
 
 type Dialog =
   | { kind: 'activate' | 'block' | 'unblock' | 'settle' | 'password' | 'book' }
-  | { kind: 'cancel'; booking: CustomerBooking }
+  | { kind: 'cancel' | 'waive'; booking: CustomerBooking }
+  | { kind: 'strike'; strikeId: string; day: string }
   | null;
 
 function Block({ title, children }: { title: string; children: ReactNode }) {
@@ -34,7 +37,12 @@ function canCancel(b: CustomerBooking): boolean {
   return b.state === 'active' && (b.paymentState === 'due' || b.paymentState === 'paid') && b.cancellation !== 'not_allowed';
 }
 
-function BookingRow({ booking, onPay, onCancel }: { booking: CustomerBooking; onPay: (() => void) | null; onCancel: (() => void) | null }) {
+function BookingRow({ booking, onPay, onCancel, onWaive }: {
+  booking: CustomerBooking;
+  onPay: (() => void) | null;
+  onCancel: (() => void) | null;
+  onWaive: (() => void) | null;
+}) {
   const { t } = useStaffT();
   const format = useFormatters();
   const label = `${booking.courtName}, ${format.dayOfInstant(booking.startsAt)}, ${format.range(booking.startsAt, booking.endsAt)}`;
@@ -43,7 +51,7 @@ function BookingRow({ booking, onPay, onCancel }: { booking: CustomerBooking; on
       <p className="font-bold">{label}</p>
       <p>{format.price(booking.priceCents)}</p>
       <BookingBadges state={booking.state} paymentState={booking.paymentState} />
-      {onPay || onCancel ? (
+      {onPay || onCancel || onWaive ? (
         <div className="flex flex-wrap gap-2">
           {onPay ? (
             <Button aria-label={`${t('customer.collect')}: ${label}`} onClick={onPay}>
@@ -53,6 +61,11 @@ function BookingRow({ booking, onPay, onCancel }: { booking: CustomerBooking; on
           {onCancel ? (
             <Button variant="secondary" aria-label={`${t('customer.cancel')}: ${label}`} onClick={onCancel}>
               {t('customer.cancel')}
+            </Button>
+          ) : null}
+          {onWaive ? (
+            <Button variant="secondary" aria-label={`${t('customer.waive')}: ${label}`} onClick={onWaive}>
+              {t('customer.waive')}
             </Button>
           ) : null}
         </div>
@@ -70,6 +83,8 @@ export function CustomerPage() {
   const { id = '' } = useParams();
   const { t, errorText } = useStaffT();
   const format = useFormatters();
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'admin';
   const customer = useStaffCustomer(id);
   const [dialog, setDialog] = useState<Dialog>(null);
   const [pay, setPay] = useState<PayTarget | null>(null);
@@ -104,6 +119,7 @@ export function CustomerPage() {
             booking={b}
             onPay={withActions && isPayable(b) ? () => { setNotice(null); setPay(payTarget(b)); } : null}
             onCancel={withActions && canCancel(b) ? () => { setNotice(null); setDialog({ kind: 'cancel', booking: b }); } : null}
+            onWaive={isAdmin && c.openDebt.bookingIds.includes(b.id) && isWaivable(b) ? () => { setNotice(null); setDialog({ kind: 'waive', booking: b }); } : null}
           />
         ))}
       </ul>
@@ -169,9 +185,24 @@ export function CustomerPage() {
             <>
               <p className="font-semibold">{t('customer.strikes', { count: c.activeStrikes.length })}</p>
               <ul className="list-disc pl-6">
-                {c.activeStrikes.map((strike) => (
-                  <li key={strike.id}>{format.dayOfInstant(strike.createdAt)}</li>
-                ))}
+                {c.activeStrikes.map((strike) => {
+                  const day = format.dayOfInstant(strike.createdAt);
+                  return (
+                    <li key={strike.id} className="py-1">
+                      {day}
+                      {isAdmin ? (
+                        <Button
+                          variant="secondary"
+                          className="ml-3"
+                          aria-label={`${t('customer.removeStrike')}: ${day}`}
+                          onClick={() => { setNotice(null); setDialog({ kind: 'strike', strikeId: strike.id, day }); }}
+                        >
+                          {t('customer.removeStrike')}
+                        </Button>
+                      ) : null}
+                    </li>
+                  );
+                })}
               </ul>
             </>
           )}
@@ -221,7 +252,9 @@ export function CustomerPage() {
           onDone={(result: SettleResult) => { done(t('settle.done', { price: format.price(result.totalCents) })); }}
         />
       ) : null}
-      {dialog?.kind === 'password' ? <TemporaryPasswordDialog customerId={c.customerId} onClose={closeDialog} /> : null}
+      {dialog?.kind === 'password' ? (
+        <TemporaryPasswordDialog endpoint={`/api/staff/customers/${c.customerId}/temporary-password`} text={t('password.text')} onClose={closeDialog} />
+      ) : null}
       {dialog?.kind === 'book' ? (
         <BookForCustomerDialog
           customerId={c.customerId}
@@ -237,9 +270,20 @@ export function CustomerPage() {
           booking={dialog.booking}
           onClose={closeDialog}
           onDone={(result: CancelResult) => {
-            const price = format.price(dialog.booking.priceCents);
-            done(result.refundId ? t('cancel.doneRefund', { price }) : result.kind === 'late' ? t('cancel.doneLate', { price }) : t('cancel.doneFree'));
+            done(cancelNotice(t, result, dialog.booking, format.price(dialog.booking.priceCents)));
           }}
+        />
+      ) : null}
+      {dialog?.kind === 'strike' ? (
+        <RemoveStrikeDialog strikeId={dialog.strikeId} day={dialog.day} onClose={closeDialog} onDone={() => { done(t('strikeRemoval.done')); }} />
+      ) : null}
+      {dialog?.kind === 'waive' ? (
+        <WaiveDebtDialog
+          bookingId={dialog.booking.id}
+          summary={`${dialog.booking.courtName}, ${format.dayOfInstant(dialog.booking.startsAt)}, ${format.range(dialog.booking.startsAt, dialog.booking.endsAt)}`}
+          price={format.price(dialog.booking.priceCents)}
+          onClose={closeDialog}
+          onDone={(result) => { done(t('waive.done', { count: result.strikesCleared })); }}
         />
       ) : null}
       {pay ? (

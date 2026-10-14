@@ -9,6 +9,16 @@ export interface CancelResult {
   refundId: string | null;
 }
 
+/**
+ * Avviso dopo la cancellazione, dal risultato e da come era la prenotazione:
+ * con la restituzione dei contanti si restituisce; tardiva e già pagata l'importo resta incassato; tardiva e non pagata è dovuto.
+ */
+export function cancelNotice(t: ReturnType<typeof useStaffT>['t'], result: CancelResult, booking: CustomerBooking, price: string): string {
+  if (result.refundId) return t('cancel.doneRefund', { price });
+  if (result.kind === 'late') return t(booking.paymentState === 'paid' ? 'cancel.doneLatePaid' : 'cancel.doneLate', { price });
+  return t('cancel.doneFree');
+}
+
 /** Cancellazione fatta dalla reception: dice prima se è gratuita, tardiva o con restituzione dei contanti. */
 export function CancelBookingDialog({ booking, onClose, onDone }: {
   booking: CustomerBooking;

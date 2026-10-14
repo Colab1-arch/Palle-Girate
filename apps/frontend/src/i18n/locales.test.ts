@@ -99,7 +99,8 @@ describe('namespace staff', () => {
       ...prefixed('detail.movement', ['payment', 'refund']),
       ...prefixed('role', ['reception', 'admin']),
       ...prefixed('locales', LOCALES),
-      ...prefixed('menu', ['agenda', 'search', 'newCustomer', 'special', 'closure', 'unpaid', 'refunds']),
+      ...prefixed('menu', ['agenda', 'search', 'newCustomer', 'special', 'closure', 'unpaid', 'refunds', 'prices', 'hours', 'accounts']),
+      ...prefixed('accounts.status', ['active', 'disabled']),
     ];
     expect(dynamic.filter((key) => !staffKeys.has(key))).toEqual([]);
   });

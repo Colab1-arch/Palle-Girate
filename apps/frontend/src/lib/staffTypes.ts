@@ -86,6 +86,29 @@ export function isPayable(b: { state: BookingState; paymentState: PaymentState }
   return (b.state === 'active' || b.state === 'late_cancelled') && (b.paymentState === 'due' || b.paymentState === 'unpaid_strike');
 }
 
+/** L'admin può condonare una multa non pagata o una cancellazione tardiva ancora dovuta. */
+export function isWaivable(b: { state: BookingState; paymentState: PaymentState }): boolean {
+  return b.paymentState === 'unpaid_strike' || (b.state === 'late_cancelled' && b.paymentState === 'due');
+}
+
+/** Account della reception (elenco dell'admin). */
+export interface StaffAccount {
+  id: string;
+  login: string;
+  status: 'active' | 'disabled';
+  mustChangePassword: boolean;
+  createdAt: string;
+}
+
+export interface AdminSettings {
+  hours: { open: string; close: string };
+}
+
+export interface SettingsSaved {
+  settings: AdminSettings;
+  bookingsOutsideHours: string[];
+}
+
 export function customerLabel(c: { firstName: string; lastName: string }): string {
   return `${c.firstName} ${c.lastName}`;
 }

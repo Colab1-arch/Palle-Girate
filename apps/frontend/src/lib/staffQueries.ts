@@ -1,7 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from './api';
-import { keys } from './queries';
-import type { AgendaEntry, BookingDetail, CustomerSearchHit, RefundDue, StaffCustomer, UnpaidEntry } from './staffTypes';
+import { keys, useAvailability, usePublicInfo } from './queries';
+import type { AdminSettings, AgendaEntry, BookingDetail, CustomerSearchHit, RefundDue, StaffAccount, StaffCustomer, UnpaidEntry } from './staffTypes';
+import type { BoardCourt } from './types';
 
 export const staffKeys = {
   agenda: (date: string) => ['staff', 'agenda', date] as const,
@@ -10,6 +11,8 @@ export const staffKeys = {
   customer: (id: string) => ['staff', 'customer', id] as const,
   search: (q: string) => ['staff', 'search', q] as const,
   booking: (id: string) => ['staff', 'booking', id] as const,
+  settings: ['staff', 'admin', 'settings'] as const,
+  accounts: ['staff', 'admin', 'accounts'] as const,
 };
 
 export function useAgenda(date: string) {
@@ -41,12 +44,34 @@ export function useBookingDetail(id: string) {
   return useQuery({ queryKey: staffKeys.booking(id), queryFn: () => api.get<BookingDetail>(`/api/staff/bookings/${id}`) });
 }
 
-/** Dopo ogni azione della reception si ricaricano agenda, elenchi e schede, e la bacheca. */
+export function useAdminSettings() {
+  return useQuery({ queryKey: staffKeys.settings, queryFn: () => api.get<AdminSettings>('/api/admin/settings') });
+}
+
+export function useStaffAccounts() {
+  return useQuery({ queryKey: staffKeys.accounts, queryFn: () => api.get<StaffAccount[]>('/api/admin/staff') });
+}
+
+export type ActiveCourts = { status: 'pending' } | { status: 'error'; error: unknown } | { status: 'success'; courts: BoardCourt[] };
+
+/** I campi della bacheca senza quelli non attivi (la bacheca li mostra tutti «chiusi»; l'attivo si legge dalle informazioni pubbliche). */
+export function useActiveCourts(): ActiveCourts {
+  const availability = useAvailability();
+  const info = usePublicInfo();
+  if (availability.isError) return { status: 'error', error: availability.error };
+  if (info.isError) return { status: 'error', error: info.error };
+  if (!availability.isSuccess || !info.isSuccess) return { status: 'pending' };
+  const active = new Set(info.data.courts.filter((c) => c.active).map((c) => c.courtId));
+  return { status: 'success', courts: availability.data.courts.filter((c) => active.has(c.courtId)) };
+}
+
+/** Dopo ogni azione del gestionale si ricaricano agenda, elenchi e schede, la bacheca e le informazioni pubbliche (prezzi, orari). */
 export function useRefreshStaff() {
   const queryClient = useQueryClient();
   return () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: ['staff'] }),
       queryClient.invalidateQueries({ queryKey: keys.availability }),
+      queryClient.invalidateQueries({ queryKey: keys.info }),
     ]);
 }

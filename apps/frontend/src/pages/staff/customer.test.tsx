@@ -199,6 +199,30 @@ describe('gestionale: scheda cliente', () => {
   });
 });
 
+describe('gestionale: avviso dopo una cancellazione tardiva', () => {
+  async function cancelLate(paymentState: string, result: unknown) {
+    customerApi(staffCustomer({ upcomingBookings: [bookingView({ id: 'late', paymentState, cancellation: 'late' })] }), {
+      'POST /api/staff/bookings/late/cancel': { body: result },
+    });
+    const { user } = renderApp(CUSTOMER_URL);
+    await user.click(await screen.findByRole('button', { name: /^Cancella/ }));
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Sì, cancella' }));
+  }
+
+  it("se il cliente non aveva pagato, l'importo è dovuto", async () => {
+    await cancelLate('due', { booking: { id: 'late' }, kind: 'late', refundId: null });
+    expect(await screen.findByRole('status')).toHaveTextContent(/Prenotazione cancellata\. L'importo di 12,00.€ è comunque dovuto\./);
+  });
+
+  it("se il cliente aveva già pagato, l'importo resta incassato e non è «dovuto»", async () => {
+    await cancelLate('paid', { booking: { id: 'late' }, kind: 'late', refundId: null });
+    const notice = await screen.findByRole('status');
+    expect(notice).toHaveTextContent('Il cliente aveva già pagato 12,00');
+    expect(notice).toHaveTextContent('resta incassato');
+    expect(notice).not.toHaveTextContent('dovuto');
+  });
+});
+
 describe('gestionale: password temporanea', () => {
   const PASSWORD = 'Tmp-Pass-4821';
   const URL_PATH = `/api/staff/customers/${CUSTOMER_ID}/temporary-password`;

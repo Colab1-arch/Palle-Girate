@@ -12,7 +12,10 @@
     "special": "Evento speciale",
     "closure": "Chiudi campo",
     "unpaid": "Non pagate",
-    "refunds": "Rimborsi"
+    "refunds": "Rimborsi",
+    "prices": "Prezzi",
+    "hours": "Orari",
+    "accounts": "Account reception"
   },
   "common": {
     "wait": "Un momento…",
@@ -173,7 +176,9 @@
     "noUpcoming": "Nessuna prenotazione in programma.",
     "noPast": "Nessuna prenotazione passata.",
     "collect": "Incassa",
-    "cancel": "Cancella"
+    "cancel": "Cancella",
+    "removeStrike": "Rimuovi strike",
+    "waive": "Condona"
   },
   "settle": {
     "title": "Vuoi saldare tutti i debiti?",
@@ -217,7 +222,8 @@
     "keep": "No, tienila",
     "doneFree": "Prenotazione cancellata.",
     "doneLate": "Prenotazione cancellata. L'importo di {{price}} è comunque dovuto.",
-    "doneRefund": "Prenotazione cancellata. Restituisci {{price}} in contanti al cliente."
+    "doneRefund": "Prenotazione cancellata. Restituisci {{price}} in contanti al cliente.",
+    "doneLatePaid": "Prenotazione cancellata. Il cliente aveva già pagato {{price}}: l'importo resta incassato."
   },
   "newCustomer": {
     "title": "Nuovo cliente",
@@ -326,5 +332,91 @@
     "SLOT_OUTSIDE_HORIZON": "Questo giorno è troppo lontano per prenotare.",
     "PAYMENT_NOT_DUE": "Per questa prenotazione non c'è nulla da incassare.",
     "NOT_FOUND": "Non trovo quello che cerchi."
+  },
+  "reason": {
+    "noteLabel": "Nota",
+    "reasonLabel": "Motivo",
+    "missingReason": "Scrivi il motivo per continuare.",
+    "missingNote": "Scrivi la nota per continuare.",
+    "no": "No, torna indietro"
+  },
+  "voidPayment": {
+    "button": "Annulla pagamento",
+    "title": "Vuoi annullare questo pagamento?",
+    "text": "Il pagamento di {{price}} non conterà più. La prenotazione tornerà da incassare e gli strike azzerati da questo pagamento saranno ripristinati.",
+    "confirm": "Sì, annulla il pagamento",
+    "keep": "No, tienilo",
+    "done": "Pagamento annullato."
+  },
+  "strikeRemoval": {
+    "title": "Vuoi rimuovere questo strike?",
+    "text": "Lo strike del {{day}} non conterà più. La nota resta nel registro delle operazioni.",
+    "confirm": "Sì, rimuovi lo strike",
+    "done": "Strike rimosso."
+  },
+  "waive": {
+    "title": "Vuoi condonare questo debito?",
+    "text": "{{summary}}: il debito di {{price}} sarà cancellato e il cliente non dovrà pagarlo. Gli strike di questa prenotazione saranno azzerati. La nota resta nel registro delle operazioni.",
+    "confirm": "Sì, condona",
+    "done": "Debito condonato. Strike azzerati: {{count}}."
+  },
+  "prices": {
+    "title": "Prezzi dei campi",
+    "intro": "Il prezzo vale per le nuove prenotazioni. Quelle già fatte non cambiano.",
+    "noCourts": "Al momento non ci sono campi da mostrare.",
+    "field": "Prezzo di {{court}} (euro)",
+    "inactive": "Questo campo non è attivo.",
+    "change": "Cambia prezzo di {{court}}",
+    "invalid": "Scrivi un importo in euro, per esempio 12,50.",
+    "confirmTitle": "Vuoi cambiare il prezzo?",
+    "confirmText": "{{court}}: da {{old}} a {{new}} per fascia.",
+    "confirm": "Sì, cambia il prezzo",
+    "back": "No, torna indietro",
+    "done": "Prezzo di {{court}} aggiornato."
+  },
+  "hours": {
+    "title": "Orari di apertura",
+    "intro": "Vale per tutti i campi, tutti i giorni.",
+    "open": "Apertura",
+    "close": "Chiusura",
+    "closeInvalid": "La chiusura deve essere dopo l'apertura.",
+    "save": "Salva gli orari",
+    "confirmTitle": "Vuoi cambiare gli orari?",
+    "confirmText": "Nuovi orari: dalle {{open}} alle {{close}}.",
+    "confirm": "Sì, salva gli orari",
+    "back": "No, torna indietro",
+    "done": "Orari salvati.",
+    "outside": "Attenzione: prenotazioni future fuori dal nuovo orario: {{count}}. Restano valide: avvisa i clienti se serve."
+  },
+  "accounts": {
+    "title": "Account della reception",
+    "list": "Account della reception",
+    "empty": "Non ci sono ancora account della reception.",
+    "status": {
+      "active": "Attivo",
+      "disabled": "Disattivato"
+    },
+    "mustChange": "Deve ancora scegliere la sua password.",
+    "new": "Nuovo account",
+    "newTitle": "Nuovo account della reception",
+    "newText": "Scegli il nome utente. Alla fine avrai una password temporanea da consegnare: si vede una sola volta.",
+    "login": "Nome utente",
+    "loginHint": "Da 3 a 32 caratteri: lettere minuscole, numeri, punto, trattino o underscore.",
+    "create": "Crea l'account",
+    "cancel": "Annulla",
+    "disable": "Disattiva",
+    "disableTitle": "Vuoi disattivare questo account?",
+    "disableText": "{{login}} non potrà più entrare finché non lo riattivi.",
+    "disableConfirm": "Sì, disattiva",
+    "disabled": "Account di {{login}} disattivato.",
+    "enable": "Riattiva",
+    "enableTitle": "Vuoi riattivare questo account?",
+    "enableText": "{{login}} potrà entrare di nuovo.",
+    "enableConfirm": "Sì, riattiva",
+    "enabled": "Account di {{login}} riattivato.",
+    "password": "Nuova password temporanea",
+    "passwordFor": "Nuova password temporanea per {{login}}",
+    "passwordText": "La password attuale di {{login}} smetterà di funzionare. Al prossimo accesso dovrà sceglierne una sua.",
+    "back": "No, torna indietro"
   }
 }

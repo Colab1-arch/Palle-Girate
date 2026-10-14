@@ -12,6 +12,13 @@ const ITEMS = [
   { to: '/gestionale/rimborsi', key: 'refunds', end: false },
 ] as const;
 
+/** Voci riservate all'admin (il server controlla comunque ogni richiesta). */
+const ADMIN_ITEMS = [
+  { to: '/gestionale/prezzi', key: 'prices', end: false },
+  { to: '/gestionale/orari', key: 'hours', end: false },
+  { to: '/gestionale/account', key: 'accounts', end: false },
+] as const;
+
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `flex min-h-11 items-center rounded-lg border-2 px-3 text-lg font-semibold ${isActive ? 'border-brand bg-brand text-cream' : 'border-transparent hover:bg-sage/30'}`;
 
@@ -25,7 +32,7 @@ export function StaffLayout() {
         <h1 className="text-3xl font-bold">{t('title')}</h1>
         {user && user.role !== 'customer' ? <p>{t(`role.${user.role}`)}</p> : null}
         <nav aria-label={t('menu.label')} className="flex flex-row flex-wrap gap-1 md:flex-col">
-          {ITEMS.map((item) => (
+          {(user?.role === 'admin' ? [...ITEMS, ...ADMIN_ITEMS] : ITEMS).map((item) => (
             <NavLink key={item.to} to={item.to} end={item.end} className={linkClass}>
               {t(`menu.${item.key}`)}
             </NavLink>

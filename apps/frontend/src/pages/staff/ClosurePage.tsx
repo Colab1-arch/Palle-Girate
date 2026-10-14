@@ -8,7 +8,7 @@ import { Loading } from '../../components/Loading';
 import { SelectField, TextField } from '../../components/fields';
 import { api } from '../../lib/api';
 import { romeDate } from '../../lib/format';
-import { useAvailability } from '../../lib/queries';
+import { useActiveCourts } from '../../lib/staffQueries';
 import type { BoardCourt } from '../../lib/types';
 import { useFormatters } from '../../lib/useFormatters';
 import { useStaffT } from '../../lib/useStaffT';
@@ -130,18 +130,18 @@ function ClosureForm({ courts, onDone }: { courts: readonly BoardCourt[]; onDone
 /** Chiusura di un campo per un intervallo: le prenotazioni coinvolte vengono annullate. */
 export function ClosurePage() {
   const { t, errorText } = useStaffT();
-  const availability = useAvailability();
+  const active = useActiveCourts();
   const [result, setResult] = useState<ClosureResult | null>(null);
 
   let body;
-  if (availability.isPending) {
+  if (active.status === 'pending') {
     body = <Loading />;
-  } else if (availability.isError) {
-    body = <Alert>{errorText(availability.error)}</Alert>;
-  } else if (availability.data.courts.length === 0) {
+  } else if (active.status === 'error') {
+    body = <Alert>{errorText(active.error)}</Alert>;
+  } else if (active.courts.length === 0) {
     body = <p>{t('closure.noCourts')}</p>;
   } else {
-    body = <ClosureForm courts={availability.data.courts} onDone={setResult} />;
+    body = <ClosureForm courts={active.courts} onDone={setResult} />;
   }
 
   return (

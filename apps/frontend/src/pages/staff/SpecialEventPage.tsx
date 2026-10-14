@@ -8,7 +8,7 @@ import { Loading } from '../../components/Loading';
 import { SelectField, TextField } from '../../components/fields';
 import { api } from '../../lib/api';
 import { parseEuroToCents } from '../../lib/money';
-import { useAvailability } from '../../lib/queries';
+import { useActiveCourts } from '../../lib/staffQueries';
 import { customerLabel, type CustomerSearchHit } from '../../lib/staffTypes';
 import type { BoardCourt } from '../../lib/types';
 import { useFormatters } from '../../lib/useFormatters';
@@ -237,22 +237,22 @@ function SpecialEventForm({ courts, onBooked }: { courts: readonly BoardCourt[];
 /** Evento speciale: fasce consecutive per un cliente o con un'etichetta (torneo, scuola…), con prezzo diverso solo con una nota. */
 export function SpecialEventPage() {
   const { t, errorText } = useStaffT();
-  const availability = useAvailability();
+  const active = useActiveCourts();
   const [notice, setNotice] = useState<string | null>(null);
   const [formKey, setFormKey] = useState(0);
 
   let body;
-  if (availability.isPending) {
+  if (active.status === 'pending') {
     body = <Loading />;
-  } else if (availability.isError) {
-    body = <Alert>{errorText(availability.error)}</Alert>;
-  } else if (availability.data.courts.length === 0) {
+  } else if (active.status === 'error') {
+    body = <Alert>{errorText(active.error)}</Alert>;
+  } else if (active.courts.length === 0) {
     body = <p>{t('special.noCourts')}</p>;
   } else {
     body = (
       <SpecialEventForm
         key={formKey}
-        courts={availability.data.courts}
+        courts={active.courts}
         onBooked={() => {
           setNotice(t('special.done'));
           setFormKey((k) => k + 1);

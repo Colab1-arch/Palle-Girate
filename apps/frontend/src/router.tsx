@@ -7,6 +7,9 @@ import { ChangePasswordPage } from './pages/ChangePasswordPage';
 import { CustomerAreaPage } from './pages/CustomerAreaPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { AccountsPage } from './pages/staff/admin/AccountsPage';
+import { HoursPage } from './pages/staff/admin/HoursPage';
+import { PricesPage } from './pages/staff/admin/PricesPage';
 import { AgendaPage } from './pages/staff/AgendaPage';
 import { CardPrintPage } from './pages/staff/CardPrintPage';
 import { ClosurePage } from './pages/staff/ClosurePage';
@@ -57,6 +60,14 @@ export const routes: RouteObject[] = [
                   { path: 'chiudi-campo', element: <ClosurePage /> },
                   { path: 'non-pagate', element: <UnpaidPage /> },
                   { path: 'rimborsi', element: <RefundsPage /> },
+                  {
+                    element: <RequireRole roles={['admin']} />,
+                    children: [
+                      { path: 'prezzi', element: <PricesPage /> },
+                      { path: 'orari', element: <HoursPage /> },
+                      { path: 'account', element: <AccountsPage /> },
+                    ],
+                  },
                 ],
               },
             ],

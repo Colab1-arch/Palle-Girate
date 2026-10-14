@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { cardQrDataUrl } from '../../lib/qr';
-import { AVAILABILITY, CALCIO_ID, rome, TENNIS_ID, TODAY, TOMORROW } from '../../test/fixtures';
+import { AVAILABILITY, CALCIO_ID, INFO, rome, TENNIS_ID, TODAY, TOMORROW } from '../../test/fixtures';
 import { meAs, mockApi, renderApp } from '../../test/render';
 import { CUSTOMER_ID, staffCustomer } from '../../test/staffFixtures';
 
@@ -9,6 +9,7 @@ function staffApi(extra: Parameters<typeof mockApi>[0] = {}) {
   return mockApi({
     'GET /api/auth/me': meAs('reception'),
     'GET /api/public/availability?days=15': { body: AVAILABILITY },
+    'GET /api/public/info': { body: INFO },
     ...extra,
   });
 }
@@ -107,6 +108,8 @@ describe('gestionale: tessera stampabile', () => {
   });
 });
 
+const inactiveCalcio = { ...INFO, courts: INFO.courts.map((c) => (c.courtId === CALCIO_ID ? { ...c, active: false } : c)) };
+
 describe('gestionale: evento speciale', () => {
   async function fillCommon(user: ReturnType<typeof renderApp>['user']) {
     await screen.findByRole('heading', { name: 'Evento speciale', level: 2 });
@@ -182,6 +185,13 @@ describe('gestionale: evento speciale', () => {
     });
   });
 
+  it("nell'elenco dei campi non compaiono quelli non attivi", async () => {
+    staffApi({ 'GET /api/public/info': { body: inactiveCalcio } });
+    renderApp('/gestionale/evento-speciale');
+    const select = await screen.findByLabelText('Campo');
+    expect(within(select).getAllByRole('option').map((o) => o.textContent)).toEqual(['Tennis 1']);
+  });
+
   it('offre solo le ore libere del campo scelto', async () => {
     staffApi();
     const { user } = renderApp('/gestionale/evento-speciale');
@@ -222,6 +232,13 @@ describe('gestionale: chiudi campo', () => {
     expect(calls.find((c) => c.method === 'POST')?.body).toEqual({
       courtId: TENNIS_ID, startsAt: rome(TOMORROW, '10:00'), endsAt: rome(TOMORROW, '12:00'), reason: 'Manutenzione del fondo',
     });
+  });
+
+  it("nell'elenco dei campi non compaiono quelli non attivi", async () => {
+    staffApi({ 'GET /api/public/info': { body: inactiveCalcio } });
+    renderApp('/gestionale/chiudi-campo');
+    const select = await screen.findByLabelText('Campo');
+    expect(within(select).getAllByRole('option').map((o) => o.textContent)).toEqual(['Tennis 1']);
   });
 
   it('non accetta una fine che non segue l\'inizio e non chiede conferma', async () => {
