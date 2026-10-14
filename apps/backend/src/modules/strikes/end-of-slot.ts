@@ -12,6 +12,8 @@ const MAX_ROUNDS = 50;
 export interface EndOfSlotResult {
   strikesAssigned: number;
   unpaidSpecialAlerts: number;
+  /** Prenotazioni la cui elaborazione è fallita: non bloccano le altre e restano "due" per il prossimo giro. */
+  failedBookingIds: string[];
 }
 
 /** Ricontrolla tutto sotto lock: se nel frattempo è arrivato un pagamento, non fa nulla. */
@@ -63,22 +65,28 @@ async function alertUnpaidSpecials(ctx: ServiceContext, now: Date): Promise<numb
 export async function processEndedSlots(ctx: ServiceContext): Promise<EndOfSlotResult> {
   const now = ctx.now();
   let strikesAssigned = 0;
+  const failedBookingIds: string[] = [];
   for (let round = 0; round < MAX_ROUNDS; round++) {
-    const candidates = await ctx.db
+    let query = ctx.db
       .selectFrom('bookings')
       .select(['id', 'customer_id'])
       .where('ends_at', '<=', now)
       .where('payment_state', '=', 'due')
       .where('state', 'in', ['active', 'late_cancelled'])
-      .where('customer_id', 'is not', null)
-      .orderBy('ends_at')
-      .orderBy('id')
-      .limit(BATCH_SIZE)
-      .execute();
+      .where('customer_id', 'is not', null);
+    // Le prenotazioni già fallite in questa esecuzione restano "due": le escludo, altrimenti il ciclo le ripescherebbe.
+    if (failedBookingIds.length > 0) query = query.where('id', 'not in', failedBookingIds);
+    const candidates = await query.orderBy('ends_at').orderBy('id').limit(BATCH_SIZE).execute();
     for (const c of candidates) {
-      if (c.customer_id && (await strikeIfStillUnpaid(ctx, c.id, c.customer_id, now))) strikesAssigned++;
+      if (!c.customer_id) continue;
+      try {
+        if (await strikeIfStillUnpaid(ctx, c.id, c.customer_id, now)) strikesAssigned++;
+      } catch {
+        // Una prenotazione "avvelenata" non deve fermare le altre; l'errore è visibile in failedBookingIds.
+        failedBookingIds.push(c.id);
+      }
     }
     if (candidates.length < BATCH_SIZE) break;
   }
-  return { strikesAssigned, unpaidSpecialAlerts: await alertUnpaidSpecials(ctx, now) };
+  return { strikesAssigned, unpaidSpecialAlerts: await alertUnpaidSpecials(ctx, now), failedBookingIds };
 }
