@@ -6,4 +6,4 @@ useDefault = true
 [allowlist]
 description = "Segnaposto documentati (nessun segreto reale)"
 paths = ['''(^|/)\.env\.example$''', '''(^|/)package-lock\.json$''']
-regexes = ['''Temporanea-Xy7k''']
+regexes = ['''Temporanea-Xy7k''', '''temporanea-123''']
