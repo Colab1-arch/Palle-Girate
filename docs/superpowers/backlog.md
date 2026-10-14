@@ -67,3 +67,9 @@ Aggiornato al 2026-10-14. Sono punti minori emersi dalle revisioni dei piani 1 e
 - **CLI:**
   - il test di annullamento del reset di emergenza deve verificare che nulla sia cambiato;
   - prompt su un terminale reale.
+- **Minori dalla revisione delle correzioni finali:**
+  - l'avviso «Password cambiata.» ricompare se si ricarica la pagina o si torna indietro (sta nello stato della cronologia);
+  - nell'elenco post-chiusura, se una prenotazione non si carica, la riga non dice quale; manca un test;
+  - le pagine di stampa con nome (`page: card`) non funzionano su Safari vecchi e Firefox prima del 110 (stampano su formato standard);
+  - nel modulo dell'evento speciale, orari pubblici non validi farebbero fallire `slotsForDay` e il modulo;
+  - il test «clic sullo sfondo non chiude» della password temporanea non prova nulla.
