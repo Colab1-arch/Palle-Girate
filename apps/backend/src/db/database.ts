@@ -182,6 +182,17 @@ export interface StrikesTable {
   cleared_by_payment_id: string | null;
 }
 
+export interface SessionsTable {
+  id: Generated<string>;
+  token_hash: string;
+  user_id: string;
+  created_at: Date;
+  last_seen_at: Date;
+  expires_at: Date;
+  revoked_at: Date | null;
+  user_agent: string | null;
+}
+
 export interface Database {
   users: UsersTable;
   customers: CustomersTable;
@@ -196,4 +207,5 @@ export interface Database {
   court_closures: CourtClosuresTable;
   payments: PaymentsTable;
   strikes: StrikesTable;
+  sessions: SessionsTable;
 }

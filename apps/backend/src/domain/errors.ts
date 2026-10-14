@@ -19,7 +19,15 @@ export type DomainErrorCode =
   | 'CANCEL_NOT_ALLOWED'
   | 'ALREADY_PAID'
   | 'PAYMENT_NOT_DUE'
-  | 'SERIES_CONFLICT';
+  | 'SERIES_CONFLICT'
+  | 'UNAUTHENTICATED'
+  | 'INVALID_CREDENTIALS'
+  | 'WRONG_PASSWORD'
+  | 'WEAK_PASSWORD'
+  | 'PASSWORD_CHANGE_REQUIRED'
+  | 'CSRF_FAILED'
+  | 'TOO_MANY_ATTEMPTS'
+  | 'LOGIN_TAKEN';
 
 /** Errore di regola di business: l'API (piano 2) lo traduce in una risposta HTTP con messaggio tradotto. */
 export class DomainError extends Error {
