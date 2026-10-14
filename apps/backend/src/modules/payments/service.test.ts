@@ -5,6 +5,7 @@ import {
   customerActor, expectDomainError, insertBookingRow, insertCustomer, insertStaff, insertStrikeRow, makeCtx, rome,
 } from '../../../test/helpers/fixtures.js';
 import { checkEligibility } from '../customers/eligibility.js';
+import { processEndedSlots } from '../strikes/end-of-slot.js';
 import { getOpenDebt, registerPayment, settleAllDebts, voidPayment } from './service.js';
 
 const db = useTestDatabase();
@@ -188,5 +189,48 @@ describe('voidPayment', () => {
     await voidPayment(ctx, admin, { paymentId, reason: 'Errore' });
     const b = await t.ownerDb.selectFrom('bookings').select('payment_state').where('id', '=', booking).executeTakeFirstOrThrow();
     expect(b.payment_state).toBe('none');
+  });
+});
+
+describe('annullo di pagamenti in sequenza (requisito d\'ingresso del piano 2)', () => {
+  async function twoFinesBothPaid() {
+    const t = db();
+    const ctx = makeCtx(t.appDb, NOW);
+    const reception = await insertStaff(t.ownerDb, 'reception');
+    const admin = await insertStaff(t.ownerDb, 'admin');
+    const customerId = await insertCustomer(t.ownerDb);
+    const f1 = await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-10-30T18:00'), paymentState: 'unpaid_strike' });
+    const f2 = await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-10-31T18:00'), paymentState: 'unpaid_strike' });
+    await insertStrikeRow(t.ownerDb, customerId, { bookingId: f1 });
+    await insertStrikeRow(t.ownerDb, customerId, { bookingId: f2 });
+    const q1 = await registerPayment(ctx, reception, { bookingId: f1 });
+    const q2 = await registerPayment(ctx, reception, { bookingId: f2 });
+    expect([q1.strikesCleared, q2.strikesCleared]).toEqual([0, 2]);
+    const paymentStateOf = async (id: string) =>
+      (await t.ownerDb.selectFrom('bookings').select('payment_state').where('id', '=', id).executeTakeFirstOrThrow()).payment_state;
+    const activeAutomaticOf = async (id: string) =>
+      (await t.ownerDb.selectFrom('strikes').select('id').where('booking_id', '=', id).where('kind', '=', 'automatic').where('cleared_at', 'is', null).execute()).length;
+    return { t, ctx, admin, customerId, f1, f2, q1, q2, paymentStateOf, activeAutomaticOf };
+  }
+
+  it('senza job in mezzo: annullando Q1 e poi Q2 entrambe tornano multe e il cliente resta bloccato', async () => {
+    const s = await twoFinesBothPaid();
+    await voidPayment(s.ctx, s.admin, { paymentId: s.q1.paymentId, reason: 'Errore di cassa' });
+    expect(await s.paymentStateOf(s.f1)).toBe('due');
+    await voidPayment(s.ctx, s.admin, { paymentId: s.q2.paymentId, reason: 'Errore di cassa' });
+    expect([await s.paymentStateOf(s.f1), await s.paymentStateOf(s.f2)]).toEqual(['unpaid_strike', 'unpaid_strike']);
+    expect(await checkEligibility(s.t.appDb, s.customerId, DEFAULT_RULES)).toEqual({ eligible: false, reason: 'STRIKE_BLOCKED' });
+    expect(await getOpenDebt(s.t.appDb, s.customerId)).toMatchObject({ fineCents: 3600 });
+    expect((await processEndedSlots(s.ctx)).failedBookingIds).toEqual([]);
+  });
+
+  it('con il job in mezzo: nessun errore di indice e un solo strike automatico attivo per multa', async () => {
+    const s = await twoFinesBothPaid();
+    await voidPayment(s.ctx, s.admin, { paymentId: s.q1.paymentId, reason: 'Errore di cassa' });
+    expect((await processEndedSlots(s.ctx)).strikesAssigned).toBe(1);
+    await voidPayment(s.ctx, s.admin, { paymentId: s.q2.paymentId, reason: 'Errore di cassa' });
+    expect([await s.activeAutomaticOf(s.f1), await s.activeAutomaticOf(s.f2)]).toEqual([1, 1]);
+    expect([await s.paymentStateOf(s.f1), await s.paymentStateOf(s.f2)]).toEqual(['unpaid_strike', 'unpaid_strike']);
+    expect(await processEndedSlots(s.ctx)).toEqual({ strikesAssigned: 0, unpaidSpecialAlerts: 0, failedBookingIds: [] });
   });
 });

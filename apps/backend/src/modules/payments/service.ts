@@ -164,16 +164,46 @@ export async function voidPayment(ctx: ServiceContext, actor: Actor, input: { pa
       throw new DomainError('INVALID_STATE', 'Il pagamento non può essere annullato');
     }
     await trx.updateTable('payments').set({ voided_at: now, voided_by: actor.id, void_reason: reason }).where('id', '=', locked.id).execute();
-    // D18: ripristina gli strike che questo pagamento aveva azzerato; va fatto PRIMA di calcolare lo stato della
-    // prenotazione, che dipende dallo strike automatico di nuovo attivo.
-    const restored = await trx
-      .updateTable('strikes')
-      .set({ cleared_at: null, cleared_by: null, clear_reason: null, clear_note: null, cleared_by_payment_id: null })
+    // D18: ripristina gli strike che questo pagamento aveva azzerato (prima di calcolare lo stato della prenotazione).
+    // Uno strike automatico NON viene ripristinato se la sua prenotazione ne ha già un altro attivo (indice unico);
+    // ogni altra prenotazione che ritrova il proprio strike automatico torna in multa, così D18 e il debito restano coerenti.
+    const candidates = await trx
+      .selectFrom('strikes')
+      .select(['id', 'kind', 'booking_id'])
       .where('cleared_by_payment_id', '=', locked.id)
       .where('clear_reason', '=', 'payment')
       .where('cleared_at', 'is not', null)
-      .returning('id')
+      .forUpdate()
       .execute();
+    const restoredIds: string[] = [];
+    for (const strike of candidates) {
+      if (strike.kind === 'automatic' && strike.booking_id !== null) {
+        const alreadyActive = await trx
+          .selectFrom('strikes')
+          .select('id')
+          .where('booking_id', '=', strike.booking_id)
+          .where('kind', '=', 'automatic')
+          .where('cleared_at', 'is', null)
+          .limit(1)
+          .executeTakeFirst();
+        if (alreadyActive) continue;
+      }
+      await trx
+        .updateTable('strikes')
+        .set({ cleared_at: null, cleared_by: null, clear_reason: null, clear_note: null, cleared_by_payment_id: null })
+        .where('id', '=', strike.id)
+        .execute();
+      restoredIds.push(strike.id);
+      if (strike.kind === 'automatic' && strike.booking_id !== null && strike.booking_id !== booking.id) {
+        await trx
+          .updateTable('bookings')
+          .set({ payment_state: 'unpaid_strike' })
+          .where('id', '=', strike.booking_id)
+          .where('payment_state', '=', 'due')
+          .where('state', 'in', ['active', 'late_cancelled'])
+          .execute();
+      }
+    }
     // Se la prenotazione ha ancora uno strike automatico attivo era una multa non ancora azzerata: torna in multa
     // (altrimenti D18 e il debito aperto la ignorerebbero e il job di fine fascia ne creerebbe un secondo strike).
     // Altrimenti torna "dovuta"; se la fascia è già finita, il job di fine fascia applicherà la regola dello strike.
@@ -194,7 +224,7 @@ export async function voidPayment(ctx: ServiceContext, actor: Actor, input: { pa
     await trx.updateTable('bookings').set({ payment_state: paymentState }).where('id', '=', booking.id).execute();
     await writeAudit(trx, actor, now, {
       action: 'payment.voided', entityType: 'booking', entityId: booking.id, reason,
-      details: { paymentId: locked.id, restoredStrikeIds: restored.map((r) => r.id) },
+      details: { paymentId: locked.id, restoredStrikeIds: restoredIds },
     });
   });
 }
