@@ -34,6 +34,7 @@
     "title": "Anmelden",
     "login": "E-Mail oder Benutzername",
     "password": "Passwort",
+    "missingFields": "Geben Sie Ihre E-Mail oder Ihren Benutzernamen und Ihr Passwort ein.",
     "submit": "Anmelden",
     "noAccount": "Noch kein Konto?",
     "registerLink": "Registrieren"

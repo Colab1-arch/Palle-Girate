@@ -34,6 +34,7 @@
     "title": "Se connecter",
     "login": "E-mail ou nom d'utilisateur",
     "password": "Mot de passe",
+    "missingFields": "Saisissez votre e-mail ou nom d'utilisateur et votre mot de passe.",
     "submit": "Se connecter",
     "noAccount": "Vous n'avez pas encore de compte ?",
     "registerLink": "S'inscrire"

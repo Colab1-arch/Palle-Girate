@@ -21,9 +21,10 @@ export function AppLayout() {
 
   async function handleLogout() {
     setLogoutError(null);
+    // Prima la bacheca, poi la chiusura della sessione: altrimenti la guardia dell'area riservata rimanderebbe all'accesso.
+    await navigate('/', { replace: true });
     try {
       await logout();
-      void navigate('/');
     } catch (error) {
       setLogoutError(errorMessage(t, error));
     }
@@ -33,7 +34,7 @@ export function AppLayout() {
     <div className="min-h-screen bg-cream text-brand">
       <header className="border-b-2 border-sage bg-cream">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3">
-          <NavLink to="/" className="text-2xl font-bold">
+          <NavLink to="/" className="inline-flex min-h-11 items-center text-2xl font-bold">
             {t('brand')}
           </NavLink>
           <nav aria-label={t('nav.main')} className="flex flex-wrap items-center gap-1">

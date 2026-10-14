@@ -20,7 +20,7 @@ export function LoginPage() {
     event.preventDefault();
     const parsed = loginRequestSchema.safeParse({ login: loginName, password });
     if (!parsed.success) {
-      setError(t('errors.INVALID_CREDENTIALS'));
+      setError(t('login.missingFields'));
       return;
     }
     setBusy(true);
@@ -61,7 +61,7 @@ export function LoginPage() {
       </form>
       <p>
         {t('login.noAccount')}{' '}
-        <Link to="/registrati" className="font-semibold underline">
+        <Link to="/registrati" className="inline-flex min-h-11 items-center font-semibold underline">
           {t('login.registerLink')}
         </Link>
       </p>

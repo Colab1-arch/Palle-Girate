@@ -106,7 +106,7 @@ export function RegisterPage() {
       </form>
       <p>
         {t('register.haveAccount')}{' '}
-        <Link to="/accedi" className="font-semibold underline">
+        <Link to="/accedi" className="inline-flex min-h-11 items-center font-semibold underline">
           {t('register.loginLink')}
         </Link>
       </p>

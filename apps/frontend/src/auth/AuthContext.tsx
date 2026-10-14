@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { createContext, useCallback, useContext, useMemo, type ReactNode } from 'react';
-import { ApiError, api, setCsrfToken } from '../lib/api';
+import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from 'react';
+import { ApiError, api, onUnauthorized, setCsrfToken } from '../lib/api';
 import type { AuthUser } from './types';
 
 const ME_KEY = ['auth', 'me'] as const;
@@ -35,6 +35,18 @@ async function fetchMe(): Promise<AuthUser | null> {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const me = useQuery({ queryKey: ME_KEY, queryFn: fetchMe, retry: false, staleTime: Infinity });
+
+  // Sessione scaduta o chiusa altrove: l'utente diventa anonimo e le guardie lo portano all'accesso.
+  useEffect(
+    () =>
+      onUnauthorized(() => {
+        if (queryClient.getQueryData(ME_KEY)) {
+          queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== ME_KEY[0] });
+          queryClient.setQueryData(ME_KEY, null);
+        }
+      }),
+    [queryClient],
+  );
 
   const login = useCallback(
     async (loginName: string, password: string) => {

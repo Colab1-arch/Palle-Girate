@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ApiError, api, setCsrfToken } from './api';
+import { ApiError, api, onUnauthorized, setCsrfToken } from './api';
 
 function jsonResponse(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -94,6 +94,23 @@ describe('client API', () => {
     expect(error).toBeInstanceOf(ApiError);
     expect(error.status).toBe(0);
     expect(error.code).toBe('NETWORK');
+  });
+
+  it('dopo un 401 dimentica il token CSRF e avvisa chi ascolta', async () => {
+    const fetchMock = stubFetch(
+      jsonResponse(200, { user: { id: 'u' }, csrfToken: 'abc' }),
+      jsonResponse(401, { error: { code: 'UNAUTHENTICATED' } }),
+      jsonResponse(200, {}),
+    );
+    const listener = vi.fn();
+    const unsubscribe = onUnauthorized(listener);
+    await api.get('/api/auth/me');
+    await expect(api.post('/api/x', { a: 1 })).rejects.toMatchObject({ status: 401, code: 'UNAUTHENTICATED' });
+    expect(listener).toHaveBeenCalledTimes(1);
+    await api.post('/api/x', { a: 2 });
+    expect(headersOf(callInit(fetchMock, 1)).get('x-csrf-token')).toBe('abc');
+    expect(headersOf(callInit(fetchMock, 2)).has('x-csrf-token')).toBe(false);
+    unsubscribe();
   });
 
   it('gestisce le risposte 204 senza corpo', async () => {

@@ -18,9 +18,18 @@ type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 const CSRF_METHODS: ReadonlySet<Method> = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
 let csrfToken: string | null = null;
+const unauthorizedListeners = new Set<() => void>();
 
 export function setCsrfToken(token: string | null): void {
   csrfToken = token;
+}
+
+/** Chiamato quando una risposta è 401: la sessione non c'è più (scaduta o chiusa altrove). */
+export function onUnauthorized(listener: () => void): () => void {
+  unauthorizedListeners.add(listener);
+  return () => {
+    unauthorizedListeners.delete(listener);
+  };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -62,7 +71,13 @@ async function request<T>(method: Method, path: string, body?: unknown): Promise
   }
 
   const data = await readJson(response);
-  if (!response.ok) throw toApiError(response.status, data);
+  if (!response.ok) {
+    if (response.status === 401) {
+      csrfToken = null;
+      unauthorizedListeners.forEach((listener) => { listener(); });
+    }
+    throw toApiError(response.status, data);
+  }
   if (isRecord(data) && typeof data.csrfToken === 'string') csrfToken = data.csrfToken;
   return data as T;
 }

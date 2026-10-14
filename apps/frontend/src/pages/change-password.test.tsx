@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { meAs, mockApi, renderApp } from '../test/render';
+import { ME_ANONYMOUS, meAs, mockApi, renderApp } from '../test/render';
 
 describe('cambio password', () => {
   it.each([
@@ -20,6 +20,23 @@ describe('cambio password', () => {
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent(text);
     expect(alert).not.toHaveTextContent('WEAK_PASSWORD');
+  });
+
+  it('se la sessione scade durante l\'uso riporta all\'accesso', async () => {
+    let expired = false;
+    mockApi({
+      'GET /api/auth/me': () => (expired ? ME_ANONYMOUS : meAs('customer')),
+      'POST /api/auth/change-password': () => {
+        expired = true;
+        return { status: 401, body: { error: { code: 'UNAUTHENTICATED' } } };
+      },
+    });
+    const { user, router } = renderApp('/cambia-password');
+    await user.type(await screen.findByLabelText('Password attuale'), 'vecchia-password');
+    await user.type(screen.getByLabelText('Nuova password'), 'una-password-nuova-lunga');
+    await user.click(screen.getByRole('button', { name: 'Cambia password' }));
+    expect(await screen.findByRole('heading', { name: 'Accedi' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/accedi');
   });
 
   it('dopo il cambio riparte dall\'area giusta del ruolo', async () => {

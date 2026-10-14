@@ -53,6 +53,39 @@ describe('accesso', () => {
     expect(logout?.headers.has('content-type')).toBe(false);
   });
 
+  it('dopo l\'uscita la richiesta successiva non porta più il token CSRF', async () => {
+    const calls = mockApi({
+      'GET /api/auth/me': ME_ANONYMOUS,
+      'POST /api/auth/login': loginReply('customer'),
+      'POST /api/auth/logout': { status: 204 },
+    });
+    const { user } = renderApp('/accedi');
+    const submitLogin = async () => {
+      await user.type(await screen.findByLabelText('Email o nome utente'), 'mario@example.com');
+      await user.type(screen.getByLabelText('Password'), 'una-password-lunga');
+      await user.click(screen.getByRole('button', { name: 'Accedi' }));
+    };
+    await submitLogin();
+    await screen.findByRole('heading', { name: 'Le mie prenotazioni', level: 1 });
+    await user.click(screen.getByRole('button', { name: 'Esci' }));
+    await screen.findByRole('heading', { name: 'Campi liberi' });
+    await user.click(screen.getByRole('link', { name: 'Accedi' }));
+    await submitLogin();
+    await screen.findByRole('heading', { name: 'Le mie prenotazioni', level: 1 });
+    const logins = calls.filter((c) => c.path === '/api/auth/login');
+    expect(logins).toHaveLength(2);
+    expect(logins[1]?.headers.has('x-csrf-token')).toBe(false);
+  });
+
+  it('con i campi vuoti chiede di compilarli, senza parlare di credenziali sbagliate', async () => {
+    const calls = mockApi({ 'GET /api/auth/me': ME_ANONYMOUS });
+    const { user } = renderApp('/accedi');
+    await user.click(await screen.findByRole('button', { name: 'Accedi' }));
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Inserisci email o nome utente e la password.');
+    expect(calls.some((c) => c.path === '/api/auth/login')).toBe(false);
+  });
+
   it('mostra il motivo in parole semplici e non il codice tecnico', async () => {
     mockApi({
       'GET /api/auth/me': ME_ANONYMOUS,

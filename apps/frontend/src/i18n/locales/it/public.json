@@ -34,6 +34,7 @@
     "title": "Accedi",
     "login": "Email o nome utente",
     "password": "Password",
+    "missingFields": "Inserisci email o nome utente e la password.",
     "submit": "Accedi",
     "noAccount": "Non hai ancora un account?",
     "registerLink": "Registrati"
