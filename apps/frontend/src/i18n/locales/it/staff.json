@@ -1,0 +1,10 @@
+{
+  "title": "Gestionale",
+  "role": {
+    "reception": "Reception",
+    "admin": "Amministratore"
+  },
+  "home": {
+    "title": "Gestionale"
+  }
+}

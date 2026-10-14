@@ -50,6 +50,21 @@ Note sulle richieste che modificano dati (POST, PUT, PATCH, DELETE):
 - Una POST senza corpo (per esempio la cancellazione di una prenotazione) **non deve** inviare `content-type: application/json`:
   con quell'header e un corpo vuoto Fastify risponde 400.
 
+### Frontend in sviluppo
+
+Il frontend (React + Vite) gira su http://localhost:5173 e inoltra le chiamate `/api` al backend su 127.0.0.1:3000:
+il browser vede una sola origine, quindi nel `.env` serve `APP_ORIGIN=http://localhost:5173`.
+
+Servono due terminali, uno per il backend e uno per il frontend:
+
+```bash
+npm run dev -w @palle/backend       # terminale 1: API su http://127.0.0.1:3000
+npm run dev -w @palle/frontend      # terminale 2: app su http://localhost:5173
+```
+
+Altri comandi del frontend: `npm run build -w @palle/frontend` (build in `apps/frontend/dist`),
+`npm run preview -w @palle/frontend`, `npm test -w @palle/frontend`.
+
 ### Comandi di amministrazione
 
 | Comando | Quando |
@@ -74,4 +89,5 @@ Note sulle richieste che modificano dati (POST, PUT, PATCH, DELETE):
 
 - `packages/shared`: regole pure condivise (fasce orarie, finestre temporali, schemi di validazione)
 - `apps/backend`: database, migrazioni, servizi di dominio, API HTTP e comandi di amministrazione
+- `apps/frontend`: interfaccia web (React, Vite, Tailwind), tradotta in italiano, inglese, tedesco e francese
 - `docs/`: specifica e piani

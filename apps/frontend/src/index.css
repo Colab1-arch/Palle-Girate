@@ -1,0 +1,37 @@
+@import 'tailwindcss';
+
+@theme {
+  /* Token del design system (§9.1). Il verde brand è per testo e azioni; il salvia solo per superfici e accenti. */
+  --color-brand: #043725;
+  --color-cream: #fbf1d6;
+  --color-sage: #93a670;
+
+  /* Stati: sempre accompagnati da un testo, mai affidati al solo colore. Coppie verificate in tokens.test.ts (WCAG AA). */
+  --color-free-bg: #d9efd0;
+  --color-free-fg: #14532d;
+  --color-busy-bg: #f6d5d0;
+  --color-busy-fg: #7f1d12;
+  --color-closed-bg: #e2e5e9;
+  --color-closed-fg: #374151;
+  --color-past-bg: #ece6d3;
+  --color-past-fg: #57503e;
+  --color-unpaid-bg: #fde7b0;
+  --color-unpaid-fg: #6b3a00;
+}
+
+@layer base {
+  /* Testo base 18 px. */
+  html {
+    font-size: 112.5%;
+  }
+
+  body {
+    background-color: var(--color-cream);
+    color: var(--color-brand);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}

@@ -1,5 +1,6 @@
 import js from '@eslint/js';
 import { defineConfig, globalIgnores } from 'eslint/config';
+import reactHooks from 'eslint-plugin-react-hooks';
 import security from 'eslint-plugin-security';
 import tseslint from 'typescript-eslint';
 
@@ -17,6 +18,10 @@ export default defineConfig(
       // Troppi falsi positivi su ogni accesso obj[key]; gli indici sono già tipizzati da TS.
       'security/detect-object-injection': 'off',
     },
+  },
+  {
+    files: ['apps/frontend/**/*.{ts,tsx}'],
+    extends: [reactHooks.configs.flat.recommended],
   },
   {
     files: ['**/*.js', '**/*.mjs'],

@@ -1,0 +1,107 @@
+{
+  "brand": "Palle Girate",
+  "nav": {
+    "main": "Menu principal",
+    "board": "Terrains libres",
+    "myArea": "Mes réservations",
+    "staffArea": "Gestion",
+    "login": "Se connecter",
+    "register": "S'inscrire",
+    "logout": "Se déconnecter",
+    "language": "Langue"
+  },
+  "common": {
+    "loading": "Chargement…",
+    "wait": "Un instant…",
+    "retry": "Réessayer"
+  },
+  "languages": {
+    "it": "Italiano",
+    "en": "English",
+    "de": "Deutsch",
+    "fr": "Français"
+  },
+  "board": {
+    "title": "Terrains libres"
+  },
+  "area": {
+    "title": "Mes réservations"
+  },
+  "fields": {
+    "invalid": "Vérifiez ce champ."
+  },
+  "login": {
+    "title": "Se connecter",
+    "login": "E-mail ou nom d'utilisateur",
+    "password": "Mot de passe",
+    "submit": "Se connecter",
+    "noAccount": "Vous n'avez pas encore de compte ?",
+    "registerLink": "S'inscrire"
+  },
+  "register": {
+    "title": "Créer votre compte",
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "birthDate": "Date de naissance",
+    "email": "E-mail",
+    "phone": "Téléphone",
+    "password": "Mot de passe",
+    "passwordHint": "Au moins 10 caractères. Évitez les mots de passe trop simples.",
+    "locale": "Langue préférée",
+    "submit": "S'inscrire",
+    "haveAccount": "Vous avez déjà un compte ?",
+    "loginLink": "Se connecter",
+    "successTitle": "Inscription terminée",
+    "cardNumber": "Votre numéro de carte",
+    "successMessage": "Passez à la réception avec une pièce d'identité pour activer votre carte. Une fois la carte activée, vous pourrez réserver.",
+    "goToLogin": "Aller à la connexion"
+  },
+  "changePassword": {
+    "title": "Choisissez un nouveau mot de passe",
+    "required": "Avant de continuer, vous devez choisir un nouveau mot de passe qui vous est propre.",
+    "currentPassword": "Mot de passe actuel",
+    "newPassword": "Nouveau mot de passe",
+    "newPasswordHint": "Au moins 10 caractères. Évitez les mots de passe trop simples.",
+    "submit": "Changer le mot de passe"
+  },
+  "errors": {
+    "NOT_FOUND": "Nous n'avons pas trouvé ce que vous cherchez.",
+    "FORBIDDEN": "Vous n'avez pas le droit de faire cette opération.",
+    "INVALID_INPUT": "Certaines informations ne sont pas correctes. Vérifiez-les et réessayez.",
+    "INVALID_STATE": "Ce n'est plus possible car la situation a changé. Actualisez la page.",
+    "EMAIL_TAKEN": "Un compte existe déjà avec cet e-mail. Essayez de vous connecter.",
+    "ACCOUNT_NOT_ACTIVE": "Votre compte n'est pas actif. Adressez-vous à la réception.",
+    "CARD_NOT_ACTIVE": "Votre carte n'est pas encore active. Passez à la réception avec une pièce d'identité.",
+    "STRIKE_BLOCKED": "Vous ne pouvez pas réserver car vous avez deux strikes ou plus (réservations non payées). Adressez-vous à la réception.",
+    "COURT_INACTIVE": "Ce terrain n'est pas disponible pour le moment.",
+    "COURT_CLOSED": "Le terrain est fermé à cette heure.",
+    "SLOT_NOT_ON_GRID": "Cette heure n'est pas disponible.",
+    "SLOT_IN_PAST": "Cette heure est déjà passée.",
+    "SLOT_OUTSIDE_HORIZON": "On peut réserver seulement dans les 14 prochains jours.",
+    "SLOT_TAKEN": "Quelqu'un vient de réserver cette heure. Choisissez-en une autre.",
+    "CUSTOMER_OVERLAP": "Vous avez déjà une réservation à cette heure.",
+    "BOOKING_LIMIT_REACHED": "Vous avez déjà 3 réservations actives. Annulez-en une pour pouvoir réserver à nouveau.",
+    "MODIFY_NOT_ALLOWED": "Cette réservation ne peut plus être déplacée.",
+    "CANCEL_NOT_ALLOWED": "Cette réservation ne peut plus être annulée.",
+    "ALREADY_PAID": "Cette réservation a déjà été payée.",
+    "PAYMENT_NOT_DUE": "Il n'y a rien à payer pour cette réservation.",
+    "SERIES_CONFLICT": "Certaines dates sont déjà prises.",
+    "UNAUTHENTICATED": "Connectez-vous pour continuer.",
+    "INVALID_CREDENTIALS": "L'e-mail, le nom d'utilisateur ou le mot de passe n'est pas correct.",
+    "WRONG_PASSWORD": "Le mot de passe actuel n'est pas correct.",
+    "WEAK_PASSWORD": "Ce mot de passe ne convient pas. Choisissez-en un autre.",
+    "WEAK_PASSWORD_TOO_SHORT": "Le mot de passe est trop court : il faut au moins 10 caractères.",
+    "WEAK_PASSWORD_TOO_LONG": "Le mot de passe est trop long : 128 caractères au maximum.",
+    "WEAK_PASSWORD_TOO_COMMON": "Ce mot de passe est trop simple ou trop courant. Choisissez-en un plus difficile à deviner.",
+    "WEAK_PASSWORD_CONTAINS_LOGIN": "Le mot de passe ne doit pas contenir votre nom d'utilisateur ou votre e-mail.",
+    "WEAK_PASSWORD_SAME_AS_CURRENT": "Le nouveau mot de passe doit être différent de l'actuel.",
+    "PASSWORD_CHANGE_REQUIRED": "Avant de continuer, vous devez choisir un nouveau mot de passe.",
+    "CSRF_FAILED": "La page a expiré. Rechargez-la et réessayez.",
+    "TOO_MANY_ATTEMPTS": "Trop de tentatives. Attendez quelques minutes et réessayez.",
+    "TOO_MANY_REQUESTS": "Trop de demandes en peu de temps. Attendez un instant et réessayez.",
+    "LOGIN_TAKEN": "Ce nom d'utilisateur est déjà utilisé.",
+    "INTERNAL": "Un problème est survenu de notre côté. Réessayez dans un instant.",
+    "NETWORK": "Connexion impossible. Vérifiez votre connexion et réessayez.",
+    "UNKNOWN": "Quelque chose s'est mal passé. Réessayez."
+  }
+}

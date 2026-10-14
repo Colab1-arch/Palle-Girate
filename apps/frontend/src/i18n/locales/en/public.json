@@ -1,0 +1,107 @@
+{
+  "brand": "Palle Girate",
+  "nav": {
+    "main": "Main menu",
+    "board": "Free courts",
+    "myArea": "My bookings",
+    "staffArea": "Back office",
+    "login": "Log in",
+    "register": "Sign up",
+    "logout": "Log out",
+    "language": "Language"
+  },
+  "common": {
+    "loading": "Loading…",
+    "wait": "One moment…",
+    "retry": "Try again"
+  },
+  "languages": {
+    "it": "Italiano",
+    "en": "English",
+    "de": "Deutsch",
+    "fr": "Français"
+  },
+  "board": {
+    "title": "Free courts"
+  },
+  "area": {
+    "title": "My bookings"
+  },
+  "fields": {
+    "invalid": "Please check this field."
+  },
+  "login": {
+    "title": "Log in",
+    "login": "Email or username",
+    "password": "Password",
+    "submit": "Log in",
+    "noAccount": "Don't have an account yet?",
+    "registerLink": "Sign up"
+  },
+  "register": {
+    "title": "Create your account",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "birthDate": "Date of birth",
+    "email": "Email",
+    "phone": "Phone",
+    "password": "Password",
+    "passwordHint": "At least 10 characters. Avoid passwords that are too simple.",
+    "locale": "Preferred language",
+    "submit": "Sign up",
+    "haveAccount": "Already have an account?",
+    "loginLink": "Log in",
+    "successTitle": "You are registered",
+    "cardNumber": "Your card number",
+    "successMessage": "Come to the reception desk with an ID document to activate your card. Once it is active you can book.",
+    "goToLogin": "Go to log in"
+  },
+  "changePassword": {
+    "title": "Choose a new password",
+    "required": "Before you continue you need to choose a new password of your own.",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "newPasswordHint": "At least 10 characters. Avoid passwords that are too simple.",
+    "submit": "Change password"
+  },
+  "errors": {
+    "NOT_FOUND": "We could not find what you are looking for.",
+    "FORBIDDEN": "You are not allowed to do this.",
+    "INVALID_INPUT": "Some details are not correct. Please check them and try again.",
+    "INVALID_STATE": "This is no longer possible because things have changed. Please refresh the page.",
+    "EMAIL_TAKEN": "An account with this email already exists. Try logging in.",
+    "ACCOUNT_NOT_ACTIVE": "Your account is not active. Please ask at the reception desk.",
+    "CARD_NOT_ACTIVE": "Your card is not active yet. Come to the reception desk with an ID document.",
+    "STRIKE_BLOCKED": "You cannot book because you have two or more strikes (unpaid bookings). Please ask at the reception desk.",
+    "COURT_INACTIVE": "This court is not available right now.",
+    "COURT_CLOSED": "The court is closed at this time.",
+    "SLOT_NOT_ON_GRID": "This time is not available.",
+    "SLOT_IN_PAST": "This time has already passed.",
+    "SLOT_OUTSIDE_HORIZON": "You can only book within the next 14 days.",
+    "SLOT_TAKEN": "Someone else has just booked this time. Please choose another one.",
+    "CUSTOMER_OVERLAP": "You already have a booking at this time.",
+    "BOOKING_LIMIT_REACHED": "You already have 3 active bookings. Cancel one to book again.",
+    "MODIFY_NOT_ALLOWED": "This booking can no longer be moved.",
+    "CANCEL_NOT_ALLOWED": "This booking can no longer be cancelled.",
+    "ALREADY_PAID": "This booking has already been paid.",
+    "PAYMENT_NOT_DUE": "There is nothing to pay for this booking.",
+    "SERIES_CONFLICT": "Some dates are already taken.",
+    "UNAUTHENTICATED": "Please log in to continue.",
+    "INVALID_CREDENTIALS": "The email, username or password is not correct.",
+    "WRONG_PASSWORD": "The current password is not correct.",
+    "WEAK_PASSWORD": "This password is not good enough. Please choose another one.",
+    "WEAK_PASSWORD_TOO_SHORT": "The password is too short: it needs at least 10 characters.",
+    "WEAK_PASSWORD_TOO_LONG": "The password is too long: 128 characters at most.",
+    "WEAK_PASSWORD_TOO_COMMON": "This password is too simple or too common. Choose one that is harder to guess.",
+    "WEAK_PASSWORD_CONTAINS_LOGIN": "The password must not contain your username or your email.",
+    "WEAK_PASSWORD_SAME_AS_CURRENT": "The new password must be different from the current one.",
+    "PASSWORD_CHANGE_REQUIRED": "Before you continue you need to choose a new password.",
+    "CSRF_FAILED": "This page has expired. Reload it and try again.",
+    "TOO_MANY_ATTEMPTS": "Too many attempts. Wait a few minutes and try again.",
+    "TOO_MANY_REQUESTS": "Too many requests in a short time. Wait a moment and try again.",
+    "LOGIN_TAKEN": "This username is already in use.",
+    "INTERNAL": "Something went wrong on our side. Please try again shortly.",
+    "NETWORK": "I cannot connect. Check your connection and try again.",
+    "UNKNOWN": "Something went wrong. Please try again."
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "brand": "Palle Girate",
+  "nav": {
+    "main": "Menu principale",
+    "board": "Campi liberi",
+    "myArea": "Le mie prenotazioni",
+    "staffArea": "Gestionale",
+    "login": "Accedi",
+    "register": "Registrati",
+    "logout": "Esci",
+    "language": "Lingua"
+  },
+  "common": {
+    "loading": "Caricamento in corso…",
+    "wait": "Un momento…",
+    "retry": "Riprova"
+  },
+  "languages": {
+    "it": "Italiano",
+    "en": "English",
+    "de": "Deutsch",
+    "fr": "Français"
+  },
+  "board": {
+    "title": "Campi liberi"
+  },
+  "area": {
+    "title": "Le mie prenotazioni"
+  },
+  "fields": {
+    "invalid": "Controlla questo campo."
+  },
+  "login": {
+    "title": "Accedi",
+    "login": "Email o nome utente",
+    "password": "Password",
+    "submit": "Accedi",
+    "noAccount": "Non hai ancora un account?",
+    "registerLink": "Registrati"
+  },
+  "register": {
+    "title": "Crea il tuo account",
+    "firstName": "Nome",
+    "lastName": "Cognome",
+    "birthDate": "Data di nascita",
+    "email": "Email",
+    "phone": "Telefono",
+    "password": "Password",
+    "passwordHint": "Almeno 10 caratteri. Evita password troppo semplici.",
+    "locale": "Lingua preferita",
+    "submit": "Registrati",
+    "haveAccount": "Hai già un account?",
+    "loginLink": "Accedi",
+    "successTitle": "Registrazione completata",
+    "cardNumber": "Il numero della tua tessera",
+    "successMessage": "Passa in reception con un documento per attivare la tessera. Dopo l'attivazione potrai prenotare.",
+    "goToLogin": "Vai all'accesso"
+  },
+  "changePassword": {
+    "title": "Scegli una nuova password",
+    "required": "Prima di continuare devi scegliere una nuova password tua.",
+    "currentPassword": "Password attuale",
+    "newPassword": "Nuova password",
+    "newPasswordHint": "Almeno 10 caratteri. Evita password troppo semplici.",
+    "submit": "Cambia password"
+  },
+  "errors": {
+    "NOT_FOUND": "Non abbiamo trovato quello che cerchi.",
+    "FORBIDDEN": "Non hai il permesso di fare questa operazione.",
+    "INVALID_INPUT": "Alcuni dati non sono corretti. Controllali e riprova.",
+    "INVALID_STATE": "Questa operazione non è più possibile perché la situazione è cambiata. Aggiorna la pagina.",
+    "EMAIL_TAKEN": "Esiste già un account con questa email. Prova ad accedere.",
+    "ACCOUNT_NOT_ACTIVE": "Il tuo account non è attivo. Rivolgiti alla reception.",
+    "CARD_NOT_ACTIVE": "La tua tessera non è ancora attiva. Passa in reception con un documento.",
+    "STRIKE_BLOCKED": "Non puoi prenotare perché hai due o più strike (prenotazioni non pagate). Rivolgiti alla reception.",
+    "COURT_INACTIVE": "Questo campo al momento non è disponibile.",
+    "COURT_CLOSED": "Il campo è chiuso in questo orario.",
+    "SLOT_NOT_ON_GRID": "Questo orario non è disponibile.",
+    "SLOT_IN_PAST": "Questo orario è già passato.",
+    "SLOT_OUTSIDE_HORIZON": "Si può prenotare solo nei prossimi 14 giorni.",
+    "SLOT_TAKEN": "Questo orario è appena stato prenotato da qualcun altro. Scegline un altro.",
+    "CUSTOMER_OVERLAP": "Hai già una prenotazione in questo orario.",
+    "BOOKING_LIMIT_REACHED": "Hai già 3 prenotazioni attive. Cancellane una per poter prenotare ancora.",
+    "MODIFY_NOT_ALLOWED": "Questa prenotazione non si può più spostare.",
+    "CANCEL_NOT_ALLOWED": "Questa prenotazione non si può più cancellare.",
+    "ALREADY_PAID": "Questa prenotazione è già stata pagata.",
+    "PAYMENT_NOT_DUE": "Per questa prenotazione non c'è nulla da pagare.",
+    "SERIES_CONFLICT": "Alcune date sono già occupate.",
+    "UNAUTHENTICATED": "Devi accedere per continuare.",
+    "INVALID_CREDENTIALS": "Email, nome utente o password non corretti.",
+    "WRONG_PASSWORD": "La password attuale non è corretta.",
+    "WEAK_PASSWORD": "Questa password non va bene. Scegline un'altra.",
+    "WEAK_PASSWORD_TOO_SHORT": "La password è troppo corta: servono almeno 10 caratteri.",
+    "WEAK_PASSWORD_TOO_LONG": "La password è troppo lunga: al massimo 128 caratteri.",
+    "WEAK_PASSWORD_TOO_COMMON": "Questa password è troppo semplice o troppo usata. Scegline una più difficile da indovinare.",
+    "WEAK_PASSWORD_CONTAINS_LOGIN": "La password non deve contenere il tuo nome utente o la tua email.",
+    "WEAK_PASSWORD_SAME_AS_CURRENT": "La nuova password deve essere diversa da quella attuale.",
+    "PASSWORD_CHANGE_REQUIRED": "Prima di continuare devi scegliere una nuova password.",
+    "CSRF_FAILED": "La pagina è scaduta. Ricaricala e riprova.",
+    "TOO_MANY_ATTEMPTS": "Troppi tentativi. Aspetta qualche minuto e riprova.",
+    "TOO_MANY_REQUESTS": "Troppe richieste in poco tempo. Aspetta un attimo e riprova.",
+    "LOGIN_TAKEN": "Questo nome utente è già in uso.",
+    "INTERNAL": "C'è stato un problema da parte nostra. Riprova tra poco.",
+    "NETWORK": "Non riesco a collegarmi. Controlla la connessione e riprova.",
+    "UNKNOWN": "Qualcosa è andato storto. Riprova."
+  }
+}
