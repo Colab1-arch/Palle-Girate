@@ -5,6 +5,7 @@ import { requireAdmin, requireStaff, type StaffActor } from '../../domain/authz.
 import type { Actor, ServiceContext } from '../../domain/context.js';
 import { DomainError } from '../../domain/errors.js';
 import { lockBooking, type Booking } from '../bookings/repository.js';
+import { lockCourtForBooking } from '../courts/repository.js';
 import { lockCustomerOrFail } from '../customers/repository.js';
 
 export interface OpenDebt {
@@ -75,8 +76,12 @@ export async function registerPayment(
   const now = ctx.now();
   const note = input.note?.trim() ?? '';
   return ctx.db.transaction().execute(async (trx) => {
-    const head = await trx.selectFrom('bookings').select('customer_id').where('id', '=', input.bookingId).executeTakeFirst();
+    const head = await trx.selectFrom('bookings').select(['customer_id', 'court_id']).where('id', '=', input.bookingId).executeTakeFirst();
     if (!head) throw new DomainError('NOT_FOUND', 'Prenotazione inesistente');
+    // Ordine dei lock: campo, cliente, pagamento, prenotazione (come nei percorsi di prenotazione). L'aggiornamento di
+    // payment_state non è HOT (compare nei predicati degli indici parziali): il vincolo EXCLUDE viene rivalutato e
+    // potrebbe andare in deadlock (40P01) con un inserimento sovrapposto sullo stesso campo, quindi si serializza per campo.
+    await lockCourtForBooking(trx, head.court_id);
     if (head.customer_id) await lockCustomerOrFail(trx, head.customer_id);
     const booking = await lockBooking(trx, input.bookingId);
     if (!booking) throw new DomainError('NOT_FOUND', 'Prenotazione inesistente');
@@ -94,6 +99,7 @@ export async function settleAllDebts(
   requireStaff(actor);
   const now = ctx.now();
   return ctx.db.transaction().execute(async (trx) => {
+    // Nessun lock del campo: tocca solo multe e cancellazioni tardive, mai prenotazioni future attive (niente rivalutazione EXCLUDE).
     await lockCustomerOrFail(trx, customerId);
     const debts = await trx
       .selectFrom('bookings')
@@ -148,7 +154,9 @@ export async function voidPayment(ctx: ServiceContext, actor: Actor, input: { pa
   await ctx.db.transaction().execute(async (trx) => {
     const payment = await trx.selectFrom('payments').selectAll().where('id', '=', input.paymentId).executeTakeFirst();
     if (!payment) throw new DomainError('NOT_FOUND', 'Pagamento inesistente');
-    const head = await trx.selectFrom('bookings').select('customer_id').where('id', '=', payment.booking_id).executeTakeFirstOrThrow();
+    const head = await trx.selectFrom('bookings').select(['customer_id', 'court_id']).where('id', '=', payment.booking_id).executeTakeFirstOrThrow();
+    // Lock del campo per primo, come in registerPayment: stessa ragione (aggiornamento non HOT, rischio 40P01 sull'EXCLUDE).
+    await lockCourtForBooking(trx, head.court_id);
     if (head.customer_id) await lockCustomerOrFail(trx, head.customer_id);
     const locked = await trx.selectFrom('payments').selectAll().where('id', '=', input.paymentId).forUpdate().executeTakeFirstOrThrow();
     const booking = await lockBooking(trx, payment.booking_id);

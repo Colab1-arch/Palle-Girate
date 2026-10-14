@@ -20,7 +20,7 @@ describe('registrazione online', () => {
     const card = await ownerDb.selectFrom('cards').selectAll().where('id', '=', result.cardId).executeTakeFirstOrThrow();
     expect(card.status).toBe('pending');
     const customer = await ownerDb.selectFrom('customers').selectAll().where('user_id', '=', result.customerId).executeTakeFirstOrThrow();
-    expect(customer.phone_enc).not.toContain('333');
+    expect(customer.phone_enc).not.toContain('+39');
     expect(testCipher.decrypt(customer.phone_enc ?? '', PHONE_CONTEXT)).toBe('+393331234567');
     const audit = await ownerDb.selectFrom('audit_log').select(['action', 'actor_id']).execute();
     expect(audit).toEqual([{ action: 'customer.registered', actor_id: result.customerId }]);
