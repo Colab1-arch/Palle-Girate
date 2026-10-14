@@ -19,3 +19,23 @@ export function loadRootDotEnv(): void {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
   }
 }
+
+const flag = (fallback: 'true' | 'false') => z.enum(['true', 'false']).default(fallback).transform((v) => v === 'true');
+
+const serverEnvSchema = z.object({
+  DATABASE_URL: z.string().regex(/^postgres(ql)?:\/\//, 'Deve essere un URL postgres://'),
+  ENCRYPTION_KEYS: z.string().min(1),
+  ENCRYPTION_ACTIVE_KEY_ID: z.string().min(1),
+  APP_ORIGIN: z.url().refine((u) => !u.endsWith('/'), 'APP_ORIGIN senza barra finale, es. https://prenota.example.it'),
+  COOKIE_SECURE: flag('true'),
+  TRUST_PROXY: flag('false'),
+  HOST: z.string().min(1).default('127.0.0.1'),
+  PORT: z.coerce.number().int().min(1).max(65_535).default(3000),
+  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+});
+
+export type ServerEnv = z.infer<typeof serverEnvSchema>;
+
+export function parseServerEnv(env: NodeJS.ProcessEnv = process.env): ServerEnv {
+  return serverEnvSchema.parse(env);
+}

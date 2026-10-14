@@ -6,6 +6,8 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
+    "dev": "tsx watch --conditions=development src/server.ts",
+    "start": "tsx --conditions=development src/server.ts",
     "db:migrate": "tsx src/cli/migrate.ts"
   },
   "dependencies": {
