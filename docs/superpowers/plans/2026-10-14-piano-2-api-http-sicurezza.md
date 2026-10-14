@@ -22,7 +22,7 @@
 **Spec:** `docs/superpowers/specs/2026-10-13-palle-girate-design.md` (§2.2, §2.10, §7, §10). Base: piano 1 su `main` (`bf2407a`).
 
 **Fuori da questo piano:**
-- Telegram: collegamento, recupero password via bot, invio dell'outbox, scheduler dei job → piano 3.
+- Telegram ed email: **eliminati** (D21). Gli eventi restano solo nella `notification_outbox`, senza invio. Lo scheduler dei job → piano 3.
 - Contestazioni e cancellazione dell'account → piano 3.
 - Report ed export → piano 4.
 - Frontend → piano 4.
@@ -3955,7 +3955,7 @@ In `apps/backend/package.json` aggiungi a `scripts`:
 - [ ] **Step 3: Documentazione**
 
 In `README.md`:
-- aggiorna «Stato»: piani 1 e 2 completati (database, regole, API HTTP sicura); Telegram, frontend e deploy arriveranno nei piani 3–5;
+- aggiorna «Stato»: piani 1 e 2 completati (database, regole, API HTTP sicura); job automatici, contestazioni, cancellazione dell'account, frontend e deploy arriveranno nei piani 3–5;
 - aggiungi la sezione seguente dopo «Avvio in sviluppo».
 ````markdown
 ## API in sviluppo
@@ -4017,7 +4017,7 @@ git commit -m "feat(cli): creazione admin, reset di emergenza con tre conferme e
 | Residuo del piano 1 (annullo in sequenza) | Task 1 |
 
 **Rimandato** (motivazione esplicita):
-- **Recupero password via Telegram** (§7.1): è nel piano 3, che porta il bot. Fino ad allora il recupero si fa in reception (Task 7).
+- **Recupero password:** con D21 si fa solo in reception, con una password temporanea (Task 7). Non serve altro.
 - **Report, export e storico consultabile** (§2.12): piano 4.
 - **Pulizia delle sessioni scadute:** le righe restano, revocate o scadute. Un job di pulizia, che richiede un `GRANT DELETE` dedicato, va valutato nel piano 5.
 - **Le tre regole ancora da confermare con il cliente** restano invariate:

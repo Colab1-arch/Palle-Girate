@@ -3,6 +3,14 @@
 - **Data:** 2026-10-13
 - **Stato:** in revisione da parte del cliente
 - **Fonti:** `requirments.txt` (v1) e `HANDOFF_PalleGirate_v2.md` (v2). In caso di conflitto prevale questa spec, poi la v2, poi la v1.
+- **Revisione 2026-10-14 (D21): Telegram eliminato, nessun server email, massima semplicità.**
+  - **Prevalenza:** questa decisione prevale su ogni parte del documento che parla di Telegram (§2.5, §2.8, §2.9, §2.11, §5.2 `telegram_links`, §6.7, §7.1, §8, §9.2).
+  - **Notifiche:** nessuna notifica esce dall'app.
+    - Gli eventi continuano a essere registrati internamente (`notification_outbox`), senza invio, per un eventuale uso futuro.
+    - Lo staff vede ciò che serve nel gestionale (agenda, non pagate, contestazioni).
+    - Il cliente vede lo stato delle sue prenotazioni nell'app.
+  - **Recupero password:** solo in reception, con una password temporanea.
+  - **Funzioni già realizzate che risultassero troppo complesse:** non si rimuovono, si **nascondono** dall'interfaccia.
 
 ---
 
@@ -20,9 +28,9 @@ Web app per il centro sportivo **Palle Girate**. Sostituisce le prenotazioni man
 - tornei (iscrizioni, tabelloni, quote);
 - pagamenti online;
 - abbonamenti, pacchetti, crediti prepagati;
-- invio di email;
+- invio di email (nessun server email, D21);
 - backup automatici;
-- prenotazione via bot Telegram;
+- Telegram in qualunque forma: bot, notifiche, recupero password (D21);
 - integrazione con il sito esistente.
 
 ## 2. Requisiti funzionali
@@ -234,7 +242,13 @@ Web app per il centro sportivo **Palle Girate**. Sostituisce le prenotazioni man
 - Esiste **un solo** admin, garantito da un vincolo nel database.
 - Gli account reception li crea l'admin con nome utente e password temporanea, da cambiare al primo accesso.
 
-### 2.11 Notifiche (D14)
+### 2.11 Notifiche (D14, superata da D21)
+
+> **D21:** nessuna notifica viene inviata: niente email e niente Telegram. Gli eventi qui sotto vengono solo registrati internamente (`notification_outbox`), senza invio, per un eventuale uso futuro.
+> - Il cliente vede tutto nell'app (stato delle prenotazioni, strike, debito).
+> - Lo staff lo vede nel gestionale (agenda, non pagate, contestazioni, rimborsi).
+>
+> Il testo che segue descrive il progetto originale, **non attivo**.
 
 Non si inviano email. Le notifiche passano solo da Telegram.
 
@@ -294,7 +308,7 @@ Sono riservati all'admin e si filtrano per periodo:
 - D11. Cancellazione dell'account per anonimizzazione.
 - D12. Modifica atomica fino a 2 ore prima.
 - D13. Reset di emergenza dell'admin.
-- D14. Telegram al posto delle email.
+- D14. Telegram al posto delle email. **Superata da D21.**
 - D15. Server non ancora collegato.
 - D16. Repo git dedicato.
 - D17. Segreti e test di sicurezza.
@@ -303,8 +317,14 @@ I testi completi sono in `HANDOFF_PalleGirate_v2.md`, §3.
 
 **Nuove (progettazione del 2026-10-13)**
 - **D18.** Saldare l'intero debito azzera **tutti** gli strike, anche quelli manuali. Gli strike manuali senza debito li toglie solo l'admin.
-- **D19.** Contestazioni e assistenza arrivano tramite un modulo nell'app; lo staff è avvisato su Telegram.
+- **D19.** Contestazioni e assistenza arrivano tramite un modulo nell'app; lo staff le vede nel gestionale (con D21 non c'è più l'avviso su Telegram).
 - **D20.** Report della prima versione: il set essenziale descritto al §2.12.
+
+**Nuove (2026-10-14)**
+- **D21.** Telegram eliminato e nessun server email: il cliente vuole una web app il più semplice possibile.
+  - Nessuna notifica esterna; gli eventi restano solo registrati internamente.
+  - Recupero password solo in reception.
+  - Le funzioni già realizzate che risultassero troppo complesse si nascondono dall'interfaccia, non si rimuovono. Si potranno aggiungere funzioni in futuro.
 
 **Assunzioni** (prese in progettazione, da confermare in revisione)
 - **A1.** Il cliente non modifica né cancella una prenotazione già pagata: se ne occupa la reception (rimborso in contanti e storno).
@@ -648,7 +668,7 @@ L'annullamento del pagamento (solo admin) ripristina gli strike che quel pagamen
 
 ---
 
-## 8. Telegram
+## 8. Telegram — ELIMINATO (D21, non va implementato)
 
 - **Libreria:** grammY in long polling, dentro il processo backend.
 - **Collegamento:**
