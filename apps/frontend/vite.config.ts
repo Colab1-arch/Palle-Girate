@@ -22,5 +22,7 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     // I test di moduli lunghi (digitano molti campi) superano i 5 s predefiniti quando i file girano in parallelo.
     testTimeout: 20_000,
+    // Fuso diverso da Roma: ogni data mostrata o inviata deve passare da Europe/Rome, mai dall'orologio del computer.
+    env: { TZ: 'America/New_York' },
   },
 });

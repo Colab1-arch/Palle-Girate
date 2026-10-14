@@ -60,7 +60,8 @@
     "missingFields": "Saisissez votre e-mail ou nom d'utilisateur et votre mot de passe.",
     "submit": "Se connecter",
     "noAccount": "Vous n'avez pas encore de compte ?",
-    "registerLink": "S'inscrire"
+    "registerLink": "S'inscrire",
+    "forgotPassword": "Mot de passe oublié ? Demandez-en un à la réception : nous vous donnerons un mot de passe temporaire."
   },
   "register": {
     "title": "Créer votre compte",
@@ -86,7 +87,8 @@
     "currentPassword": "Mot de passe actuel",
     "newPassword": "Nouveau mot de passe",
     "newPasswordHint": "Au moins 10 caractères. Évitez les mots de passe trop simples.",
-    "submit": "Changer le mot de passe"
+    "submit": "Changer le mot de passe",
+    "changed": "Mot de passe modifié."
   },
   "booking": {
     "title": "Voulez-vous réserver ce terrain ?",

@@ -16,9 +16,13 @@ export function AppLayout() {
   const { user, logout } = useAuth();
   const { t } = useAreaTranslation();
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const { pathname } = location;
+  const state: unknown = location.state;
   const [logoutError, setLogoutError] = useState<string | null>(null);
   const staff = isStaff(user);
+  // Dopo un cambio password la pagina d'arrivo lo conferma (`state` lo passa la pagina del cambio).
+  const passwordChanged = typeof state === 'object' && state !== null && 'passwordChanged' in state && state.passwordChanged === true;
   // Il gestionale è per PC e tablet: usa tutta la larghezza.
   const width = staff && pathname.startsWith('/gestionale') ? 'max-w-7xl' : 'max-w-5xl';
 
@@ -34,7 +38,7 @@ export function AppLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-cream text-brand">
+    <div className="min-h-screen bg-cream text-brand print:bg-white">
       <header className="border-b-2 border-sage bg-cream print:hidden">
         <div className={`mx-auto flex ${width} flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3`}>
           <NavLink to="/" className="inline-flex min-h-11 items-center text-2xl font-bold">
@@ -79,6 +83,11 @@ export function AppLayout() {
         ) : null}
       </header>
       <main className={`mx-auto ${width} px-4 py-6 print:p-0`}>
+        {passwordChanged ? (
+          <div className="mb-4">
+            <Alert tone="info">{t('changePassword.changed')}</Alert>
+          </div>
+        ) : null}
         <Outlet />
       </main>
     </div>

@@ -35,3 +35,22 @@
     outline-offset: 2px;
   }
 }
+
+/* Tessera stampabile: formato ID-1 (85,6 × 54 mm) senza margini. La pagina con nome vale solo per la tessera. */
+@page card {
+  size: 85.6mm 54mm;
+  margin: 0;
+}
+
+.card-print {
+  page: card;
+}
+
+/* In stampa lo sfondo crema dell'app non deve comparire. */
+@media print {
+  html,
+  body {
+    margin: 0;
+    background-color: #fff;
+  }
+}

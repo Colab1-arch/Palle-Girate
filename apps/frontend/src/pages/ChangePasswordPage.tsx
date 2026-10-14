@@ -39,7 +39,7 @@ export function ChangePasswordPage() {
   }
 
   // Si riparte solo quando il contesto conosce il nuovo stato dell'utente: altrimenti la guardia rimanderebbe qui.
-  if (changed && user && !user.mustChangePassword) return <Navigate to={homePathFor(user.role)} replace />;
+  if (changed && user && !user.mustChangePassword) return <Navigate to={homePathFor(user.role)} replace state={{ passwordChanged: true }} />;
 
   return (
     <div className="mx-auto flex max-w-md flex-col gap-4">

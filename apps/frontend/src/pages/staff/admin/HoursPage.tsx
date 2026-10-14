@@ -11,7 +11,13 @@ import { useStaffT } from '../../../lib/useStaffT';
 
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-function HoursForm({ hours, onSaved }: { hours: AdminSettings['hours']; onSaved: (message: string) => void }) {
+/** Esito del salvataggio: la conferma e, se serve, l'avviso sulle prenotazioni rimaste fuori orario. */
+interface Saved {
+  message: string;
+  warning: string | null;
+}
+
+function HoursForm({ hours, onSaved }: { hours: AdminSettings['hours']; onSaved: (saved: Saved) => void }) {
   const { t } = useStaffT();
   const [open, setOpen] = useState(hours.open);
   const [close, setClose] = useState(hours.close);
@@ -60,7 +66,7 @@ function HoursForm({ hours, onSaved }: { hours: AdminSettings['hours']; onSaved:
           onDone={(result) => {
             setConfirm(null);
             const outside = result.bookingsOutsideHours.length;
-            onSaved(outside > 0 ? `${t('hours.done')} ${t('hours.outside', { count: outside })}` : t('hours.done'));
+            onSaved({ message: t('hours.done'), warning: outside > 0 ? t('hours.outside', { count: outside }) : null });
           }}
           onClose={() => { setConfirm(null); }}
         >
@@ -75,7 +81,7 @@ function HoursForm({ hours, onSaved }: { hours: AdminSettings['hours']; onSaved:
 export function HoursPage() {
   const { t, errorText } = useStaffT();
   const settings = useAdminSettings();
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<Saved | null>(null);
 
   let body;
   if (settings.isPending) {
@@ -91,7 +97,8 @@ export function HoursPage() {
     <>
       <h2 className="text-2xl font-bold">{t('hours.title')}</h2>
       <p>{t('hours.intro')}</p>
-      {notice ? <Alert tone="info">{notice}</Alert> : null}
+      {notice ? <Alert tone="info">{notice.message}</Alert> : null}
+      {notice?.warning ? <Alert>{notice.warning}</Alert> : null}
       {body}
     </>
   );

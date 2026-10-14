@@ -1,6 +1,7 @@
+import type { OpeningHours } from '@palle/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from './api';
-import { keys, useAvailability, usePublicInfo } from './queries';
+import { keys, LIVE_DATA, useAvailability, usePublicInfo } from './queries';
 import type { AdminSettings, AgendaEntry, BookingDetail, CustomerSearchHit, RefundDue, StaffAccount, StaffCustomer, UnpaidEntry } from './staffTypes';
 import type { BoardCourt } from './types';
 
@@ -16,11 +17,11 @@ export const staffKeys = {
 };
 
 export function useAgenda(date: string) {
-  return useQuery({ queryKey: staffKeys.agenda(date), queryFn: () => api.get<AgendaEntry[]>(`/api/staff/agenda?date=${date}`) });
+  return useQuery({ queryKey: staffKeys.agenda(date), queryFn: () => api.get<AgendaEntry[]>(`/api/staff/agenda?date=${date}`), ...LIVE_DATA });
 }
 
 export function useUnpaid() {
-  return useQuery({ queryKey: staffKeys.unpaid, queryFn: () => api.get<UnpaidEntry[]>('/api/staff/unpaid') });
+  return useQuery({ queryKey: staffKeys.unpaid, queryFn: () => api.get<UnpaidEntry[]>('/api/staff/unpaid'), ...LIVE_DATA });
 }
 
 export function useRefunds() {
@@ -52,7 +53,7 @@ export function useStaffAccounts() {
   return useQuery({ queryKey: staffKeys.accounts, queryFn: () => api.get<StaffAccount[]>('/api/admin/staff') });
 }
 
-export type ActiveCourts = { status: 'pending' } | { status: 'error'; error: unknown } | { status: 'success'; courts: BoardCourt[] };
+export type ActiveCourts = { status: 'pending' } | { status: 'error'; error: unknown } | { status: 'success'; courts: BoardCourt[]; hours: OpeningHours };
 
 /** I campi della bacheca senza quelli non attivi (la bacheca li mostra tutti «chiusi»; l'attivo si legge dalle informazioni pubbliche). */
 export function useActiveCourts(): ActiveCourts {
@@ -62,7 +63,7 @@ export function useActiveCourts(): ActiveCourts {
   if (info.isError) return { status: 'error', error: info.error };
   if (!availability.isSuccess || !info.isSuccess) return { status: 'pending' };
   const active = new Set(info.data.courts.filter((c) => c.active).map((c) => c.courtId));
-  return { status: 'success', courts: availability.data.courts.filter((c) => active.has(c.courtId)) };
+  return { status: 'success', courts: availability.data.courts.filter((c) => active.has(c.courtId)), hours: info.data.hours };
 }
 
 /** Dopo ogni azione del gestionale si ricaricano agenda, elenchi e schede, la bacheca e le informazioni pubbliche (prezzi, orari). */

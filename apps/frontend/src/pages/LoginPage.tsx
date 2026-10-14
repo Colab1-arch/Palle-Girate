@@ -59,6 +59,7 @@ export function LoginPage() {
           {busy ? t('common.wait') : t('login.submit')}
         </Button>
       </form>
+      <p>{t('login.forgotPassword')}</p>
       <p>
         {t('login.noAccount')}{' '}
         <Link to="/registrati" className="inline-flex min-h-11 items-center font-semibold underline">

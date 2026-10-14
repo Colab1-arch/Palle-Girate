@@ -1,5 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from 'react';
+import { LOCALES } from '@palle/shared';
+import i18n from '../i18n';
 import { ApiError, api, onUnauthorized, setCsrfToken } from '../lib/api';
 import type { AuthUser } from './types';
 
@@ -35,6 +37,14 @@ async function fetchMe(): Promise<AuthUser | null> {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const me = useQuery({ queryKey: ME_KEY, queryFn: fetchMe, retry: false, staleTime: Infinity });
+
+  // Il cliente vede il sito nella lingua del suo profilo (all'accesso e al ricaricamento); il personale resta in italiano.
+  const customerLocale = me.data?.role === 'customer' ? me.data.locale : null;
+  useEffect(() => {
+    if (customerLocale !== null && LOCALES.includes(customerLocale) && i18n.resolvedLanguage !== customerLocale) {
+      void i18n.changeLanguage(customerLocale);
+    }
+  }, [customerLocale, me.data?.id]);
 
   // Sessione scaduta o chiusa altrove: l'utente diventa anonimo e le guardie lo portano all'accesso.
   useEffect(

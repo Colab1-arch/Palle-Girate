@@ -1,4 +1,4 @@
-import { useState, type SyntheticEvent } from 'react';
+import { useState, type KeyboardEvent } from 'react';
 import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
 import { TextField } from '../../components/fields';
@@ -18,8 +18,7 @@ export function CustomerPicker({ selected, onSelect }: CustomerPickerProps) {
   const [query, setQuery] = useState('');
   const [error, setError] = useState<string | null>(null);
 
-  function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
-    event.preventDefault();
+  function search() {
     const q = text.trim();
     if (q.length < 2) {
       setError(t('search.tooShort'));
@@ -27,6 +26,13 @@ export function CustomerPicker({ selected, onSelect }: CustomerPickerProps) {
     }
     setError(null);
     setQuery(q);
+  }
+
+  /** Il selettore sta dentro il modulo dell'evento: Invio cerca soltanto, non invia il modulo intorno. */
+  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key !== 'Enter') return;
+    event.preventDefault();
+    search();
   }
 
   if (selected) {
@@ -42,7 +48,7 @@ export function CustomerPicker({ selected, onSelect }: CustomerPickerProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      <form onSubmit={handleSubmit} className="flex flex-col gap-3" noValidate>
+      <div role="search" className="flex flex-col gap-3">
         <TextField
           label={t('search.field')}
           hint={t('search.hint')}
@@ -50,12 +56,13 @@ export function CustomerPicker({ selected, onSelect }: CustomerPickerProps) {
           autoComplete="off"
           value={text}
           onChange={(event) => { setText(event.target.value); }}
+          onKeyDown={handleKeyDown}
         />
         {error ? <Alert>{error}</Alert> : null}
-        <Button type="submit" variant="secondary" className="self-start">
+        <Button type="button" variant="secondary" className="self-start" onClick={search}>
           {t('search.submit')}
         </Button>
-      </form>
+      </div>
       <CustomerHits
         query={query}
         renderAction={(hit) => (

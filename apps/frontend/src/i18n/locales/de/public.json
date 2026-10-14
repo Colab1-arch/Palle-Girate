@@ -60,7 +60,8 @@
     "missingFields": "Geben Sie Ihre E-Mail oder Ihren Benutzernamen und Ihr Passwort ein.",
     "submit": "Anmelden",
     "noAccount": "Noch kein Konto?",
-    "registerLink": "Registrieren"
+    "registerLink": "Registrieren",
+    "forgotPassword": "Passwort vergessen? Fragen Sie an der Rezeption nach: Sie erhalten ein vorläufiges Passwort."
   },
   "register": {
     "title": "Konto erstellen",
@@ -86,7 +87,8 @@
     "currentPassword": "Aktuelles Passwort",
     "newPassword": "Neues Passwort",
     "newPasswordHint": "Mindestens 10 Zeichen. Vermeiden Sie zu einfache Passwörter.",
-    "submit": "Passwort ändern"
+    "submit": "Passwort ändern",
+    "changed": "Passwort geändert."
   },
   "booking": {
     "title": "Möchten Sie diesen Platz buchen?",

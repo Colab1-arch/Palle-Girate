@@ -60,7 +60,8 @@
     "missingFields": "Enter your email or username and your password.",
     "submit": "Log in",
     "noAccount": "Don't have an account yet?",
-    "registerLink": "Sign up"
+    "registerLink": "Sign up",
+    "forgotPassword": "Forgot your password? Ask at reception: we will give you a temporary password."
   },
   "register": {
     "title": "Create your account",
@@ -86,7 +87,8 @@
     "currentPassword": "Current password",
     "newPassword": "New password",
     "newPasswordHint": "At least 10 characters. Avoid passwords that are too simple.",
-    "submit": "Change password"
+    "submit": "Change password",
+    "changed": "Password changed."
   },
   "booking": {
     "title": "Do you want to book this court?",

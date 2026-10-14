@@ -23,7 +23,7 @@ export function DayPicker({ dates, selected, onSelect }: DayPickerProps) {
           className="shrink-0 flex-col whitespace-nowrap leading-tight"
           onClick={() => { onSelect(date); }}
         >
-          {index === 0 ? <span className="text-sm">{t('board.today')}</span> : null}
+          {index === 0 ? <span>{t('board.today')}</span> : null}
           <span>{format.dayShort(date)}</span>
         </Button>
       ))}

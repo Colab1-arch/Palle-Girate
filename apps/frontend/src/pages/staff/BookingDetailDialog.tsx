@@ -97,7 +97,7 @@ export function BookingDetailDialog({ bookingId, courtName, onClose }: { booking
                   {payment.voidedAt ? ` · ${t('detail.voided')}${payment.voidReason ? `: ${payment.voidReason}` : ''}` : ''}
                   {payment.note ? ` · ${payment.note}` : ''}
                 </span>
-                {user?.role === 'admin' && payment.kind === 'payment' && !payment.voidedAt ? (
+                {user?.role === 'admin' && booking.paymentState === 'paid' && payment.kind === 'payment' && !payment.voidedAt ? (
                   <Button
                     variant="secondary"
                     aria-label={`${t('voidPayment.button')} di ${format.price(payment.amountCents)}`}

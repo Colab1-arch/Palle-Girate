@@ -1,5 +1,6 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import i18n from '../i18n';
 import { ME_ANONYMOUS, mockApi, renderApp } from '../test/render';
 
 function loginReply(role: 'customer' | 'reception' | 'admin', mustChangePassword = false) {
@@ -23,6 +24,18 @@ describe('accesso', () => {
     const login = calls.find((c) => c.path === '/api/auth/login');
     expect(login?.body).toEqual({ login: 'mario@example.com', password: 'una-password-lunga' });
     expect(login?.headers.get('content-type')).toBe('application/json');
+  });
+
+  it.each([
+    ['it', 'Password dimenticata? Chiedila in reception: ti daremo una password temporanea.'],
+    ['en', 'Forgot your password? Ask at reception: we will give you a temporary password.'],
+    ['de', 'Passwort vergessen? Fragen Sie an der Rezeption nach: Sie erhalten ein vorläufiges Passwort.'],
+    ['fr', 'Mot de passe oublié ? Demandez-en un à la réception : nous vous donnerons un mot de passe temporaire.'],
+  ] as const)('spiega come recuperare la password (%s)', async (lng, text) => {
+    mockApi({ 'GET /api/auth/me': ME_ANONYMOUS });
+    await i18n.changeLanguage(lng);
+    renderApp('/accedi');
+    expect(await screen.findByText(text)).toBeInTheDocument();
   });
 
   it('con password temporanea porta al cambio password', async () => {

@@ -59,4 +59,31 @@ describe('cambio password', () => {
       newPassword: 'una-password-nuova-lunga',
     });
   });
+  it("dopo il cambio la pagina d'arrivo dice «Password cambiata.» e la scritta sparisce navigando altrove", async () => {
+    let changed = false;
+    mockApi({
+      'GET /api/auth/me': () => meAs('customer', !changed),
+      'POST /api/auth/change-password': () => {
+        changed = true;
+        return { body: { csrfToken: 'csrf-new' } };
+      },
+    });
+    const { user, router } = renderApp('/area');
+    await user.type(await screen.findByLabelText('Password attuale'), 'temporanea-123');
+    await user.type(screen.getByLabelText('Nuova password'), 'una-password-nuova-lunga');
+    await user.click(screen.getByRole('button', { name: 'Cambia password' }));
+    expect(await screen.findByRole('heading', { name: 'Le mie prenotazioni', level: 1 })).toBeInTheDocument();
+    expect(screen.getByText('Password cambiata.')).toBeInTheDocument();
+
+    await router.navigate('/');
+    expect(await screen.findByRole('heading', { name: 'Campi liberi' })).toBeInTheDocument();
+    expect(screen.queryByText('Password cambiata.')).not.toBeInTheDocument();
+  });
+
+  it("senza un cambio password appena fatto la scritta non c'è", async () => {
+    mockApi({ 'GET /api/auth/me': meAs('customer') });
+    renderApp('/area');
+    await screen.findByRole('heading', { name: 'Le mie prenotazioni', level: 1 });
+    expect(screen.queryByText('Password cambiata.')).not.toBeInTheDocument();
+  });
 });

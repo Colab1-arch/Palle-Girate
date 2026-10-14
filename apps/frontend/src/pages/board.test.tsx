@@ -56,6 +56,8 @@ describe('bacheca', () => {
     const { user } = renderApp('/');
     await screen.findByRole('table');
     expect(screen.getByRole('button', { name: /Oggi/ })).toHaveAttribute('aria-pressed', 'true');
+    // Nessun testo sotto i 18 px: l'etichetta «Oggi» ha la stessa dimensione del resto.
+    expect(screen.getByText('Oggi')).not.toHaveClass('text-sm');
 
     await user.click(screen.getByRole('button', { name: /20 ott/ }));
     const table = screen.getByRole('table');

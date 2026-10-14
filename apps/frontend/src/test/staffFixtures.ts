@@ -32,5 +32,3 @@ export function staffCustomer(overrides: Record<string, unknown> = {}) {
     ...overrides,
   };
 }
-
-export const FIXED_DAY = `?giorno=${TODAY}`;

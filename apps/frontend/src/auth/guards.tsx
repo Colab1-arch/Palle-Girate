@@ -33,10 +33,14 @@ export function RequireRole({ roles }: { roles: readonly Role[] }) {
   return <Outlet />;
 }
 
+/** Caratteri di controllo e barre inverse: un percorso del sito non li contiene, un indirizzo malevolo può usarli per travestirsi. */
+// eslint-disable-next-line no-control-regex -- i caratteri di controllo sono proprio ciò che si vuole escludere
+const UNSAFE_PATH_CHARS = /[\u0000-\u001f\u007f\\]/;
+
 /** Percorso interno a cui tornare dopo l'accesso (`state.from`); ignora tutto ciò che non è un percorso del sito. */
 export function returnPathFrom(state: unknown): string | null {
   const from: unknown = typeof state === 'object' && state !== null && 'from' in state ? state.from : null;
-  if (typeof from !== 'string' || !from.startsWith('/') || from.startsWith('//') || from.startsWith('/\\')) return null;
+  if (typeof from !== 'string' || !from.startsWith('/') || from.startsWith('//') || UNSAFE_PATH_CHARS.test(from)) return null;
   // Le pagine riservate ai non registrati rimanderebbero subito qui: sarebbe un giro senza fine.
   return from.startsWith(LOGIN_PATH) || from.startsWith('/registrati') ? null : from;
 }

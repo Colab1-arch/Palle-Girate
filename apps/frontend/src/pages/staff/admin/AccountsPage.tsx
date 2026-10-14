@@ -25,7 +25,7 @@ function NewAccountDialog({ onClose }: { onClose: () => void }) {
   const [invalid, setInvalid] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [password, setPassword] = useState<string | null>(null);
+  const [shown, setShown] = useState<string | null>(null);
 
   async function create() {
     const name = login.trim().toLowerCase();
@@ -38,7 +38,7 @@ function NewAccountDialog({ onClose }: { onClose: () => void }) {
     setBusy(true);
     try {
       const result = await api.post<{ temporaryPassword: string }>('/api/admin/staff', { login: name });
-      setPassword(result.temporaryPassword);
+      setShown(result.temporaryPassword);
       void refresh();
     } catch (e) {
       setError(errorText(e));
@@ -47,7 +47,7 @@ function NewAccountDialog({ onClose }: { onClose: () => void }) {
     }
   }
 
-  if (password !== null) return <TemporaryPasswordShown password={password} onClose={onClose} />;
+  if (shown !== null) return <TemporaryPasswordShown password={shown} onClose={onClose} />;
 
   return (
     <Modal title={t('accounts.newTitle')} onClose={onClose}>

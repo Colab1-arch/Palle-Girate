@@ -247,7 +247,6 @@
     "help": "Stampa su un cartoncino nel formato di una tessera (85,6 × 54 mm).",
     "button": "Stampa",
     "noCard": "Questo cliente non ha una tessera da stampare.",
-    "qrFailed": "Non riesco a creare il codice QR. Riprova.",
     "cardLabel": "Tessera",
     "brand": "Palle Girate",
     "qrAlt": "Codice QR della tessera {{number}}"
@@ -257,6 +256,8 @@
     "noCourts": "Al momento non ci sono campi da mostrare.",
     "court": "Campo",
     "day": "Giorno",
+    "otherDay": "Un altro giorno",
+    "otherDayHint": "Per un giorno più avanti dei giorni qui sopra. Il sistema controlla se il campo è libero quando confermi.",
     "start": "Ora di inizio",
     "chooseStart": "Scegli l'ora",
     "noFree": "Nessuna fascia libera in questo giorno",
@@ -296,12 +297,18 @@
     "review": "Controlla e conferma",
     "confirmTitle": "Vuoi chiudere il campo?",
     "when": "Quando",
-    "warning": "Attenzione: le prenotazioni coinvolte verranno annullate.",
+    "warning": "Attenzione: le prenotazioni coinvolte verranno annullate. I clienti non ricevono avvisi: avvisali tu.",
     "confirm": "Sì, chiudi il campo",
     "back": "No, torna indietro",
     "done": "Campo chiuso. Prenotazioni annullate: {{count}}.",
     "refundsDue": "Rimborsi da fare: {{count}}.",
-    "goToRefunds": "Vai ai rimborsi"
+    "goToRefunds": "Vai ai rimborsi",
+    "noNotices": "I clienti non ricevono avvisi: avvisali tu.",
+    "cancelledTitle": "Prenotazioni annullate",
+    "noneCancelled": "Nessuna prenotazione annullata.",
+    "toRefund": "Già pagata: da rimborsare",
+    "openCustomer": "Apri la scheda del cliente",
+    "loadingBooking": "Caricamento della prenotazione…"
   },
   "unpaid": {
     "title": "Prenotazioni non pagate",

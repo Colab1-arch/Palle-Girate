@@ -1,4 +1,4 @@
-import { specialBookingRequestSchema } from '@palle/shared';
+import { slotsForDay, specialBookingRequestSchema, type OpeningHours } from '@palle/shared';
 import { useState } from 'react';
 import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
@@ -19,7 +19,15 @@ type Owner = 'customer' | 'label';
 
 type Payload = ReturnType<typeof specialBookingRequestSchema.parse>;
 
-function SpecialEventForm({ courts, onBooked }: { courts: readonly BoardCourt[]; onBooked: () => void }) {
+/** Il calendario della bacheca copre solo i primi giorni: oltre, le ore vengono dall'orario di apertura e il server controlla se sono libere. */
+function startTimes(court: BoardCourt, day: string, calendarDates: readonly string[], hours: OpeningHours): Array<{ startsAt: string }> {
+  if (calendarDates.includes(day)) return court.days.find((d) => d.date === day)?.slots.filter((s) => s.status === 'free') ?? [];
+  const first = calendarDates[0];
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || first === undefined || day < first) return [];
+  return slotsForDay(day, court.slotMinutes, hours).map((slot) => ({ startsAt: slot.startsAt.toISOString() }));
+}
+
+function SpecialEventForm({ courts, hours, onBooked }: { courts: readonly BoardCourt[]; hours: OpeningHours; onBooked: () => void }) {
   const { t } = useStaffT();
   const format = useFormatters();
   const dates = courts[0]?.days.map((d) => d.date) ?? [];
@@ -38,7 +46,7 @@ function SpecialEventForm({ courts, onBooked }: { courts: readonly BoardCourt[];
   const [confirm, setConfirm] = useState<Payload | null>(null);
 
   const court = courts.find((c) => c.courtId === courtId);
-  const freeStarts = court?.days.find((d) => d.date === day)?.slots.filter((s) => s.status === 'free') ?? [];
+  const freeStarts = court ? startTimes(court, day, dates, hours) : [];
   const count = Number.parseInt(slotCount, 10);
   const endsAt =
     start !== '' && court && Number.isInteger(count) && count >= 1
@@ -112,6 +120,17 @@ function SpecialEventForm({ courts, onBooked }: { courts: readonly BoardCourt[];
             selected={day}
             onSelect={(date) => {
               setDay(date);
+              setStart('');
+            }}
+          />
+          <TextField
+            label={t('special.otherDay')}
+            hint={t('special.otherDayHint')}
+            type="date"
+            min={dates[0]}
+            value={day}
+            onChange={(event) => {
+              setDay(event.target.value);
               setStart('');
             }}
           />
@@ -253,6 +272,7 @@ export function SpecialEventPage() {
       <SpecialEventForm
         key={formKey}
         courts={active.courts}
+        hours={active.hours}
         onBooked={() => {
           setNotice(t('special.done'));
           setFormKey((k) => k + 1);

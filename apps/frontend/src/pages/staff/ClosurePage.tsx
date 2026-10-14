@@ -12,6 +12,7 @@ import { useActiveCourts } from '../../lib/staffQueries';
 import type { BoardCourt } from '../../lib/types';
 import { useFormatters } from '../../lib/useFormatters';
 import { useStaffT } from '../../lib/useStaffT';
+import { ClosureFollowUp } from './ClosureFollowUp';
 
 interface ClosureResult {
   closureId: string;
@@ -19,9 +20,12 @@ interface ClosureResult {
   refundsDue: string[];
 }
 
+/** L'esito più il campo chiuso (tutte le prenotazioni annullate sono su quel campo). */
+type ClosureOutcome = ClosureResult & { courtName: string };
+
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-function ClosureForm({ courts, onDone }: { courts: readonly BoardCourt[]; onDone: (result: ClosureResult) => void }) {
+function ClosureForm({ courts, onDone }: { courts: readonly BoardCourt[]; onDone: (result: ClosureOutcome) => void }) {
   const { t } = useStaffT();
   const format = useFormatters();
   const [courtId, setCourtId] = useState(courts[0]?.courtId ?? '');
@@ -106,7 +110,7 @@ function ClosureForm({ courts, onDone }: { courts: readonly BoardCourt[]; onDone
           run={() => api.post<ClosureResult>('/api/staff/closures', { courtId, startsAt: confirm.startsAt, endsAt: confirm.endsAt, reason: confirm.reason })}
           onDone={(result) => {
             setConfirm(null);
-            onDone(result);
+            onDone({ ...result, courtName: confirm.courtName });
           }}
           onClose={() => { setConfirm(null); }}
         >
@@ -131,7 +135,7 @@ function ClosureForm({ courts, onDone }: { courts: readonly BoardCourt[]; onDone
 export function ClosurePage() {
   const { t, errorText } = useStaffT();
   const active = useActiveCourts();
-  const [result, setResult] = useState<ClosureResult | null>(null);
+  const [result, setResult] = useState<ClosureOutcome | null>(null);
 
   let body;
   if (active.status === 'pending') {
@@ -158,6 +162,7 @@ export function ClosurePage() {
           {t('closure.goToRefunds')}
         </Link>
       ) : null}
+      {result ? <ClosureFollowUp courtName={result.courtName} cancelledBookingIds={result.cancelledBookingIds} refundsDue={result.refundsDue} /> : null}
       {body}
     </>
   );

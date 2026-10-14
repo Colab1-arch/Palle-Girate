@@ -103,7 +103,10 @@ describe('gestionale admin: orari', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Sì, salva gli orari' }));
 
     expect(await screen.findByText(/Orari salvati/)).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('prenotazioni future fuori dal nuovo orario: 2');
+    // L'avviso delle prenotazioni fuori orario è in tono di allarme, separato dalla conferma verde.
+    expect(screen.getByRole('alert')).toHaveTextContent('prenotazioni future fuori dal nuovo orario: 2');
+    expect(screen.getByRole('status')).toHaveTextContent('Orari salvati.');
+    expect(screen.getByRole('status')).not.toHaveTextContent('fuori dal nuovo orario');
     expect(calls.find((c) => c.method === 'PATCH')?.body).toEqual({ hours: { open: '10:00', close: '21:00' } });
   });
 
@@ -116,6 +119,7 @@ describe('gestionale admin: orari', () => {
     await user.click(await screen.findByRole('button', { name: 'Salva gli orari' }));
     await user.click(await screen.findByRole('button', { name: 'Sì, salva gli orari' }));
     expect(await screen.findByText('Orari salvati.')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('la chiusura prima dell\'apertura non apre la conferma', async () => {
@@ -219,6 +223,28 @@ describe('gestionale admin: account reception', () => {
     expect(calls.some((c) => c.path === '/api/admin/staff/r2/enable')).toBe(true);
   });
 
+  it('la password temporanea non sparisce per sbaglio: Esc e clic fuori non chiudono, solo «Ho finito»', async () => {
+    const PASSWORD = 'Tmp-Reset-7788';
+    adminApi({
+      'GET /api/admin/staff': { body: ACCOUNTS },
+      'POST /api/admin/staff/r1/temporary-password': { body: { temporaryPassword: PASSWORD } },
+    });
+    const { user } = renderApp('/gestionale/account');
+    await user.click(await screen.findByRole('button', { name: 'Nuova password temporanea per marta' }));
+    const confirm = await screen.findByRole('dialog', { name: 'Vuoi creare una password temporanea?' });
+    await user.click(within(confirm).getByRole('button', { name: 'Sì, crea la password' }));
+    const shown = await screen.findByRole('dialog', { name: 'Password temporanea' });
+
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole('dialog', { name: 'Password temporanea' })).toBeInTheDocument();
+    expect(screen.getByText(PASSWORD)).toBeInTheDocument();
+    if (shown.parentElement) await user.click(shown.parentElement);
+    expect(screen.getByText(PASSWORD)).toBeInTheDocument();
+
+    await user.click(within(shown).getByRole('button', { name: 'Ho finito' }));
+    expect(screen.queryByText(PASSWORD)).not.toBeInTheDocument();
+  });
+
   it('la nuova password temporanea di un account si vede una sola volta', async () => {
     const PASSWORD = 'Tmp-Reset-5533';
     adminApi({
@@ -264,6 +290,15 @@ describe('gestionale admin: annullo di un pagamento', () => {
 
   it('la reception non vede «Annulla pagamento»', async () => {
     detailApi('reception');
+    const { user } = renderApp(`/gestionale?giorno=${TODAY}`);
+    await user.click(await screen.findByRole('button', { name: /^Dettaglio/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Dettaglio della prenotazione' });
+    await within(dialog).findByText(/Incasso 12,00/);
+    expect(within(dialog).queryByRole('button', { name: /Annulla pagamento/ })).not.toBeInTheDocument();
+  });
+
+  it("anche l'admin non lo vede se la prenotazione non risulta pagata", async () => {
+    detailApi('admin', { 'GET /api/staff/bookings/b1': { body: { ...DETAIL, booking: { ...DETAIL.booking, paymentState: 'due' } } } });
     const { user } = renderApp(`/gestionale?giorno=${TODAY}`);
     await user.click(await screen.findByRole('button', { name: /^Dettaglio/ }));
     const dialog = await screen.findByRole('dialog', { name: 'Dettaglio della prenotazione' });

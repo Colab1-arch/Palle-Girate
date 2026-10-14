@@ -1,6 +1,8 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { screen, within } from '@testing-library/react';
+import QRCode from 'qrcode';
 import { describe, expect, it } from 'vitest';
-import { cardQrDataUrl } from '../../lib/qr';
 import { AVAILABILITY, CALCIO_ID, INFO, rome, TENNIS_ID, TODAY, TOMORROW } from '../../test/fixtures';
 import { meAs, mockApi, renderApp } from '../../test/render';
 import { CUSTOMER_ID, staffCustomer } from '../../test/staffFixtures';
@@ -78,6 +80,24 @@ describe('gestionale: nuovo cliente', () => {
   });
 });
 
+/** Moduli scuri del QR di un testo, come insieme di «colonna,riga», calcolati direttamente dalla libreria. */
+function darkModules(text: string): Set<string> {
+  const { modules } = QRCode.create(text, { errorCorrectionLevel: 'M' });
+  const dark = new Set<string>();
+  for (let row = 0; row < modules.size; row += 1) {
+    for (let col = 0; col < modules.size; col += 1) {
+      if (modules.get(row, col)) dark.add(`${col},${row}`);
+    }
+  }
+  return dark;
+}
+
+/** Moduli scuri letti dal disegno SVG renderizzato (un quadrato 1×1 per modulo, nel percorso). */
+function renderedModules(svg: Element): Set<string> {
+  const d = svg.querySelector('path')?.getAttribute('d') ?? '';
+  return new Set([...d.matchAll(/M(\d+) (\d+)h1v1h-1z/g)].map((m) => `${m[1] ?? ''},${m[2] ?? ''}`));
+}
+
 describe('gestionale: tessera stampabile', () => {
   it('contiene nome, numero e un QR del solo numero, nel formato ID-1', async () => {
     staffApi({ [`GET /api/staff/customers/${CUSTOMER_ID}`]: { body: staffCustomer() } });
@@ -89,15 +109,37 @@ describe('gestionale: tessera stampabile', () => {
     expect(card).toHaveClass('h-[54mm]', 'w-[85.6mm]');
 
     const qr = await within(card).findByRole('img', { name: 'Codice QR della tessera ABCDEF1234' });
-    const src = qr.getAttribute('src');
-    expect(src).toMatch(/^data:image\/png;base64,/);
+    expect(qr.tagName.toLowerCase()).toBe('svg');
     // Il QR è esattamente quello del numero tessera, non del nome né di altro.
-    expect(src).toBe(await cardQrDataUrl('ABCDEF1234'));
-    expect(src).not.toBe(await cardQrDataUrl('Mario Rossi'));
-    expect(src).not.toBe(await cardQrDataUrl('ABCDEF1235'));
+    const rendered = renderedModules(qr);
+    expect(rendered.size).toBeGreaterThan(50);
+    expect(rendered).toEqual(darkModules('ABCDEF1234'));
+    expect(rendered).not.toEqual(darkModules('Mario Rossi'));
+    expect(rendered).not.toEqual(darkModules('ABCDEF1235'));
 
-    expect(document.querySelector('style')?.textContent).toContain('size: 85.6mm 54mm');
     expect(screen.getByRole('button', { name: 'Stampa' })).toBeEnabled();
+  });
+
+  it("non usa stili in linea né immagini data: (compatibile con una CSP default-src 'self')", async () => {
+    staffApi({ [`GET /api/staff/customers/${CUSTOMER_ID}`]: { body: staffCustomer() } });
+    renderApp(`/gestionale/tessera/${CUSTOMER_ID}`);
+    const card = await screen.findByRole('article', { name: 'Tessera' });
+    await within(card).findByRole('img', { name: 'Codice QR della tessera ABCDEF1234' });
+
+    expect(document.querySelector('style')).toBeNull();
+    expect(document.body.querySelector('[style]')).toBeNull();
+    expect(card.querySelector('img')).toBeNull();
+    expect(document.querySelector('[src^="data:"]')).toBeNull();
+    // Il formato di stampa vive nel foglio di stile dell'app, legato a questa classe.
+    expect(card).toHaveClass('card-print');
+  });
+
+  it("il foglio di stile stampa la tessera in 85,6 × 54 mm senza margini e lo sfondo crema non si stampa", () => {
+    const css = readFileSync(resolve(import.meta.dirname, '../../index.css'), 'utf8');
+    expect(css).toMatch(/@page card\s*\{[^}]*size:\s*85\.6mm 54mm/);
+    expect(css).toMatch(/@page card\s*\{[^}]*margin:\s*0/);
+    expect(css).toMatch(/\.card-print\s*\{[^}]*page:\s*card/);
+    expect(css).toMatch(/@media print\s*\{[\s\S]*body\s*\{[^}]*background-color:\s*#fff/);
   });
 
   it('senza una tessera valida non c\'è niente da stampare', async () => {
@@ -185,6 +227,98 @@ describe('gestionale: evento speciale', () => {
     });
   });
 
+  describe('oltre i giorni del calendario', () => {
+    const FAR_DAY = '2026-11-18';
+    /** A novembre Roma è UTC+1 (dal 25 ottobre). */
+    const farStart = (time: string) => new Date(`${FAR_DAY}T${time}:00+01:00`).toISOString();
+
+    it('permette di scegliere una data lontana (30 giorni) e propone le ore dell’orario di apertura', async () => {
+      const calls = staffApi({ 'POST /api/staff/bookings/special': { status: 201, body: { id: 'sp1' } } });
+      const { user } = renderApp('/gestionale/evento-speciale');
+      await user.selectOptions(await screen.findByLabelText('Campo'), TENNIS_ID);
+      const start = screen.getByLabelText('Ora di inizio');
+      expect(within(start).getAllByRole('option').map((o) => o.textContent)).toEqual(["Scegli l'ora", '12:00']);
+
+      const other = screen.getByLabelText('Un altro giorno');
+      await user.clear(other);
+      await user.type(other, FAR_DAY);
+      const options = within(start).getAllByRole('option');
+      expect(options.map((o) => o.textContent)).toEqual(["Scegli l'ora", ...Array.from({ length: 13 }, (_, i) => `${String(9 + i).padStart(2, '0')}:00`)]);
+
+      await user.selectOptions(start, farStart('09:00'));
+      await user.click(screen.getByRole('radio', { name: 'Un nome libero (torneo, scuola…)' }));
+      await user.type(screen.getByLabelText("Nome dell'evento"), 'Torneo di primavera');
+      await user.click(screen.getByRole('button', { name: 'Controlla e conferma' }));
+      const dialog = await screen.findByRole('dialog', { name: "Confermi l'evento speciale?" });
+      expect(dialog).toHaveTextContent('09:00–10:00');
+      await user.click(within(dialog).getByRole('button', { name: 'Sì, prenota' }));
+      await screen.findByText('Evento speciale prenotato.');
+      expect(calls.find((c) => c.method === 'POST')?.body).toEqual({
+        courtId: TENNIS_ID, startsAt: farStart('09:00'), slotCount: 1, label: 'Torneo di primavera',
+      });
+    });
+
+    it('usa la durata della fascia del campo scelto', async () => {
+      staffApi();
+      const { user } = renderApp('/gestionale/evento-speciale');
+      await user.selectOptions(await screen.findByLabelText('Campo'), CALCIO_ID);
+      const other = screen.getByLabelText('Un altro giorno');
+      await user.clear(other);
+      await user.type(other, FAR_DAY);
+      const labels = within(screen.getByLabelText('Ora di inizio')).getAllByRole('option').map((o) => o.textContent);
+      expect(labels.slice(0, 4)).toEqual(["Scegli l'ora", '09:00', '10:30', '12:00']);
+      expect(labels.at(-1)).toBe('19:30');
+    });
+
+    it('se il server rifiuta (campo già occupato) lo dice con parole semplici e non prenota', async () => {
+      staffApi({ 'POST /api/staff/bookings/special': { status: 409, body: { error: { code: 'SLOT_TAKEN' } } } });
+      const { user } = renderApp('/gestionale/evento-speciale');
+      await user.selectOptions(await screen.findByLabelText('Campo'), TENNIS_ID);
+      const other = screen.getByLabelText('Un altro giorno');
+      await user.clear(other);
+      await user.type(other, FAR_DAY);
+      await user.selectOptions(screen.getByLabelText('Ora di inizio'), farStart('10:00'));
+      await user.click(screen.getByRole('radio', { name: 'Un nome libero (torneo, scuola…)' }));
+      await user.type(screen.getByLabelText("Nome dell'evento"), 'Torneo');
+      await user.click(screen.getByRole('button', { name: 'Controlla e conferma' }));
+      const dialog = await screen.findByRole('dialog', { name: "Confermi l'evento speciale?" });
+      await user.click(within(dialog).getByRole('button', { name: 'Sì, prenota' }));
+      expect(await within(dialog).findByRole('alert')).toHaveTextContent('Questo orario è già occupato o non è più libero.');
+      expect(screen.queryByText('Evento speciale prenotato.')).not.toBeInTheDocument();
+    });
+
+    it('un giorno già passato non offre ore', async () => {
+      staffApi();
+      const { user } = renderApp('/gestionale/evento-speciale');
+      await user.selectOptions(await screen.findByLabelText('Campo'), TENNIS_ID);
+      const other = screen.getByLabelText('Un altro giorno');
+      await user.clear(other);
+      await user.type(other, '2026-10-01');
+      expect(within(screen.getByLabelText('Ora di inizio')).getAllByRole('option').map((o) => o.textContent)).toEqual(['Nessuna fascia libera in questo giorno']);
+    });
+  });
+
+  it('cercare un cliente non invia il modulo: nessun errore di campi mancanti', async () => {
+    staffApi({
+      'GET /api/staff/customers?q=rossi': {
+        body: [{ customerId: CUSTOMER_ID, firstName: 'Mario', lastName: 'Rossi', email: 'm@example.com', cardNumber: 'ABCDEF1234', cardStatus: 'active', status: 'active' }],
+      },
+    });
+    const { user } = renderApp('/gestionale/evento-speciale');
+    await screen.findByRole('heading', { name: 'Evento speciale', level: 2 });
+    const field = await screen.findByLabelText('Nome, email o numero tessera');
+    await user.type(field, 'rossi');
+    await user.click(screen.getByRole('button', { name: 'Cerca' }));
+    expect(await screen.findByRole('button', { name: 'Scegli: Mario Rossi' })).toBeInTheDocument();
+    expect(screen.queryByText('Completa i campi segnati.')).not.toBeInTheDocument();
+
+    // Anche Invio nel campo di ricerca cerca soltanto.
+    await user.clear(field);
+    await user.type(field, 'rossi{Enter}');
+    expect(screen.queryByText('Completa i campi segnati.')).not.toBeInTheDocument();
+    expect(screen.getByRole('search')).toBeInTheDocument();
+  });
+
   it("nell'elenco dei campi non compaiono quelli non attivi", async () => {
     staffApi({ 'GET /api/public/info': { body: inactiveCalcio } });
     renderApp('/gestionale/evento-speciale');
@@ -211,9 +345,24 @@ describe('gestionale: chiudi campo', () => {
     await user.type(screen.getByLabelText('Motivo'), 'Manutenzione del fondo');
   }
 
+  function cancelledBooking(id: string, overrides: Record<string, unknown> = {}) {
+    return {
+      body: {
+        booking: {
+          id, courtId: TENNIS_ID, customerId: CUSTOMER_ID, label: null, kind: 'standard', startsAt: rome(TOMORROW, '10:00'), endsAt: rome(TOMORROW, '11:00'),
+          state: 'closure_cancelled', paymentState: 'due', priceCents: 1200, priceNote: null, ...overrides,
+        },
+        payments: [],
+      },
+    };
+  }
+
   it('avvisa che le prenotazioni coinvolte verranno annullate e poi mostra quante lo sono state', async () => {
     const calls = staffApi({
       'POST /api/staff/closures': { status: 201, body: { closureId: 'cl1', cancelledBookingIds: ['b1', 'b2'], refundsDue: ['b1'] } },
+      'GET /api/staff/bookings/b1': cancelledBooking('b1', { paymentState: 'paid' }),
+      'GET /api/staff/bookings/b2': cancelledBooking('b2', { customerId: null, label: 'Torneo sociale', startsAt: rome(TOMORROW, '11:00'), endsAt: rome(TOMORROW, '12:00') }),
+      [`GET /api/staff/customers/${CUSTOMER_ID}`]: { body: staffCustomer() },
     });
     const { user } = renderApp('/gestionale/chiudi-campo');
     await fill(user);
@@ -221,6 +370,7 @@ describe('gestionale: chiudi campo', () => {
 
     const dialog = await screen.findByRole('dialog', { name: 'Vuoi chiudere il campo?' });
     expect(dialog).toHaveTextContent('le prenotazioni coinvolte verranno annullate');
+    expect(dialog).toHaveTextContent('I clienti non ricevono avvisi: avvisali tu.');
     expect(dialog).toHaveTextContent('Tennis 1');
     expect(dialog).toHaveTextContent('10:00–12:00');
     expect(dialog).toHaveTextContent('Manutenzione del fondo');
@@ -232,6 +382,31 @@ describe('gestionale: chiudi campo', () => {
     expect(calls.find((c) => c.method === 'POST')?.body).toEqual({
       courtId: TENNIS_ID, startsAt: rome(TOMORROW, '10:00'), endsAt: rome(TOMORROW, '12:00'), reason: 'Manutenzione del fondo',
     });
+
+    // Dopo la chiusura: chi avvisare, con orario, campo, nome e collegamento alla scheda.
+    expect(screen.getByText('I clienti non ricevono avvisi: avvisali tu.')).toBeInTheDocument();
+    const list = await screen.findByRole('list', { name: 'Prenotazioni annullate' });
+    const items = await within(list).findAllByRole('listitem');
+    expect(items).toHaveLength(2);
+    const [first, second] = items;
+    expect(first).toHaveTextContent('10:00–11:00');
+    expect(first).toHaveTextContent('Tennis 1');
+    expect(await within(first as HTMLElement).findByRole('link', { name: 'Mario Rossi' })).toHaveAttribute('href', `/gestionale/clienti/${CUSTOMER_ID}`);
+    expect(first).toHaveTextContent('Già pagata: da rimborsare');
+    expect(second).toHaveTextContent('11:00–12:00');
+    expect(second).toHaveTextContent('Torneo sociale');
+    expect(second).not.toHaveTextContent('da rimborsare');
+    expect(within(second as HTMLElement).queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  it('se nessuna prenotazione è stata annullata lo dice', async () => {
+    staffApi({ 'POST /api/staff/closures': { status: 201, body: { closureId: 'cl1', cancelledBookingIds: [], refundsDue: [] } } });
+    const { user } = renderApp('/gestionale/chiudi-campo');
+    await fill(user);
+    await user.click(screen.getByRole('button', { name: 'Controlla e conferma' }));
+    await user.click(within(await screen.findByRole('dialog', { name: 'Vuoi chiudere il campo?' })).getByRole('button', { name: 'Sì, chiudi il campo' }));
+    expect(await screen.findByText('Nessuna prenotazione annullata.')).toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Prenotazioni annullate' })).not.toBeInTheDocument();
   });
 
   it("nell'elenco dei campi non compaiono quelli non attivi", async () => {

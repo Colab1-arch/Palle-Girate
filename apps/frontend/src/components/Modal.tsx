@@ -4,14 +4,16 @@ interface ModalProps {
   title: string;
   /** Finestra larga, per tabelle e griglie. */
   wide?: boolean;
+  /** Con `false` Esc non chiude la finestra: si esce solo con un pulsante (per ciò che si vede una volta sola). */
+  dismissible?: boolean;
   onClose: () => void;
   children: ReactNode;
 }
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])';
 
-/** Finestra di conferma: il focus entra nella finestra, Esc la chiude, Tab resta dentro e il focus torna dove era. */
-export function Modal({ title, wide = false, onClose, children }: ModalProps) {
+/** Finestra di conferma: il focus entra nella finestra, Esc la chiude (se non è bloccata), Tab resta dentro e il focus torna dove era. */
+export function Modal({ title, wide = false, dismissible = true, onClose, children }: ModalProps) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
 
@@ -30,7 +32,7 @@ export function Modal({ title, wide = false, onClose, children }: ModalProps) {
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key === 'Escape') {
       event.stopPropagation();
-      onClose();
+      if (dismissible) onClose();
       return;
     }
     if (event.key !== 'Tab' || !dialogRef.current) return;

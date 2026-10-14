@@ -60,7 +60,8 @@
     "missingFields": "Inserisci email o nome utente e la password.",
     "submit": "Accedi",
     "noAccount": "Non hai ancora un account?",
-    "registerLink": "Registrati"
+    "registerLink": "Registrati",
+    "forgotPassword": "Password dimenticata? Chiedila in reception: ti daremo una password temporanea."
   },
   "register": {
     "title": "Crea il tuo account",
@@ -86,7 +87,8 @@
     "currentPassword": "Password attuale",
     "newPassword": "Nuova password",
     "newPasswordHint": "Almeno 10 caratteri. Evita password troppo semplici.",
-    "submit": "Cambia password"
+    "submit": "Cambia password",
+    "changed": "Password cambiata."
   },
   "booking": {
     "title": "Vuoi prenotare questo campo?",

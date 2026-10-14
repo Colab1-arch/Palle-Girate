@@ -5,6 +5,9 @@ import type { AvailabilityResponse, CustomerBooking, CustomerStatus, PublicInfo 
 /** Oggi più i 14 giorni successivi. Senza `from` il server parte dalla sua data di oggi (a Roma), così l'orologio del telefono non conta. */
 export const BOARD_DAYS = 15;
 
+/** Dati che cambiano da soli (qualcuno prenota, paga o annulla): si ricaricano ogni minuto e quando si torna sulla scheda. */
+export const LIVE_DATA = { refetchInterval: 60_000, refetchOnWindowFocus: true } as const;
+
 export const keys = {
   availability: ['public', 'availability'] as const,
   info: ['public', 'info'] as const,
@@ -16,6 +19,7 @@ export function useAvailability() {
   return useQuery({
     queryKey: keys.availability,
     queryFn: () => api.get<AvailabilityResponse>(`/api/public/availability?days=${BOARD_DAYS}`),
+    ...LIVE_DATA,
   });
 }
 

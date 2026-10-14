@@ -9,7 +9,8 @@ import { useStaffT } from '../../../lib/useStaffT';
 export function TemporaryPasswordShown({ password, onClose }: { password: string; onClose: () => void }) {
   const { t } = useStaffT();
   return (
-    <Modal title={t('password.shownTitle')} onClose={onClose}>
+    // Si vede una sola volta: Esc non la chiude, solo il pulsante.
+    <Modal title={t('password.shownTitle')} dismissible={false} onClose={onClose}>
       <p>{t('password.shownText')}</p>
       <p className="select-all rounded-lg border-2 border-brand bg-white p-4 text-center font-mono text-4xl font-bold tracking-widest">{password}</p>
       <Alert tone="info">{t('password.onlyOnce')}</Alert>
