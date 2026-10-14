@@ -1,4 +1,5 @@
-const MAX_FAILURES = 5;
+const MAX_FAILURES_PER_PAIR = 5;
+const MAX_FAILURES_PER_LOGIN = 50;
 const WINDOW_MS = 15 * 60_000;
 const LOCK_MS = 15 * 60_000;
 const MAX_ENTRIES = 10_000;
@@ -9,33 +10,103 @@ interface Entry {
   lockedUntil: number;
 }
 
-/**
- * Blocco temporaneo per account dopo troppi errori di login (in memoria: un solo processo backend).
- * Mai permanente, per non permettere a chiunque di bloccare gli account altrui.
- */
-export class LoginThrottle {
+const isLockedAt = (entry: Entry, t: number): boolean => entry.lockedUntil > t;
+
+/** Una voce scaduta (finestra finita o blocco terminato) non porta più alcuna informazione utile. */
+const isExpiredAt = (entry: Entry, t: number): boolean => !isLockedAt(entry, t) && (entry.lockedUntil > 0 || t - entry.windowStart >= WINDOW_MS);
+
+/** Contatore di tentativi per chiave, con finestra scorrevole, blocco temporaneo ed espulsione che non tocca i blocchi attivi. */
+class AttemptCounter {
   private readonly entries = new Map<string, Entry>();
 
-  isLocked(key: string, now: Date): boolean {
+  constructor(private readonly limit: number, private readonly maxEntries: number) {}
+
+  isLocked(key: string, t: number): boolean {
     const entry = this.entries.get(key);
-    return entry !== undefined && entry.lockedUntil > now.getTime();
+    return entry !== undefined && isLockedAt(entry, t);
   }
 
-  recordFailure(key: string, now: Date): void {
-    const t = now.getTime();
+  /** Conta un tentativo (da chiamare prima della verifica). Raggiunto il limite, la chiave si blocca per i tentativi successivi. */
+  count(key: string, t: number): void {
     let entry = this.entries.get(key);
-    if (!entry || t - entry.windowStart > WINDOW_MS) entry = { failures: 0, windowStart: t, lockedUntil: 0 };
+    if (!entry || isExpiredAt(entry, t)) entry = { failures: 0, windowStart: t, lockedUntil: 0 };
     entry.failures += 1;
-    if (entry.failures >= MAX_FAILURES) entry.lockedUntil = t + LOCK_MS;
+    if (entry.failures >= this.limit) entry.lockedUntil = t + LOCK_MS;
     this.entries.delete(key);
     this.entries.set(key, entry);
-    if (this.entries.size > MAX_ENTRIES) {
-      const oldest = this.entries.keys().next().value;
-      if (oldest !== undefined) this.entries.delete(oldest);
-    }
+    if (this.entries.size > this.maxEntries) this.evict(t);
   }
 
-  reset(key: string): void {
+  /** Toglie un tentativo contato (usato quando si scopre che era un accesso riuscito). */
+  uncount(key: string): void {
+    const entry = this.entries.get(key);
+    if (!entry) return;
+    entry.failures = Math.max(0, entry.failures - 1);
+    // Se era proprio questo tentativo a far scattare il blocco, l'accesso riuscito lo toglie.
+    if (entry.failures < this.limit) entry.lockedUntil = 0;
+  }
+
+  delete(key: string): void {
     this.entries.delete(key);
+  }
+
+  get size(): number {
+    return this.entries.size;
+  }
+
+  /** Prima le voci scadute, poi la meno recente non bloccata; se sono tutte bloccate non si toglie nulla. */
+  private evict(t: number): void {
+    let candidate: string | undefined;
+    for (const [key, entry] of this.entries) {
+      if (isLockedAt(entry, t)) continue;
+      if (isExpiredAt(entry, t)) {
+        this.entries.delete(key);
+        return;
+      }
+      candidate ??= key;
+    }
+    if (candidate !== undefined) this.entries.delete(candidate);
+  }
+}
+
+export interface LoginThrottleOptions {
+  maxEntries?: number;
+}
+
+/**
+ * Blocco temporaneo dei tentativi di login (in memoria: un solo processo backend).
+ * I tentativi si contano per coppia (login, IP): chi sbaglia da un indirizzo non blocca lo stesso account da un altro.
+ * In più c'è un tetto per login su tutti gli IP, contro chi prova password da molti indirizzi.
+ * Mai permanente. Il tentativo si conta PRIMA di verificare la password, così una raffica in parallelo non supera il limite.
+ */
+export class LoginThrottle {
+  private readonly pairs: AttemptCounter;
+  private readonly logins: AttemptCounter;
+
+  constructor(options: LoginThrottleOptions = {}) {
+    const maxEntries = options.maxEntries ?? MAX_ENTRIES;
+    this.pairs = new AttemptCounter(MAX_FAILURES_PER_PAIR, maxEntries);
+    this.logins = new AttemptCounter(MAX_FAILURES_PER_LOGIN, maxEntries);
+  }
+
+  /** true se il tentativo può proseguire alla verifica della password (e viene contato); false se la coppia o il login sono bloccati. */
+  reserve(login: string, ip: string, now: Date): boolean {
+    const t = now.getTime();
+    const pairKey = `${login}\u0000${ip}`;
+    if (this.pairs.isLocked(pairKey, t) || this.logins.isLocked(login, t)) return false;
+    this.pairs.count(pairKey, t);
+    this.logins.count(login, t);
+    return true;
+  }
+
+  /** Accesso riuscito: la coppia riparte da zero e il tentativo riuscito non pesa sul tetto del login. */
+  clear(login: string, ip: string): void {
+    this.pairs.delete(`${login}\u0000${ip}`);
+    this.logins.uncount(login);
+  }
+
+  /** Solo per i test. */
+  get pairCount(): number {
+    return this.pairs.size;
   }
 }

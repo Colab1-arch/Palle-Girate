@@ -69,6 +69,17 @@ describe('login', () => {
     expect((await attempt(PASSWORD)).statusCode).toBe(200);
   });
 
+  it('5 errori da un IP non bloccano lo stesso account da un altro IP', async () => {
+    const t = db();
+    const { app } = await makeApp(t.appDb, NOW);
+    const login = await setPassword(t.ownerDb, await insertCustomer(t.ownerDb), PASSWORD);
+    const attempt = (p: string, remoteAddress: string) =>
+      app.inject({ method: 'POST', url: '/api/auth/login', remoteAddress, headers: { origin: APP_ORIGIN }, payload: { login, password: p } });
+    for (let i = 0; i < 5; i++) expect((await attempt('Sbagliata-123', '10.0.0.1')).statusCode).toBe(401);
+    expect((await attempt(PASSWORD, '10.0.0.1')).json()).toEqual({ error: { code: 'TOO_MANY_ATTEMPTS' } });
+    expect((await attempt(PASSWORD, '10.0.0.2')).statusCode).toBe(200);
+  });
+
   it('rate limit per IP: oltre 20 tentativi al minuto → 429', async () => {
     const { app } = await makeApp(db().appDb, NOW);
     const codes: number[] = [];

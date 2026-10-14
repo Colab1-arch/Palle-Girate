@@ -24,14 +24,12 @@ export function authRoutes(app: FastifyInstance): void {
   app.post('/api/auth/login', { config: { access: 'public', rateLimit: { max: 20, timeWindow: '1 minute' } } }, async (request, reply) => {
     const body = parse(loginRequestSchema, request.body);
     const now = app.deps.now();
-    const key = body.login.toLowerCase();
-    if (throttle.isLocked(key, now)) throw new DomainError('TOO_MANY_ATTEMPTS');
+    const login = body.login.trim().toLowerCase();
+    // Il tentativo si conta prima di verificare la password: una raffica in parallelo non supera il limite.
+    if (!throttle.reserve(login, request.ip, now)) throw new DomainError('TOO_MANY_ATTEMPTS');
     const user = await authenticate(db, body.login, body.password);
-    if (!user) {
-      throttle.recordFailure(key, now);
-      throw new DomainError('INVALID_CREDENTIALS');
-    }
-    throttle.reset(key);
+    if (!user) throw new DomainError('INVALID_CREDENTIALS');
+    throttle.clear(login, request.ip);
     // Rotazione: un login dallo stesso browser invalida la sessione precedente.
     if (request.auth.session) await revokeSession(db, request.auth.session.sessionId, now);
     const { token, expiresAt } = await createSession(db, user, now, request.headers['user-agent']);
