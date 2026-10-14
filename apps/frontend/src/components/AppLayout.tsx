@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import { isStaff } from '../auth/types';
@@ -13,7 +13,7 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
 
 /** Intestazione e contenuto di ogni pagina. La lingua si sceglie solo fuori dal gestionale (D23). */
 export function AppLayout() {
-  const { user, logout } = useAuth();
+  const { user, logout, endSession } = useAuth();
   const { t } = useAreaTranslation();
   const navigate = useNavigate();
   const location = useLocation();
@@ -24,6 +24,18 @@ export function AppLayout() {
   // Dopo un cambio password la pagina d'arrivo lo conferma (`state` lo passa la pagina del cambio).
   const passwordChanged = typeof state === 'object' && state !== null && 'passwordChanged' in state && state.passwordChanged === true;
   // Il gestionale è per PC e tablet: usa tutta la larghezza.
+  // Dopo la cancellazione dell'account l'avviso arriva dallo stato della navigazione, che poi si toglie: ricaricando la pagina non ricompare.
+  const accountDeleted = typeof state === 'object' && state !== null && 'accountDeleted' in state && state.accountDeleted === true;
+  const [deletedNoticePath, setDeletedNoticePath] = useState<string | null>(null);
+  if (accountDeleted && deletedNoticePath !== pathname) setDeletedNoticePath(pathname);
+  else if (!accountDeleted && deletedNoticePath !== null && deletedNoticePath !== pathname) setDeletedNoticePath(null);
+  const search = location.search;
+  useEffect(() => {
+    if (!accountDeleted) return;
+    // Il server ha già chiuso la sessione: la bacheca è sullo schermo, ora l'utente diventa anonimo.
+    endSession();
+    void navigate({ pathname, search }, { replace: true, state: null });
+  }, [accountDeleted, endSession, navigate, pathname, search]);
   const width = staff && pathname.startsWith('/gestionale') ? 'max-w-7xl' : 'max-w-5xl';
 
   async function handleLogout() {
@@ -86,6 +98,11 @@ export function AppLayout() {
         {passwordChanged ? (
           <div className="mb-4">
             <Alert tone="info">{t('changePassword.changed')}</Alert>
+          </div>
+        ) : null}
+        {deletedNoticePath === pathname ? (
+          <div className="mb-4">
+            <Alert tone="info">{t('deleteAccount.deleted')}</Alert>
           </div>
         ) : null}
         <Outlet />

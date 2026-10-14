@@ -7,6 +7,7 @@ import { ChangePasswordPage } from './pages/ChangePasswordPage';
 import { CustomerAreaPage } from './pages/CustomerAreaPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { SupportPage } from './pages/SupportPage';
 import { AccountsPage } from './pages/staff/admin/AccountsPage';
 import { HoursPage } from './pages/staff/admin/HoursPage';
 import { PricesPage } from './pages/staff/admin/PricesPage';
@@ -42,7 +43,10 @@ export const routes: RouteObject[] = [
           },
           {
             element: <RequireRole roles={['customer']} />,
-            children: [{ path: 'area', element: <CustomerAreaPage /> }],
+            children: [
+              { path: 'area', element: <CustomerAreaPage /> },
+              { path: 'area/assistenza', element: <SupportPage /> },
+            ],
           },
           {
             element: <RequireRole roles={STAFF_ROLES} />,

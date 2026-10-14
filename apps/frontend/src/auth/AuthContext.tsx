@@ -18,6 +18,8 @@ interface AuthContextValue {
   user: AuthUser | null;
   login: (login: string, password: string) => Promise<AuthUser>;
   logout: () => Promise<void>;
+  /** La sessione è già finita sul server (per esempio account cancellato): l'utente diventa anonimo senza altre chiamate. */
+  endSession: () => void;
   /** Rilegge l'utente da /api/auth/me (per esempio dopo il cambio password). */
   refresh: () => Promise<void>;
 }
@@ -67,6 +69,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [queryClient],
   );
 
+  const endSession = useCallback(() => {
+    setCsrfToken(null);
+    queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== ME_KEY[0] });
+    queryClient.setQueryData(ME_KEY, null);
+  }, [queryClient]);
+
   const logout = useCallback(async () => {
     try {
       await api.post('/api/auth/logout');
@@ -74,10 +82,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Una sessione già scaduta (401) equivale a essere usciti.
       if (!(error instanceof ApiError) || error.status !== 401) throw error;
     }
-    setCsrfToken(null);
-    queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== ME_KEY[0] });
-    queryClient.setQueryData(ME_KEY, null);
-  }, [queryClient]);
+    endSession();
+  }, [endSession]);
 
   const refresh = useCallback(async () => {
     await queryClient.invalidateQueries({ queryKey: ME_KEY });
@@ -88,8 +94,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let status: AuthStatus = 'loading';
     if (me.isError) status = 'error';
     else if (!me.isPending) status = user ? 'authenticated' : 'anonymous';
-    return { status, user, login, logout, refresh };
-  }, [me.data, me.isError, me.isPending, login, logout, refresh]);
+    return { status, user, login, logout, endSession, refresh };
+  }, [me.data, me.isError, me.isPending, login, logout, endSession, refresh]);
 
   return <AuthContext value={value}>{children}</AuthContext>;
 }

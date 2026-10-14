@@ -12,6 +12,7 @@ import { api } from '../../lib/api';
 import { errorMessage, invalidFields } from '../../lib/errors';
 import { keys, useCustomerStatus } from '../../lib/queries';
 import type { CustomerStatus } from '../../lib/types';
+import { DeleteAccountSection } from './DeleteAccountSection';
 
 const FIELDS = ['firstName', 'lastName', 'birthDate', 'email', 'phone', 'locale'] as const;
 type Field = (typeof FIELDS)[number];
@@ -119,6 +120,7 @@ export function ProfileSection() {
       <Link to="/cambia-password" className={`${buttonClasses('secondary')} self-start`}>
         {t('profile.changePassword')}
       </Link>
+      <DeleteAccountSection />
     </div>
   );
 }

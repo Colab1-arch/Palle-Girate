@@ -48,7 +48,8 @@
       "bookings": "Buchungen",
       "status": "Mein Status",
       "profile": "Profil"
-    }
+    },
+    "assistance": "Hilfe"
   },
   "fields": {
     "invalid": "Bitte prüfen Sie dieses Feld."
@@ -182,6 +183,56 @@
     "saved": "Daten gespeichert.",
     "unchanged": "Sie haben nichts geändert.",
     "changePassword": "Passwort ändern"
+  },
+  "support": {
+    "title": "Hilfe",
+    "intro": "Schreiben Sie an die Rezeption: Wir antworten Ihnen hier in Ihrem Bereich.",
+    "back": "Zurück zu meinen Buchungen",
+    "typeLegend": "Was brauchen Sie?",
+    "type": {
+      "dispute": "Beanstandung",
+      "support": "Ich brauche Hilfe"
+    },
+    "booking": {
+      "label": "Betrifft die Buchung …",
+      "none": "Keine"
+    },
+    "message": {
+      "label": "Ihre Nachricht",
+      "counter": "{{current}} / {{max}} Zeichen",
+      "required": "Schreiben Sie eine Nachricht an die Rezeption."
+    },
+    "submit": "Senden",
+    "sent": "Wir haben Ihre Anfrage erhalten. Die Rezeption antwortet Ihnen hier.",
+    "listTitle": "Ihre Anfragen",
+    "empty": "Sie haben noch keine Anfragen gesendet.",
+    "listType": {
+      "dispute": "Beanstandung",
+      "support": "Hilfeanfrage"
+    },
+    "sentOn": "Gesendet am {{day}}",
+    "status": {
+      "open": "Offen",
+      "accepted": "Angenommen",
+      "rejected": "Abgelehnt",
+      "closed": "Erledigt"
+    },
+    "about": "Buchung: {{booking}}",
+    "reply": "Antwort der Rezeption"
+  },
+  "deleteAccount": {
+    "title": "Mein Konto löschen",
+    "intro": "Wenn Sie Ihr Konto löschen, verlieren Sie den Zugang, Ihre Karte und Ihre persönlichen Daten. Das lässt sich nicht rückgängig machen.",
+    "futureBookings": "Ihre künftigen Buchungen werden storniert.",
+    "paidBookings": "Bereits bezahlte Buchungen werden an der Rezeption erstattet.",
+    "debt": "Wenn Sie noch etwas bezahlen müssen, wartet die Löschung: Ihr Konto wird gelöscht, sobald Sie den offenen Betrag an der Rezeption bezahlt haben.",
+    "open": "Mein Konto löschen",
+    "confirmTitle": "Möchten Sie Ihr Konto wirklich löschen?",
+    "confirm": "Ja, mein Konto löschen",
+    "keep": "Nein, behalten",
+    "pending": "Ihr Konto wird gelöscht, sobald Sie {{importo}} an der Rezeption bezahlt haben.",
+    "withdraw": "Löschantrag zurückziehen",
+    "deleted": "Ihr Konto wurde gelöscht."
   },
   "errors": {
     "NOT_FOUND": "Wir haben nicht gefunden, was Sie suchen.",

@@ -1,7 +1,8 @@
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { useAreaTranslation } from '../auth/useAreaTranslation';
-import { Button } from '../components/Button';
+import { Button, buttonClasses } from '../components/Button';
 import { BookingsSection } from './area/BookingsSection';
+import { DeletionPendingNotice } from './area/DeleteAccountSection';
 import { ProfileSection } from './area/ProfileSection';
 import { StatusSection } from './area/StatusSection';
 
@@ -27,7 +28,11 @@ export function CustomerAreaPage() {
             {t(`area.section.${name}`)}
           </Button>
         ))}
+        <Link to="/area/assistenza" className={buttonClasses('secondary')}>
+          {t('area.assistance')}
+        </Link>
       </nav>
+      <DeletionPendingNotice />
       {section === 'bookings' ? <BookingsSection /> : null}
       {section === 'status' ? <StatusSection /> : null}
       {section === 'profile' ? <ProfileSection /> : null}

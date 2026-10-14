@@ -48,7 +48,8 @@
       "bookings": "Réservations",
       "status": "Ma situation",
       "profile": "Profil"
-    }
+    },
+    "assistance": "Aide"
   },
   "fields": {
     "invalid": "Vérifiez ce champ."
@@ -182,6 +183,56 @@
     "saved": "Informations enregistrées.",
     "unchanged": "Vous n'avez rien modifié.",
     "changePassword": "Changer le mot de passe"
+  },
+  "support": {
+    "title": "Aide",
+    "intro": "Écrivez à la réception : nous vous répondons ici, dans votre espace.",
+    "back": "Retour à mes réservations",
+    "typeLegend": "De quoi avez-vous besoin ?",
+    "type": {
+      "dispute": "Contestation",
+      "support": "J'ai besoin d'aide"
+    },
+    "booking": {
+      "label": "Concerne la réservation…",
+      "none": "Aucune"
+    },
+    "message": {
+      "label": "Votre message",
+      "counter": "{{current}} / {{max}} caractères",
+      "required": "Écrivez un message pour la réception."
+    },
+    "submit": "Envoyer",
+    "sent": "Nous avons bien reçu votre demande. La réception vous répondra ici.",
+    "listTitle": "Vos demandes",
+    "empty": "Vous n'avez encore envoyé aucune demande.",
+    "listType": {
+      "dispute": "Contestation",
+      "support": "Demande d'aide"
+    },
+    "sentOn": "Envoyée le {{day}}",
+    "status": {
+      "open": "Ouverte",
+      "accepted": "Acceptée",
+      "rejected": "Refusée",
+      "closed": "Résolue"
+    },
+    "about": "Réservation : {{booking}}",
+    "reply": "Réponse de la réception"
+  },
+  "deleteAccount": {
+    "title": "Supprimer mon compte",
+    "intro": "Si vous supprimez votre compte, vous perdez l'accès, votre carte et vos données personnelles. Il n'y a pas de retour en arrière.",
+    "futureBookings": "Vos réservations à venir sont annulées.",
+    "paidBookings": "Celles déjà payées sont remboursées à la réception.",
+    "debt": "Si vous devez encore de l'argent, la suppression attend : votre compte sera supprimé quand vous aurez réglé le montant à la réception.",
+    "open": "Supprimer mon compte",
+    "confirmTitle": "Voulez-vous vraiment supprimer votre compte ?",
+    "confirm": "Oui, supprimer mon compte",
+    "keep": "Non, le garder",
+    "pending": "Votre compte sera supprimé quand vous aurez réglé {{importo}} à la réception.",
+    "withdraw": "Annuler la demande de suppression",
+    "deleted": "Votre compte a été supprimé."
   },
   "errors": {
     "NOT_FOUND": "Nous n'avons pas trouvé ce que vous cherchez.",

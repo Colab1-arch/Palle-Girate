@@ -48,7 +48,8 @@
       "bookings": "Prenotazioni",
       "status": "Il mio stato",
       "profile": "Profilo"
-    }
+    },
+    "assistance": "Assistenza"
   },
   "fields": {
     "invalid": "Controlla questo campo."
@@ -182,6 +183,56 @@
     "saved": "Dati salvati.",
     "unchanged": "Non hai cambiato nulla.",
     "changePassword": "Cambia password"
+  },
+  "support": {
+    "title": "Assistenza",
+    "intro": "Scrivi alla reception: ti rispondiamo qui, nella tua area.",
+    "back": "Torna alle mie prenotazioni",
+    "typeLegend": "Di cosa hai bisogno?",
+    "type": {
+      "dispute": "Contestazione",
+      "support": "Ho bisogno di aiuto"
+    },
+    "booking": {
+      "label": "Riguarda la prenotazione…",
+      "none": "Nessuna"
+    },
+    "message": {
+      "label": "Il tuo messaggio",
+      "counter": "{{current}} / {{max}} caratteri",
+      "required": "Scrivi un messaggio per la reception."
+    },
+    "submit": "Invia",
+    "sent": "Abbiamo ricevuto la tua richiesta. La reception ti risponderà qui.",
+    "listTitle": "Le tue richieste",
+    "empty": "Non hai ancora inviato richieste.",
+    "listType": {
+      "dispute": "Contestazione",
+      "support": "Richiesta di aiuto"
+    },
+    "sentOn": "Inviata il {{day}}",
+    "status": {
+      "open": "Aperta",
+      "accepted": "Accolta",
+      "rejected": "Respinta",
+      "closed": "Risolta"
+    },
+    "about": "Prenotazione: {{booking}}",
+    "reply": "Risposta della reception"
+  },
+  "deleteAccount": {
+    "title": "Cancella il mio account",
+    "intro": "Se cancelli il tuo account, perdi l'accesso, la tessera e i tuoi dati personali. Non si può tornare indietro.",
+    "futureBookings": "Le tue prenotazioni future vengono annullate.",
+    "paidBookings": "Quelle già pagate si rimborsano in reception.",
+    "debt": "Se devi ancora pagare qualcosa, la cancellazione aspetta: il tuo account sarà cancellato quando avrai saldato l'importo in reception.",
+    "open": "Cancella il mio account",
+    "confirmTitle": "Vuoi davvero cancellare il tuo account?",
+    "confirm": "Sì, cancella il mio account",
+    "keep": "No, tienilo",
+    "pending": "Il tuo account sarà cancellato quando avrai saldato {{importo}} in reception.",
+    "withdraw": "Annulla la richiesta di cancellazione",
+    "deleted": "Il tuo account è stato cancellato."
   },
   "errors": {
     "NOT_FOUND": "Non abbiamo trovato quello che cerchi.",

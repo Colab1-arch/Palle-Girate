@@ -1,3 +1,4 @@
+import type { CustomerDisputeDto } from '@palle/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from './api';
 import type { AvailabilityResponse, CustomerBooking, CustomerStatus, PublicInfo } from './types';
@@ -13,6 +14,7 @@ export const keys = {
   info: ['public', 'info'] as const,
   status: ['me', 'status'] as const,
   bookings: (scope: 'upcoming' | 'past') => ['me', 'bookings', scope] as const,
+  disputes: ['me', 'disputes'] as const,
 };
 
 export function useAvailability() {
@@ -33,6 +35,10 @@ export function useCustomerStatus() {
 
 export function useCustomerBookings(scope: 'upcoming' | 'past') {
   return useQuery({ queryKey: keys.bookings(scope), queryFn: () => api.get<CustomerBooking[]>(`/api/me/bookings?scope=${scope}`) });
+}
+
+export function useMyDisputes() {
+  return useQuery({ queryKey: keys.disputes, queryFn: () => api.get<CustomerDisputeDto[]>('/api/me/disputes') });
 }
 
 /** Dopo una prenotazione, uno spostamento o una cancellazione cambiano la bacheca e l'area del cliente. */

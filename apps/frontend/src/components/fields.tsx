@@ -1,4 +1,4 @@
-import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react';
+import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 
 const control =
   'min-h-11 w-full rounded-lg border-2 border-brand bg-white px-3 py-2 text-base text-brand aria-[invalid=true]:border-busy-fg';
@@ -63,6 +63,22 @@ export function SelectField({ label, error, children, ...select }: SelectFieldPr
         <select id={id} aria-describedby={describedBy} aria-invalid={invalid} className={control} {...select}>
           {children}
         </select>
+      )}
+    </FieldFrame>
+  );
+}
+
+interface TextAreaFieldProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'id'> {
+  label: string;
+  hint?: string;
+  error?: string | undefined;
+}
+
+export function TextAreaField({ label, hint, error, ...area }: TextAreaFieldProps) {
+  return (
+    <FieldFrame label={label} hint={hint} error={error}>
+      {({ id, describedBy, invalid }) => (
+        <textarea id={id} aria-describedby={describedBy} aria-invalid={invalid} className={`${control} min-h-32`} {...area} />
       )}
     </FieldFrame>
   );
