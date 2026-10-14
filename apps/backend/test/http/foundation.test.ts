@@ -28,6 +28,21 @@ describe('fondamenta HTTP', () => {
     expect(res.headers['strict-transport-security']).toBeDefined();
   });
 
+  it('URL malformato → 400 JSON con header di sicurezza', async () => {
+    const { app } = await makeApp(db().appDb, NOW);
+    const res = await app.inject({ method: 'GET', url: '/api/public/%E0%A4%A' });
+    expect([res.statusCode, res.json()]).toEqual([400, { error: { code: 'INVALID_INPUT' } }]);
+    expect(res.headers['content-type']).toContain('application/json');
+    expect(res.headers['x-content-type-options']).toBe('nosniff');
+  });
+
+  it('ogni risposta /api ha Cache-Control: no-store, anche gli errori', async () => {
+    const { app } = await makeApp(db().appDb, NOW);
+    for (const url of ['/api/health', '/api/public/info', '/api/auth/me', '/api/inesistente']) {
+      expect((await app.inject({ method: 'GET', url })).headers['cache-control'], url).toBe('no-store');
+    }
+  });
+
   it('una route senza config.access impedisce l\'avvio', async () => {
     const app = await buildApp({
       db: db().appDb, cipher: testCipher, now: () => NOW,
