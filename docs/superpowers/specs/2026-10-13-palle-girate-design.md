@@ -736,6 +736,58 @@ L'annullamento del pagamento (solo admin) ripristina gli strike che quel pagamen
 - La lingua si rileva in quest'ordine: profilo, `localStorage`, browser. Il default è `it`.
 - Date, ore e prezzi si formattano con `Intl`, sempre in fuso `Europe/Rome`.
 
+### 9.4 Frontend v1: decisioni del 2026-10-14 (D22, D23)
+
+Queste decisioni prevalgono sulle parti di §9 in conflitto.
+
+- **D22. Funzioni visibili: set «essenziale».**
+  - **Clienti:**
+    - bacheca;
+    - registrazione e accesso, con cambio password obbligatorio al primo accesso;
+    - prenotazione;
+    - le mie prenotazioni (cancella e sposta);
+    - stato della tessera, strike e debito;
+    - profilo.
+  - **Reception:**
+    - agenda del giorno;
+    - ricerca cliente (anche digitando o scansionando il numero tessera);
+    - scheda cliente;
+    - nuovo cliente in presenza;
+    - attivazione e blocco della tessera;
+    - password temporanea;
+    - incasso e «salda tutto»;
+    - prenotazione per un cliente;
+    - eventi speciali (fasce consecutive, cliente o etichetta);
+    - chiusura di un campo;
+    - prenotazioni non pagate;
+    - rimborsi;
+    - tessera stampabile con QR.
+  - **Admin:** tutto quello della reception, più:
+    - prezzi dei campi;
+    - orari di apertura;
+    - account della reception;
+    - annullo di un pagamento errato;
+    - rimozione di strike e condono.
+  - **Nascoste** (presenti nell'API, assenti nell'interfaccia):
+    - serie ricorrenti;
+    - strike manuali;
+    - regole avanzate (finestra di cancellazione, orizzonte, limite, soglia strike);
+    - sostituzione della tessera;
+    - scansione QR con la fotocamera: si usa il campo di testo, compatibile con i lettori USB o Bluetooth che «digitano» il numero.
+- **D23. Lingue:**
+  - bacheca e area cliente in IT, EN, DE e FR, con lingua rilevata dal browser e selettore;
+  - gestionale solo in italiano per ora (struttura i18n già pronta);
+  - DE e FR da far rileggere a un madrelingua.
+- **Semplicità (D21):**
+  - **Leggibilità:** testo base ≥ 18 px, pulsanti grandi (≥ 44 px), una sola azione principale per schermata.
+  - **Linguaggio:** messaggi d'errore in parole semplici, mai codici tecnici.
+  - **Conferme:** richieste prima di ogni azione che costa o cancella (prenotare, cancellare, incassare, chiudere un campo).
+  - **Navigazione:** nessun menu annidato.
+- **Tecnica:**
+  - React 19, Vite 8, React Router 7, TanStack Query 5, Tailwind CSS 4 (token dei colori §9.1), i18next, `qrcode` per la tessera stampabile;
+  - in sviluppo Vite inoltra `/api` al backend: stessa origine, quindi `APP_ORIGIN=http://localhost:5173`;
+  - test dei componenti con Vitest, jsdom e Testing Library; i test E2E restano nel piano 5.
+
 ---
 
 ## 10. Docker, ambienti, operatività
