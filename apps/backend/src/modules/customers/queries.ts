@@ -1,5 +1,5 @@
 import { classifyCancellation, type CancellationKind } from '@palle/shared';
-import type { Kysely } from 'kysely';
+import { sql, type Kysely } from 'kysely';
 import type { BookingKind, BookingState, CardStatus, CustomerStatus, Database, Locale, PaymentState } from '../../db/database.js';
 import { DomainError } from '../../domain/errors.js';
 import type { FieldCipher } from '../../security/field-cipher.js';
@@ -101,4 +101,51 @@ export async function listCustomerBookings(
     priceCents: b.price_cents,
     cancellation: b.state === 'active' ? classifyCancellation(b.starts_at, now, rules) : 'not_allowed',
   }));
+}
+
+export interface CustomerSearchHit {
+  customerId: string;
+  firstName: string;
+  lastName: string;
+  email: string | null;
+  cardNumber: string | null;
+  cardStatus: CardStatus | null;
+  status: CustomerStatus;
+}
+
+const CARD_QUERY_RE = /^[0-9A-HJKMNP-TV-Z]{10}$/;
+
+/** Ricerca per numero tessera esatto, oppure per prefisso di cognome, nome o email (i caratteri jolly sono neutralizzati). */
+export async function searchCustomers(db: Kysely<Database>, q: string): Promise<CustomerSearchHit[]> {
+  const query = q.trim();
+  const base = db
+    .selectFrom('customers')
+    .leftJoin('cards', (join) => join.onRef('cards.customer_id', '=', 'customers.user_id').on('cards.status', 'in', ['pending', 'active', 'blocked']))
+    .select([
+      'customers.user_id', 'customers.first_name', 'customers.last_name', 'customers.email', 'customers.status',
+      'cards.number', 'cards.status as card_status',
+    ])
+    .where('customers.status', '!=', 'anonymized');
+  const upper = query.toUpperCase();
+  const prefix = `${query.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+  const rows = CARD_QUERY_RE.test(upper)
+    ? await base.where('cards.number', '=', upper).limit(20).execute()
+    : await base
+        .where((eb) => eb.or([
+          eb('customers.last_name', 'ilike', prefix),
+          eb('customers.first_name', 'ilike', prefix),
+          eb(sql<string>`customers.email::text`, 'ilike', prefix),
+        ]))
+        .orderBy('customers.last_name')
+        .limit(20)
+        .execute();
+  return rows.map((r) => ({
+    customerId: r.user_id, firstName: r.first_name, lastName: r.last_name, email: r.email,
+    cardNumber: r.number, cardStatus: r.card_status, status: r.status,
+  }));
+}
+
+export async function findCustomerByCardNumber(db: Kysely<Database>, number: string): Promise<{ customerId: string; cardStatus: CardStatus } | null> {
+  const row = await db.selectFrom('cards').select(['customer_id', 'status']).where('number', '=', number.toUpperCase()).executeTakeFirst();
+  return row ? { customerId: row.customer_id, cardStatus: row.status } : null;
 }

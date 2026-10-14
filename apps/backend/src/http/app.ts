@@ -10,6 +10,7 @@ import { authRoutes } from './routes/auth.js';
 import { healthRoutes } from './routes/health.js';
 import { meRoutes } from './routes/me.js';
 import { publicRoutes } from './routes/public.js';
+import { staffCustomerRoutes } from './routes/staff-customers.js';
 import type { AppDeps, RouteInfo } from './types.js';
 
 const CLIENT_ERROR_CODES: Readonly<Record<number, string>> = {
@@ -71,5 +72,6 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   await app.register(authRoutes);
   await app.register(publicRoutes);
   await app.register(meRoutes);
+  await app.register(staffCustomerRoutes);
   return app;
 }

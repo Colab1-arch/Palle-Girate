@@ -17,3 +17,9 @@ export const isoDateSchema = z.iso.date();
 export const bookingRequestSchema = z.object({ courtId: z.uuid(), startsAt: isoInstantSchema }).strict();
 export const profilePatchRequestSchema = customerProfileSchema.partial().strict();
 export const bookingScopeSchema = z.enum(['upcoming', 'past']);
+
+export const customerSearchQuerySchema = z.object({ q: z.string().trim().min(2).max(100) }).strict();
+export const staffCreateCustomerSchema = customerProfileSchema.strict();
+export const cardBlockRequestSchema = z.object({ reason: z.enum(['lost', 'other']), note: z.string().trim().max(500).optional() }).strict();
+export const noteRequestSchema = z.object({ note: z.string().trim().max(500).optional() }).strict();
+export const strikeRequestSchema = z.object({ reason: z.string().trim().min(1).max(500) }).strict();
