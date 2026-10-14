@@ -48,3 +48,18 @@ export const closureRequestSchema = z.object({
   courtId: z.uuid(), startsAt: isoInstantSchema, endsAt: isoInstantSchema, reason: z.string().trim().min(1).max(500),
 }).strict();
 export const agendaQuerySchema = z.object({ date: isoDateSchema }).strict();
+
+export const reasonRequestSchema = z.object({ reason: z.string().trim().min(1).max(500) }).strict();
+export const requiredNoteRequestSchema = z.object({ note: z.string().trim().min(1).max(500) }).strict();
+export const priceRequestSchema = z.object({ priceCents: z.number().int().min(0).max(1_000_000) }).strict();
+const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+export const settingsPatchRequestSchema = z.object({
+  hours: z.object({ open: hhmm, close: hhmm }).strict().optional(),
+  rules: z.object({
+    cancellationWindowMinutes: z.number().int().optional(),
+    bookingHorizonDays: z.number().int().optional(),
+    maxActiveBookings: z.number().int().optional(),
+    strikeBlockThreshold: z.number().int().optional(),
+  }).strict().optional(),
+}).strict();
+export const staffAccountRequestSchema = z.object({ login: z.string().trim().min(3).max(32) }).strict();
