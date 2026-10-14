@@ -9,6 +9,7 @@ export interface Job {
 
 export interface JobLogger {
   info(obj: object, msg: string): void;
+  warn(obj: object, msg: string): void;
   error(obj: object, msg: string): void;
 }
 
@@ -21,6 +22,9 @@ export const JOBS_LOCK_KEY = 0x50414c4c45474952n;
 
 /** Intervallo predefinito tra due giri. */
 export const DEFAULT_INTERVAL_MS = 60_000;
+
+/** Dopo quanti giri saltati di fila (lock sempre preso altrove) lo scheduler lo segnala una volta a livello warn. */
+export const SKIPPED_ROUNDS_WARNING = 5;
 
 /** Job di fine fascia (spec §6.6): assegna gli strike alle prenotazioni finite e non pagate. */
 export const endOfSlotJob: Job = {
@@ -62,7 +66,9 @@ export async function runJobsOnce(ctx: ServiceContext, jobs: Job[], log: JobLogg
       }
     } finally {
       try {
-        await sql`SELECT pg_advisory_unlock(CAST(${key} AS bigint))`.execute(conn);
+        const unlocked = await sql<{ unlocked: boolean }>`SELECT pg_advisory_unlock(CAST(${key} AS bigint)) AS unlocked`.execute(conn);
+        // false = il lock non era più nostro (es. connessione ricreata a metà giro): due istanze potrebbero essersi sovrapposte.
+        if (!unlocked.rows[0]?.unlocked) log.error({}, 'Il lock dei job non era più preso al momento del rilascio');
       } catch (error) {
         // Se la connessione è rotta il lock cade comunque con la sessione.
         log.error({ err: error }, 'Rilascio del lock dei job non riuscito');
@@ -80,17 +86,29 @@ export function startScheduler(opts: { ctx: ServiceContext; jobs: Job[]; log: Jo
   const { ctx, jobs, log } = opts;
   let current: Promise<void> | undefined;
   let stopped = false;
+  let skippedInARow = 0;
 
   const tick = (): void => {
     if (stopped || current) return;
     current = runJobsOnce(ctx, jobs, log)
-      .then(() => undefined)
+      .then(({ ran }) => {
+        if (ran) {
+          skippedInARow = 0;
+        } else {
+          skippedInARow += 1;
+          if (skippedInARow === SKIPPED_ROUNDS_WARNING) {
+            log.warn({ skipped: skippedInARow }, `I giri dei job vengono saltati da ${SKIPPED_ROUNDS_WARNING} volte di fila: lock preso da un'altra istanza?`);
+          }
+        }
+      })
       .catch((error: unknown) => { log.error({ err: error }, 'Giro dei job fallito'); })
       .finally(() => { current = undefined; });
   };
 
   tick();
   const timer = setInterval(tick, opts.intervalMs ?? DEFAULT_INTERVAL_MS);
+  // Il server in ascolto tiene vivo il processo; il timer da solo non deve impedirne l'uscita.
+  timer.unref();
 
   return {
     async stop() {

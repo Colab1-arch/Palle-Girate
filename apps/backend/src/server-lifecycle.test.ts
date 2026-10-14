@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { shutdownServer, startServer, type ManagedApp, type ManagedDb } from './server-lifecycle.js';
+import { shutdownServer, startJobsUnlessShuttingDown, startServer, type ManagedApp, type ManagedDb } from './server-lifecycle.js';
 
 interface Calls {
   errors: string[];
@@ -94,5 +94,20 @@ describe('startServer', () => {
     expect(calls.errors).toEqual(['Impossibile avviare il server']);
     expect(calls).toMatchObject({ closed: 1, destroyed: 1 });
     expect(process.exitCode).toBe(1);
+  });
+});
+
+describe('startJobsUnlessShuttingDown', () => {
+  it("avvia lo scheduler se nessun arresto è in corso", () => {
+    const scheduler = { stop: () => Promise.resolve() };
+    let started = 0;
+    expect(startJobsUnlessShuttingDown(() => false, () => { started += 1; return scheduler; })).toBe(scheduler);
+    expect(started).toBe(1);
+  });
+
+  it("se un segnale di arresto è arrivato durante l'avvio non avvia lo scheduler (il database è già chiuso)", () => {
+    let started = 0;
+    expect(startJobsUnlessShuttingDown(() => true, () => { started += 1; return { stop: () => Promise.resolve() }; })).toBeUndefined();
+    expect(started).toBe(0);
   });
 });

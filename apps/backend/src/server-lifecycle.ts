@@ -61,3 +61,11 @@ export async function startServer(app: ManagedApp, db: ManagedDb, address: { hos
     return false;
   }
 }
+
+/**
+ * Avvia lo scheduler solo se nel frattempo non è arrivato un segnale di arresto: in quel caso server e database
+ * sono già stati chiusi e lo scheduler lavorerebbe su un pool distrutto.
+ */
+export function startJobsUnlessShuttingDown(isShuttingDown: () => boolean, start: () => ManagedScheduler): ManagedScheduler | undefined {
+  return isShuttingDown() ? undefined : start();
+}

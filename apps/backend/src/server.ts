@@ -4,7 +4,7 @@ import { buildApp } from './http/app.js';
 import { endOfSlotJob, startScheduler } from './jobs/scheduler.js';
 import { pendingDeletionsJob } from './modules/account-deletion/service.js';
 import { createFieldCipher, parseKeyRing } from './security/field-cipher.js';
-import { shutdownServer, startServer, type ManagedScheduler } from './server-lifecycle.js';
+import { shutdownServer, startJobsUnlessShuttingDown, startServer, type ManagedScheduler } from './server-lifecycle.js';
 
 loadRootDotEnv();
 const env = parseServerEnv();
@@ -21,9 +21,18 @@ const app = await buildApp({
 
 // Lo scheduler esiste solo dopo che l'ascolto è riuscito; l'arresto lo legge al momento del segnale.
 let scheduler: ManagedScheduler | undefined;
-process.once('SIGINT', () => void shutdownServer(app, db, 'SIGINT', scheduler));
-process.once('SIGTERM', () => void shutdownServer(app, db, 'SIGTERM', scheduler));
+// Un segnale arrivato mentre l'avvio è ancora in corso chiude già server e database: lo scheduler non deve partire.
+let shuttingDown = false;
+const onSignal = (signal: string): void => {
+  shuttingDown = true;
+  void shutdownServer(app, db, signal, scheduler);
+};
+process.once('SIGINT', () => { onSignal('SIGINT'); });
+process.once('SIGTERM', () => { onSignal('SIGTERM'); });
 
 if (await startServer(app, db, { host: env.HOST, port: env.PORT }) && env.JOBS_ENABLED) {
-  scheduler = startScheduler({ ctx: { db, cipher, now }, jobs: [endOfSlotJob, pendingDeletionsJob], log: app.log });
+  scheduler = startJobsUnlessShuttingDown(
+    () => shuttingDown,
+    () => startScheduler({ ctx: { db, cipher, now }, jobs: [endOfSlotJob, pendingDeletionsJob], log: app.log }),
+  );
 }
