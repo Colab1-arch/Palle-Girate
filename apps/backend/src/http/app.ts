@@ -6,6 +6,7 @@ import { ZodError } from 'zod';
 import { DomainError } from '../domain/errors.js';
 import { HTTP_STATUS, sendError } from './errors.js';
 import { registerSecurityHooks } from './hooks.js';
+import { authRoutes } from './routes/auth.js';
 import { healthRoutes } from './routes/health.js';
 import type { AppDeps, RouteInfo } from './types.js';
 
@@ -65,5 +66,6 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   });
 
   await app.register(healthRoutes);
+  await app.register(authRoutes);
   return app;
 }

@@ -1,0 +1,69 @@
+import { changePasswordRequestSchema, loginRequestSchema, registerRequestSchema } from '@palle/shared';
+import type { FastifyInstance } from 'fastify';
+import { writeAudit } from '../../domain/audit.js';
+import { DomainError } from '../../domain/errors.js';
+import { authenticate, changePassword } from '../../modules/accounts/service.js';
+import { registerCustomerOnline } from '../../modules/customers/service.js';
+import { assertPasswordPolicy, hashPassword } from '../../security/password.js';
+import { createSession, csrfTokenFor, revokeSession } from '../../security/sessions.js';
+import { clearSessionCookie, setSessionCookie } from '../hooks.js';
+import { LoginThrottle } from '../login-throttle.js';
+import { parse, requireActor, requireSession } from '../validation.js';
+
+export function authRoutes(app: FastifyInstance): void {
+  const throttle = new LoginThrottle();
+  const { db, config } = app.deps;
+
+  app.post('/api/auth/register', { config: { access: 'public', rateLimit: { max: 10, timeWindow: '1 hour' } } }, async (request, reply) => {
+    const { password, ...profile } = parse(registerRequestSchema, request.body);
+    assertPasswordPolicy(password, profile.email);
+    const result = await registerCustomerOnline(app.deps, { ...profile, passwordHash: await hashPassword(password) });
+    return reply.code(201).send({ customerId: result.customerId, cardNumber: result.cardNumber });
+  });
+
+  app.post('/api/auth/login', { config: { access: 'public', rateLimit: { max: 20, timeWindow: '1 minute' } } }, async (request, reply) => {
+    const body = parse(loginRequestSchema, request.body);
+    const now = app.deps.now();
+    const key = body.login.toLowerCase();
+    if (throttle.isLocked(key, now)) throw new DomainError('TOO_MANY_ATTEMPTS');
+    const user = await authenticate(db, body.login, body.password);
+    if (!user) {
+      throttle.recordFailure(key, now);
+      throw new DomainError('INVALID_CREDENTIALS');
+    }
+    throttle.reset(key);
+    // Rotazione: un login dallo stesso browser invalida la sessione precedente.
+    if (request.auth.session) await revokeSession(db, request.auth.session.sessionId, now);
+    const { token, expiresAt } = await createSession(db, user, now, request.headers['user-agent']);
+    setSessionCookie(reply, config, token, expiresAt);
+    await writeAudit(db, { type: 'user', id: user.id, role: user.role }, now, { action: 'auth.login', entityType: 'user', entityId: user.id });
+    return { user, csrfToken: csrfTokenFor(token) };
+  });
+
+  app.post('/api/auth/logout', { config: { access: 'authenticated', allowWhilePasswordChange: true } }, async (request, reply) => {
+    await revokeSession(db, requireSession(request).sessionId, app.deps.now());
+    clearSessionCookie(reply, config);
+    return reply.code(204).send();
+  });
+
+  app.get('/api/auth/me', { config: { access: 'authenticated', allowWhilePasswordChange: true } }, (request) => {
+    const session = requireSession(request);
+    return {
+      user: { id: session.userId, role: session.role, mustChangePassword: session.mustChangePassword, locale: session.locale },
+      csrfToken: csrfTokenFor(session.token),
+    };
+  });
+
+  app.post(
+    '/api/auth/change-password',
+    { config: { access: 'authenticated', allowWhilePasswordChange: true, rateLimit: { max: 10, timeWindow: '15 minutes' } } },
+    async (request, reply) => {
+      const actor = requireActor(request);
+      await changePassword(app.deps, actor, parse(changePasswordRequestSchema, request.body));
+      // changePassword ha revocato tutte le sessioni: ne apriamo una nuova per questo browser.
+      const { token, expiresAt } = await createSession(db, actor, app.deps.now(), request.headers['user-agent']);
+      setSessionCookie(reply, config, token, expiresAt);
+      return { csrfToken: csrfTokenFor(token) };
+    },
+  );
+}

@@ -3,6 +3,7 @@ import type { Kysely } from 'kysely';
 import { onTestFinished } from 'vitest';
 import type { Database, UserRole } from '../../src/db/database.js';
 import { buildApp } from '../../src/http/app.js';
+import { hashPassword } from '../../src/security/password.js';
 import { createSession, csrfTokenFor, sessionCookieName } from '../../src/security/sessions.js';
 import { testCipher } from './fixtures.js';
 
@@ -52,4 +53,17 @@ export function cookieFrom(res: LightMyRequestResponse): string {
   const found = all.find((c) => c.startsWith(`${COOKIE_NAME}=`));
   if (!found) throw new Error('Cookie di sessione assente');
   return found.split(';')[0] ?? '';
+}
+
+/** Imposta una password reale e restituisce il login dell'utente. */
+export async function setPassword(ownerDb: Kysely<Database>, userId: string, password: string): Promise<string> {
+  await ownerDb.updateTable('users').set({ password_hash: await hashPassword(password) }).where('id', '=', userId).execute();
+  return (await ownerDb.selectFrom('users').select('login').where('id', '=', userId).executeTakeFirstOrThrow()).login;
+}
+
+export async function loginAs(app: FastifyInstance, login: string, password: string): Promise<TestSession> {
+  const res = await app.inject({ method: 'POST', url: '/api/auth/login', headers: { origin: APP_ORIGIN }, payload: { login, password } });
+  if (res.statusCode !== 200) throw new Error(`Login fallito: ${res.statusCode} ${res.body}`);
+  const body: { csrfToken: string } = res.json();
+  return { cookie: cookieFrom(res), csrf: body.csrfToken };
 }

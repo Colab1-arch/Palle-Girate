@@ -1,0 +1,15 @@
+import { z } from 'zod';
+import { customerProfileSchema } from './customer.js';
+
+export const PASSWORD_MAX_LENGTH = 128;
+
+/** La politica completa (lunghezza minima, password comuni) la applica il server con un errore WEAK_PASSWORD esplicito. */
+const passwordField = z.string().min(1).max(PASSWORD_MAX_LENGTH);
+
+export const loginRequestSchema = z.object({ login: z.string().trim().min(1).max(254), password: passwordField }).strict();
+export const registerRequestSchema = customerProfileSchema.extend({ password: passwordField }).strict();
+export const changePasswordRequestSchema = z.object({ currentPassword: passwordField, newPassword: passwordField }).strict();
+
+/** Istante ISO 8601 con fuso orario esplicito (Z o ±hh:mm): gli orari senza fuso sono ambigui e vengono rifiutati. */
+export const isoInstantSchema = z.iso.datetime({ offset: true }).transform((s) => new Date(s));
+export const isoDateSchema = z.iso.date();
