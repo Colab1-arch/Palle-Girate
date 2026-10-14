@@ -7,8 +7,8 @@ Web app per la gestione delle prenotazioni del centro sportivo Palle Girate: cam
 
 ## Stato
 
-Piano 1 completato: database, regole e servizi di dominio (prenotazioni, chiusure, pagamenti, strike) con test su PostgreSQL reale.
-API HTTP, Telegram, frontend e deploy arrivano nei piani 2–5.
+Piani 1 e 2 completati: database, regole di dominio e API HTTP sicura, con test su PostgreSQL reale.
+Job automatici, contestazioni, cancellazione dell'account, frontend e deploy arriveranno nei piani 3–5.
 
 ## Prerequisiti
 
@@ -27,6 +27,32 @@ npm run db:migrate -w @palle/backend
 Per arrestare il database: `docker compose down`.
 **Non usare `docker compose down -v`**: il flag `-v` cancella il volume e quindi **tutti i dati**.
 
+## API in sviluppo
+
+```bash
+npm run db:migrate -w @palle/backend        # migrazioni (anche dopo ogni aggiornamento)
+npm run admin:create -w @palle/backend      # una sola volta: crea l'amministratore, mostra la password temporanea
+npm run dev -w @palle/backend               # API su http://127.0.0.1:3000 (ricarica automatica)
+```
+
+Prova rapida:
+
+```bash
+curl http://127.0.0.1:3000/api/health
+curl "http://127.0.0.1:3000/api/public/availability?days=2"
+```
+
+Le richieste che modificano dati richiedono l'header `origin` uguale ad `APP_ORIGIN` e, con una sessione attiva,
+`x-csrf-token` (restituito da `/api/auth/login` e `/api/auth/me`).
+
+### Comandi di amministrazione
+
+| Comando | Quando |
+|---|---|
+| `npm run admin:create -w @palle/backend` | Primo avvio: crea l'unico amministratore |
+| `npm run admin:emergency-reset -w @palle/backend` | L'admin ha perso l'accesso: tre conferme, password temporanea, sessioni chiuse |
+| `npm run keys:rotate -w @palle/backend` | Dopo aver aggiunto una nuova chiave in `ENCRYPTION_KEYS` e averla resa attiva |
+
 ## Comandi
 
 | Comando | Cosa fa |
@@ -40,5 +66,5 @@ Per arrestare il database: `docker compose down`.
 ## Struttura
 
 - `packages/shared`: regole pure condivise (fasce orarie, finestre temporali, schemi di validazione)
-- `apps/backend`: database, migrazioni e servizi di dominio
+- `apps/backend`: database, migrazioni, servizi di dominio, API HTTP e comandi di amministrazione
 - `docs/`: specifica e piani

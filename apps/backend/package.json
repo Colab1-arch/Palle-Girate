@@ -8,7 +8,10 @@
     "test": "vitest run",
     "dev": "tsx watch --conditions=development src/server.ts",
     "start": "tsx --conditions=development src/server.ts",
-    "db:migrate": "tsx src/cli/migrate.ts"
+    "db:migrate": "tsx src/cli/migrate.ts",
+    "admin:create": "tsx --conditions=development src/cli/run.ts admin:create",
+    "admin:emergency-reset": "tsx --conditions=development src/cli/run.ts admin:emergency-reset",
+    "keys:rotate": "tsx --conditions=development src/cli/run.ts keys:rotate"
   },
   "dependencies": {
     "@fastify/cookie": "11.1.3",

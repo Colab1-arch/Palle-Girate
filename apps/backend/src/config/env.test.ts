@@ -21,6 +21,7 @@ describe('parseServerEnv', () => {
   it('rifiuta configurazioni pericolose o errate', () => {
     for (const patch of [
       { DATABASE_URL: 'mysql://x' }, { APP_ORIGIN: 'http://localhost:3000/' }, { APP_ORIGIN: 'non-un-url' },
+      { APP_ORIGIN: 'http://localhost:3000/x' }, { APP_ORIGIN: 'javascript:alert(1)' }, { APP_ORIGIN: 'ftp://x' },
       { PORT: '70000' }, { COOKIE_SECURE: 'si' }, { ENCRYPTION_KEYS: '' },
     ]) {
       expect(() => { parseServerEnv({ ...base, ...patch }); }, JSON.stringify(patch)).toThrow();

@@ -22,11 +22,17 @@ export function loadRootDotEnv(): void {
 
 const flag = (fallback: 'true' | 'false') => z.enum(['true', 'false']).default(fallback).transform((v) => v === 'true');
 
-const serverEnvSchema = z.object({
+/** Un'origine http(s) "nuda": niente percorso, query, barra finale né schemi diversi (es. javascript:). */
+function isBareHttpOrigin(value: string): boolean {
+  const url = URL.parse(value);
+  return url !== null && (url.protocol === 'http:' || url.protocol === 'https:') && url.origin === value;
+}
+
+const serverEnvSchema =z.object({
   DATABASE_URL: z.string().regex(/^postgres(ql)?:\/\//, 'Deve essere un URL postgres://'),
   ENCRYPTION_KEYS: z.string().min(1),
   ENCRYPTION_ACTIVE_KEY_ID: z.string().min(1),
-  APP_ORIGIN: z.url().refine((u) => !u.endsWith('/'), 'APP_ORIGIN senza barra finale, es. https://prenota.example.it'),
+  APP_ORIGIN: z.url().refine(isBareHttpOrigin, 'APP_ORIGIN deve essere solo schema, host ed eventuale porta, es. https://prenota.example.it'),
   COOKIE_SECURE: flag('true'),
   TRUST_PROXY: flag('false'),
   HOST: z.string().min(1).default('127.0.0.1'),

@@ -16,6 +16,7 @@ export const TEMPLATES = {
   staffSpecialUnpaid: 'staff.special_unpaid',
   staffStrike: 'staff.strike',
   staffClosure: 'staff.closure',
+  staffAdminEmergencyReset: 'staff.admin_emergency_reset',
 } as const;
 
 export type TemplateName = (typeof TEMPLATES)[keyof typeof TEMPLATES];

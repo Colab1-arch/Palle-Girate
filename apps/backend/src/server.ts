@@ -2,6 +2,7 @@ import { loadRootDotEnv, parseServerEnv } from './config/env.js';
 import { createDb } from './db/connection.js';
 import { buildApp } from './http/app.js';
 import { createFieldCipher, parseKeyRing } from './security/field-cipher.js';
+import { shutdownServer, startServer } from './server-lifecycle.js';
 
 loadRootDotEnv();
 const env = parseServerEnv();
@@ -15,12 +16,7 @@ const app = await buildApp({
   config: { appOrigin: env.APP_ORIGIN, cookieSecure: env.COOKIE_SECURE, trustProxy: env.TRUST_PROXY, logLevel: env.LOG_LEVEL },
 });
 
-async function shutdown(signal: string): Promise<void> {
-  app.log.info({ signal }, 'Arresto del server');
-  await app.close();
-  await db.destroy();
-}
-process.once('SIGINT', () => void shutdown('SIGINT'));
-process.once('SIGTERM', () => void shutdown('SIGTERM'));
+process.once('SIGINT', () => void shutdownServer(app, db, 'SIGINT'));
+process.once('SIGTERM', () => void shutdownServer(app, db, 'SIGTERM'));
 
-await app.listen({ host: env.HOST, port: env.PORT });
+await startServer(app, db, { host: env.HOST, port: env.PORT });
