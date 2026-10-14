@@ -1,6 +1,6 @@
-# Backlog: punti rinviati dalle revisioni (piani 1, 2 e 4)
+# Backlog: punti rinviati dalle revisioni (piani 1–4)
 
-Aggiornato al 2026-10-14. Sono punti minori emersi dalle revisioni dei piani 1 e 2, nessuno bloccante. Vanno ripresi nel piano indicato.
+Aggiornato al 2026-10-15. Sono punti minori emersi dalle revisioni, nessuno bloccante. Vanno ripresi nel piano indicato.
 
 ## Da confermare con il cliente (regole di business)
 
@@ -8,13 +8,27 @@ Aggiornato al 2026-10-14. Sono punti minori emersi dalle revisioni dei piani 1 e
 - **Tessera bloccata per «altro motivo».** Se la reception la sostituisce, la nuova tessera nasce attiva. Il blocco deve passare alla nuova tessera?
 - **Speciali con sola etichetta non pagate.** Oggi l'admin non può condonarle (solo multe e cancellazioni tardive).
 - **Assunzioni A1–A7 della spec.** Ancora da confermare formalmente.
+- **Cancellazione dell'account (piano 3):**
+  - le prenotazioni future già pagate vanno nei «Rimborsi da effettuare», ma il cliente è già anonimizzato: la reception rimborsa solo se il cliente si presenta;
+  - con un debito aperto le prenotazioni future restano valide finché non salda (spec §2.9); l'app glielo dice, ma va confermato che è il comportamento voluto.
 
-## Piano 3 (job automatici, contestazioni, cancellazione dell'account; niente Telegram per D21)
+## Piano 3, dopo la v1 (rinviati dalla revisione)
 
-- **Job di fine fascia:**
-  - lo scheduler deve chiamare `processEndedSlots` dentro `pg_try_advisory_lock`;
-  - registrare la causa dei `failedBookingIds`, oggi scartata da un `catch` vuoto.
-- **Cancellazione dell'account:** l'anonimizzazione deve rispettare l'ordine dei lock (cliente → utenti).
+- **Job:**
+  - nessun `statement_timeout`/`lock_timeout` sulle transazioni dei job, nessun watchdog: un giro bloccato blocca i successivi e lo spegnimento (`stop()` non ha limite di tempo);
+  - una prenotazione «avvelenata» scrive una riga info e una error a ogni minuto.
+- **Dati personali residui dopo l'anonimizzazione:**
+  - `sessions.user_agent` resta sulle sessioni revocate (serve un nuovo `GRANT UPDATE`);
+  - i testi liberi dello staff restano: `strikes.reason`, `strikes.clear_note`, `payments.note`/`void_reason`, `bookings.price_note`, `audit_log.reason`.
+- **Contestazioni:**
+  - il limite «5» è scritto nei testi tradotti e duplicato in `MAX_OPEN_REQUESTS`;
+  - `listMyDisputes` non ha un limite di righe; il contatore nel menu dello staff arriva al massimo a 200;
+  - `requiredText` duplicato (strike e contestazioni); `DisputeType` e gli stati definiti sia nei tipi del DB sia in shared.
+- **Interfaccia:**
+  - un cliente anonimizzato appare come «Cliente cancellato #<uuid>» (come da spec, ma lungo);
+  - se le prenotazioni non si caricano, il modulo Assistenza mostra solo «Nessuna» senza avviso;
+  - `AppLayout` aggiorna lo stato durante il render per l'avviso di account cancellato: funziona ma è poco leggibile.
+- **Test:** il percorso «3 tentativi esauriti» della cancellazione non è testato; alcuni test del gestionale hanno asserzioni deboli (errore API, contatore).
 
 ## Piano 4 (frontend)
 
