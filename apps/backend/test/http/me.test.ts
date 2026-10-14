@@ -77,3 +77,31 @@ describe('area cliente', () => {
     expect((await app.inject({ method: 'GET', url: '/api/me/status', headers: authHeaders(reception) })).statusCode).toBe(403);
   });
 });
+
+describe('rate limit delle scritture di prenotazione', () => {
+  it('la 31ª richiesta dello stesso cliente in 10 minuti → 429; un altro cliente non è toccato', async () => {
+    const { t, app, call } = await setup();
+    const otherId = await insertCustomer(t.ownerDb);
+    const other = await sessionFor(t.appDb, { id: otherId, role: 'customer' }, NOW);
+    const unknown = '3f2b8c1e-9d4a-4e6b-8a57-1c0d2e3f4a5b';
+    // Il limite conta le richieste, non le prenotazioni: la cancellazione di un ID sconosciuto (404) basta.
+    for (let i = 0; i < 30; i++) expect((await call('POST', `/api/me/bookings/${unknown}/cancel`)).statusCode, `richiesta ${String(i + 1)}`).toBe(404);
+    const limited = await call('POST', `/api/me/bookings/${unknown}/cancel`);
+    expect([limited.statusCode, limited.json()]).toEqual([429, { error: { code: 'TOO_MANY_REQUESTS' } }]);
+    const fromOther = await app.inject({ method: 'POST', url: `/api/me/bookings/${unknown}/cancel`, headers: authHeaders(other) });
+    expect(fromOther.statusCode).toBe(404);
+  });
+
+  it('anche creazione e spostamento sono limitati per cliente (chiave = utente, non IP)', async () => {
+    const { t, app, call } = await setup();
+    const unknown = '3f2b8c1e-9d4a-4e6b-8a57-1c0d2e3f4a5b';
+    // Corpo non valido → 400 senza toccare il dominio, ma la richiesta viene contata.
+    for (let i = 0; i < 30; i++) expect((await call('POST', '/api/me/bookings', {})).statusCode).toBe(400);
+    expect((await call('POST', '/api/me/bookings', {})).statusCode).toBe(429);
+    for (let i = 0; i < 30; i++) expect((await call('POST', `/api/me/bookings/${unknown}/modify`, {})).statusCode).toBe(400);
+    expect((await call('POST', `/api/me/bookings/${unknown}/modify`, {})).statusCode).toBe(429);
+    // Stesso IP (127.0.0.1), altro cliente: la chiave è l'utente, quindi non è limitato.
+    const other = await sessionFor(t.appDb, { id: await insertCustomer(t.ownerDb), role: 'customer' }, NOW);
+    expect((await app.inject({ method: 'POST', url: '/api/me/bookings', headers: authHeaders(other), payload: {} })).statusCode).toBe(400);
+  });
+});

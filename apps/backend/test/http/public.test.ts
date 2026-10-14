@@ -38,3 +38,15 @@ describe('API pubblica', () => {
     expect(body.courts.map((c) => [c.name, c.priceCents])).toContainEqual(['Bocce', 1000]);
   });
 });
+
+describe('rate limit pubblico', () => {
+  it('disponibilità e info: oltre 120 richieste al minuto → 429', async () => {
+    const { app } = await makeApp(db().appDb, NOW);
+    for (const url of ['/api/public/info', '/api/public/availability']) {
+      const codes: number[] = [];
+      for (let i = 0; i < 121; i++) codes.push((await app.inject({ method: 'GET', url })).statusCode);
+      expect(codes.slice(0, 120).every((c) => c === 200), url).toBe(true);
+      expect(codes[120], url).toBe(429);
+    }
+  });
+});

@@ -1,5 +1,5 @@
 import { bookingRequestSchema, bookingScopeSchema, profilePatchRequestSchema } from '@palle/shared';
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { cancelBooking } from '../../modules/bookings/cancel.js';
 import { modifyBooking } from '../../modules/bookings/modify.js';
@@ -13,6 +13,14 @@ const listQuery = z.object({ scope: bookingScopeSchema.default('upcoming') }).st
 
 export function meRoutes(app: FastifyInstance): void {
   const access = { config: { access: 'customer' as const } };
+  // Scritture di prenotazione: 30 ogni 10 minuti per cliente (spec §7.4). L'hook di sicurezza gira prima del limitatore,
+  // quindi `request.auth` è già valorizzato quando si genera la chiave.
+  const bookingWrite = {
+    config: {
+      access: 'customer' as const,
+      rateLimit: { max: 30, timeWindow: '10 minutes', keyGenerator: (request: FastifyRequest) => request.auth.actor?.id ?? request.ip },
+    },
+  };
 
   app.get('/api/me/status', access, (request) => getCustomerOverview(app.deps.db, app.deps.cipher, requireActor(request).id));
 
@@ -21,20 +29,20 @@ export function meRoutes(app: FastifyInstance): void {
     return listCustomerBookings(app.deps.db, requireActor(request).id, app.deps.now(), scope);
   });
 
-  app.post('/api/me/bookings', access, async (request, reply) => {
+  app.post('/api/me/bookings', bookingWrite, async (request, reply) => {
     const actor = requireActor(request);
     const body = parse(bookingRequestSchema, request.body);
     const booking = await createStandardBooking(app.deps, actor, { customerId: actor.id, courtId: body.courtId, startsAt: body.startsAt });
     return reply.code(201).send(bookingDto(booking));
   });
 
-  app.post('/api/me/bookings/:id/cancel', access, async (request) => {
+  app.post('/api/me/bookings/:id/cancel', bookingWrite, async (request) => {
     const { id } = parse(idParams, request.params);
     const result = await cancelBooking(app.deps, requireActor(request), id);
     return { booking: bookingDto(result.booking), kind: result.kind };
   });
 
-  app.post('/api/me/bookings/:id/modify', access, async (request) => {
+  app.post('/api/me/bookings/:id/modify', bookingWrite, async (request) => {
     const { id } = parse(idParams, request.params);
     const body = parse(bookingRequestSchema, request.body);
     return bookingDto(await modifyBooking(app.deps, requireActor(request), { bookingId: id, courtId: body.courtId, startsAt: body.startsAt }));

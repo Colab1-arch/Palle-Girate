@@ -12,9 +12,11 @@ const availabilityQuery = z.object({
 }).strict();
 
 export function publicRoutes(app: FastifyInstance): void {
+  // Letture pubbliche: limite generoso per IP, contro chi le usa per sovraccaricare il database.
+  const publicRead = { config: { access: 'public' as const, rateLimit: { max: 120, timeWindow: '1 minute' } } };
   const { db } = app.deps;
 
-  app.get('/api/public/info', { config: { access: 'public' } }, async () => {
+  app.get('/api/public/info', publicRead, async () => {
     const now = app.deps.now();
     const { hours, rules } = await getSettings(db);
     const { facility_info: facilityInfo } = await db.selectFrom('settings').select('facility_info').executeTakeFirstOrThrow();
@@ -31,7 +33,7 @@ export function publicRoutes(app: FastifyInstance): void {
     };
   });
 
-  app.get('/api/public/availability', { config: { access: 'public' } }, async (request) => {
+  app.get('/api/public/availability', publicRead, async (request) => {
     const now = app.deps.now();
     const query = parse(availabilityQuery, request.query);
     return { courts: await getAvailability(db, { from: query.from ?? localDateOf(now), days: query.days }, now) };
