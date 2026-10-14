@@ -22,10 +22,33 @@
     "fr": "Français"
   },
   "board": {
-    "title": "Free courts"
+    "title": "Free courts",
+    "chooseDay": "Choose the day",
+    "today": "Today",
+    "tableCaption": "Time slots for {{day}}",
+    "timeColumn": "Time",
+    "noSlots": "There are no time slots on this day.",
+    "noCourts": "There are no courts to show right now.",
+    "status": {
+      "free": "Free",
+      "booked": "Booked",
+      "closed": "Closed",
+      "past": "Past"
+    },
+    "infoTitle": "Prices and information",
+    "priceLine": "{{price}} for {{duration}}",
+    "hours": "Open from {{open}} to {{close}}.",
+    "horizon": "You can book up to {{time}} ahead.",
+    "infoPlaceholder": "Information about the facility will be available soon."
   },
   "area": {
-    "title": "My bookings"
+    "title": "My bookings",
+    "sections": "My sections",
+    "section": {
+      "bookings": "Bookings",
+      "status": "My status",
+      "profile": "Profile"
+    }
   },
   "fields": {
     "invalid": "Please check this field."
@@ -64,6 +87,99 @@
     "newPassword": "New password",
     "newPasswordHint": "At least 10 characters. Avoid passwords that are too simple.",
     "submit": "Change password"
+  },
+  "booking": {
+    "title": "Do you want to book this court?",
+    "court": "Court",
+    "day": "Day",
+    "time": "Time",
+    "price": "Price",
+    "freeCancel": "Free cancellation up to {{time}} before",
+    "payAtDesk": "You pay at the reception desk.",
+    "confirm": "Yes, book it",
+    "back": "Go back",
+    "close": "Close",
+    "unavailable": "This time is no longer free. Please choose another one.",
+    "doneTitle": "Booking confirmed",
+    "doneText": "See you there: {{court}}, {{day}}, {{time}}. Remember to pay at the reception desk.",
+    "goToMine": "See my bookings"
+  },
+  "bookings": {
+    "upcoming": "Upcoming bookings",
+    "past": "Past bookings",
+    "noUpcoming": "You have no upcoming bookings.",
+    "noPast": "You have no past bookings.",
+    "bookNow": "Book a court",
+    "move": "Move",
+    "cancel": "Cancel",
+    "state": {
+      "confirmed": "Confirmed",
+      "cancelled": "Cancelled",
+      "lateCancelled": "Cancelled late",
+      "closureCancelled": "Cancelled by the facility"
+    },
+    "payment": {
+      "due": "To pay at reception",
+      "dueLate": "Amount to pay at reception",
+      "paid": "Paid",
+      "unpaid": "Not paid",
+      "waived": "Waived"
+    }
+  },
+  "cancel": {
+    "title": "Do you want to cancel this booking?",
+    "free": "Cancellation is free: you do not pay anything.",
+    "late": "Less than {{time}} before the start: this is a late cancellation and the amount ({{price}}) is still due and is paid at the reception desk.",
+    "confirm": "Yes, cancel",
+    "keep": "No, keep it",
+    "doneFree": "Booking cancelled.",
+    "doneLate": "Booking cancelled. The amount of {{price}} is still due: you pay it at the reception desk."
+  },
+  "move": {
+    "title": "Move the booking",
+    "intro": "Choose the new day and the new time.",
+    "noFree": "There are no free time slots on this day.",
+    "confirmTitle": "Move this booking?",
+    "from": "From",
+    "to": "To",
+    "confirm": "Yes, move it",
+    "another": "Choose another time",
+    "done": "Booking moved."
+  },
+  "status": {
+    "title": "My status",
+    "cardTitle": "Card",
+    "card": {
+      "active": "Your card is active.",
+      "pending": "Your card is not active yet: come to the reception desk with an ID document.",
+      "blocked": "Your card is blocked: please ask at the reception desk.",
+      "none": "You do not have a valid card: please ask at the reception desk."
+    },
+    "cardNumber": "Card number: {{number}}",
+    "canBook": "You can book.",
+    "cannotBook": {
+      "ACCOUNT_NOT_ACTIVE": "You cannot book right now: your account is not active.",
+      "CARD_NOT_ACTIVE": "You cannot book yet: you need an active card.",
+      "STRIKE_BLOCKED": "You cannot book because you have too many strikes. Please ask at the reception desk."
+    },
+    "strikesTitle": "Strikes",
+    "noStrikes": "You have no strikes.",
+    "strikes": "Active strikes: {{number}}",
+    "strikeOn": "Strike from {{day}}",
+    "strikesExplain": "You get a strike when a booking is not paid. With too many strikes you cannot book any more.",
+    "debtTitle": "To pay",
+    "noDebt": "You do not owe anything.",
+    "debt": "To pay at reception: {{price}}",
+    "debtUnpaid": "Unpaid bookings: {{price}}",
+    "debtLate": "Late cancellations: {{price}}"
+  },
+  "profile": {
+    "title": "Your details",
+    "emailHint": "If you change your email, you will use the new one to log in.",
+    "save": "Save changes",
+    "saved": "Details saved.",
+    "unchanged": "You have not changed anything.",
+    "changePassword": "Change password"
   },
   "errors": {
     "NOT_FOUND": "We could not find what you are looking for.",

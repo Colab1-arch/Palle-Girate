@@ -28,14 +28,29 @@ export function AuthGate() {
 export function RequireRole({ roles }: { roles: readonly Role[] }) {
   const { user } = useAuth();
   const location = useLocation();
-  if (!user) return <Navigate to={LOGIN_PATH} replace state={{ from: location.pathname }} />;
+  if (!user) return <Navigate to={LOGIN_PATH} replace state={{ from: location.pathname + location.search }} />;
   if (!roles.includes(user.role)) return <Navigate to={homePathFor(user.role)} replace />;
   return <Outlet />;
 }
 
-/** Accesso e registrazione: chi è già dentro va direttamente alla sua pagina. */
+/** Percorso interno a cui tornare dopo l'accesso (`state.from`); ignora tutto ciò che non è un percorso del sito. */
+export function returnPathFrom(state: unknown): string | null {
+  const from: unknown = typeof state === 'object' && state !== null && 'from' in state ? state.from : null;
+  if (typeof from !== 'string' || !from.startsWith('/') || from.startsWith('//') || from.startsWith('/\\')) return null;
+  // Le pagine riservate ai non registrati rimanderebbero subito qui: sarebbe un giro senza fine.
+  return from.startsWith(LOGIN_PATH) || from.startsWith('/registrati') ? null : from;
+}
+
+/**
+ * Accesso e registrazione: chi è già dentro va dove voleva andare (un cliente, per esempio, alla fascia scelta sulla bacheca)
+ * oppure alla pagina del suo ruolo.
+ */
 export function GuestOnly() {
   const { user } = useAuth();
-  if (user) return <Navigate to={homePathFor(user.role)} replace />;
+  const location = useLocation();
+  if (user) {
+    const target = user.role === 'customer' ? returnPathFrom(location.state) : null;
+    return <Navigate to={target ?? homePathFor(user.role)} replace />;
+  }
   return <Outlet />;
 }

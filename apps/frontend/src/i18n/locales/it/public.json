@@ -22,10 +22,33 @@
     "fr": "Français"
   },
   "board": {
-    "title": "Campi liberi"
+    "title": "Campi liberi",
+    "chooseDay": "Scegli il giorno",
+    "today": "Oggi",
+    "tableCaption": "Fasce orarie di {{day}}",
+    "timeColumn": "Orario",
+    "noSlots": "In questo giorno non ci sono fasce.",
+    "noCourts": "Al momento non ci sono campi da mostrare.",
+    "status": {
+      "free": "Libero",
+      "booked": "Prenotato",
+      "closed": "Chiuso",
+      "past": "Passato"
+    },
+    "infoTitle": "Prezzi e informazioni",
+    "priceLine": "{{price}} per {{duration}}",
+    "hours": "Aperto dalle {{open}} alle {{close}}.",
+    "horizon": "Si può prenotare con un anticipo massimo di {{time}}.",
+    "infoPlaceholder": "Le informazioni sulla struttura saranno presto disponibili."
   },
   "area": {
-    "title": "Le mie prenotazioni"
+    "title": "Le mie prenotazioni",
+    "sections": "Le mie sezioni",
+    "section": {
+      "bookings": "Prenotazioni",
+      "status": "Il mio stato",
+      "profile": "Profilo"
+    }
   },
   "fields": {
     "invalid": "Controlla questo campo."
@@ -64,6 +87,99 @@
     "newPassword": "Nuova password",
     "newPasswordHint": "Almeno 10 caratteri. Evita password troppo semplici.",
     "submit": "Cambia password"
+  },
+  "booking": {
+    "title": "Vuoi prenotare questo campo?",
+    "court": "Campo",
+    "day": "Giorno",
+    "time": "Ora",
+    "price": "Prezzo",
+    "freeCancel": "Cancellazione gratuita fino a {{time}} prima",
+    "payAtDesk": "Si paga in reception.",
+    "confirm": "Sì, prenota",
+    "back": "Indietro",
+    "close": "Chiudi",
+    "unavailable": "Questo orario non è più libero. Scegline un altro.",
+    "doneTitle": "Prenotazione confermata",
+    "doneText": "Ti aspettiamo: {{court}}, {{day}}, {{time}}. Ricorda di pagare in reception.",
+    "goToMine": "Vedi le mie prenotazioni"
+  },
+  "bookings": {
+    "upcoming": "Prossime prenotazioni",
+    "past": "Prenotazioni passate",
+    "noUpcoming": "Non hai prenotazioni in programma.",
+    "noPast": "Non hai prenotazioni passate.",
+    "bookNow": "Prenota un campo",
+    "move": "Sposta",
+    "cancel": "Cancella",
+    "state": {
+      "confirmed": "Confermata",
+      "cancelled": "Cancellata",
+      "lateCancelled": "Cancellata in ritardo",
+      "closureCancelled": "Annullata dalla struttura"
+    },
+    "payment": {
+      "due": "Da pagare in reception",
+      "dueLate": "Importo da pagare in reception",
+      "paid": "Pagata",
+      "unpaid": "Non pagata",
+      "waived": "Condonata"
+    }
+  },
+  "cancel": {
+    "title": "Vuoi cancellare questa prenotazione?",
+    "free": "La cancellazione è gratuita: non devi pagare nulla.",
+    "late": "Mancano meno di {{time}} all'inizio: la cancellazione è tardiva e l'importo ({{price}}) è comunque dovuto e si paga in reception.",
+    "confirm": "Sì, cancella",
+    "keep": "No, tienila",
+    "doneFree": "Prenotazione cancellata.",
+    "doneLate": "Prenotazione cancellata. L'importo di {{price}} è comunque dovuto: lo paghi in reception."
+  },
+  "move": {
+    "title": "Sposta la prenotazione",
+    "intro": "Scegli il nuovo giorno e la nuova fascia.",
+    "noFree": "In questo giorno non ci sono fasce libere.",
+    "confirmTitle": "Confermi lo spostamento?",
+    "from": "Prima",
+    "to": "Dopo",
+    "confirm": "Sì, sposta",
+    "another": "Scegli un'altra fascia",
+    "done": "Prenotazione spostata."
+  },
+  "status": {
+    "title": "Il mio stato",
+    "cardTitle": "Tessera",
+    "card": {
+      "active": "La tua tessera è attiva.",
+      "pending": "La tua tessera non è ancora attiva: passa in reception con un documento.",
+      "blocked": "La tua tessera è bloccata: rivolgiti alla reception.",
+      "none": "Non hai una tessera valida: rivolgiti alla reception."
+    },
+    "cardNumber": "Numero tessera: {{number}}",
+    "canBook": "Puoi prenotare.",
+    "cannotBook": {
+      "ACCOUNT_NOT_ACTIVE": "Al momento non puoi prenotare: il tuo account non è attivo.",
+      "CARD_NOT_ACTIVE": "Non puoi ancora prenotare: serve una tessera attiva.",
+      "STRIKE_BLOCKED": "Non puoi prenotare perché hai troppi strike. Rivolgiti alla reception."
+    },
+    "strikesTitle": "Strike",
+    "noStrikes": "Non hai strike.",
+    "strikes": "Strike attivi: {{number}}",
+    "strikeOn": "Strike del {{day}}",
+    "strikesExplain": "Uno strike arriva quando una prenotazione non viene pagata. Con troppi strike non si può più prenotare.",
+    "debtTitle": "Da pagare",
+    "noDebt": "Non devi pagare nulla.",
+    "debt": "Da pagare in reception: {{price}}",
+    "debtUnpaid": "Prenotazioni non pagate: {{price}}",
+    "debtLate": "Cancellazioni tardive: {{price}}"
+  },
+  "profile": {
+    "title": "I tuoi dati",
+    "emailHint": "Se cambi l'email, userai quella nuova per accedere.",
+    "save": "Salva le modifiche",
+    "saved": "Dati salvati.",
+    "unchanged": "Non hai cambiato nulla.",
+    "changePassword": "Cambia password"
   },
   "errors": {
     "NOT_FOUND": "Non abbiamo trovato quello che cerchi.",

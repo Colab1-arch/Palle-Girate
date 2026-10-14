@@ -1,6 +1,94 @@
-import { useTranslation } from 'react-i18next';
+import { DEFAULT_RULES } from '@palle/shared';
+import { useNavigate, useSearchParams } from 'react-router';
+import { useAuth } from '../auth/AuthContext';
+import { useAreaTranslation } from '../auth/useAreaTranslation';
+import { DayPicker } from '../components/DayPicker';
+import { Loading, LoadError } from '../components/Loading';
+import { errorMessage } from '../lib/errors';
+import { useAvailability, usePublicInfo } from '../lib/queries';
+import type { BoardCourt, BoardSlot } from '../lib/types';
+import { AvailabilityTable } from './board/AvailabilityTable';
+import { BookingDialog } from './board/BookingDialog';
+import { FacilityInfo } from './board/FacilityInfo';
 
 export function BoardPage() {
-  const { t } = useTranslation('public');
-  return <h1 className="text-3xl font-bold">{t('board.title')}</h1>;
+  const { t } = useAreaTranslation();
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const availability = useAvailability();
+  const info = usePublicInfo();
+
+  const isCustomer = user?.role === 'customer';
+  // Il personale guarda soltanto: la prenotazione per un cliente si fa dal gestionale.
+  const canBook = user === null || isCustomer;
+  const courts = availability.data?.courts;
+
+  // I giorni da mostrare li decide il server: oggi (a Roma) più i 14 successivi.
+  const dates = courts?.[0]?.days.map((d) => d.date) ?? [];
+  const requestedDay = params.get('day');
+  const day = dates.find((d) => d === requestedDay) ?? dates[0];
+
+  // La fascia scelta vive nell'indirizzo: così, dopo l'accesso, si torna alla finestra di conferma giusta.
+  const courtId = params.get('court');
+  const start = params.get('start');
+  const pickedCourt = courts?.find((court) => court.courtId === courtId);
+  const pickedSlot = pickedCourt?.days.flatMap((d) => d.slots).find((slot) => slot.startsAt === start);
+
+  function chooseDay(date: string) {
+    setParams({ day: date }, { replace: true });
+  }
+
+  function pick(court: BoardCourt, slot: BoardSlot) {
+    if (!day) return;
+    const search = new URLSearchParams({ day, court: court.courtId, start: slot.startsAt });
+    if (user === null) {
+      void navigate('/accedi', { state: { from: `/?${search.toString()}` } });
+      return;
+    }
+    setParams(search, { replace: true });
+  }
+
+  function closeDialog() {
+    setParams(day ? { day } : {}, { replace: true });
+  }
+
+  let content;
+  if (availability.isPending) {
+    content = <Loading />;
+  } else if (availability.isError || !courts) {
+    content = (
+      <LoadError
+        message={errorMessage(t, availability.error)}
+        retryLabel={t('common.retry')}
+        onRetry={() => void availability.refetch()}
+      />
+    );
+  } else if (!day) {
+    content = <p>{t('board.noCourts')}</p>;
+  } else {
+    content = (
+      <>
+        <DayPicker dates={dates} selected={day} onSelect={chooseDay} />
+        <AvailabilityTable courts={courts} date={day} canBook={canBook} onPick={pick} />
+      </>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <h1 className="text-3xl font-bold">{t('board.title')}</h1>
+      {content}
+      {info.data ? <FacilityInfo info={info.data} /> : null}
+      {isCustomer && pickedCourt && pickedSlot ? (
+        <BookingDialog
+          key={`${pickedCourt.courtId}-${pickedSlot.startsAt}`}
+          court={pickedCourt}
+          slot={pickedSlot}
+          cancellationWindowMinutes={info.data?.rules.cancellationWindowMinutes ?? DEFAULT_RULES.cancellationWindowMinutes}
+          onClose={closeDialog}
+        />
+      ) : null}
+    </div>
+  );
 }

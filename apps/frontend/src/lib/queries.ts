@@ -1,0 +1,42 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { api } from './api';
+import type { AvailabilityResponse, CustomerBooking, CustomerStatus, PublicInfo } from './types';
+
+/** Oggi più i 14 giorni successivi. Senza `from` il server parte dalla sua data di oggi (a Roma), così l'orologio del telefono non conta. */
+export const BOARD_DAYS = 15;
+
+export const keys = {
+  availability: ['public', 'availability'] as const,
+  info: ['public', 'info'] as const,
+  status: ['me', 'status'] as const,
+  bookings: (scope: 'upcoming' | 'past') => ['me', 'bookings', scope] as const,
+};
+
+export function useAvailability() {
+  return useQuery({
+    queryKey: keys.availability,
+    queryFn: () => api.get<AvailabilityResponse>(`/api/public/availability?days=${BOARD_DAYS}`),
+  });
+}
+
+export function usePublicInfo() {
+  return useQuery({ queryKey: keys.info, queryFn: () => api.get<PublicInfo>('/api/public/info'), staleTime: 5 * 60_000 });
+}
+
+export function useCustomerStatus() {
+  return useQuery({ queryKey: keys.status, queryFn: () => api.get<CustomerStatus>('/api/me/status') });
+}
+
+export function useCustomerBookings(scope: 'upcoming' | 'past') {
+  return useQuery({ queryKey: keys.bookings(scope), queryFn: () => api.get<CustomerBooking[]>(`/api/me/bookings?scope=${scope}`) });
+}
+
+/** Dopo una prenotazione, uno spostamento o una cancellazione cambiano la bacheca e l'area del cliente. */
+export function useRefreshAfterBookingChange() {
+  const queryClient = useQueryClient();
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: keys.availability }),
+      queryClient.invalidateQueries({ queryKey: ['me'] }),
+    ]);
+}

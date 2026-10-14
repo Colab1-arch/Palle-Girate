@@ -22,10 +22,33 @@
     "fr": "Français"
   },
   "board": {
-    "title": "Terrains libres"
+    "title": "Terrains libres",
+    "chooseDay": "Choisissez le jour",
+    "today": "Aujourd'hui",
+    "tableCaption": "Créneaux du {{day}}",
+    "timeColumn": "Heure",
+    "noSlots": "Il n'y a pas de créneaux ce jour-là.",
+    "noCourts": "Il n'y a aucun terrain à afficher pour le moment.",
+    "status": {
+      "free": "Libre",
+      "booked": "Réservé",
+      "closed": "Fermé",
+      "past": "Passé"
+    },
+    "infoTitle": "Tarifs et informations",
+    "priceLine": "{{price}} pour {{duration}}",
+    "hours": "Ouvert de {{open}} à {{close}}.",
+    "horizon": "Vous pouvez réserver jusqu'à {{time}} à l'avance.",
+    "infoPlaceholder": "Les informations sur l'installation seront bientôt disponibles."
   },
   "area": {
-    "title": "Mes réservations"
+    "title": "Mes réservations",
+    "sections": "Mes rubriques",
+    "section": {
+      "bookings": "Réservations",
+      "status": "Ma situation",
+      "profile": "Profil"
+    }
   },
   "fields": {
     "invalid": "Vérifiez ce champ."
@@ -64,6 +87,99 @@
     "newPassword": "Nouveau mot de passe",
     "newPasswordHint": "Au moins 10 caractères. Évitez les mots de passe trop simples.",
     "submit": "Changer le mot de passe"
+  },
+  "booking": {
+    "title": "Voulez-vous réserver ce terrain ?",
+    "court": "Terrain",
+    "day": "Jour",
+    "time": "Heure",
+    "price": "Prix",
+    "freeCancel": "Annulation gratuite jusqu'à {{time}} avant",
+    "payAtDesk": "Vous payez à la réception.",
+    "confirm": "Oui, réserver",
+    "back": "Retour",
+    "close": "Fermer",
+    "unavailable": "Cette heure n'est plus libre. Choisissez-en une autre.",
+    "doneTitle": "Réservation confirmée",
+    "doneText": "À bientôt : {{court}}, {{day}}, {{time}}. N'oubliez pas de payer à la réception.",
+    "goToMine": "Voir mes réservations"
+  },
+  "bookings": {
+    "upcoming": "Réservations à venir",
+    "past": "Réservations passées",
+    "noUpcoming": "Vous n'avez aucune réservation à venir.",
+    "noPast": "Vous n'avez aucune réservation passée.",
+    "bookNow": "Réserver un terrain",
+    "move": "Déplacer",
+    "cancel": "Annuler",
+    "state": {
+      "confirmed": "Confirmée",
+      "cancelled": "Annulée",
+      "lateCancelled": "Annulée en retard",
+      "closureCancelled": "Annulée par l'installation"
+    },
+    "payment": {
+      "due": "À payer à la réception",
+      "dueLate": "Montant à payer à la réception",
+      "paid": "Payée",
+      "unpaid": "Non payée",
+      "waived": "Remise accordée"
+    }
+  },
+  "cancel": {
+    "title": "Voulez-vous annuler cette réservation ?",
+    "free": "L'annulation est gratuite : vous n'avez rien à payer.",
+    "late": "Il reste moins de {{time}} avant le début : l'annulation est tardive et le montant ({{price}}) reste dû et se paie à la réception.",
+    "confirm": "Oui, annuler",
+    "keep": "Non, la garder",
+    "doneFree": "Réservation annulée.",
+    "doneLate": "Réservation annulée. Le montant de {{price}} reste dû : vous le payez à la réception."
+  },
+  "move": {
+    "title": "Déplacer la réservation",
+    "intro": "Choisissez le nouveau jour et le nouveau créneau.",
+    "noFree": "Il n'y a aucun créneau libre ce jour-là.",
+    "confirmTitle": "Confirmer le déplacement ?",
+    "from": "Avant",
+    "to": "Après",
+    "confirm": "Oui, déplacer",
+    "another": "Choisir un autre créneau",
+    "done": "Réservation déplacée."
+  },
+  "status": {
+    "title": "Ma situation",
+    "cardTitle": "Carte",
+    "card": {
+      "active": "Votre carte est active.",
+      "pending": "Votre carte n'est pas encore active : passez à la réception avec une pièce d'identité.",
+      "blocked": "Votre carte est bloquée : adressez-vous à la réception.",
+      "none": "Vous n'avez pas de carte valide : adressez-vous à la réception."
+    },
+    "cardNumber": "Numéro de carte : {{number}}",
+    "canBook": "Vous pouvez réserver.",
+    "cannotBook": {
+      "ACCOUNT_NOT_ACTIVE": "Vous ne pouvez pas réserver pour le moment : votre compte n'est pas actif.",
+      "CARD_NOT_ACTIVE": "Vous ne pouvez pas encore réserver : il faut une carte active.",
+      "STRIKE_BLOCKED": "Vous ne pouvez pas réserver car vous avez trop de strikes. Adressez-vous à la réception."
+    },
+    "strikesTitle": "Strikes",
+    "noStrikes": "Vous n'avez aucun strike.",
+    "strikes": "Strikes actifs : {{number}}",
+    "strikeOn": "Strike du {{day}}",
+    "strikesExplain": "Un strike est donné quand une réservation n'est pas payée. Avec trop de strikes, vous ne pouvez plus réserver.",
+    "debtTitle": "À payer",
+    "noDebt": "Vous ne devez rien.",
+    "debt": "À payer à la réception : {{price}}",
+    "debtUnpaid": "Réservations non payées : {{price}}",
+    "debtLate": "Annulations tardives : {{price}}"
+  },
+  "profile": {
+    "title": "Vos informations",
+    "emailHint": "Si vous changez l'e-mail, vous utiliserez le nouveau pour vous connecter.",
+    "save": "Enregistrer les modifications",
+    "saved": "Informations enregistrées.",
+    "unchanged": "Vous n'avez rien modifié.",
+    "changePassword": "Changer le mot de passe"
   },
   "errors": {
     "NOT_FOUND": "Nous n'avons pas trouvé ce que vous cherchez.",

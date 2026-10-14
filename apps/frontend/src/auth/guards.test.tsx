@@ -1,6 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { ME_ANONYMOUS, meAs, mockApi, renderApp } from '../test/render';
+import { returnPathFrom } from './guards';
 
 describe('guardie del router', () => {
   it.each(['/', '/accedi', '/registrati', '/area', '/gestionale'])(
@@ -56,5 +57,39 @@ describe('guardie del router', () => {
     renderApp('/');
     expect(await screen.findByRole('alert')).toHaveTextContent('Non riesco a collegarmi');
     expect(screen.getByRole('button', { name: 'Riprova' })).toBeInTheDocument();
+  });
+});
+
+describe('ritorno dopo l\'accesso', () => {
+  it('riporta il cliente al percorso da cui era partito, con giorno e fascia', async () => {
+    mockApi({ 'GET /api/auth/me': meAs('customer'), 'GET /api/public/availability?days=15': { body: { courts: [] } }, 'GET /api/public/info': { status: 404 } });
+    const { router } = renderApp('/area');
+    await screen.findByRole('heading', { name: 'Le mie prenotazioni', level: 1 });
+    await router.navigate('/accedi', { state: { from: '/?day=2026-10-20&court=c1&start=x' } });
+    await waitFor(() => { expect(router.state.location.pathname).toBe('/'); });
+    expect(router.state.location.search).toBe('?day=2026-10-20&court=c1&start=x');
+  });
+
+  it('il personale va sempre alla sua pagina, anche se arriva da un percorso del cliente', async () => {
+    mockApi({ 'GET /api/auth/me': meAs('reception') });
+    const { router } = renderApp('/gestionale');
+    await screen.findByRole('heading', { name: 'Gestionale', level: 1 });
+    await router.navigate('/accedi', { state: { from: '/' } });
+    await waitFor(() => { expect(router.state.location.pathname).toBe('/gestionale'); });
+  });
+
+  it.each([
+    [{ from: '/area' }, '/area'],
+    [{ from: '/?day=2026-10-20' }, '/?day=2026-10-20'],
+    [{ from: '//evil.example' }, null],
+    [{ from: '/\\evil.example' }, null],
+    [{ from: 'https://evil.example' }, null],
+    [{ from: '/accedi' }, null],
+    [{ from: '/registrati' }, null],
+    [{ from: 42 }, null],
+    [null, null],
+    ['/area', null],
+  ])('accetta solo percorsi interni: %j', (state, expected) => {
+    expect(returnPathFrom(state)).toBe(expected);
   });
 });

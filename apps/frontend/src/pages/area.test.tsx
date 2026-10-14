@@ -1,0 +1,183 @@
+import { screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { AVAILABILITY, bookingView, INFO, rome, STATUS_OK, TENNIS_ID, TOMORROW } from '../test/fixtures';
+import { meAs, mockApi, renderApp } from '../test/render';
+
+function areaApi(upcoming: unknown[], extra: Parameters<typeof mockApi>[0] = {}, status: unknown = STATUS_OK) {
+  return mockApi({
+    'GET /api/auth/me': meAs('customer'),
+    'GET /api/me/bookings?scope=upcoming': { body: upcoming },
+    'GET /api/me/bookings?scope=past': { body: [] },
+    'GET /api/me/status': { body: status },
+    'GET /api/public/availability?days=15': { body: AVAILABILITY },
+    'GET /api/public/info': { body: INFO },
+    ...extra,
+  });
+}
+
+describe('area cliente: prenotazioni', () => {
+  it('elenca le prossime prenotazioni con campo, giorno, ora, prezzo e stato in parole', async () => {
+    areaApi([bookingView()]);
+    renderApp('/area');
+    const list = await screen.findByRole('list', { name: 'Prossime prenotazioni' });
+    const item = within(list).getByRole('listitem');
+    expect(item).toHaveTextContent('Tennis 1');
+    expect(item).toHaveTextContent(/martedì 20 ottobre/);
+    expect(item).toHaveTextContent('10:00–11:00');
+    expect(item).toHaveTextContent(/12,00/);
+    expect(item).toHaveTextContent('Confermata');
+    expect(item).toHaveTextContent('Da pagare in reception');
+    expect(await screen.findByText('Non hai prenotazioni passate.')).toBeInTheDocument();
+  });
+
+  it('per una prenotazione già finita o non più modificabile non offre né Cancella né Sposta', async () => {
+    areaApi([
+      bookingView({ id: 'b-paid', paymentState: 'paid', cancellation: 'free' }),
+      bookingView({ id: 'b-now', cancellation: 'not_allowed' }),
+      bookingView({ id: 'b-old', state: 'cancelled', paymentState: 'none', cancellation: 'not_allowed' }),
+    ]);
+    renderApp('/area');
+    await screen.findByRole('list', { name: 'Prossime prenotazioni' });
+    expect(screen.queryByRole('button', { name: /^Cancella/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Sposta/ })).not.toBeInTheDocument();
+    expect(screen.getByText('Cancellata')).toBeInTheDocument();
+  });
+
+  it('spiega che la cancellazione gratuita non costa nulla e la esegue dopo la conferma', async () => {
+    const calls = areaApi([bookingView()], {
+      'POST /api/me/bookings/b1/cancel': { body: { booking: { id: 'b1' }, kind: 'free' } },
+    });
+    const { user } = renderApp('/area');
+    await user.click(await screen.findByRole('button', { name: /^Cancella/ }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Vuoi cancellare questa prenotazione?' });
+    expect(within(dialog).getByText('La cancellazione è gratuita: non devi pagare nulla.')).toBeInTheDocument();
+    expect(dialog).not.toHaveTextContent('comunque dovuto');
+    expect(calls.some((c) => c.path.endsWith('/cancel'))).toBe(false);
+
+    await user.click(within(dialog).getByRole('button', { name: 'Sì, cancella' }));
+    expect(await screen.findByText('Prenotazione cancellata.')).toBeInTheDocument();
+    const post = calls.find((c) => c.path === '/api/me/bookings/b1/cancel');
+    expect(post?.method).toBe('POST');
+    expect(post?.headers.get('x-csrf-token')).toBe('csrf-1');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('spiega che la cancellazione tardiva lascia l\'importo comunque dovuto', async () => {
+    const calls = areaApi([bookingView({ cancellation: 'late' })], {
+      'POST /api/me/bookings/b1/cancel': { body: { booking: { id: 'b1' }, kind: 'late' } },
+    });
+    const { user } = renderApp('/area');
+    await user.click(await screen.findByRole('button', { name: /^Cancella/ }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Vuoi cancellare questa prenotazione?' });
+    expect(dialog).toHaveTextContent(/tardiva/);
+    expect(dialog).toHaveTextContent(/l'importo \(12,00.*\) è comunque dovuto e si paga in reception/);
+    expect(dialog).not.toHaveTextContent('non devi pagare nulla');
+    // La prenotazione tardiva non si può spostare.
+    expect(screen.queryByRole('button', { name: /^Sposta/ })).not.toBeInTheDocument();
+
+    await user.click(within(dialog).getByRole('button', { name: 'Sì, cancella' }));
+    expect(await screen.findByText(/L'importo di 12,00.* è comunque dovuto/)).toBeInTheDocument();
+    expect(calls.some((c) => c.path === '/api/me/bookings/b1/cancel')).toBe(true);
+  });
+
+  it('"No, tienila" chiude la finestra senza cancellare', async () => {
+    const calls = areaApi([bookingView()]);
+    const { user } = renderApp('/area');
+    await user.click(await screen.findByRole('button', { name: /^Cancella/ }));
+    await user.click(await screen.findByRole('button', { name: 'No, tienila' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(calls.some((c) => c.method === 'POST')).toBe(false);
+  });
+
+  it('sposta scegliendo un nuovo giorno e una nuova fascia, con conferma', async () => {
+    const calls = areaApi([bookingView()], {
+      'POST /api/me/bookings/b1/modify': { body: { id: 'b2' } },
+    });
+    const { user } = renderApp('/area');
+    await user.click(await screen.findByRole('button', { name: /^Sposta/ }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Sposta la prenotazione' });
+    await user.click(within(dialog).getByRole('button', { name: /Oggi/ }));
+    expect(within(dialog).queryByRole('button', { name: /10:00–11:00/ })).not.toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: /20 ott/ }));
+    await user.click(within(dialog).getByRole('button', { name: /Tennis 1.*09:00–10:00/ }));
+
+    expect(within(dialog).getByRole('heading', { name: 'Confermi lo spostamento?' })).toBeInTheDocument();
+    expect(calls.some((c) => c.path.endsWith('/modify'))).toBe(false);
+    await user.click(within(dialog).getByRole('button', { name: 'Sì, sposta' }));
+
+    expect(await screen.findByText('Prenotazione spostata.')).toBeInTheDocument();
+    const post = calls.find((c) => c.path === '/api/me/bookings/b1/modify');
+    expect(post?.body).toEqual({ courtId: TENNIS_ID, startsAt: rome(TOMORROW, '09:00') });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
+
+describe('area cliente: stato', () => {
+  it('con tessera attiva, nessuno strike e nessun debito lo dice in parole semplici', async () => {
+    areaApi([]);
+    const { user } = renderApp('/area');
+    await user.click(await screen.findByRole('button', { name: 'Il mio stato' }));
+    expect(await screen.findByText('La tua tessera è attiva.')).toBeInTheDocument();
+    expect(screen.getByText(/ABCDEF1234/)).toBeInTheDocument();
+    expect(screen.getByText('Puoi prenotare.')).toBeInTheDocument();
+    expect(screen.getByText('Non hai strike.')).toBeInTheDocument();
+    expect(screen.getByText('Non devi pagare nulla.')).toBeInTheDocument();
+  });
+
+  it('mostra tessera da attivare, strike attivi e debito da pagare in reception', async () => {
+    areaApi([], {}, {
+      ...STATUS_OK,
+      card: { id: 'c1', number: 'ABCDEF1234', status: 'pending', blockReason: null },
+      activeStrikes: [{ id: 's1', kind: 'automatic', reason: null, bookingId: 'b9', createdAt: rome(TOMORROW, '10:00') }],
+      eligibility: { eligible: false, reason: 'CARD_NOT_ACTIVE' },
+      openDebt: { fineCents: 1200, lateCancellationCents: 6000, totalCents: 7200, bookingIds: ['b9', 'b8'] },
+    });
+    const { user } = renderApp('/area');
+    await user.click(await screen.findByRole('button', { name: 'Il mio stato' }));
+    expect(await screen.findByText('La tua tessera non è ancora attiva: passa in reception con un documento.')).toBeInTheDocument();
+    expect(screen.getByText('Strike attivi: 1')).toBeInTheDocument();
+    expect(screen.getByText(/Da pagare in reception: 72,00/)).toBeInTheDocument();
+    expect(screen.queryByText('Puoi prenotare.')).not.toBeInTheDocument();
+  });
+});
+
+describe('area cliente: profilo', () => {
+  it('modifica solo i dati cambiati e conferma il salvataggio', async () => {
+    const calls = areaApi([], { 'PATCH /api/me/profile': { status: 204 } });
+    const { user } = renderApp('/area');
+    await user.click(await screen.findByRole('button', { name: 'Profilo' }));
+    expect(await screen.findByLabelText('Nome')).toHaveValue('Mario');
+    expect(screen.getByLabelText('Data di nascita')).toHaveValue('1990-05-17');
+
+    await user.click(screen.getByRole('button', { name: 'Salva le modifiche' }));
+    expect(await screen.findByText('Non hai cambiato nulla.')).toBeInTheDocument();
+    expect(calls.some((c) => c.method === 'PATCH')).toBe(false);
+
+    await user.clear(screen.getByLabelText('Telefono'));
+    await user.type(screen.getByLabelText('Telefono'), '+390123456789');
+    await user.click(screen.getByRole('button', { name: 'Salva le modifiche' }));
+
+    expect(await screen.findByText('Dati salvati.')).toBeInTheDocument();
+    const patch = calls.find((c) => c.method === 'PATCH');
+    expect(patch?.path).toBe('/api/me/profile');
+    expect(patch?.body).toEqual({ phone: '+390123456789' });
+    expect(patch?.headers.get('x-csrf-token')).toBe('csrf-1');
+  });
+
+  it('segnala un dato non valido e offre il cambio password', async () => {
+    const calls = areaApi([], { 'PATCH /api/me/profile': { status: 204 } });
+    const { user } = renderApp('/area');
+    await user.click(await screen.findByRole('button', { name: 'Profilo' }));
+    await user.clear(await screen.findByLabelText('Email'));
+    await user.type(screen.getByLabelText('Email'), 'non-un-indirizzo');
+    await user.click(screen.getByRole('button', { name: 'Salva le modifiche' }));
+
+    expect(await screen.findByText('Controlla questo campo.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true');
+    expect(calls.some((c) => c.method === 'PATCH')).toBe(false);
+    expect(screen.getByRole('link', { name: 'Cambia password' })).toHaveAttribute('href', '/cambia-password');
+  });
+});

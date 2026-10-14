@@ -1,0 +1,64 @@
+/** Forme delle risposte dell'API usate dalla bacheca e dall'area cliente. */
+
+export type SlotStatus = 'free' | 'booked' | 'closed' | 'past';
+
+export interface BoardSlot {
+  startsAt: string;
+  endsAt: string;
+  status: SlotStatus;
+}
+
+export interface BoardDay {
+  date: string;
+  slots: BoardSlot[];
+}
+
+export interface BoardCourt {
+  courtId: string;
+  name: string;
+  sport: string;
+  slotMinutes: number;
+  priceCents: number;
+  days: BoardDay[];
+}
+
+export interface AvailabilityResponse {
+  courts: BoardCourt[];
+}
+
+export interface PublicInfo {
+  hours: { open: string; close: string };
+  rules: { cancellationWindowMinutes: number; bookingHorizonDays: number; maxActiveBookings: number };
+  facilityInfo: Record<string, unknown>;
+  courts: Array<{ courtId: string; name: string; sport: string; slotMinutes: number; active: boolean; priceCents: number }>;
+}
+
+export type CancellationKind = 'free' | 'late' | 'not_allowed';
+
+export interface CustomerBooking {
+  id: string;
+  courtId: string;
+  courtName: string;
+  kind: 'standard' | 'special';
+  startsAt: string;
+  endsAt: string;
+  state: 'active' | 'cancelled' | 'late_cancelled' | 'closure_cancelled';
+  paymentState: 'due' | 'paid' | 'unpaid_strike' | 'waived' | 'none';
+  priceCents: number;
+  cancellation: CancellationKind;
+}
+
+export interface CustomerStatus {
+  customerId: string;
+  firstName: string;
+  lastName: string;
+  birthDate: string | null;
+  email: string | null;
+  phone: string | null;
+  locale: 'it' | 'en' | 'de' | 'fr';
+  status: 'active' | 'deletion_pending' | 'anonymized';
+  card: { id: string; number: string; status: 'pending' | 'active' | 'blocked' | 'replaced' | 'deactivated'; blockReason: 'lost' | 'other' | null } | null;
+  activeStrikes: Array<{ id: string; kind: 'automatic' | 'manual'; reason: string | null; bookingId: string | null; createdAt: string }>;
+  eligibility: { eligible: true } | { eligible: false; reason: 'ACCOUNT_NOT_ACTIVE' | 'CARD_NOT_ACTIVE' | 'STRIKE_BLOCKED' };
+  openDebt: { fineCents: number; lateCancellationCents: number; totalCents: number; bookingIds: string[] };
+}

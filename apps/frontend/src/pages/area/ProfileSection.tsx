@@ -1,0 +1,124 @@
+import { LOCALES, profilePatchRequestSchema, type CustomerProfile } from '@palle/shared';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useState, type SyntheticEvent } from 'react';
+import { Link } from 'react-router';
+import { useAuth } from '../../auth/AuthContext';
+import { useAreaTranslation } from '../../auth/useAreaTranslation';
+import { Alert } from '../../components/Alert';
+import { Button, buttonClasses } from '../../components/Button';
+import { SelectField, TextField } from '../../components/fields';
+import { Loading } from '../../components/Loading';
+import { api } from '../../lib/api';
+import { errorMessage, invalidFields } from '../../lib/errors';
+import { keys, useCustomerStatus } from '../../lib/queries';
+import type { CustomerStatus } from '../../lib/types';
+
+const FIELDS = ['firstName', 'lastName', 'birthDate', 'email', 'phone', 'locale'] as const;
+type Field = (typeof FIELDS)[number];
+type FormValues = Record<Field, string>;
+
+function valuesOf(status: CustomerStatus): FormValues {
+  return {
+    firstName: status.firstName,
+    lastName: status.lastName,
+    birthDate: status.birthDate ?? '',
+    email: status.email ?? '',
+    phone: status.phone ?? '',
+    locale: status.locale,
+  };
+}
+
+function ProfileForm({ status }: { status: CustomerStatus }) {
+  const { t, i18n } = useAreaTranslation();
+  const { refresh } = useAuth();
+  const queryClient = useQueryClient();
+  const original = valuesOf(status);
+  const [values, setValues] = useState<FormValues>(original);
+  const [badFields, setBadFields] = useState<ReadonlySet<string>>(new Set());
+  const [notice, setNotice] = useState<'saved' | 'unchanged' | null>(null);
+  const save = useMutation({
+    mutationFn: (patch: Partial<CustomerProfile>) => api.patch('/api/me/profile', patch),
+    onSuccess: async (_data, patch) => {
+      setNotice('saved');
+      if (patch.locale) await i18n.changeLanguage(patch.locale);
+      await Promise.all([queryClient.invalidateQueries({ queryKey: keys.status }), refresh()]);
+    },
+    onError: (error) => {
+      setBadFields(new Set(invalidFields(error)));
+    },
+  });
+
+  function bind(name: Field) {
+    return {
+      name,
+      value: values[name],
+      error: badFields.has(name) ? t('fields.invalid') : undefined,
+      onChange: (event: { target: { value: string } }) => {
+        setNotice(null);
+        setValues((current) => ({ ...current, [name]: event.target.value }));
+      },
+    };
+  }
+
+  function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
+    event.preventDefault();
+    save.reset();
+    // Si inviano solo i dati cambiati.
+    const changed = Object.fromEntries(FIELDS.filter((name) => values[name] !== original[name]).map((name) => [name, values[name]]));
+    if (Object.keys(changed).length === 0) {
+      setBadFields(new Set());
+      setNotice('unchanged');
+      return;
+    }
+    const parsed = profilePatchRequestSchema.safeParse(changed);
+    if (!parsed.success) {
+      setBadFields(new Set(parsed.error.issues.map((issue) => String(issue.path[0]))));
+      setNotice(null);
+      return;
+    }
+    setBadFields(new Set());
+    setNotice(null);
+    save.mutate(parsed.data);
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="flex max-w-md flex-col gap-4" noValidate>
+      <TextField label={t('register.firstName')} autoComplete="given-name" {...bind('firstName')} />
+      <TextField label={t('register.lastName')} autoComplete="family-name" {...bind('lastName')} />
+      <TextField label={t('register.birthDate')} type="date" autoComplete="bday" {...bind('birthDate')} />
+      <TextField label={t('register.email')} type="email" autoComplete="email" autoCapitalize="none" hint={t('profile.emailHint')} {...bind('email')} />
+      <TextField label={t('register.phone')} type="tel" autoComplete="tel" {...bind('phone')} />
+      <SelectField label={t('register.locale')} {...bind('locale')}>
+        {LOCALES.map((lng) => (
+          <option key={lng} value={lng}>
+            {t(`languages.${lng}`)}
+          </option>
+        ))}
+      </SelectField>
+      {save.error ? <Alert>{errorMessage(t, save.error)}</Alert> : null}
+      {notice === 'saved' ? <Alert tone="info">{t('profile.saved')}</Alert> : null}
+      {notice === 'unchanged' ? <Alert tone="info">{t('profile.unchanged')}</Alert> : null}
+      <Button type="submit" disabled={save.isPending}>
+        {save.isPending ? t('common.wait') : t('profile.save')}
+      </Button>
+    </form>
+  );
+}
+
+/** Dati personali e lingua; il cambio password ha la sua pagina. */
+export function ProfileSection() {
+  const { t } = useAreaTranslation();
+  const status = useCustomerStatus();
+
+  return (
+    <div className="flex flex-col gap-4">
+      <h2 className="text-2xl font-bold">{t('profile.title')}</h2>
+      {status.isPending ? <Loading /> : null}
+      {status.isError ? <Alert>{errorMessage(t, status.error)}</Alert> : null}
+      {status.data ? <ProfileForm status={status.data} /> : null}
+      <Link to="/cambia-password" className={`${buttonClasses('secondary')} self-start`}>
+        {t('profile.changePassword')}
+      </Link>
+    </div>
+  );
+}

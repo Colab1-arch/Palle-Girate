@@ -22,10 +22,33 @@
     "fr": "Français"
   },
   "board": {
-    "title": "Freie Plätze"
+    "title": "Freie Plätze",
+    "chooseDay": "Tag wählen",
+    "today": "Heute",
+    "tableCaption": "Zeitfenster am {{day}}",
+    "timeColumn": "Uhrzeit",
+    "noSlots": "An diesem Tag gibt es keine Zeitfenster.",
+    "noCourts": "Im Moment gibt es keine Plätze anzuzeigen.",
+    "status": {
+      "free": "Frei",
+      "booked": "Gebucht",
+      "closed": "Geschlossen",
+      "past": "Vorbei"
+    },
+    "infoTitle": "Preise und Informationen",
+    "priceLine": "{{price}} für {{duration}}",
+    "hours": "Geöffnet von {{open}} bis {{close}} Uhr.",
+    "horizon": "Sie können höchstens {{time}} im Voraus buchen.",
+    "infoPlaceholder": "Informationen zur Anlage folgen in Kürze."
   },
   "area": {
-    "title": "Meine Buchungen"
+    "title": "Meine Buchungen",
+    "sections": "Meine Bereiche",
+    "section": {
+      "bookings": "Buchungen",
+      "status": "Mein Status",
+      "profile": "Profil"
+    }
   },
   "fields": {
     "invalid": "Bitte prüfen Sie dieses Feld."
@@ -64,6 +87,99 @@
     "newPassword": "Neues Passwort",
     "newPasswordHint": "Mindestens 10 Zeichen. Vermeiden Sie zu einfache Passwörter.",
     "submit": "Passwort ändern"
+  },
+  "booking": {
+    "title": "Möchten Sie diesen Platz buchen?",
+    "court": "Platz",
+    "day": "Tag",
+    "time": "Uhrzeit",
+    "price": "Preis",
+    "freeCancel": "Kostenlose Stornierung bis {{time}} vorher",
+    "payAtDesk": "Sie bezahlen an der Rezeption.",
+    "confirm": "Ja, buchen",
+    "back": "Zurück",
+    "close": "Schließen",
+    "unavailable": "Diese Uhrzeit ist nicht mehr frei. Bitte wählen Sie eine andere.",
+    "doneTitle": "Buchung bestätigt",
+    "doneText": "Wir erwarten Sie: {{court}}, {{day}}, {{time}}. Denken Sie daran, an der Rezeption zu bezahlen.",
+    "goToMine": "Meine Buchungen ansehen"
+  },
+  "bookings": {
+    "upcoming": "Kommende Buchungen",
+    "past": "Frühere Buchungen",
+    "noUpcoming": "Sie haben keine kommenden Buchungen.",
+    "noPast": "Sie haben keine früheren Buchungen.",
+    "bookNow": "Platz buchen",
+    "move": "Verschieben",
+    "cancel": "Stornieren",
+    "state": {
+      "confirmed": "Bestätigt",
+      "cancelled": "Storniert",
+      "lateCancelled": "Zu spät storniert",
+      "closureCancelled": "Von der Anlage abgesagt"
+    },
+    "payment": {
+      "due": "An der Rezeption zu zahlen",
+      "dueLate": "Betrag an der Rezeption zu zahlen",
+      "paid": "Bezahlt",
+      "unpaid": "Nicht bezahlt",
+      "waived": "Erlassen"
+    }
+  },
+  "cancel": {
+    "title": "Möchten Sie diese Buchung stornieren?",
+    "free": "Die Stornierung ist kostenlos: Sie müssen nichts bezahlen.",
+    "late": "Es sind weniger als {{time}} bis zum Beginn: Die Stornierung ist zu spät, und der Betrag ({{price}}) ist trotzdem fällig und wird an der Rezeption bezahlt.",
+    "confirm": "Ja, stornieren",
+    "keep": "Nein, behalten",
+    "doneFree": "Buchung storniert.",
+    "doneLate": "Buchung storniert. Der Betrag von {{price}} ist trotzdem fällig: Sie bezahlen ihn an der Rezeption."
+  },
+  "move": {
+    "title": "Buchung verschieben",
+    "intro": "Wählen Sie den neuen Tag und das neue Zeitfenster.",
+    "noFree": "An diesem Tag gibt es keine freien Zeitfenster.",
+    "confirmTitle": "Verschiebung bestätigen?",
+    "from": "Vorher",
+    "to": "Nachher",
+    "confirm": "Ja, verschieben",
+    "another": "Anderes Zeitfenster wählen",
+    "done": "Buchung verschoben."
+  },
+  "status": {
+    "title": "Mein Status",
+    "cardTitle": "Karte",
+    "card": {
+      "active": "Ihre Karte ist aktiv.",
+      "pending": "Ihre Karte ist noch nicht aktiv: Kommen Sie mit einem Ausweis an die Rezeption.",
+      "blocked": "Ihre Karte ist gesperrt: Bitte fragen Sie an der Rezeption nach.",
+      "none": "Sie haben keine gültige Karte: Bitte fragen Sie an der Rezeption nach."
+    },
+    "cardNumber": "Kartennummer: {{number}}",
+    "canBook": "Sie können buchen.",
+    "cannotBook": {
+      "ACCOUNT_NOT_ACTIVE": "Im Moment können Sie nicht buchen: Ihr Konto ist nicht aktiv.",
+      "CARD_NOT_ACTIVE": "Sie können noch nicht buchen: Sie brauchen eine aktive Karte.",
+      "STRIKE_BLOCKED": "Sie können nicht buchen, weil Sie zu viele Strikes haben. Bitte fragen Sie an der Rezeption nach."
+    },
+    "strikesTitle": "Strikes",
+    "noStrikes": "Sie haben keine Strikes.",
+    "strikes": "Aktive Strikes: {{number}}",
+    "strikeOn": "Strike vom {{day}}",
+    "strikesExplain": "Einen Strike gibt es, wenn eine Buchung nicht bezahlt wird. Mit zu vielen Strikes können Sie nicht mehr buchen.",
+    "debtTitle": "Zu zahlen",
+    "noDebt": "Sie müssen nichts bezahlen.",
+    "debt": "An der Rezeption zu zahlen: {{price}}",
+    "debtUnpaid": "Nicht bezahlte Buchungen: {{price}}",
+    "debtLate": "Zu späte Stornierungen: {{price}}"
+  },
+  "profile": {
+    "title": "Ihre Daten",
+    "emailHint": "Wenn Sie die E-Mail ändern, melden Sie sich künftig mit der neuen an.",
+    "save": "Änderungen speichern",
+    "saved": "Daten gespeichert.",
+    "unchanged": "Sie haben nichts geändert.",
+    "changePassword": "Passwort ändern"
   },
   "errors": {
     "NOT_FOUND": "Wir haben nicht gefunden, was Sie suchen.",
