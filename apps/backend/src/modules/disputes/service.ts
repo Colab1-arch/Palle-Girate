@@ -174,6 +174,10 @@ export async function resolveDispute(
     if (!head) throw new DomainError('NOT_FOUND', 'Richiesta inesistente');
     // Ordine dei lock: cliente, poi contestazione (e, per il condono, strike o prenotazione).
     await lockCustomerOrFail(trx, head.customer_id);
+    const customer = await trx.selectFrom('customers').select('status').where('user_id', '=', head.customer_id).executeTakeFirstOrThrow();
+    // Cliente anonimizzato: lo staff può ancora smaltire la coda, ma senza scrivere nuovi testi e senza notifiche
+    // (i testi delle contestazioni restano NULL dopo l'anonimizzazione, §2.9).
+    const anonymized = customer.status === 'anonymized';
     const dispute = await trx.selectFrom('disputes').selectAll().where('id', '=', input.disputeId).forUpdate().executeTakeFirstOrThrow();
     if (dispute.status !== 'open') throw new DomainError('INVALID_STATE', 'La richiesta è già stata chiusa');
     if ((input.outcome === 'closed') !== (dispute.type === 'support')) {
@@ -194,13 +198,15 @@ export async function resolveDispute(
     }
     await trx
       .updateTable('disputes')
-      .set({ status: input.outcome, resolution_note: note, resolved_by: actor.id, resolved_at: now })
+      .set({ status: input.outcome, resolution_note: anonymized ? null : note, resolved_by: actor.id, resolved_at: now })
       .where('id', '=', dispute.id)
       .execute();
-    await enqueueNotification(trx, {
-      channel: 'customer', userId: dispute.customer_id, template: TEMPLATES.disputeResolved,
-      params: { disputeId: dispute.id, outcome: input.outcome }, dedupeKey: `dispute:${dispute.id}`, scheduledFor: now,
-    });
+    if (!anonymized) {
+      await enqueueNotification(trx, {
+        channel: 'customer', userId: dispute.customer_id, template: TEMPLATES.disputeResolved,
+        params: { disputeId: dispute.id, outcome: input.outcome }, dedupeKey: `dispute:${dispute.id}`, scheduledFor: now,
+      });
+    }
     await writeAudit(trx, actor, now, {
       action: 'dispute.resolved', entityType: 'dispute', entityId: dispute.id, details: { outcome: input.outcome, waived },
     });

@@ -112,7 +112,7 @@ describe('richiesta di cancellazione senza debito: anonimizzazione immediata', (
 
     const user = await t.ownerDb.selectFrom('users').selectAll().where('id', '=', customerId).executeTakeFirstOrThrow();
     expect(user).toMatchObject({ login: `deleted:${customerId}`, status: 'disabled', updated_at: NOW });
-    expect(user.password_hash).not.toBe('x');
+    expect(user.password_hash).toBe('!account-deleted');
     // Né la vecchia email né il nuovo login permettono l'accesso, e nessuno dei due lancia.
     expect(await authenticate(t.appDb, oldLogin, 'x')).toBeNull();
     expect(await authenticate(t.appDb, `deleted:${customerId}`, user.password_hash)).toBeNull();

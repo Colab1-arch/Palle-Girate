@@ -24,7 +24,7 @@ export function meRoutes(app: FastifyInstance): void {
     },
   };
 
-  app.get('/api/me/status', access, (request) => getCustomerOverview(app.deps.db, app.deps.cipher, requireActor(request).id));
+  app.get('/api/me/status', access, (request) => getCustomerOverview(app.deps.db, app.deps.cipher, requireActor(request).id, app.deps.now()));
 
   app.get('/api/me/bookings', access, (request) => {
     const { scope } = parse(listQuery, request.query);

@@ -128,16 +128,27 @@ describe("cancellazione dell'account", () => {
     const res = await call('POST', '/api/me/account/delete');
     expect([res.statusCode, res.json()]).toEqual([200, { status: 'deletion_pending', openDebtCents: 2500 }]);
     expect(res.headers['set-cookie']).toBeUndefined();
-    const status = (await call('GET', '/api/me/status')).json<{ status: string; openDebt: { totalCents: number }; eligibility: object }>();
-    expect([status.status, status.openDebt.totalCents, status.eligibility]).toEqual(['deletion_pending', 2500, { eligible: false, reason: 'ACCOUNT_NOT_ACTIVE' }]);
+    const status = (await call('GET', '/api/me/status')).json<{ status: string; openDebt: { totalCents: number }; deletionDebtCents: number | null; eligibility: object }>();
+    expect([status.status, status.openDebt.totalCents, status.deletionDebtCents, status.eligibility])
+      .toEqual(['deletion_pending', 2500, 2500, { eligible: false, reason: 'ACCOUNT_NOT_ACTIVE' }]);
     const again = await call('POST', '/api/me/account/delete');
     expect([again.statusCode, again.json()]).toEqual([409, { error: { code: 'INVALID_STATE' } }]);
 
     const withdrawn = await call('POST', '/api/me/account/delete/withdraw');
     expect(withdrawn.statusCode).toBe(204);
-    expect((await call('GET', '/api/me/status')).json<{ status: string }>().status).toBe('active');
+    expect((await call('GET', '/api/me/status')).json()).toMatchObject({ status: 'active', deletionDebtCents: null });
     const twice = await call('POST', '/api/me/account/delete/withdraw');
     expect([twice.statusCode, twice.json()]).toEqual([409, { error: { code: 'INVALID_STATE' } }]);
+  });
+
+  it("prenotazione in corso non pagata: lo stato espone l'importo che blocca la cancellazione, anche se il debito aperto è 0", async () => {
+    const { t, customerId, call } = await setup();
+    await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-11-02T09:30'), courtName: 'Calcio', priceCents: 4000 });
+    expect((await call('GET', '/api/me/status')).json()).toMatchObject({ status: 'active', deletionDebtCents: null });
+    expect((await call('POST', '/api/me/account/delete')).json()).toEqual({ status: 'deletion_pending', openDebtCents: 4000 });
+    expect((await call('GET', '/api/me/status')).json()).toMatchObject({
+      status: 'deletion_pending', openDebt: { totalCents: 0 }, deletionDebtCents: 4000,
+    });
   });
 
   it('permessi: staff → 403 FORBIDDEN, anonimo → 401, senza token CSRF → 403 e nulla cambia', async () => {

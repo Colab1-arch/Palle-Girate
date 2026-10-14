@@ -61,4 +61,6 @@ export interface CustomerStatus {
   activeStrikes: Array<{ id: string; kind: 'automatic' | 'manual'; reason: string | null; bookingId: string | null; createdAt: string }>;
   eligibility: { eligible: true } | { eligible: false; reason: 'ACCOUNT_NOT_ACTIVE' | 'CARD_NOT_ACTIVE' | 'STRIKE_BLOCKED' };
   openDebt: { fineCents: number; lateCancellationCents: number; totalCents: number; bookingIds: string[] };
+  /** Solo con status deletion_pending: l'importo da saldare perché la cancellazione avvenga (include le prenotazioni già iniziate e non pagate). */
+  deletionDebtCents: number | null;
 }

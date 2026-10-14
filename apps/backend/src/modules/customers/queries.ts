@@ -3,6 +3,7 @@ import { sql, type Kysely } from 'kysely';
 import type { BookingKind, BookingState, CardStatus, CustomerStatus, Database, Locale, PaymentState } from '../../db/database.js';
 import { DomainError } from '../../domain/errors.js';
 import type { FieldCipher } from '../../security/field-cipher.js';
+import { deletionDebtCents } from '../account-deletion/service.js';
 import { getSettings } from '../courts/settings.js';
 import { getOpenDebt, type OpenDebt } from '../payments/service.js';
 import { checkEligibility, type Eligibility } from './eligibility.js';
@@ -22,6 +23,8 @@ export interface CustomerOverview {
   activeStrikes: Array<{ id: string; kind: 'automatic' | 'manual'; reason: string | null; bookingId: string | null; createdAt: string }>;
   eligibility: Eligibility;
   openDebt: OpenDebt;
+  /** Solo con status deletion_pending: l'importo che blocca la cancellazione (debito aperto più prenotazioni già iniziate e non pagate). */
+  deletionDebtCents: number | null;
 }
 
 export interface CustomerBookingView {
@@ -37,7 +40,7 @@ export interface CustomerBookingView {
   cancellation: CancellationKind;
 }
 
-export async function getCustomerOverview(db: Kysely<Database>, cipher: FieldCipher, customerId: string): Promise<CustomerOverview> {
+export async function getCustomerOverview(db: Kysely<Database>, cipher: FieldCipher, customerId: string, now: Date): Promise<CustomerOverview> {
   const c = await db
     .selectFrom('customers')
     .innerJoin('users', 'users.id', 'customers.user_id')
@@ -67,6 +70,7 @@ export async function getCustomerOverview(db: Kysely<Database>, cipher: FieldCip
     activeStrikes: strikes.map((s) => ({ id: s.id, kind: s.kind, reason: s.reason, bookingId: s.booking_id, createdAt: s.created_at.toISOString() })),
     eligibility: await checkEligibility(db, customerId, rules),
     openDebt: await getOpenDebt(db, customerId),
+    deletionDebtCents: c.status === 'deletion_pending' ? await deletionDebtCents(db, customerId, now) : null,
   };
 }
 

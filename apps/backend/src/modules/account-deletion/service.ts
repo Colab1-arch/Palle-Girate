@@ -69,7 +69,7 @@ async function withCustomerLocks<T>(ctx: ServiceContext, customerId: string, now
  * Debito aperto ai fini della cancellazione: multe e cancellazioni tardive non pagate, più le prenotazioni attive
  * non pagate già iniziate (in corso, o finite e non ancora elaborate dal job di fine fascia).
  */
-async function deletionDebtCents(db: Kysely<Database>, customerId: string, now: Date): Promise<number> {
+export async function deletionDebtCents(db: Kysely<Database>, customerId: string, now: Date): Promise<number> {
   const { totalCents } = await getOpenDebt(db, customerId);
   const started = await db
     .selectFrom('bookings')

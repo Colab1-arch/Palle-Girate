@@ -38,10 +38,10 @@ describe('updateCustomerProfile (D8)', () => {
   it('scheda cliente: telefono in chiaro solo nella risposta, tessera, strike, idoneità, debito', async () => {
     const t = db();
     const id = await insertCustomer(t.ownerDb);
-    const overview = await getCustomerOverview(t.appDb, testCipher, id);
+    const overview = await getCustomerOverview(t.appDb, testCipher, id, rome('2026-11-02T10:00'));
     expect(overview).toMatchObject({
       customerId: id, phone: '+390000000000', card: { status: 'active' }, activeStrikes: [],
-      eligibility: { eligible: true }, openDebt: { totalCents: 0 },
+      eligibility: { eligible: true }, openDebt: { totalCents: 0 }, deletionDebtCents: null,
     });
   });
 });

@@ -3,6 +3,7 @@ import { useTestDatabase } from '../../../test/helpers/db.js';
 import {
   customerActor, expectDomainError, expectPgError, insertBookingRow, insertCustomer, insertStaff, insertStrikeRow, makeCtx, rome,
 } from '../../../test/helpers/fixtures.js';
+import { requestAccountDeletion } from '../account-deletion/service.js';
 import { listDisputes, listMyDisputes, resolveDispute, submitDispute } from './service.js';
 
 const db = useTestDatabase();
@@ -216,6 +217,24 @@ describe('risoluzione: permessi e stati', () => {
     expect(audit).toHaveLength(1);
     expect(audit[0]).toMatchObject({ actor_id: admin.id, entity_type: 'dispute', entity_id: disputeId, details: { outcome: 'rejected', waived: null } });
     expect(JSON.stringify([outbox, audit])).not.toContain('riservat');
+  });
+
+  it('cliente anonimizzato: si può ancora chiudere la richiesta, ma senza testo e senza notifica al cliente', async () => {
+    const { t, ctx, admin, reception, customerId, customer } = await setup();
+    const support = await submitDispute(ctx, customer, { type: 'support', message: 'Aiuto' });
+    const dispute = await submitDispute(ctx, customer, { type: 'dispute', message: 'Contesto' });
+    expect(await requestAccountDeletion(ctx, customer)).toEqual({ status: 'anonymized' });
+
+    await resolveDispute(ctx, reception, { disputeId: support.disputeId, outcome: 'closed', note: 'Risposta riservata' });
+    await resolveDispute(ctx, admin, { disputeId: dispute.disputeId, outcome: 'rejected', note: 'Motivo riservato' });
+    const rows = await t.ownerDb.selectFrom('disputes').select(['id', 'status', 'message', 'resolution_note', 'resolved_by']).orderBy('type').execute();
+    expect(rows).toEqual([
+      { id: dispute.disputeId, status: 'rejected', message: null, resolution_note: null, resolved_by: admin.id },
+      { id: support.disputeId, status: 'closed', message: null, resolution_note: null, resolved_by: reception.id },
+    ]);
+    const outbox = await t.ownerDb.selectFrom('notification_outbox').select('id').where('template', '=', 'dispute.resolved').where('user_id', '=', customerId).execute();
+    expect(outbox).toEqual([]);
+    expect(await t.ownerDb.selectFrom('audit_log').select('id').where('action', '=', 'dispute.resolved').execute()).toHaveLength(2);
   });
 });
 

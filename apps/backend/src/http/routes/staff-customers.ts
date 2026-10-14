@@ -24,7 +24,7 @@ export function staffCustomerRoutes(app: FastifyInstance): void {
   app.get('/api/staff/customers/:id', access, async (request) => {
     const { id } = parse(idParams, request.params);
     const now = app.deps.now();
-    const overview = await getCustomerOverview(db, cipher, id);
+    const overview = await getCustomerOverview(db, cipher, id, now);
     return {
       ...overview,
       upcomingBookings: await listCustomerBookings(db, id, now, 'upcoming'),
