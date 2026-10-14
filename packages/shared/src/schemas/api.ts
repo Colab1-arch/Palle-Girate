@@ -23,3 +23,28 @@ export const staffCreateCustomerSchema = customerProfileSchema.strict();
 export const cardBlockRequestSchema = z.object({ reason: z.enum(['lost', 'other']), note: z.string().trim().max(500).optional() }).strict();
 export const noteRequestSchema = z.object({ note: z.string().trim().max(500).optional() }).strict();
 export const strikeRequestSchema = z.object({ reason: z.string().trim().min(1).max(500) }).strict();
+
+export const staffBookingRequestSchema = bookingRequestSchema.extend({ customerId: z.uuid() }).strict();
+const ownerFields = { customerId: z.uuid().optional(), label: z.string().trim().min(1).max(120).optional() };
+export const specialBookingRequestSchema = z.object({
+  courtId: z.uuid(),
+  startsAt: isoInstantSchema,
+  slotCount: z.number().int().min(1).max(20),
+  priceCents: z.number().int().min(0).max(10_000_000).optional(),
+  priceNote: z.string().trim().max(500).optional(),
+  ...ownerFields,
+}).strict();
+export const seriesRequestSchema = z.object({
+  courtId: z.uuid(),
+  weekday: z.number().int().min(1).max(7),
+  startTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+  slotCount: z.number().int().min(1).max(20),
+  dateFrom: isoDateSchema,
+  dateTo: isoDateSchema,
+  skipDates: z.array(isoDateSchema).max(60).optional(),
+  ...ownerFields,
+}).strict();
+export const closureRequestSchema = z.object({
+  courtId: z.uuid(), startsAt: isoInstantSchema, endsAt: isoInstantSchema, reason: z.string().trim().min(1).max(500),
+}).strict();
+export const agendaQuerySchema = z.object({ date: isoDateSchema }).strict();

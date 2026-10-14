@@ -1,0 +1,64 @@
+import { describe, expect, it } from 'vitest';
+import { useTestDatabase } from '../helpers/db.js';
+import { courtByName, insertCustomer, insertStaff, rome } from '../helpers/fixtures.js';
+import { authHeaders, makeApp, sessionFor } from '../helpers/http.js';
+
+const db = useTestDatabase();
+const NOW = rome('2026-11-02T10:00');
+
+async function setup() {
+  const t = db();
+  const { app } = await makeApp(t.appDb, NOW);
+  const reception = await sessionFor(t.appDb, await insertStaff(t.ownerDb, 'reception'), NOW);
+  const call = (method: 'GET' | 'POST', url: string, payload?: object) =>
+    app.inject({ method, url, headers: authHeaders(reception), ...(payload ? { payload } : {}) });
+  return { t, call, tennis1: await courtByName(t.ownerDb, 'Tennis 1'), calcio: await courtByName(t.ownerDb, 'Calcio') };
+}
+
+describe('gestionale: prenotazioni e cassa', () => {
+  it('prenota per un cliente, incassa, cancella con rimborso; l\'agenda la mostra', async () => {
+    const { t, call, tennis1 } = await setup();
+    const customerId = await insertCustomer(t.ownerDb);
+    const created = await call('POST', '/api/staff/bookings', { customerId, courtId: tennis1.id, startsAt: '2026-11-03T17:00:00Z' });
+    expect(created.statusCode).toBe(201);
+    const id = created.json<{ id: string }>().id;
+    expect((await call('GET', '/api/staff/agenda?date=2026-11-03')).json<unknown[]>()).toHaveLength(1);
+    const paid = await call('POST', `/api/staff/bookings/${id}/payments`, { note: 'contanti' });
+    expect([paid.statusCode, paid.json<{ strikesCleared: number }>().strikesCleared]).toEqual([201, 0]);
+    expect((await call('POST', `/api/staff/bookings/${id}/payments`, {})).json()).toEqual({ error: { code: 'PAYMENT_NOT_DUE' } });
+    const cancelled = await call('POST', `/api/staff/bookings/${id}/cancel`);
+    expect(cancelled.json()).toMatchObject({ kind: 'free', refundId: expect.any(String) as unknown });
+  });
+
+  it('speciale con etichetta, serie con anteprima dei conflitti, chiusura con rimborsi', async () => {
+    const { call, tennis1, calcio } = await setup();
+    const special = await call('POST', '/api/staff/bookings/special', { courtId: calcio.id, startsAt: '2026-11-07T07:00:00Z', slotCount: 10, label: 'Torneo scuola' });
+    expect(special.json()).toMatchObject({ kind: 'special', priceCents: 60000, label: 'Torneo scuola' });
+    expect((await call('POST', '/api/staff/bookings/special', { courtId: calcio.id, startsAt: '2026-11-08T07:00:00Z', slotCount: 1 })).statusCode).toBe(400);
+    const series = { courtId: tennis1.id, weekday: 2, startTime: '18:00', slotCount: 1, dateFrom: '2026-11-03', dateTo: '2026-11-24', label: 'Corso' };
+    await call('POST', '/api/staff/bookings/special', { courtId: tennis1.id, startsAt: '2026-11-10T17:00:00Z', slotCount: 1, label: 'Occupato' });
+    const preview = await call('POST', '/api/staff/series/preview', series);
+    expect(preview.json()).toMatchObject({ conflicts: [{ date: '2026-11-10', reason: 'SLOT_TAKEN' }] });
+    expect((await call('POST', '/api/staff/series', series)).json()).toMatchObject({ error: { code: 'SERIES_CONFLICT' } });
+    expect((await call('POST', '/api/staff/series', { ...series, skipDates: ['2026-11-10'] })).json<{ bookingIds: string[] }>().bookingIds).toHaveLength(3);
+    const closure = await call('POST', '/api/staff/closures', { courtId: tennis1.id, startsAt: '2026-11-03T07:00:00Z', endsAt: '2026-11-03T22:00:00Z', reason: 'Rete rotta' });
+    expect(closure.json<{ cancelledBookingIds: string[] }>().cancelledBookingIds).toHaveLength(1);
+    expect((await call('GET', '/api/staff/refunds')).json()).toEqual([]);
+  });
+
+  it('modifica per conto del cliente e lista delle non pagate', async () => {
+    const { t, call, tennis1 } = await setup();
+    const customerId = await insertCustomer(t.ownerDb);
+    const id = (await call('POST', '/api/staff/bookings', { customerId, courtId: tennis1.id, startsAt: '2026-11-03T17:00:00Z' })).json<{ id: string }>().id;
+    const moved = await call('POST', `/api/staff/bookings/${id}/modify`, { courtId: tennis1.id, startsAt: '2026-11-04T17:00:00Z' });
+    expect(moved.json()).toMatchObject({ state: 'active', customerId, startsAt: '2026-11-04T17:00:00.000Z' });
+    expect((await call('GET', '/api/staff/unpaid')).json()).toEqual([]);
+  });
+
+  it('il cliente non usa il gestionale', async () => {
+    const t = db();
+    const { app } = await makeApp(t.appDb, NOW);
+    const customer = await sessionFor(t.appDb, { id: await insertCustomer(t.ownerDb), role: 'customer' }, NOW);
+    expect((await app.inject({ method: 'GET', url: '/api/staff/agenda?date=2026-11-03', headers: authHeaders(customer) })).statusCode).toBe(403);
+  });
+});
