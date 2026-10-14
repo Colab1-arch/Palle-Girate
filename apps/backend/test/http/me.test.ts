@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { useTestDatabase } from '../helpers/db.js';
-import { courtByName, insertCustomer, insertStaff, rome } from '../helpers/fixtures.js';
-import { authHeaders, loginAs, makeApp, sessionFor, setPassword } from '../helpers/http.js';
+import { courtByName, insertBookingRow, insertCustomer, insertStaff, rome } from '../helpers/fixtures.js';
+import { APP_ORIGIN, authHeaders, COOKIE_NAME, loginAs, makeApp, sessionFor, setPassword } from '../helpers/http.js';
 
 const db = useTestDatabase();
 const NOW = rome('2026-11-02T10:00');
@@ -103,5 +103,56 @@ describe('rate limit delle scritture di prenotazione', () => {
     // Stesso IP (127.0.0.1), altro cliente: la chiave è l'utente, quindi non è limitato.
     const other = await sessionFor(t.appDb, { id: await insertCustomer(t.ownerDb), role: 'customer' }, NOW);
     expect((await app.inject({ method: 'POST', url: '/api/me/bookings', headers: authHeaders(other), payload: {} })).statusCode).toBe(400);
+  });
+});
+
+describe("cancellazione dell'account", () => {
+  it('senza debito: anonimizzato, cookie cancellato, vecchia sessione e vecchie credenziali non valgono più', async () => {
+    const { t, app, customerId } = await setup();
+    const login = await setPassword(t.ownerDb, customerId, PASSWORD);
+    const s = await loginAs(app, login, PASSWORD);
+    const res = await app.inject({ method: 'POST', url: '/api/me/account/delete', headers: authHeaders(s) });
+    expect([res.statusCode, res.json()]).toEqual([200, { status: 'anonymized' }]);
+    expect(String(res.headers['set-cookie'])).toContain(`${COOKIE_NAME}=;`);
+    const after = await app.inject({ method: 'GET', url: '/api/me/status', headers: { cookie: s.cookie } });
+    expect([after.statusCode, after.json()]).toEqual([401, { error: { code: 'UNAUTHENTICATED' } }]);
+    for (const attempt of [{ login, password: PASSWORD }, { login: `deleted:${customerId}`, password: PASSWORD }, { login: `deleted:${customerId}`, password: '!account-deleted' }]) {
+      const denied = await app.inject({ method: 'POST', url: '/api/auth/login', headers: { origin: APP_ORIGIN }, payload: attempt });
+      expect([denied.statusCode, denied.json()], attempt.login).toEqual([401, { error: { code: 'INVALID_CREDENTIALS' } }]);
+    }
+  });
+
+  it("con debito: deletion_pending con l'importo, visibile in /api/me/status; il ritiro riporta active", async () => {
+    const { t, customerId, call } = await setup();
+    await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-10-30T18:00'), paymentState: 'unpaid_strike', priceCents: 2500 });
+    const res = await call('POST', '/api/me/account/delete');
+    expect([res.statusCode, res.json()]).toEqual([200, { status: 'deletion_pending', openDebtCents: 2500 }]);
+    expect(res.headers['set-cookie']).toBeUndefined();
+    const status = (await call('GET', '/api/me/status')).json<{ status: string; openDebt: { totalCents: number }; eligibility: object }>();
+    expect([status.status, status.openDebt.totalCents, status.eligibility]).toEqual(['deletion_pending', 2500, { eligible: false, reason: 'ACCOUNT_NOT_ACTIVE' }]);
+    const again = await call('POST', '/api/me/account/delete');
+    expect([again.statusCode, again.json()]).toEqual([409, { error: { code: 'INVALID_STATE' } }]);
+
+    const withdrawn = await call('POST', '/api/me/account/delete/withdraw');
+    expect(withdrawn.statusCode).toBe(204);
+    expect((await call('GET', '/api/me/status')).json<{ status: string }>().status).toBe('active');
+    const twice = await call('POST', '/api/me/account/delete/withdraw');
+    expect([twice.statusCode, twice.json()]).toEqual([409, { error: { code: 'INVALID_STATE' } }]);
+  });
+
+  it('permessi: staff → 403 FORBIDDEN, anonimo → 401, senza token CSRF → 403 e nulla cambia', async () => {
+    const { t, app, customerId, session } = await setup();
+    for (const role of ['reception', 'admin'] as const) {
+      const staff = await sessionFor(t.appDb, await insertStaff(t.ownerDb, role), NOW);
+      for (const url of ['/api/me/account/delete', '/api/me/account/delete/withdraw']) {
+        const res = await app.inject({ method: 'POST', url, headers: authHeaders(staff) });
+        expect([res.statusCode, res.json()], `${role} ${url}`).toEqual([403, { error: { code: 'FORBIDDEN' } }]);
+      }
+    }
+    expect((await app.inject({ method: 'POST', url: '/api/me/account/delete', headers: authHeaders() })).statusCode).toBe(401);
+    const noCsrf = await app.inject({ method: 'POST', url: '/api/me/account/delete', headers: { cookie: session.cookie, origin: APP_ORIGIN } });
+    expect([noCsrf.statusCode, noCsrf.json()]).toEqual([403, { error: { code: 'CSRF_FAILED' } }]);
+    const row = await t.ownerDb.selectFrom('customers').select('status').where('user_id', '=', customerId).executeTakeFirstOrThrow();
+    expect(row.status).toBe('active');
   });
 });

@@ -2,6 +2,7 @@ import { loadRootDotEnv, parseServerEnv } from './config/env.js';
 import { createDb } from './db/connection.js';
 import { buildApp } from './http/app.js';
 import { endOfSlotJob, startScheduler } from './jobs/scheduler.js';
+import { pendingDeletionsJob } from './modules/account-deletion/service.js';
 import { createFieldCipher, parseKeyRing } from './security/field-cipher.js';
 import { shutdownServer, startServer, type ManagedScheduler } from './server-lifecycle.js';
 
@@ -24,5 +25,5 @@ process.once('SIGINT', () => void shutdownServer(app, db, 'SIGINT', scheduler));
 process.once('SIGTERM', () => void shutdownServer(app, db, 'SIGTERM', scheduler));
 
 if (await startServer(app, db, { host: env.HOST, port: env.PORT }) && env.JOBS_ENABLED) {
-  scheduler = startScheduler({ ctx: { db, cipher, now }, jobs: [endOfSlotJob], log: app.log });
+  scheduler = startScheduler({ ctx: { db, cipher, now }, jobs: [endOfSlotJob, pendingDeletionsJob], log: app.log });
 }

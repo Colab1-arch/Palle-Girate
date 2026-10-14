@@ -108,3 +108,6 @@ export interface StaffDisputeDto extends CustomerDisputeDto {
   /** Vero se il collegamento è uno strike attivo o un debito di prenotazione condonabile. */
   waivable: boolean;
 }
+
+/** Esito della richiesta di cancellazione dell'account (D11): subito anonimizzato, oppure in attesa del saldo del debito. */
+export type DeletionOutcome = { status: 'anonymized' } | { status: 'deletion_pending'; openDebtCents: number };

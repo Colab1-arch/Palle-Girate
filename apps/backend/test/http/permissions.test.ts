@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import type { Access } from '../../src/http/types.js';
 import { useTestDatabase } from '../helpers/db.js';
-import { insertCustomer, insertStaff, rome } from '../helpers/fixtures.js';
+import { insertBookingRow, insertCustomer, insertStaff, rome } from '../helpers/fixtures.js';
 import { authHeaders, makeApp, sessionFor, type TestSession } from '../helpers/http.js';
 
 const db = useTestDatabase();
@@ -33,8 +33,12 @@ describe('matrice dei permessi', () => {
   it('anonimo, cliente, reception e admin: solo i livelli consentiti superano il controllo di accesso', async () => {
     const t = db();
     const { app } = await makeApp(t.appDb, NOW);
+    // Con un debito aperto la richiesta di cancellazione dell'account va in attesa invece di anonimizzare il cliente
+    // (e revocarne la sessione), così lo sweep prosegue con la stessa sessione.
+    const customerId = await insertCustomer(t.ownerDb);
+    await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-10-30T18:00'), paymentState: 'unpaid_strike' });
     const sessions: Record<'customer' | 'reception' | 'admin', TestSession> = {
-      customer: await sessionFor(t.appDb, { id: await insertCustomer(t.ownerDb), role: 'customer' }, NOW),
+      customer: await sessionFor(t.appDb, { id: customerId, role: 'customer' }, NOW),
       reception: await sessionFor(t.appDb, await insertStaff(t.ownerDb, 'reception'), NOW),
       admin: await sessionFor(t.appDb, await insertStaff(t.ownerDb, 'admin'), NOW),
     };

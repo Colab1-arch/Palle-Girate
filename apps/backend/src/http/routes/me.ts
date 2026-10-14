@@ -1,12 +1,14 @@
 import { bookingRequestSchema, bookingScopeSchema, profilePatchRequestSchema } from '@palle/shared';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { z } from 'zod';
+import { requestAccountDeletion, withdrawAccountDeletion } from '../../modules/account-deletion/service.js';
 import { cancelBooking } from '../../modules/bookings/cancel.js';
 import { modifyBooking } from '../../modules/bookings/modify.js';
 import { createStandardBooking } from '../../modules/bookings/standard.js';
 import { getCustomerOverview, listCustomerBookings } from '../../modules/customers/queries.js';
 import { updateCustomerProfile } from '../../modules/customers/service.js';
 import { bookingDto } from '../dto.js';
+import { clearSessionCookie } from '../hooks.js';
 import { idParams, parse, requireActor } from '../validation.js';
 
 const listQuery = z.object({ scope: bookingScopeSchema.default('upcoming') }).strict();
@@ -51,6 +53,19 @@ export function meRoutes(app: FastifyInstance): void {
   app.patch('/api/me/profile', access, async (request, reply) => {
     const actor = requireActor(request);
     await updateCustomerProfile(app.deps, actor, actor.id, parse(profilePatchRequestSchema, request.body));
+    return reply.code(204).send();
+  });
+
+  // Cancellazione dell'account (D11): se l'anonimizzazione è immediata le sessioni sono già revocate, quindi si cancella
+  // anche il cookie, come nel logout.
+  app.post('/api/me/account/delete', access, async (request, reply) => {
+    const outcome = await requestAccountDeletion(app.deps, requireActor(request));
+    if (outcome.status === 'anonymized') clearSessionCookie(reply, app.deps.config);
+    return outcome;
+  });
+
+  app.post('/api/me/account/delete/withdraw', access, async (request, reply) => {
+    await withdrawAccountDeletion(app.deps, requireActor(request));
     return reply.code(204).send();
   });
 }
