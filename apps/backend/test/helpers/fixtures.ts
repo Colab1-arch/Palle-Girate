@@ -69,7 +69,7 @@ export async function insertCustomer(db: Kysely<Database>, options: CustomerFixt
       last_name: `Rossi${customerSeq}`,
       birth_date: '1990-01-01',
       email,
-      phone_enc: 'v1:AA==:AA==:AA==',
+      phone_enc: testCipher.encrypt('+390000000000', 'customers.phone_enc'),
       status: options.status ?? 'active',
     })
     .execute();

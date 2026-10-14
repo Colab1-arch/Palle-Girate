@@ -13,3 +13,7 @@ export const changePasswordRequestSchema = z.object({ currentPassword: passwordF
 /** Istante ISO 8601 con fuso orario esplicito (Z o ±hh:mm): gli orari senza fuso sono ambigui e vengono rifiutati. */
 export const isoInstantSchema = z.iso.datetime({ offset: true }).transform((s) => new Date(s));
 export const isoDateSchema = z.iso.date();
+
+export const bookingRequestSchema = z.object({ courtId: z.uuid(), startsAt: isoInstantSchema }).strict();
+export const profilePatchRequestSchema = customerProfileSchema.partial().strict();
+export const bookingScopeSchema = z.enum(['upcoming', 'past']);

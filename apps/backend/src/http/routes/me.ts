@@ -1,0 +1,48 @@
+import { bookingRequestSchema, bookingScopeSchema, profilePatchRequestSchema } from '@palle/shared';
+import type { FastifyInstance } from 'fastify';
+import { z } from 'zod';
+import { cancelBooking } from '../../modules/bookings/cancel.js';
+import { modifyBooking } from '../../modules/bookings/modify.js';
+import { createStandardBooking } from '../../modules/bookings/standard.js';
+import { getCustomerOverview, listCustomerBookings } from '../../modules/customers/queries.js';
+import { updateCustomerProfile } from '../../modules/customers/service.js';
+import { bookingDto } from '../dto.js';
+import { idParams, parse, requireActor } from '../validation.js';
+
+const listQuery = z.object({ scope: bookingScopeSchema.default('upcoming') }).strict();
+
+export function meRoutes(app: FastifyInstance): void {
+  const access = { config: { access: 'customer' as const } };
+
+  app.get('/api/me/status', access, (request) => getCustomerOverview(app.deps.db, app.deps.cipher, requireActor(request).id));
+
+  app.get('/api/me/bookings', access, (request) => {
+    const { scope } = parse(listQuery, request.query);
+    return listCustomerBookings(app.deps.db, requireActor(request).id, app.deps.now(), scope);
+  });
+
+  app.post('/api/me/bookings', access, async (request, reply) => {
+    const actor = requireActor(request);
+    const body = parse(bookingRequestSchema, request.body);
+    const booking = await createStandardBooking(app.deps, actor, { customerId: actor.id, courtId: body.courtId, startsAt: body.startsAt });
+    return reply.code(201).send(bookingDto(booking));
+  });
+
+  app.post('/api/me/bookings/:id/cancel', access, async (request) => {
+    const { id } = parse(idParams, request.params);
+    const result = await cancelBooking(app.deps, requireActor(request), id);
+    return { booking: bookingDto(result.booking), kind: result.kind };
+  });
+
+  app.post('/api/me/bookings/:id/modify', access, async (request) => {
+    const { id } = parse(idParams, request.params);
+    const body = parse(bookingRequestSchema, request.body);
+    return bookingDto(await modifyBooking(app.deps, requireActor(request), { bookingId: id, courtId: body.courtId, startsAt: body.startsAt }));
+  });
+
+  app.patch('/api/me/profile', access, async (request, reply) => {
+    const actor = requireActor(request);
+    await updateCustomerProfile(app.deps, actor, actor.id, parse(profilePatchRequestSchema, request.body));
+    return reply.code(204).send();
+  });
+}
