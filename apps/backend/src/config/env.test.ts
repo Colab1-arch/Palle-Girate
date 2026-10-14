@@ -10,19 +10,19 @@ const base = {
 
 describe('parseServerEnv', () => {
   it('valori di default sicuri', () => {
-    expect(parseServerEnv(base)).toMatchObject({ COOKIE_SECURE: true, TRUST_PROXY: false, HOST: '127.0.0.1', PORT: 3000, LOG_LEVEL: 'info' });
+    expect(parseServerEnv(base)).toMatchObject({ COOKIE_SECURE: true, TRUST_PROXY: false, HOST: '127.0.0.1', PORT: 3000, LOG_LEVEL: 'info', JOBS_ENABLED: true });
   });
 
   it('valori espliciti e conversioni', () => {
-    expect(parseServerEnv({ ...base, COOKIE_SECURE: 'false', TRUST_PROXY: 'true', PORT: '8081', HOST: '0.0.0.0' }))
-      .toMatchObject({ COOKIE_SECURE: false, TRUST_PROXY: true, PORT: 8081, HOST: '0.0.0.0' });
+    expect(parseServerEnv({ ...base, COOKIE_SECURE: 'false', TRUST_PROXY: 'true', PORT: '8081', HOST: '0.0.0.0', JOBS_ENABLED: 'false' }))
+      .toMatchObject({ COOKIE_SECURE: false, TRUST_PROXY: true, PORT: 8081, HOST: '0.0.0.0', JOBS_ENABLED: false });
   });
 
   it('rifiuta configurazioni pericolose o errate', () => {
     for (const patch of [
       { DATABASE_URL: 'mysql://x' }, { APP_ORIGIN: 'http://localhost:3000/' }, { APP_ORIGIN: 'non-un-url' },
       { APP_ORIGIN: 'http://localhost:3000/x' }, { APP_ORIGIN: 'javascript:alert(1)' }, { APP_ORIGIN: 'ftp://x' },
-      { PORT: '70000' }, { COOKIE_SECURE: 'si' }, { ENCRYPTION_KEYS: '' },
+      { PORT: '70000' }, { COOKIE_SECURE: 'si' }, { JOBS_ENABLED: 'forse' }, { ENCRYPTION_KEYS: '' },
     ]) {
       expect(() => { parseServerEnv({ ...base, ...patch }); }, JSON.stringify(patch)).toThrow();
     }

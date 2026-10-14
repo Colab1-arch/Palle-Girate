@@ -17,7 +17,7 @@ describe('processEndedSlots', () => {
     const customerId = await insertCustomer(t.ownerDb);
     const booking = await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-11-03T18:00') });
     const result = await processEndedSlots(makeCtx(t.appDb, rome('2026-11-03T19:00')));
-    expect(result).toEqual({ strikesAssigned: 1, unpaidSpecialAlerts: 0, failedBookingIds: [] });
+    expect(result).toEqual({ strikesAssigned: 1, unpaidSpecialAlerts: 0, failedBookingIds: [], failures: [] });
     const b = await t.ownerDb.selectFrom('bookings').select('payment_state').where('id', '=', booking).executeTakeFirstOrThrow();
     expect(b.payment_state).toBe('unpaid_strike');
     const strikes = await t.ownerDb.selectFrom('strikes').select(['kind', 'booking_id', 'created_by']).execute();
@@ -32,7 +32,7 @@ describe('processEndedSlots', () => {
     await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-11-03T17:00'), paymentState: 'paid' });
     await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-11-03T18:00') });
     expect(await processEndedSlots(makeCtx(t.appDb, new Date(rome('2026-11-03T19:00').getTime() - 1))))
-      .toEqual({ strikesAssigned: 0, unpaidSpecialAlerts: 0, failedBookingIds: [] });
+      .toEqual({ strikesAssigned: 0, unpaidSpecialAlerts: 0, failedBookingIds: [], failures: [] });
   });
 
   it('cancellazione tardiva non pagata: strike solo alla fine della fascia originale (D4)', async () => {
@@ -47,8 +47,8 @@ describe('processEndedSlots', () => {
     const t = db();
     await insertBookingRow(t.ownerDb, { label: 'Evento scuola', startsAt: rome('2026-11-03T18:00') });
     const ctx = makeCtx(t.appDb, rome('2026-11-03T20:00'));
-    expect(await processEndedSlots(ctx)).toEqual({ strikesAssigned: 0, unpaidSpecialAlerts: 1, failedBookingIds: [] });
-    expect(await processEndedSlots(ctx)).toEqual({ strikesAssigned: 0, unpaidSpecialAlerts: 0, failedBookingIds: [] });
+    expect(await processEndedSlots(ctx)).toEqual({ strikesAssigned: 0, unpaidSpecialAlerts: 1, failedBookingIds: [], failures: [] });
+    expect(await processEndedSlots(ctx)).toEqual({ strikesAssigned: 0, unpaidSpecialAlerts: 0, failedBookingIds: [], failures: [] });
     expect(await outboxTemplates(t)).toEqual(['staff.special_unpaid']);
   });
 
@@ -76,7 +76,7 @@ describe('processEndedSlots', () => {
     expect(templates.filter((x) => x === 'strike.assigned')).toHaveLength(3);
   });
 
-  it('una prenotazione che fallisce non ferma le altre: viene riportata in failedBookingIds', async () => {
+  it('una prenotazione che fallisce non ferma le altre: viene riportata in failedBookingIds con la causa in failures', async () => {
     const t = db();
     const poisonCustomer = await insertCustomer(t.ownerDb);
     const normalCustomer = await insertCustomer(t.ownerDb);
@@ -86,7 +86,11 @@ describe('processEndedSlots', () => {
     const normal = await insertBookingRow(t.ownerDb, { customerId: normalCustomer, startsAt: rome('2026-11-03T18:00') });
 
     const result = await processEndedSlots(makeCtx(t.appDb, rome('2026-11-03T19:00')));
-    expect(result).toEqual({ strikesAssigned: 1, unpaidSpecialAlerts: 0, failedBookingIds: [poison] });
+    expect(result).toMatchObject({ strikesAssigned: 1, unpaidSpecialAlerts: 0, failedBookingIds: [poison] });
+    // La causa è il messaggio dell'errore del database (nome del vincolo), senza dati personali.
+    expect(result.failures).toHaveLength(1);
+    expect(result.failures[0]?.bookingId).toBe(poison);
+    expect(result.failures[0]?.error).toContain('strikes_one_active_automatic_per_booking');
     const rows = await t.ownerDb.selectFrom('bookings').select(['id', 'payment_state']).where('id', 'in', [poison, normal]).execute();
     expect(rows.find((r) => r.id === normal)?.payment_state).toBe('unpaid_strike');
     expect(rows.find((r) => r.id === poison)?.payment_state).toBe('due');

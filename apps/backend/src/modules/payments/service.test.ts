@@ -231,6 +231,6 @@ describe('annullo di pagamenti in sequenza (requisito d\'ingresso del piano 2)',
     await voidPayment(s.ctx, s.admin, { paymentId: s.q2.paymentId, reason: 'Errore di cassa' });
     expect([await s.activeAutomaticOf(s.f1), await s.activeAutomaticOf(s.f2)]).toEqual([1, 1]);
     expect([await s.paymentStateOf(s.f1), await s.paymentStateOf(s.f2)]).toEqual(['unpaid_strike', 'unpaid_strike']);
-    expect(await processEndedSlots(s.ctx)).toEqual({ strikesAssigned: 0, unpaidSpecialAlerts: 0, failedBookingIds: [] });
+    expect(await processEndedSlots(s.ctx)).toEqual({ strikesAssigned: 0, unpaidSpecialAlerts: 0, failedBookingIds: [], failures: [] });
   });
 });

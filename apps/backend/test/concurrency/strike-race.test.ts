@@ -23,7 +23,7 @@ describe('concorrenza: pagamento contro job di fine fascia', () => {
     const pending = processEndedSlots(makeCtx(appDb, rome('2026-11-03T19:00')));
     await waitForLockWaiters(ownerDb);
     await trx.commit().execute();
-    expect(await pending).toEqual({ strikesAssigned: 0, unpaidSpecialAlerts: 0, failedBookingIds: [] });
+    expect(await pending).toEqual({ strikesAssigned: 0, unpaidSpecialAlerts: 0, failedBookingIds: [], failures: [] });
     expect(await ownerDb.selectFrom('strikes').select('id').execute()).toHaveLength(0);
   });
 });

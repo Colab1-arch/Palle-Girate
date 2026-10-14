@@ -14,6 +14,8 @@ export interface EndOfSlotResult {
   unpaidSpecialAlerts: number;
   /** Prenotazioni la cui elaborazione è fallita: non bloccano le altre e restano "due" per il prossimo giro. */
   failedBookingIds: string[];
+  /** Come failedBookingIds, con la causa (solo il messaggio dell'errore, senza dati personali). */
+  failures: { bookingId: string; error: string }[];
 }
 
 /** Ricontrolla tutto sotto lock: se nel frattempo è arrivato un pagamento, non fa nulla. */
@@ -66,6 +68,7 @@ export async function processEndedSlots(ctx: ServiceContext): Promise<EndOfSlotR
   const now = ctx.now();
   let strikesAssigned = 0;
   const failedBookingIds: string[] = [];
+  const failures: { bookingId: string; error: string }[] = [];
   for (let round = 0; round < MAX_ROUNDS; round++) {
     let query = ctx.db
       .selectFrom('bookings')
@@ -81,12 +84,13 @@ export async function processEndedSlots(ctx: ServiceContext): Promise<EndOfSlotR
       if (!c.customer_id) continue;
       try {
         if (await strikeIfStillUnpaid(ctx, c.id, c.customer_id, now)) strikesAssigned++;
-      } catch {
-        // Una prenotazione "avvelenata" non deve fermare le altre; l'errore è visibile in failedBookingIds.
+      } catch (error) {
+        // Una prenotazione "avvelenata" non deve fermare le altre; la causa è in failures (il job la registra).
         failedBookingIds.push(c.id);
+        failures.push({ bookingId: c.id, error: error instanceof Error ? error.message : String(error) });
       }
     }
     if (candidates.length < BATCH_SIZE) break;
   }
-  return { strikesAssigned, unpaidSpecialAlerts: await alertUnpaidSpecials(ctx, now), failedBookingIds };
+  return { strikesAssigned, unpaidSpecialAlerts: await alertUnpaidSpecials(ctx, now), failedBookingIds, failures };
 }
