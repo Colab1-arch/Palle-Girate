@@ -96,6 +96,8 @@ export function CustomerPage() {
   const c = customer.data;
   const name = customerLabel(c);
   const card = c.card;
+  // Un account cancellato è anonimo e chiuso: si legge e basta.
+  const anonymized = c.status === 'anonymized';
   const closeDialog = () => { setDialog(null); };
   const done = (message: string) => {
     setDialog(null);
@@ -119,7 +121,7 @@ export function CustomerPage() {
             booking={b}
             onPay={withActions && isPayable(b) ? () => { setNotice(null); setPay(payTarget(b)); } : null}
             onCancel={withActions && canCancel(b) ? () => { setNotice(null); setDialog({ kind: 'cancel', booking: b }); } : null}
-            onWaive={isAdmin && c.openDebt.bookingIds.includes(b.id) && isWaivable(b) ? () => { setNotice(null); setDialog({ kind: 'waive', booking: b }); } : null}
+            onWaive={isAdmin && !anonymized && c.openDebt.bookingIds.includes(b.id) && isWaivable(b) ? () => { setNotice(null); setDialog({ kind: 'waive', booking: b }); } : null}
           />
         ))}
       </ul>
@@ -130,19 +132,22 @@ export function CustomerPage() {
     <>
       <h2 className="text-2xl font-bold">{name}</h2>
       {c.status === 'active' ? null : <Alert>{t(`customer.status.${c.status}`)}</Alert>}
+      {c.status === 'deletion_pending' && c.deletionDebtCents ? <p className="font-semibold">{t('customer.deletionDebt', { price: format.price(c.deletionDebtCents) })}</p> : null}
       {notice ? <Alert tone="info">{notice}</Alert> : null}
 
-      <div className="flex flex-wrap gap-2">
-        <Button onClick={() => { setNotice(null); setDialog({ kind: 'book' }); }}>{t('customer.bookFor')}</Button>
-        <Button variant="secondary" onClick={() => { setNotice(null); setDialog({ kind: 'password' }); }}>
-          {t('customer.temporaryPassword')}
-        </Button>
-        {card ? (
-          <Link to={`/gestionale/tessera/${c.customerId}`} className={buttonClasses('secondary')}>
-            {t('customer.printCard')}
-          </Link>
-        ) : null}
-      </div>
+      {anonymized ? null : (
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={() => { setNotice(null); setDialog({ kind: 'book' }); }}>{t('customer.bookFor')}</Button>
+          <Button variant="secondary" onClick={() => { setNotice(null); setDialog({ kind: 'password' }); }}>
+            {t('customer.temporaryPassword')}
+          </Button>
+          {card ? (
+            <Link to={`/gestionale/tessera/${c.customerId}`} className={buttonClasses('secondary')}>
+              {t('customer.printCard')}
+            </Link>
+          ) : null}
+        </div>
+      )}
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Block title={t('customer.dataTitle')}>
@@ -228,11 +233,11 @@ export function CustomerPage() {
 
       <section className="flex flex-col gap-2">
         <h3 className="text-xl font-bold">{t('customer.upcoming')}</h3>
-        {c.upcomingBookings.length === 0 ? <p>{t('customer.noUpcoming')}</p> : bookings(c.upcomingBookings, true)}
+        {c.upcomingBookings.length === 0 ? <p>{t('customer.noUpcoming')}</p> : bookings(c.upcomingBookings, !anonymized)}
       </section>
       <section className="flex flex-col gap-2">
         <h3 className="text-xl font-bold">{t('customer.past')}</h3>
-        {c.pastBookings.length === 0 ? <p>{t('customer.noPast')}</p> : bookings(c.pastBookings, true)}
+        {c.pastBookings.length === 0 ? <p>{t('customer.noPast')}</p> : bookings(c.pastBookings, !anonymized)}
       </section>
 
       {card && dialog?.kind === 'activate' ? (

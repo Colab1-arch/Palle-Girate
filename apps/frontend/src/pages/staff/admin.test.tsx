@@ -30,7 +30,7 @@ describe('gestionale admin: menu e accesso', () => {
     const menu = await screen.findByRole('navigation', { name: 'Menu del gestionale' });
     const labels = within(menu).getAllByRole('link').map((link) => link.textContent);
     expect(labels).toEqual([
-      'Agenda', 'Cerca cliente', 'Nuovo cliente', 'Evento speciale', 'Chiudi campo', 'Non pagate', 'Rimborsi',
+      'Agenda', 'Cerca cliente', 'Nuovo cliente', 'Evento speciale', 'Chiudi campo', 'Non pagate', 'Rimborsi', 'Richieste dei clienti',
       'Prezzi', 'Orari', 'Account reception',
     ]);
   });

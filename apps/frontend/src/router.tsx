@@ -15,6 +15,7 @@ import { AgendaPage } from './pages/staff/AgendaPage';
 import { CardPrintPage } from './pages/staff/CardPrintPage';
 import { ClosurePage } from './pages/staff/ClosurePage';
 import { CustomerPage } from './pages/staff/CustomerPage';
+import { DisputesPage } from './pages/staff/DisputesPage';
 import { NewCustomerPage } from './pages/staff/NewCustomerPage';
 import { RefundsPage } from './pages/staff/RefundsPage';
 import { SearchPage } from './pages/staff/SearchPage';
@@ -64,6 +65,7 @@ export const routes: RouteObject[] = [
                   { path: 'chiudi-campo', element: <ClosurePage /> },
                   { path: 'non-pagate', element: <UnpaidPage /> },
                   { path: 'rimborsi', element: <RefundsPage /> },
+                  { path: 'richieste', element: <DisputesPage /> },
                   {
                     element: <RequireRole roles={['admin']} />,
                     children: [

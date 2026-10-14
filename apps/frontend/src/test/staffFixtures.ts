@@ -22,6 +22,24 @@ export function agendaEntry(overrides: Record<string, unknown> = {}) {
   };
 }
 
+/** Una contestazione aperta di Mario Rossi, collegata a una multa non pagata (condonabile). */
+export function staffDispute(overrides: Record<string, unknown> = {}) {
+  return {
+    id: 'd1',
+    type: 'dispute',
+    status: 'open',
+    message: 'Ero in campo, la multa non è giusta.',
+    createdAt: rome(TODAY, '08:30'),
+    resolvedAt: null,
+    resolutionNote: null,
+    booking: { id: 'b1', courtName: 'Tennis 1', startsAt: rome(TODAY, '10:00') },
+    customer: { id: CUSTOMER_ID, firstName: 'Mario', lastName: 'Rossi' },
+    linkKind: 'booking',
+    waivable: true,
+    ...overrides,
+  };
+}
+
 /** Scheda di Mario Rossi con una prenotazione futura da pagare. */
 export function staffCustomer(overrides: Record<string, unknown> = {}) {
   return {

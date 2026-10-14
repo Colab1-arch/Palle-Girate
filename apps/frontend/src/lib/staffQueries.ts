@@ -1,14 +1,17 @@
-import type { OpeningHours } from '@palle/shared';
+import type { OpeningHours, StaffDisputeDto } from '@palle/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from './api';
 import { keys, LIVE_DATA, useAvailability, usePublicInfo } from './queries';
 import type { AdminSettings, AgendaEntry, BookingDetail, CustomerSearchHit, RefundDue, StaffAccount, StaffCustomer, UnpaidEntry } from './staffTypes';
 import type { BoardCourt } from './types';
 
+export type DisputeScope = 'open' | 'all';
+
 export const staffKeys = {
   agenda: (date: string) => ['staff', 'agenda', date] as const,
   unpaid: ['staff', 'unpaid'] as const,
   refunds: ['staff', 'refunds'] as const,
+  disputes: (scope: DisputeScope) => ['staff', 'disputes', scope] as const,
   customer: (id: string) => ['staff', 'customer', id] as const,
   search: (q: string) => ['staff', 'search', q] as const,
   booking: (id: string) => ['staff', 'booking', id] as const,
@@ -26,6 +29,11 @@ export function useUnpaid() {
 
 export function useRefunds() {
   return useQuery({ queryKey: staffKeys.refunds, queryFn: () => api.get<RefundDue[]>('/api/staff/refunds') });
+}
+
+/** Richieste dei clienti: le aperte (le più vecchie prima) o tutte. Si ricaricano come l'agenda. */
+export function useDisputes(scope: DisputeScope) {
+  return useQuery({ queryKey: staffKeys.disputes(scope), queryFn: () => api.get<StaffDisputeDto[]>(`/api/staff/disputes?status=${scope}`), ...LIVE_DATA });
 }
 
 export function useStaffCustomer(id: string) {

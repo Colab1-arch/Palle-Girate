@@ -13,6 +13,8 @@
     "closure": "Chiudi campo",
     "unpaid": "Non pagate",
     "refunds": "Rimborsi",
+    "disputes": "Richieste dei clienti",
+    "disputesOpen": "aperte",
     "prices": "Prezzi",
     "hours": "Orari",
     "accounts": "Account reception"
@@ -146,9 +148,10 @@
   "customer": {
     "status": {
       "active": "Account attivo.",
-      "deletion_pending": "Questo cliente ha chiesto di cancellare l'account.",
-      "anonymized": "Questo account è stato anonimizzato."
+      "deletion_pending": "Ha chiesto la cancellazione: in attesa del saldo",
+      "anonymized": "Account cancellato"
     },
+    "deletionDebt": "Da saldare: {{price}}",
     "bookFor": "Prenota per questo cliente",
     "temporaryPassword": "Password temporanea",
     "printCard": "Stampa tessera",
@@ -327,6 +330,49 @@
     "confirm": "Sì, rimborsato",
     "cancel": "No, torna indietro",
     "recorded": "Rimborso registrato."
+  },
+  "disputes": {
+    "title": "Richieste dei clienti",
+    "help": "Contestazioni e richieste di aiuto dei clienti. La contestazione la decide l'amministratore.",
+    "filter": "Quali richieste vedere",
+    "open": "Aperte",
+    "all": "Tutte",
+    "empty": "Non ci sono richieste.",
+    "emptyOpen": "Non ci sono richieste aperte.",
+    "type": {
+      "dispute": "Contestazione",
+      "support": "Richiesta di aiuto"
+    },
+    "status": {
+      "open": "Aperta",
+      "accepted": "Accolta",
+      "rejected": "Respinta",
+      "closed": "Risolta"
+    },
+    "booking": "Prenotazione: {{when}}",
+    "messageDeleted": "Messaggio cancellato",
+    "answer": "Risposta: {{note}}",
+    "adminDecides": "La decide l'amministratore",
+    "noteWarning": "La risposta la legge il cliente. Non scrivere dati personali di altre persone.",
+    "close": "Segna come risolta",
+    "closeTitle": "Vuoi segnare la richiesta come risolta?",
+    "closeConfirm": "Sì, segna come risolta",
+    "closed": "Richiesta risolta.",
+    "accept": "Accogli",
+    "acceptTitle": "Vuoi accogliere la contestazione?",
+    "acceptConfirm": "Sì, accogli",
+    "accepted": "Contestazione accolta.",
+    "reject": "Respingi",
+    "rejectTitle": "Vuoi respingere la contestazione?",
+    "rejectConfirm": "Sì, respingi",
+    "rejected": "Contestazione respinta.",
+    "waiveToo": "Condona anche il debito o lo strike collegato",
+    "waiveBooking": "Verrà condonato il debito della prenotazione di {{when}}.",
+    "waiveStrike": "Verrà rimosso lo strike collegato.",
+    "waiveNothing": "Non verrà condonato nulla.",
+    "waivedBooking": "Il debito è stato condonato.",
+    "waivedStrike": "Lo strike è stato rimosso.",
+    "no": "No, torna indietro"
   },
   "errors": {
     "ACCOUNT_NOT_ACTIVE": "L'account del cliente non è attivo.",

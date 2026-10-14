@@ -23,7 +23,7 @@ describe('gestionale: menu', () => {
     const labels = within(menu)
       .getAllByRole('link')
       .map((link) => link.textContent);
-    expect(labels).toEqual(['Agenda', 'Cerca cliente', 'Nuovo cliente', 'Evento speciale', 'Chiudi campo', 'Non pagate', 'Rimborsi']);
+    expect(labels).toEqual(['Agenda', 'Cerca cliente', 'Nuovo cliente', 'Evento speciale', 'Chiudi campo', 'Non pagate', 'Rimborsi', 'Richieste dei clienti']);
     expect(within(menu).queryByRole('list')).not.toBeInTheDocument();
   });
 

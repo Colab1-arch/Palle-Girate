@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router';
 import { useAuth } from '../../auth/AuthContext';
+import { useDisputes } from '../../lib/staffQueries';
 import { useStaffT } from '../../lib/useStaffT';
 
 const ITEMS = [
@@ -10,6 +11,7 @@ const ITEMS = [
   { to: '/gestionale/chiudi-campo', key: 'closure', end: false },
   { to: '/gestionale/non-pagate', key: 'unpaid', end: false },
   { to: '/gestionale/rimborsi', key: 'refunds', end: false },
+  { to: '/gestionale/richieste', key: 'disputes', end: false },
 ] as const;
 
 /** Voci riservate all'admin (il server controlla comunque ogni richiesta). */
@@ -26,6 +28,8 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
 export function StaffLayout() {
   const { t } = useStaffT();
   const { user } = useAuth();
+  // Stessa richiesta della pagina «Aperte»: il numero nel menu scende appena una richiesta viene risolta.
+  const openDisputes = useDisputes('open').data?.length ?? 0;
   return (
     <div className="flex flex-col gap-4 md:flex-row md:items-start">
       <aside className="flex flex-col gap-2 md:sticky md:top-4 md:w-56 md:shrink-0 print:hidden">
@@ -35,6 +39,14 @@ export function StaffLayout() {
           {(user?.role === 'admin' ? [...ITEMS, ...ADMIN_ITEMS] : ITEMS).map((item) => (
             <NavLink key={item.to} to={item.to} end={item.end} className={linkClass}>
               {t(`menu.${item.key}`)}
+              {item.key === 'disputes' && openDisputes > 0 ? (
+                <>
+                  <span aria-hidden="true" className="ml-2 rounded-full bg-busy-bg px-2 text-busy-fg">
+                    {openDisputes}
+                  </span>
+                  <span className="sr-only"> ({openDisputes} {t('menu.disputesOpen')})</span>
+                </>
+              ) : null}
             </NavLink>
           ))}
         </nav>

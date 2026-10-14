@@ -8,6 +8,8 @@ interface ReasonConfirmDialogProps<R> {
   /** «Motivo» o «Nota»: il testo è obbligatorio e viene inviato senza spazi ai bordi. */
   fieldLabel: string;
   missingHint: string;
+  /** Avvertenza sempre visibile sotto il campo. */
+  footer?: string;
   confirmLabel: string;
   cancelLabel: string;
   run: (text: string) => Promise<R>;
@@ -16,7 +18,7 @@ interface ReasonConfirmDialogProps<R> {
 }
 
 /** Conferma di un'azione dell'admin che richiede una motivazione scritta: senza testo non si può confermare. */
-export function ReasonConfirmDialog<R>({ title, children, fieldLabel, missingHint, confirmLabel, cancelLabel, run, onDone, onClose }: ReasonConfirmDialogProps<R>) {
+export function ReasonConfirmDialog<R>({ title, children, fieldLabel, missingHint, footer, confirmLabel, cancelLabel, run, onDone, onClose }: ReasonConfirmDialogProps<R>) {
   const [text, setText] = useState('');
   const trimmed = text.trim();
   return (
@@ -37,6 +39,7 @@ export function ReasonConfirmDialog<R>({ title, children, fieldLabel, missingHin
         hint={trimmed === '' ? missingHint : undefined}
         onChange={(event) => { setText(event.target.value); }}
       />
+      {footer ? <p>{footer}</p> : null}
     </ConfirmDialog>
   );
 }
