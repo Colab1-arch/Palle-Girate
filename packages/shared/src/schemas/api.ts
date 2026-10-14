@@ -56,10 +56,10 @@ const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 export const settingsPatchRequestSchema = z.object({
   hours: z.object({ open: hhmm, close: hhmm }).strict().optional(),
   rules: z.object({
-    cancellationWindowMinutes: z.number().int().optional(),
-    bookingHorizonDays: z.number().int().optional(),
-    maxActiveBookings: z.number().int().optional(),
-    strikeBlockThreshold: z.number().int().optional(),
+    cancellationWindowMinutes: z.number().int().min(1).max(2880).optional(),
+    bookingHorizonDays: z.number().int().min(1).max(60).optional(),
+    maxActiveBookings: z.number().int().min(1).max(20).optional(),
+    strikeBlockThreshold: z.number().int().min(1).max(10).optional(),
   }).strict().optional(),
 }).strict();
 export const staffAccountRequestSchema = z.object({ login: z.string().trim().min(3).max(32) }).strict();

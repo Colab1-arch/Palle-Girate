@@ -87,7 +87,7 @@ export async function updateSettings(
       return { settings, bookingsOutsideHours: outside.map((b) => b.id) };
     });
   } catch (error) {
-    if (isPgError(error, '23514')) throw new DomainError('INVALID_INPUT', 'Valori fuori dai limiti consentiti');
+    if (isPgError(error, '23514') || isPgError(error, '22003')) throw new DomainError('INVALID_INPUT', 'Valori fuori dai limiti consentiti');
     throw error;
   }
 }

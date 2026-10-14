@@ -36,5 +36,7 @@ describe('impostazioni', () => {
     await expectDomainError(updateSettings(makeCtx(appDb, NOW), admin, { hours: { open: '22:00', close: '09:00' } }), 'INVALID_INPUT');
     await expectDomainError(updateSettings(makeCtx(appDb, NOW), admin, { rules: { maxActiveBookings: 0 } }), 'INVALID_INPUT');
     await expectDomainError(updateSettings(makeCtx(appDb, NOW), admin, { rules: { bookingHorizonDays: 1.5 } }), 'INVALID_INPUT');
+    // Oltre il range int4 Postgres risponde 22003 (non 23514): deve comunque diventare INVALID_INPUT.
+    await expectDomainError(updateSettings(makeCtx(appDb, NOW), admin, { rules: { bookingHorizonDays: 5_000_000_000 } }), 'INVALID_INPUT');
   });
 });

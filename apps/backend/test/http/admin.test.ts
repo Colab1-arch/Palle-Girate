@@ -53,6 +53,11 @@ describe('gestionale admin', () => {
     const settings = await adminCall('PATCH', '/api/admin/settings', { rules: { maxActiveBookings: 4 } });
     expect(settings.json()).toMatchObject({ settings: { rules: { maxActiveBookings: 4 } }, bookingsOutsideHours: [] });
     expect((await adminCall('PATCH', '/api/admin/settings', { hours: { open: '22:00', close: '09:00' } })).json()).toEqual({ error: { code: 'INVALID_INPUT' } });
+    for (const maxActiveBookings of [21, 5_000_000_000]) {
+      const res = await adminCall('PATCH', '/api/admin/settings', { rules: { maxActiveBookings } });
+      expect(res.statusCode).toBe(400);
+      expect(res.json<{ error: { code: string } }>().error.code).toBe('INVALID_INPUT');
+    }
     const id = await insertCustomer(t.ownerDb);
     expect((await adminCall('PATCH', `/api/admin/customers/${id}`, { lastName: 'Verdi' })).statusCode).toBe(204);
     expect((await receptionCall('PATCH', `/api/admin/customers/${id}`, { lastName: 'Neri' })).statusCode).toBe(403);
