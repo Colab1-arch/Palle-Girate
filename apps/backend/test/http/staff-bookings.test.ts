@@ -40,12 +40,17 @@ describe('gestionale: prenotazioni e cassa', () => {
   it('chiusura con rimborsi', async () => {
     const { t, call, tennis1 } = await setup();
     const customerId = await insertCustomer(t.ownerDb);
+    const ids: string[] = [];
     for (const startsAt of ['2026-11-03T07:00:00Z', '2026-11-03T08:00:00Z']) {
-      expect((await call('POST', '/api/staff/bookings', { customerId, courtId: tennis1.id, startsAt })).statusCode).toBe(201);
+      const created = await call('POST', '/api/staff/bookings', { customerId, courtId: tennis1.id, startsAt });
+      expect(created.statusCode).toBe(201);
+      ids.push(created.json<{ id: string }>().id);
     }
+    const [paidId] = ids;
+    expect((await call('POST', `/api/staff/bookings/${paidId}/payments`, { note: 'contanti' })).statusCode).toBe(201);
     const closure = await call('POST', '/api/staff/closures', { courtId: tennis1.id, startsAt: '2026-11-03T07:00:00Z', endsAt: '2026-11-03T22:00:00Z', reason: 'Rete rotta' });
     expect(closure.json<{ cancelledBookingIds: string[] }>().cancelledBookingIds).toHaveLength(2);
-    expect((await call('GET', '/api/staff/refunds')).json()).toEqual([]);
+    expect((await call('GET', '/api/staff/refunds')).json<Array<{ bookingId: string }>>().map((r) => r.bookingId)).toEqual([paidId]);
   });
 
   it('modifica per conto del cliente e lista delle non pagate', async () => {
