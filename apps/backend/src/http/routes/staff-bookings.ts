@@ -1,13 +1,10 @@
 import {
-  agendaQuerySchema, bookingRequestSchema, closureRequestSchema, noteRequestSchema, seriesRequestSchema,
-  specialBookingRequestSchema, staffBookingRequestSchema,
+  agendaQuerySchema, bookingRequestSchema, closureRequestSchema, noteRequestSchema, staffBookingRequestSchema,
 } from '@palle/shared';
 import type { FastifyInstance } from 'fastify';
 import { cancelBooking } from '../../modules/bookings/cancel.js';
 import { modifyBooking } from '../../modules/bookings/modify.js';
 import { getBookingWithPayments, listAgenda, listUnpaid } from '../../modules/bookings/queries.js';
-import { createSeries, previewSeries } from '../../modules/bookings/series.js';
-import { createSpecialBooking } from '../../modules/bookings/special.js';
 import { createStandardBooking } from '../../modules/bookings/standard.js';
 import { createClosure, listRefundsDue, refundClosedBooking } from '../../modules/closures/service.js';
 import { registerPayment } from '../../modules/payments/service.js';
@@ -30,22 +27,6 @@ export function staffBookingRoutes(app: FastifyInstance): void {
     const body = parse(staffBookingRequestSchema, request.body);
     return reply.code(201).send(bookingDto(await createStandardBooking(app.deps, requireActor(request), body)));
   });
-
-  app.post('/api/staff/bookings/special', access, async (request, reply) => {
-    const body = parse(specialBookingRequestSchema, request.body);
-    return reply.code(201).send(bookingDto(await createSpecialBooking(app.deps, requireActor(request), body)));
-  });
-
-  app.post('/api/staff/series/preview', access, async (request) => {
-    const result = await previewSeries(app.deps, requireActor(request), parse(seriesRequestSchema, request.body));
-    return {
-      occurrences: result.occurrences.map((o) => ({ date: o.date, startsAt: o.startsAt.toISOString(), endsAt: o.endsAt.toISOString() })),
-      conflicts: result.conflicts,
-    };
-  });
-
-  app.post('/api/staff/series', access, async (request, reply) =>
-    reply.code(201).send(await createSeries(app.deps, requireActor(request), parse(seriesRequestSchema, request.body))));
 
   app.post('/api/staff/bookings/:id/cancel', access, async (request) => {
     const result = await cancelBooking(app.deps, requireActor(request), parse(idParams, request.params).id);

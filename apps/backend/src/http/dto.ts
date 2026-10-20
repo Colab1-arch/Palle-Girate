@@ -4,9 +4,6 @@ export interface BookingDto {
   id: string;
   courtId: string;
   customerId: string | null;
-  label: string | null;
-  kind: Booking['kind'];
-  seriesId: string | null;
   startsAt: string;
   endsAt: string;
   state: Booking['state'];
@@ -20,9 +17,6 @@ export function bookingDto(b: Booking): BookingDto {
     id: b.id,
     courtId: b.court_id,
     customerId: b.customer_id,
-    label: b.label,
-    kind: b.kind,
-    seriesId: b.series_id,
     startsAt: b.starts_at.toISOString(),
     endsAt: b.ends_at.toISOString(),
     state: b.state,

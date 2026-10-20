@@ -16,7 +16,7 @@ describe('getAvailability', () => {
     const t = db();
     const customerId = await insertCustomer(t.ownerDb);
     await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-11-02T12:00') });
-    await insertBookingRow(t.ownerDb, { label: 'Evento scuola', courtName: 'Tennis 1', startsAt: rome('2026-11-02T15:00'), minutes: 180 });
+    await insertBookingRow(t.ownerDb, { customerId: await insertCustomer(t.ownerDb), courtName: 'Tennis 1', startsAt: rome('2026-11-02T15:00'), minutes: 180 });
     await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-11-02T20:00'), state: 'cancelled', paymentState: 'none' });
     const admin = await insertStaff(t.ownerDb, 'admin');
     const tennis1 = await courtByName(t.ownerDb, 'Tennis 1');

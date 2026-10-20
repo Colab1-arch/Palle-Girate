@@ -21,8 +21,8 @@ export async function modifyBooking(ctx: ServiceContext, actor: Actor, input: Mo
   const now = ctx.now();
   return withBookingConstraints(() =>
     ctx.db.transaction().execute(async (trx) => {
-      const head = await trx.selectFrom('bookings').select(['customer_id', 'kind']).where('id', '=', input.bookingId).executeTakeFirst();
-      if (!head?.customer_id || head.kind !== 'standard') throw new DomainError('NOT_FOUND', 'Prenotazione inesistente');
+      const head = await trx.selectFrom('bookings').select('customer_id').where('id', '=', input.bookingId).executeTakeFirst();
+      if (!head?.customer_id) throw new DomainError('NOT_FOUND', 'Prenotazione inesistente');
       const customerId = head.customer_id;
       requireSelfOrStaff(actor, customerId);
 

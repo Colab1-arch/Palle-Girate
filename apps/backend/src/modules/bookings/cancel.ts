@@ -20,9 +20,9 @@ export async function cancelBooking(ctx: ServiceContext, actor: Actor, bookingId
   if (actor.type !== 'user') throw new DomainError('FORBIDDEN');
   const now = ctx.now();
   return ctx.db.transaction().execute(async (trx) => {
-    const head = await trx.selectFrom('bookings').select(['customer_id', 'kind']).where('id', '=', bookingId).executeTakeFirst();
+    const head = await trx.selectFrom('bookings').select('customer_id').where('id', '=', bookingId).executeTakeFirst();
     if (!head) throw new DomainError('NOT_FOUND', 'Prenotazione inesistente');
-    if (actor.role === 'customer' && (head.customer_id !== actor.id || head.kind !== 'standard')) {
+    if (actor.role === 'customer' && head.customer_id !== actor.id) {
       throw new DomainError('FORBIDDEN');
     }
     if (head.customer_id) await lockCustomerOrFail(trx, head.customer_id);

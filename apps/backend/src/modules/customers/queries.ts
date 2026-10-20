@@ -1,6 +1,6 @@
 import { classifyCancellation, type CancellationKind } from '@palle/shared';
 import { sql, type Kysely } from 'kysely';
-import type { BookingKind, BookingState, CardStatus, CustomerStatus, Database, Locale, PaymentState } from '../../db/database.js';
+import type { BookingState, CardStatus, CustomerStatus, Database, Locale, PaymentState } from '../../db/database.js';
 import { DomainError } from '../../domain/errors.js';
 import type { FieldCipher } from '../../security/field-cipher.js';
 import { deletionDebtCents } from '../account-deletion/service.js';
@@ -31,7 +31,6 @@ export interface CustomerBookingView {
   id: string;
   courtId: string;
   courtName: string;
-  kind: BookingKind;
   startsAt: string;
   endsAt: string;
   state: BookingState;
@@ -86,7 +85,7 @@ export async function listCustomerBookings(
     .selectFrom('bookings')
     .innerJoin('courts', 'courts.id', 'bookings.court_id')
     .select([
-      'bookings.id', 'bookings.court_id', 'courts.name as court_name', 'bookings.kind', 'bookings.starts_at', 'bookings.ends_at',
+      'bookings.id', 'bookings.court_id', 'courts.name as court_name', 'bookings.starts_at', 'bookings.ends_at',
       'bookings.state', 'bookings.payment_state', 'bookings.price_cents',
     ])
     .where('bookings.customer_id', '=', customerId);
@@ -97,7 +96,6 @@ export async function listCustomerBookings(
     id: b.id,
     courtId: b.court_id,
     courtName: b.court_name,
-    kind: b.kind,
     startsAt: b.starts_at.toISOString(),
     endsAt: b.ends_at.toISOString(),
     state: b.state,

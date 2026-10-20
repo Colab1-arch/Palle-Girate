@@ -12,11 +12,11 @@ describe('API pubblica', () => {
     const customerId = await insertCustomer(t.ownerDb);
     const customer = await t.ownerDb.selectFrom('customers').select(['last_name', 'email']).where('user_id', '=', customerId).executeTakeFirstOrThrow();
     await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-11-02T12:00') });
-    await insertBookingRow(t.ownerDb, { label: 'Evento scuola Rossi', courtName: 'Calcio', startsAt: rome('2026-11-02T14:00') });
+    await insertBookingRow(t.ownerDb, { customerId: await insertCustomer(t.ownerDb), courtName: 'Calcio', startsAt: rome('2026-11-02T14:00') });
     const { app } = await makeApp(t.appDb, NOW);
     const res = await app.inject({ method: 'GET', url: '/api/public/availability' });
     expect(res.statusCode).toBe(200);
-    for (const secret of [customer.last_name, customer.email ?? '', 'Evento', customerId]) expect(res.body).not.toContain(secret);
+    for (const secret of [customer.last_name, customer.email ?? '', customerId]) expect(res.body).not.toContain(secret);
     const body: { courts: Array<{ days: Array<{ date: string }> }> } = res.json();
     expect(body.courts[0]?.days.map((d) => d.date)).toEqual(['2026-11-02']);
   });

@@ -12,7 +12,7 @@ async function setup() {
   const reception = await sessionFor(t.appDb, await insertStaff(t.ownerDb, 'reception'), NOW);
   const call = (method: 'GET' | 'POST', url: string, payload?: object) =>
     app.inject({ method, url, headers: authHeaders(reception), ...(payload ? { payload } : {}) });
-  return { t, app, call, tennis1: await courtByName(t.ownerDb, 'Tennis 1'), calcio: await courtByName(t.ownerDb, 'Calcio') };
+  return { t, app, call, tennis1: await courtByName(t.ownerDb, 'Tennis 1') };
 }
 
 describe('gestionale: prenotazioni e cassa', () => {
@@ -30,19 +30,21 @@ describe('gestionale: prenotazioni e cassa', () => {
     expect(cancelled.json()).toMatchObject({ kind: 'free', refundId: expect.any(String) as unknown });
   });
 
-  it('speciale con etichetta, serie con anteprima dei conflitti, chiusura con rimborsi', async () => {
-    const { call, tennis1, calcio } = await setup();
-    const special = await call('POST', '/api/staff/bookings/special', { courtId: calcio.id, startsAt: '2026-11-07T07:00:00Z', slotCount: 10, label: 'Torneo scuola' });
-    expect(special.json()).toMatchObject({ kind: 'special', priceCents: 60000, label: 'Torneo scuola' });
-    expect((await call('POST', '/api/staff/bookings/special', { courtId: calcio.id, startsAt: '2026-11-08T07:00:00Z', slotCount: 1 })).statusCode).toBe(400);
-    const series = { courtId: tennis1.id, weekday: 2, startTime: '18:00', slotCount: 1, dateFrom: '2026-11-03', dateTo: '2026-11-24', label: 'Corso' };
-    await call('POST', '/api/staff/bookings/special', { courtId: tennis1.id, startsAt: '2026-11-10T17:00:00Z', slotCount: 1, label: 'Occupato' });
-    const preview = await call('POST', '/api/staff/series/preview', series);
-    expect(preview.json()).toMatchObject({ conflicts: [{ date: '2026-11-10', reason: 'SLOT_TAKEN' }] });
-    expect((await call('POST', '/api/staff/series', series)).json()).toMatchObject({ error: { code: 'SERIES_CONFLICT' } });
-    expect((await call('POST', '/api/staff/series', { ...series, skipDates: ['2026-11-10'] })).json<{ bookingIds: string[] }>().bookingIds).toHaveLength(3);
+  it('le rotte degli eventi speciali e delle serie non esistono più', async () => {
+    const { call } = await setup();
+    for (const url of ['/api/staff/bookings/special', '/api/staff/series/preview', '/api/staff/series']) {
+      expect((await call('POST', url, {})).statusCode).toBe(404);
+    }
+  });
+
+  it('chiusura con rimborsi', async () => {
+    const { t, call, tennis1 } = await setup();
+    const customerId = await insertCustomer(t.ownerDb);
+    for (const startsAt of ['2026-11-03T07:00:00Z', '2026-11-03T08:00:00Z']) {
+      expect((await call('POST', '/api/staff/bookings', { customerId, courtId: tennis1.id, startsAt })).statusCode).toBe(201);
+    }
     const closure = await call('POST', '/api/staff/closures', { courtId: tennis1.id, startsAt: '2026-11-03T07:00:00Z', endsAt: '2026-11-03T22:00:00Z', reason: 'Rete rotta' });
-    expect(closure.json<{ cancelledBookingIds: string[] }>().cancelledBookingIds).toHaveLength(1);
+    expect(closure.json<{ cancelledBookingIds: string[] }>().cancelledBookingIds).toHaveLength(2);
     expect((await call('GET', '/api/staff/refunds')).json()).toEqual([]);
   });
 

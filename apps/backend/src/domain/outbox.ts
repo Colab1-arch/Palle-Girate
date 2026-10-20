@@ -13,7 +13,6 @@ export const TEMPLATES = {
   staffBookingRescheduled: 'staff.booking_rescheduled',
   staffBookingCancelled: 'staff.booking_cancelled',
   staffBookingUnpaid: 'staff.booking_unpaid',
-  staffSpecialUnpaid: 'staff.special_unpaid',
   staffStrike: 'staff.strike',
   staffClosure: 'staff.closure',
   staffAdminEmergencyReset: 'staff.admin_emergency_reset',
