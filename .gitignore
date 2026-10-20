@@ -70,3 +70,6 @@ caddy_config/
 
 # --- E2E (dati preparati dal global-setup, con password: mai in git) ---
 e2e/.auth/
+
+# Bozze e spazi di lavoro locali di superpowers
+.superpowers/
