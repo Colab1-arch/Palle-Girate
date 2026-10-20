@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Backup manuale del database: pg_dump in formato custom dentro il container "db".
-# Uso: npm run backup  (oppure bash scripts/backup.sh)
+# Uso, dalla radice del repository (Git Bash su Windows, shell del server su Linux): bash scripts/backup.sh
 # Variabili: BACKUP_DB = database da salvare (default POSTGRES_DB del .env).
 # Compose usa i file di COMPOSE_FILE se impostata (es. COMPOSE_FILE="compose.yaml:compose.dev.yaml").
 set -euo pipefail

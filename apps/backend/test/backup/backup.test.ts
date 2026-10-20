@@ -1,5 +1,5 @@
 import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
-import { existsSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -51,6 +51,7 @@ function psql(database: string, sql: string): string {
 }
 
 let dumpFile: string | undefined;
+let corruptFile: string | undefined;
 
 describe('backup e ripristino manuali', { timeout: 300_000 }, () => {
   beforeAll(() => {
@@ -76,6 +77,9 @@ describe('backup e ripristino manuali', { timeout: 300_000 }, () => {
     run('docker', ['compose', 'exec', '-T', 'db', 'dropdb', '-U', owner, '--if-exists', '--force', tempDb]);
     if (dumpFile !== undefined) {
       rmSync(dumpFile, { force: true });
+    }
+    if (corruptFile !== undefined) {
+      rmSync(corruptFile, { force: true });
     }
   }, 120_000);
 
@@ -109,6 +113,25 @@ describe('backup e ripristino manuali', { timeout: 300_000 }, () => {
     });
     expect(result.status, result.stderr).toBe(0);
     expect(psql(tempDb, 'SELECT testo FROM note WHERE id = 1;')).toBe('originale');
+  });
+
+  it('un dump corrotto fallisce con messaggio chiaro e lascia il database com’era', () => {
+    expect(dumpFile).toBeDefined();
+    // Dump valido con la coda troncata: pg_restore parte e poi si ferma.
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- dump creato dallo script
+    const valido = readFileSync(dumpFile ?? '');
+    corruptFile = path.join(rootDir, `backups/corrotto_${tempDb}.dump`);
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- file temporaneo creato dal test
+    writeFileSync(corruptFile, valido.subarray(0, Math.floor(valido.length / 2)));
+    psql(tempDb, "UPDATE note SET testo = 'prima-del-fallimento' WHERE id = 1;");
+    const result = run(bash, ['scripts/restore.sh', corruptFile], 'RIPRISTINA\n', {
+      RESTORE_DB: tempDb,
+      RESTORE_SKIP_MIGRATE: '1',
+    });
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain('il ripristino non è riuscito');
+    expect(result.stderr).toContain("rimasto com'era");
+    expect(psql(tempDb, 'SELECT testo FROM note WHERE id = 1;')).toBe('prima-del-fallimento');
   });
 
   it('il ripristino di un file inesistente fallisce subito', () => {

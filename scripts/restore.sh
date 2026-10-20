@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Ripristino manuale del database da un dump di backup.sh. SOVRASCRIVE i dati attuali.
-# Uso: npm run restore -- backups/palle_girate_<data>.dump
+# Uso, dalla radice del repository (Git Bash su Windows, shell del server su Linux):
+#   bash scripts/restore.sh backups/palle_girate_<data>.dump
 # Variabili: RESTORE_DB = database da ripristinare (default POSTGRES_DB del .env);
 #            RESTORE_SKIP_MIGRATE=1 salta le migrazioni finali (solo per il test automatico).
 # Compose usa i file di COMPOSE_FILE se impostata (es. COMPOSE_FILE="compose.yaml:compose.dev.yaml").
@@ -42,7 +43,11 @@ docker compose stop backend
 # Il backend va riavviato anche se il ripristino fallisce.
 trap 'docker compose start backend || true' EXIT
 
-docker compose exec -T db pg_restore --clean --if-exists --no-owner -U "$owner" -d "$db" < "$file"
+# Una sola transazione: se qualcosa va storto, il database resta com'era.
+if ! docker compose exec -T db pg_restore --clean --if-exists --no-owner --single-transaction --exit-on-error -U "$owner" -d "$db" < "$file"; then
+  echo "Errore: il ripristino non è riuscito. Il database \"$db\" è rimasto com'era (transazione annullata): nulla del dump è stato applicato." >&2
+  exit 1
+fi
 
 if [ "${RESTORE_SKIP_MIGRATE:-0}" != "1" ]; then
   # --no-deps: il db è già attivo; così Compose non lo ricrea (e non perde la porta di sviluppo).
