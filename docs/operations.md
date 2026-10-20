@@ -123,6 +123,11 @@ e contiene i dati di prima, compresi quelli personali: non dimenticarlo.
 Se le migrazioni falliscono, lo script lo dice: il backup è già ripristinato ma l'app potrebbe non funzionare.
 Correggi la causa e rilancia `docker compose run --rm --no-deps migrate`; il database precedente resta conservato.
 
+> **Backup fatto prima della migrazione 0007.** Se contiene prenotazioni speciali o serie ricorrenti, dopo il ripristino
+> la migrazione 0007 si ferma (passo 5). **Non usare `docker compose down -v`**: cancellerebbe i dati appena ripristinati.
+> Usa un backup fatto dopo la 0007, oppure chiedi aiuto per togliere o convertire a mano quelle righe.
+> Il database precedente (`palle_girate_prima_…`) resta conservato dallo script.
+
 Il ciclo dump e ripristino è provato da un test automatico su un database di prova.
 
 ### Prova di ripristino (su un database di prova)

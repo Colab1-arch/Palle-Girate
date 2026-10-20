@@ -57,6 +57,11 @@ Rimedio, **solo sul computer di sviluppo**:
 2. `docker compose up -d --build`
 3. `docker compose exec backend npm run admin:create`
 
+Dopo il ripristino di un backup fatto **prima** della 0007 che contiene prenotazioni speciali o serie ricorrenti la
+migrazione si ferma allo stesso modo. In quel caso **non** usare `docker compose down -v` (cancellerebbe i dati appena
+ripristinati): usa un backup fatto dopo la 0007, oppure chiedi aiuto per togliere o convertire a mano quelle righe.
+Il database precedente resta conservato dalla procedura di ripristino (vedi `docs/operations.md`).
+
 In produzione la procedura non serve: non ci sono dati speciali, perché l'app non è mai stata installata.
 
 ### Backend e frontend con `npm run dev`
