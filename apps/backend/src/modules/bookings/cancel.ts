@@ -25,7 +25,7 @@ export async function cancelBooking(ctx: ServiceContext, actor: Actor, bookingId
     if (actor.role === 'customer' && head.customer_id !== actor.id) {
       throw new DomainError('FORBIDDEN');
     }
-    if (head.customer_id) await lockCustomerOrFail(trx, head.customer_id);
+    await lockCustomerOrFail(trx, head.customer_id);
     const booking = await lockBooking(trx, bookingId);
     if (booking?.state !== 'active') throw new DomainError('INVALID_STATE', 'La prenotazione non è attiva');
 
@@ -65,13 +65,11 @@ export async function cancelBooking(ctx: ServiceContext, actor: Actor, bookingId
     await writeAudit(trx, actor, now, {
       action: 'booking.cancelled', entityType: 'booking', entityId: bookingId, details: { kind, refundId },
     });
-    if (updated.customer_id) {
-      await enqueueNotification(trx, {
-        channel: 'customer', userId: updated.customer_id,
-        template: kind === 'free' ? TEMPLATES.bookingCancelled : TEMPLATES.bookingLateCancelled,
-        params: { bookingId }, scheduledFor: now,
-      });
-    }
+    await enqueueNotification(trx, {
+      channel: 'customer', userId: updated.customer_id,
+      template: kind === 'free' ? TEMPLATES.bookingCancelled : TEMPLATES.bookingLateCancelled,
+      params: { bookingId }, scheduledFor: now,
+    });
     await enqueueNotification(trx, { channel: 'staff', template: TEMPLATES.staffBookingCancelled, params: { bookingId, kind }, scheduledFor: now });
     return { booking: updated, kind, refundId };
   });

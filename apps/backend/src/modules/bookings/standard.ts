@@ -49,12 +49,10 @@ export async function assertStandardBookable(trx: Kysely<Database>, customerId: 
 }
 
 export async function notifyBookingCreated(trx: Kysely<Database>, booking: Booking, now: Date): Promise<void> {
-  if (booking.customer_id) {
-    await enqueueNotification(trx, {
-      channel: 'customer', userId: booking.customer_id, template: TEMPLATES.bookingConfirmed,
-      params: { bookingId: booking.id }, scheduledFor: now,
-    });
-  }
+  await enqueueNotification(trx, {
+    channel: 'customer', userId: booking.customer_id, template: TEMPLATES.bookingConfirmed,
+    params: { bookingId: booking.id }, scheduledFor: now,
+  });
   await enqueueNotification(trx, {
     channel: 'staff', template: TEMPLATES.staffBookingCreated, params: { bookingId: booking.id }, scheduledFor: now,
   });
@@ -72,7 +70,6 @@ export async function createStandardBooking(ctx: ServiceContext, actor: Actor, i
       const booking = await insertBooking(trx, {
         court_id: prepared.court.id,
         customer_id: input.customerId,
-        kind: 'standard',
         starts_at: prepared.slot.startsAt,
         ends_at: prepared.slot.endsAt,
         price_cents: priceCents,

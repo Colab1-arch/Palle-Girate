@@ -61,12 +61,10 @@ export async function createClosure(
       .execute();
 
     for (const b of affected) {
-      if (b.customer_id) {
-        await enqueueNotification(trx, {
-          channel: 'customer', userId: b.customer_id, template: TEMPLATES.bookingClosureCancelled,
-          params: { bookingId: b.id, closureId }, scheduledFor: now,
-        });
-      }
+      await enqueueNotification(trx, {
+        channel: 'customer', userId: b.customer_id, template: TEMPLATES.bookingClosureCancelled,
+        params: { bookingId: b.id, closureId }, scheduledFor: now,
+      });
     }
     await enqueueNotification(trx, {
       channel: 'staff', template: TEMPLATES.staffClosure,
@@ -103,7 +101,7 @@ export async function refundClosedBooking(ctx: ServiceContext, actor: Actor, inp
   return ctx.db.transaction().execute(async (trx) => {
     const head = await trx.selectFrom('bookings').select('customer_id').where('id', '=', input.bookingId).executeTakeFirst();
     if (!head) throw new DomainError('NOT_FOUND', 'Prenotazione inesistente');
-    if (head.customer_id) await lockCustomerOrFail(trx, head.customer_id);
+    await lockCustomerOrFail(trx, head.customer_id);
     const booking = await lockBooking(trx, input.bookingId);
     if (booking?.state !== 'closure_cancelled' || booking.payment_state !== 'paid') {
       throw new DomainError('INVALID_STATE', 'Nessun rimborso dovuto per questa prenotazione');

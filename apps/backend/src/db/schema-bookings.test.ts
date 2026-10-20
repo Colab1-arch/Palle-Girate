@@ -1,3 +1,4 @@
+import { sql } from 'kysely';
 import { describe, expect, it } from 'vitest';
 import { useTestDatabase } from '../../test/helpers/db.js';
 import { expectPgError, insertBookingRow, insertCustomer, insertStrikeRow, rome } from '../../test/helpers/fixtures.js';
@@ -34,13 +35,6 @@ describe('vincoli delle prenotazioni', () => {
     ).rejects.toMatchObject({ code: '23P01', constraint: 'bookings_customer_no_overlap' });
   });
 
-  it('le prenotazioni speciali dello stesso cliente possono sovrapporsi', async () => {
-    const { ownerDb } = db();
-    const a = await insertCustomer(ownerDb);
-    await insertBookingRow(ownerDb, { customerId: a, courtName: 'Tennis 1', kind: 'special', startsAt: rome('2026-11-03T18:00') });
-    await insertBookingRow(ownerDb, { customerId: a, courtName: 'Tennis 2', kind: 'special', startsAt: rome('2026-11-03T18:00') });
-  });
-
   it('combinazioni di stato non ammesse', async () => {
     const { ownerDb } = db();
     const a = await insertCustomer(ownerDb);
@@ -54,20 +48,29 @@ describe('vincoli delle prenotazioni', () => {
     );
   });
 
-  it("una prenotazione standard richiede un cliente, una speciale un cliente o un'etichetta", async () => {
+  it('una prenotazione senza cliente viene rifiutata', async () => {
     const { ownerDb } = db();
-    await expectPgError(
-      insertBookingRow(ownerDb, { kind: 'standard', label: 'x', startsAt: rome('2026-11-03T18:00') }),
-      '23514',
-    );
     const court = await ownerDb.selectFrom('courts').select('id').limit(1).executeTakeFirstOrThrow();
-    await expectPgError(
-      ownerDb.insertInto('bookings').values({
-        court_id: court.id, kind: 'special', customer_id: null, label: null,
-        starts_at: rome('2026-11-03T18:00'), ends_at: rome('2026-11-03T19:00'), price_cents: 0,
-      }).execute(),
-      '23514',
-    );
+    await expect(
+      sql`INSERT INTO bookings (court_id, customer_id, starts_at, ends_at, price_cents)
+          VALUES (${court.id}, NULL, ${rome('2026-11-03T18:00')}, ${rome('2026-11-03T19:00')}, 0)`.execute(ownerDb),
+    ).rejects.toMatchObject({ code: '23502', column: 'customer_id' });
+  });
+
+  it('dopo la 0007 esistono ancora i vincoli delle priorità assolute', async () => {
+    const { ownerDb } = db();
+    const names = await sql<{ conname: string }>`
+      SELECT conname FROM pg_constraint WHERE conrelid = 'bookings'::regclass ORDER BY conname`.execute(ownerDb);
+    expect(names.rows.map((r) => r.conname)).toEqual(expect.arrayContaining([
+      'bookings_court_no_overlap', 'bookings_customer_no_overlap', 'bookings_state_payment', 'bookings_valid_period',
+    ]));
+    // Il vincolo per cliente vale ora per tutte le prenotazioni attive, senza eccezioni.
+    const def = await sql<{ def: string }>`
+      SELECT pg_get_constraintdef(oid) AS def FROM pg_constraint
+      WHERE conrelid = 'bookings'::regclass AND conname = 'bookings_customer_no_overlap'`.execute(ownerDb);
+    expect(def.rows.map((r) => r.def)).toEqual([
+      "EXCLUDE USING gist (customer_id WITH =, tstzrange(starts_at, ends_at, '[)'::text) WITH &&) WHERE ((state = 'active'::text))",
+    ]);
   });
 
   it('un solo strike automatico attivo per prenotazione; lo strike manuale richiede un motivo', async () => {

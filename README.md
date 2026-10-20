@@ -41,6 +41,23 @@ npm run db:migrate -w @palle/backend
 
 Per arrestare il database: `docker compose down`.
 **Non usare `docker compose down -v`**: il flag `-v` cancella il volume e quindi **tutti i dati**.
+**Unica eccezione: il database di sviluppo fermato dalla migrazione 0007, solo sul computer di sviluppo** (vedi sotto).
+
+### Database di sviluppo e migrazione 0007
+
+La migrazione 0007 ritira le prenotazioni speciali e le serie ricorrenti: toglie le loro colonne e rende obbligatorio
+il cliente di ogni prenotazione. Non cancella né converte dati: se il database contiene ancora prenotazioni speciali
+o serie ricorrenti si ferma con l'errore `0007: esistono prenotazioni speciali o serie ricorrenti` e lascia lo schema
+com'era (sia `npm run db:migrate` sia il servizio `migrate` di Docker).
+
+Rimedio, **solo sul computer di sviluppo**:
+
+1. `docker compose down -v`. È l'unico caso in cui questo README permette `-v`: **cancella tutti i dati di quel database**
+   (clienti, prenotazioni, pagamenti).
+2. `docker compose up -d --build`
+3. `docker compose exec backend npm run admin:create`
+
+In produzione la procedura non serve: non ci sono dati speciali, perché l'app non è mai stata installata.
 
 ### Backend e frontend con `npm run dev`
 

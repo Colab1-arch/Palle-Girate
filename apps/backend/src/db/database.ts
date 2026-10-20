@@ -106,29 +106,11 @@ export interface NotificationOutboxTable {
 
 export type BookingState = 'active' | 'cancelled' | 'late_cancelled' | 'closure_cancelled';
 export type PaymentState = 'due' | 'paid' | 'unpaid_strike' | 'waived' | 'none';
-export type BookingKind = 'standard' | 'special';
-
-export interface BookingSeriesTable {
-  id: Generated<string>;
-  court_id: string;
-  customer_id: string | null;
-  label: string | null;
-  weekday: number;
-  slot_start_local: string;
-  slot_count: number;
-  date_from: string;
-  date_to: string;
-  created_by: string;
-  created_at: Generated<Date>;
-}
 
 export interface BookingsTable {
   id: Generated<string>;
   court_id: string;
-  customer_id: string | null;
-  label: string | null;
-  kind: BookingKind;
-  series_id: string | null;
+  customer_id: string;
   rescheduled_from: string | null;
   starts_at: Date;
   ends_at: Date;
@@ -221,7 +203,6 @@ export interface Database {
   settings: SettingsTable;
   audit_log: AuditLogTable;
   notification_outbox: NotificationOutboxTable;
-  booking_series: BookingSeriesTable;
   bookings: BookingsTable;
   court_closures: CourtClosuresTable;
   payments: PaymentsTable;

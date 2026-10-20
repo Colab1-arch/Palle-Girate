@@ -3,7 +3,7 @@ import type { Booking } from '../modules/bookings/repository.js';
 export interface BookingDto {
   id: string;
   courtId: string;
-  customerId: string | null;
+  customerId: string;
   startsAt: string;
   endsAt: string;
   state: Booking['state'];

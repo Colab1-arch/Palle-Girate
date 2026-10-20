@@ -94,7 +94,7 @@ export async function waiveBookingDebtInTrx(
 ): Promise<{ strikesCleared: number }> {
   const head = await trx.selectFrom('bookings').select('customer_id').where('id', '=', bookingId).executeTakeFirst();
   if (!head) throw new DomainError('NOT_FOUND', 'Prenotazione inesistente');
-  if (head.customer_id) await lockCustomerOrFail(trx, head.customer_id);
+  await lockCustomerOrFail(trx, head.customer_id);
   const booking = await lockBooking(trx, bookingId);
   const waivable = booking !== undefined &&
     (booking.payment_state === 'unpaid_strike' || (booking.state === 'late_cancelled' && booking.payment_state === 'due'));

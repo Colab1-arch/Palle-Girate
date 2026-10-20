@@ -51,13 +51,11 @@ export async function processEndedSlots(ctx: ServiceContext): Promise<EndOfSlotR
       .select(['id', 'customer_id'])
       .where('ends_at', '<=', now)
       .where('payment_state', '=', 'due')
-      .where('state', 'in', ['active', 'late_cancelled'])
-      .where('customer_id', 'is not', null);
+      .where('state', 'in', ['active', 'late_cancelled']);
     // Le prenotazioni già fallite in questa esecuzione restano "due": le escludo, altrimenti il ciclo le ripescherebbe.
     if (failedBookingIds.length > 0) query = query.where('id', 'not in', failedBookingIds);
     const candidates = await query.orderBy('ends_at').orderBy('id').limit(BATCH_SIZE).execute();
     for (const c of candidates) {
-      if (!c.customer_id) continue;
       try {
         if (await strikeIfStillUnpaid(ctx, c.id, c.customer_id, now)) strikesAssigned++;
       } catch (error) {

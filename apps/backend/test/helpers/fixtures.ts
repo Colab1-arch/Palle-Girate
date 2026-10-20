@@ -2,7 +2,7 @@ import { TIME_ZONE } from '@palle/shared';
 import type { Kysely } from 'kysely';
 import { DateTime } from 'luxon';
 import { expect } from 'vitest';
-import type { BookingKind, BookingState, Database, PaymentState } from '../../src/db/database.js';
+import type { BookingState, Database, PaymentState } from '../../src/db/database.js';
 import type { StaffActor } from '../../src/domain/authz.js';
 import type { Actor, ServiceContext, UserActor } from '../../src/domain/context.js';
 import { createFieldCipher, parseKeyRing } from '../../src/security/field-cipher.js';
@@ -89,9 +89,7 @@ export async function insertCustomer(db: Kysely<Database>, options: CustomerFixt
 export interface BookingRowOptions {
   startsAt: Date;
   courtName?: CourtName;
-  customerId?: string | null;
-  label?: string | null;
-  kind?: BookingKind;
+  customerId: string;
   minutes?: number;
   state?: BookingState;
   paymentState?: PaymentState;
@@ -101,15 +99,12 @@ export interface BookingRowOptions {
 /** Inserisce direttamente una prenotazione, senza le regole dei servizi (per preparare scenari). */
 export async function insertBookingRow(db: Kysely<Database>, o: BookingRowOptions): Promise<string> {
   const court = await courtByName(db, o.courtName ?? 'Tennis 1');
-  const customerId = o.customerId ?? null;
   const minutes = o.minutes ?? court.slot_minutes;
   const { id } = await db
     .insertInto('bookings')
     .values({
       court_id: court.id,
-      customer_id: customerId,
-      label: o.label ?? (customerId ? null : 'Evento di prova'),
-      kind: o.kind ?? (customerId ? 'standard' : 'special'),
+      customer_id: o.customerId,
       starts_at: o.startsAt,
       ends_at: new Date(o.startsAt.getTime() + minutes * 60_000),
       price_cents: o.priceCents ?? 1800,

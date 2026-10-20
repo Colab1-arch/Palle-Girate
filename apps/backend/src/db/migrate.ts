@@ -30,3 +30,12 @@ export async function migrateToLatest(db: Kysely<any>): Promise<string[]> {
   if (error) throw error instanceof Error ? error : new Error('Migrazione fallita', { cause: error });
   return (results ?? []).map((r) => r.migrationName);
 }
+
+/** Come migrateToLatest, ma si ferma alla migrazione indicata (compresa). Serve ai test delle migrazioni. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- il migratore lavora su qualsiasi schema
+export async function migrateUpTo(db: Kysely<any>, name: string): Promise<string[]> {
+  const migrator = new Migrator({ db, provider: new SqlFileMigrationProvider() });
+  const { error, results } = await migrator.migrateTo(name);
+  if (error) throw error instanceof Error ? error : new Error('Migrazione fallita', { cause: error });
+  return (results ?? []).map((r) => r.migrationName);
+}

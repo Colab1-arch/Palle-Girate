@@ -14,7 +14,7 @@ export interface AgendaEntry {
   state: BookingState;
   paymentState: PaymentState;
   priceCents: number;
-  customerId: string | null;
+  customerId: string;
   customerName: string | null;
   cardNumber: string | null;
 }
@@ -26,7 +26,7 @@ export interface UnpaidEntry {
   state: BookingState;
   paymentState: PaymentState;
   priceCents: number;
-  customerId: string | null;
+  customerId: string;
   customerName: string | null;
 }
 

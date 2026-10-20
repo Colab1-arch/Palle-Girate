@@ -26,9 +26,21 @@ async function adminQuery(text: string): Promise<void> {
 }
 
 export async function createTestDatabase(): Promise<TestDatabase> {
+  return createDatabaseFrom(inject('pg').templateDb);
+}
+
+/**
+ * Un database vuoto, senza migrazioni né dati: per i test delle migrazioni.
+ * Il ruolo palle_app esiste già nel cluster (creato dal global setup).
+ */
+export async function createEmptyDatabase(): Promise<TestDatabase> {
+  return createDatabaseFrom('template0');
+}
+
+async function createDatabaseFrom(template: string): Promise<TestDatabase> {
   const cfg = inject('pg');
   const name = `t_${randomUUID().replaceAll('-', '')}`;
-  await adminQuery(`CREATE DATABASE ${name} TEMPLATE ${cfg.templateDb}`);
+  await adminQuery(`CREATE DATABASE ${name} TEMPLATE ${template}`);
   const base = `postgres://%USER%@${cfg.host}:${cfg.port}/${name}`;
   const ownerDb = createDb(base.replace('%USER%', `${cfg.ownerUser}:${cfg.ownerPassword}`), { maxConnections: 5 });
   const appDb = createDb(base.replace('%USER%', `palle_app:${cfg.appPassword}`), { maxConnections: 30 });

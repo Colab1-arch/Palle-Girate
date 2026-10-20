@@ -82,11 +82,11 @@ export async function registerPayment(
     // payment_state non è HOT (compare nei predicati degli indici parziali): il vincolo EXCLUDE viene rivalutato e
     // potrebbe andare in deadlock (40P01) con un inserimento sovrapposto sullo stesso campo, quindi si serializza per campo.
     await lockCourtForBooking(trx, head.court_id);
-    if (head.customer_id) await lockCustomerOrFail(trx, head.customer_id);
+    await lockCustomerOrFail(trx, head.customer_id);
     const booking = await lockBooking(trx, input.bookingId);
     if (!booking) throw new DomainError('NOT_FOUND', 'Prenotazione inesistente');
     const { paymentId, wasFine } = await payBooking(trx, actor, booking, now, note === '' ? null : note);
-    const strikesCleared = head.customer_id && wasFine ? await clearStrikesIfNoFines(trx, actor, head.customer_id, now, paymentId) : 0;
+    const strikesCleared = wasFine ? await clearStrikesIfNoFines(trx, actor, head.customer_id, now, paymentId) : 0;
     return { paymentId, strikesCleared };
   });
 }
@@ -157,7 +157,7 @@ export async function voidPayment(ctx: ServiceContext, actor: Actor, input: { pa
     const head = await trx.selectFrom('bookings').select(['customer_id', 'court_id']).where('id', '=', payment.booking_id).executeTakeFirstOrThrow();
     // Lock del campo per primo, come in registerPayment: stessa ragione (aggiornamento non HOT, rischio 40P01 sull'EXCLUDE).
     await lockCourtForBooking(trx, head.court_id);
-    if (head.customer_id) await lockCustomerOrFail(trx, head.customer_id);
+    await lockCustomerOrFail(trx, head.customer_id);
     const locked = await trx.selectFrom('payments').selectAll().where('id', '=', input.paymentId).forUpdate().executeTakeFirstOrThrow();
     const booking = await lockBooking(trx, payment.booking_id);
     if (!booking || locked.kind !== 'payment' || locked.voided_at !== null || booking.payment_state !== 'paid') {

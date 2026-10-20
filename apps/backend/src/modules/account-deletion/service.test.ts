@@ -317,7 +317,7 @@ describe('concorrenza', () => {
     const pending = requestAccountDeletion(makeCtx(t.appDb, NOW), customerActor(customerId));
     await waitForLockWaiters(t.ownerDb);
     const { id: late } = await trx.insertInto('bookings').values({
-      court_id: tennis2.id, customer_id: customerId, kind: 'standard',
+      court_id: tennis2.id, customer_id: customerId,
       starts_at: rome('2026-11-04T18:00'), ends_at: rome('2026-11-04T19:00'), price_cents: 1800,
     }).returning('id').executeTakeFirstOrThrow();
     // Un'altra transazione tiene il campo Tennis 2: solo il nuovo tentativo, che lo blocca, deve aspettarla.

@@ -39,7 +39,7 @@ describe('concorrenza: chiusure contro prenotazioni', () => {
     const trx = await ownerDb.startTransaction().execute();
     await trx.selectFrom('courts').select('id').where('id', '=', tennis1.id).forNoKeyUpdate().execute();
     const { id } = await trx.insertInto('bookings').values({
-      court_id: tennis1.id, customer_id: customerId, kind: 'standard',
+      court_id: tennis1.id, customer_id: customerId,
       starts_at: rome('2026-11-03T18:00'), ends_at: rome('2026-11-03T19:00'), price_cents: 1800,
     }).returning('id').executeTakeFirstOrThrow();
 

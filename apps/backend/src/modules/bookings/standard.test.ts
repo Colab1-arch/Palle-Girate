@@ -21,7 +21,7 @@ describe('createStandardBooking', () => {
     const { t, ctx, customerId, actor, tennis1 } = await setup();
     const booking = await createStandardBooking(ctx, actor, { customerId, courtId: tennis1.id, startsAt: rome('2026-11-03T18:00') });
     expect(booking).toMatchObject({
-      state: 'active', payment_state: 'due', kind: 'standard', price_cents: 1800, customer_id: customerId, created_by: customerId,
+      state: 'active', payment_state: 'due', price_cents: 1800, customer_id: customerId, created_by: customerId,
     });
     expect(booking.ends_at.toISOString()).toBe(rome('2026-11-03T19:00').toISOString());
     const audit = await t.ownerDb.selectFrom('audit_log').select('action').where('entity_id', '=', booking.id).execute();
@@ -82,12 +82,11 @@ describe('createStandardBooking', () => {
     await expectDomainError(createStandardBooking(ctx, actor, { customerId, courtId: tennis1.id, startsAt: rome('2026-11-16T11:00') }), 'SLOT_OUTSIDE_HORIZON');
   });
 
-  it('limite 3 in 14 giorni: contano solo le attive future standard', async () => {
+  it('limite 3 in 14 giorni: contano solo le attive future', async () => {
     const { t, ctx, customerId, actor, tennis1 } = await setup();
     await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-11-01T18:00') }); // giocata
     await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-11-05T18:00'), state: 'late_cancelled' });
     await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-11-06T18:00'), state: 'cancelled', paymentState: 'none' });
-    await insertBookingRow(t.ownerDb, { customerId, kind: 'special', startsAt: rome('2026-11-07T18:00') });
     for (const day of ['03', '04', '05']) {
       await createStandardBooking(ctx, actor, { customerId, courtId: tennis1.id, startsAt: rome(`2026-11-${day}T20:00`) });
     }
