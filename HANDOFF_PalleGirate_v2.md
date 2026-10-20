@@ -1,27 +1,42 @@
 # HANDOFF PROGETTO — PALLE GIRATE (v2)
 
-> Versione aggiornata al 2026-10-13. Sostituisce `requirments.txt` (v1).
+> Requisiti aggiornati al 2026-10-13; stato del lavoro (sezione 0) aggiornato al 2026-10-20. Sostituisce `requirments.txt` (v1).
 > Le decisioni della sezione 3 prevalgono su qualsiasi indicazione contraria della v1.
+> Le sezioni 1–7 sono la fotografia della fase di progettazione: da allora fa fede la spec `docs/superpowers/specs/2026-10-13-palle-girate-design.md` (ordine di prevalenza: spec, poi questa v2, poi la v1).
 
 ## 0. Stato del lavoro e istruzioni per la nuova chat
 
 Agisci come **architetto software e sviluppatore senior**. Rispondi in italiano.
 
-**Fase attuale:** progettazione (brainstorming, percorso *architetturale*). **Non è ancora stato scritto codice**: non c'è un repository git di progetto né una struttura di cartelle.
+**Fase attuale:** la v1 è **completa e integrata in `main`**. Restano i controlli di rilascio da fare di persona e i punti minori del backlog. Nessun remote git: il repository è solo locale.
 
 Fatto finora:
-1. Analisi della v1, con l'elenco di contraddizioni e ambiguità.
-2. Tutte le decisioni aperte chiuse con il cliente (sezione 3).
-3. Scelto l'approccio tecnico (sezione 4).
-4. Presentato il **Blocco 1 di 3 del design** (architettura e componenti, sezione 5). **In attesa di approvazione.**
+1. Progettazione chiusa: spec in `docs/superpowers/specs/2026-10-13-palle-girate-design.md`.
+2. Cinque piani scritti, implementati, rivisti e integrati in `main` (in `docs/superpowers/plans/`):
+   - piano 1: fondamenta e nucleo di dominio;
+   - piano 2: API HTTP e sicurezza;
+   - piano 3: job automatici, contestazioni, cancellazione dell'account;
+   - piano 4: frontend v1;
+   - piano 5: Docker completo, sicurezza di produzione, backup e ripristino, E2E, documentazione.
+3. Stato al 2026-10-20: `npm run verify` verde (566 test, 0 vulnerabilità, nessun segreto) e `npm run smoke` superato.
+4. Telegram ed email non ci sono (decisione D21 della spec): è la reception ad avvisare i clienti.
 
-Prossimi passi, in quest'ordine, chiedendo conferma a ogni passo:
-1. Far approvare il Blocco 1 (sezione 5).
-2. Presentare il **Blocco 2**: modello dati PostgreSQL e flussi di prenotazione, pagamento e strike.
-3. Presentare il **Blocco 3**: autenticazione, ruoli, sicurezza, Telegram, i18n, UI, Docker, backup e test.
-4. Scrivere la spec in `docs/superpowers/specs/2026-10-13-palle-girate-design.md`. Creare prima il repo git dedicato nella cartella `progetto_PalleGirate`, con `.gitignore`, e committare la spec.
-5. Far rivedere la spec al cliente, poi scrivere il piano di implementazione incrementale con test.
-6. Solo dopo l'approvazione del piano: implementazione.
+Dove trovare le cose:
+- `README.md`: avvio, sviluppo locale, comandi, test;
+- `docs/operations.md`: aggiornamento, backup, ripristino, HTTPS;
+- `docs/guida-admin.md`, `docs/guida-reception.md`: guide del gestionale;
+- `docs/checklist-rilascio.md`: obbligatoria prima di mettere online;
+- `docs/superpowers/backlog.md`: punti rinviati dalle revisioni, con il piano di riferimento.
+
+Accesso in sviluppo (http://localhost:8080, Docker Desktop acceso):
+- le password sono salvate solo come hash: non si possono recuperare;
+- l'admin del database di sviluppo è `direzione`. Se la password è persa: `docker compose exec backend npm run admin:emergency-reset` in un terminale interattivo vero;
+- `npm run e2e` crea l'account `e2e-reception` e clienti `e2e-…`; le password dell'ultima esecuzione stanno in `e2e/.auth/fixture-data.json` (ignorato da git).
+
+Prossimi passi, chiedendo conferma a ogni passo:
+1. **Checklist di rilascio** (`docs/checklist-rilascio.md`). Da fare di persona: prova su un telefono vero, stampa reale della tessera ID-1, rilettura DE e FR da un madrelingua, conferma delle regole aperte con il cliente. Fattibili dalla chat: controllo del `.env`, primo backup e prova di ripristino.
+2. **Eventuale piano 6** con i punti del backlog che non dipendono dal cliente (hardening nginx/Caddy, casi limite di backup e ripristino, crash della CLI con stdin da pipe, transazione unica in `cleanup.ts`, test CSRF del logout, test instabili, caricamento pigro di `/gestionale`).
+3. Le regole confermate dal cliente vanno prima nella spec, poi in un piano.
 
 Stile di comunicazione: risposte sintetiche, una domanda alla volta, preferibilmente a scelta multipla con un'opzione raccomandata.
 
