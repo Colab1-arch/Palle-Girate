@@ -14,7 +14,7 @@ export function LanguageSelect() {
         id={id}
         value={i18n.resolvedLanguage}
         onChange={(event) => void i18n.changeLanguage(event.target.value)}
-        className="min-h-11 rounded-lg border-2 border-brand bg-white px-2 text-base text-brand"
+        className="min-h-11 rounded-xl bg-white px-3 text-base text-brand ring-1 ring-line/20 transition-shadow duration-150 ease-soft focus:ring-2 focus:ring-brand"
       >
         {LOCALES.map((lng) => (
           <option key={lng} value={lng}>

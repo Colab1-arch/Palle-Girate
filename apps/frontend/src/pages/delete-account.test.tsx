@@ -60,8 +60,9 @@ describe("cancellazione dell'account", () => {
     expect(post?.headers.has('content-type')).toBe(false);
     expect(post?.headers.get('x-csrf-token')).toBe('csrf-1');
     expect(router.state.location.pathname).toBe('/');
-    // Utente anonimo: compaiono Accedi e Registrati, spariscono Esci e l'area.
+    // Utente anonimo: compare Accedi (e non Registrati), spariscono Esci e l'area.
     expect(await screen.findByRole('link', { name: 'Accedi' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Registrati' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Esci' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Le mie prenotazioni' })).not.toBeInTheDocument();
     // L'avviso non resta nello stato della cronologia: ricaricando la pagina non ricompare.

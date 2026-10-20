@@ -5,7 +5,7 @@ import { Alert } from './Alert';
 export function Loading() {
   const { t } = useTranslation('public');
   return (
-    <p role="status" className="p-6 text-base">
+    <p role="status" className="p-6 text-base font-medium">
       {t('common.loading')}
     </p>
   );

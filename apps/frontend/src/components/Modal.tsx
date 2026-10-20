@@ -49,8 +49,9 @@ export function Modal({ title, wide = false, dismissible = true, onClose, childr
     }
   }
 
+  // Sul telefono la finestra sale dal basso; da `sm` in su compare al centro.
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-brand/60 p-4 sm:items-center">
+    <div className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-brand/50 p-4 backdrop-blur-sm sm:items-center">
       <div
         ref={dialogRef}
         role="dialog"
@@ -58,9 +59,9 @@ export function Modal({ title, wide = false, dismissible = true, onClose, childr
         aria-labelledby={titleId}
         tabIndex={-1}
         onKeyDown={handleKeyDown}
-        className={`flex w-full ${wide ? 'max-w-4xl' : 'max-w-lg'} flex-col gap-4 rounded-xl border-2 border-brand bg-cream p-5 shadow-xl`}
+        className={`flex w-full ${wide ? 'max-w-4xl' : 'max-w-lg'} animate-sheet flex-col gap-4 rounded-2xl bg-surface p-5 shadow-lift sm:animate-pop sm:p-6`}
       >
-        <h2 id={titleId} className="text-2xl font-bold">
+        <h2 id={titleId} className="text-2xl font-bold tracking-tight">
           {title}
         </h2>
         {children}

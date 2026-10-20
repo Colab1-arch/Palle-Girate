@@ -5,11 +5,17 @@ import { isStaff } from '../auth/types';
 import { useAreaTranslation } from '../auth/useAreaTranslation';
 import { errorMessage } from '../lib/errors';
 import { Alert } from './Alert';
-import { Button } from './Button';
 import { LanguageSelect } from './LanguageSelect';
 
-const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `inline-flex min-h-11 items-center rounded-lg px-3 font-semibold text-brand underline-offset-4 hover:underline ${isActive ? 'underline' : ''}`;
+const pill = 'inline-flex min-h-11 items-center rounded-full px-4 font-semibold transition duration-150 ease-soft';
+
+// La voce attiva è una pillola tenue; per i lettori di schermo NavLink aggiunge aria-current="page".
+const linkClass = ({ isActive }: { isActive: boolean }) => `${pill} text-brand ${isActive ? 'bg-sage/25' : 'hover:bg-sage/15'}`;
+
+/** Da ospite si entra da una sola voce, piena: la registrazione si raggiunge dalla pagina di accesso. */
+const loginClass = `${pill} bg-brand text-cream shadow-card hover:bg-brand/90 active:scale-[0.98]`;
+
+const logoutClass = `${pill} bg-surface text-brand ring-1 ring-line/20 hover:bg-sage/20 active:scale-[0.98]`;
 
 /** Intestazione e contenuto di ogni pagina. La lingua si sceglie solo fuori dal gestionale (D23). */
 export function AppLayout() {
@@ -50,13 +56,17 @@ export function AppLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-cream text-brand print:bg-white">
-      <header className="border-b-2 border-sage bg-cream print:hidden">
+    <div className="min-h-screen bg-canvas text-brand print:bg-white">
+      <header className="sticky top-0 z-40 border-b border-line/10 bg-surface/90 backdrop-blur print:hidden">
         <div className={`mx-auto flex ${width} flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3`}>
-          <NavLink to="/" className="inline-flex min-h-11 items-center text-2xl font-bold">
+          <NavLink to="/" className="inline-flex min-h-11 items-center gap-3 rounded-xl text-xl font-bold tracking-tight sm:text-2xl">
+            {/* Marchio solo CSS: quadratino verde con un cerchio salvia. */}
+            <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand">
+              <span className="size-3.5 rounded-full bg-sage" />
+            </span>
             {t('brand')}
           </NavLink>
-          <nav aria-label={t('nav.main')} className="flex flex-wrap items-center gap-1">
+          <nav aria-label={t('nav.main')} className="flex flex-wrap items-center gap-2">
             <NavLink to="/" end className={linkClass}>
               {t('nav.board')}
             </NavLink>
@@ -70,21 +80,15 @@ export function AppLayout() {
                 {t('nav.staffArea')}
               </NavLink>
             ) : null}
-            {user ? null : (
-              <>
-                <NavLink to="/accedi" className={linkClass}>
-                  {t('nav.login')}
-                </NavLink>
-                <NavLink to="/registrati" className={linkClass}>
-                  {t('nav.register')}
-                </NavLink>
-              </>
-            )}
             {user ? (
-              <Button variant="secondary" onClick={() => void handleLogout()}>
+              <button type="button" className={logoutClass} onClick={() => void handleLogout()}>
                 {t('nav.logout')}
-              </Button>
-            ) : null}
+              </button>
+            ) : (
+              <NavLink to="/accedi" className={loginClass}>
+                {t('nav.login')}
+              </NavLink>
+            )}
           </nav>
           {staff ? null : <LanguageSelect />}
         </div>

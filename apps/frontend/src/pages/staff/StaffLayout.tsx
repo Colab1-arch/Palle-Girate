@@ -20,8 +20,9 @@ const ADMIN_ITEMS = [
   { to: '/gestionale/account', key: 'accounts', end: false },
 ] as const;
 
+// Voci a pillola: quella attiva è piena (e ha aria-current="page"), le altre si tingono di salvia al passaggio.
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `flex min-h-11 items-center rounded-lg border-2 px-3 text-lg font-semibold ${isActive ? 'border-brand bg-brand text-cream' : 'border-transparent hover:bg-sage/30'}`;
+  `flex min-h-11 items-center rounded-full px-4 text-lg font-semibold transition-colors duration-150 ease-soft ${isActive ? 'bg-brand text-cream' : 'hover:bg-sage/20'}`;
 
 /** Gestionale per PC e tablet: menu laterale piatto (un solo livello) e, a destra, la schermata scelta. */
 export function StaffLayout() {
@@ -31,8 +32,9 @@ export function StaffLayout() {
   const openDisputes = useDisputes('open').data?.length ?? 0;
   return (
     <div className="flex flex-col gap-4 md:flex-row md:items-start">
-      <aside className="flex flex-col gap-2 md:sticky md:top-4 md:w-56 md:shrink-0 print:hidden">
-        <h1 className="text-3xl font-bold">{t('title')}</h1>
+      {/* L'intestazione dell'app resta fissa in alto: il menu si ferma sotto di lei. */}
+      <aside className="flex flex-col gap-2 md:sticky md:top-24 md:w-56 md:shrink-0 print:hidden">
+        <h1 className="text-3xl font-bold tracking-tight">{t('title')}</h1>
         {user && user.role !== 'customer' ? <p>{t(`role.${user.role}`)}</p> : null}
         <nav aria-label={t('menu.label')} className="flex flex-row flex-wrap gap-1 md:flex-col">
           {(user?.role === 'admin' ? [...ITEMS, ...ADMIN_ITEMS] : ITEMS).map((item) => (
@@ -40,7 +42,7 @@ export function StaffLayout() {
               {t(`menu.${item.key}`)}
               {item.key === 'disputes' && openDisputes > 0 ? (
                 <>
-                  <span aria-hidden="true" className="ml-2 rounded-full bg-busy-bg px-2 text-busy-fg">
+                  <span aria-hidden="true" className="ml-2 rounded-full bg-busy-bg px-2.5 text-busy-fg">
                     {openDisputes}
                   </span>
                   <span className="sr-only"> ({openDisputes} {t('menu.disputesOpen')})</span>

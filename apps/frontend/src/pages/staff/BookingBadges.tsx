@@ -22,9 +22,9 @@ export function BookingBadges({ state, paymentState }: { state: BookingState; pa
   return (
     <span className="flex flex-wrap gap-1">
       {state === 'active' ? null : (
-        <span className={`rounded-lg px-2 py-0.5 text-base font-semibold ${STATE_CLASSES[state]}`}>{t(`booking.state.${state}`)}</span>
+        <span className={`rounded-full px-3 py-0.5 text-base font-semibold ${STATE_CLASSES[state]}`}>{t(`booking.state.${state}`)}</span>
       )}
-      <span className={`rounded-lg px-2 py-0.5 text-base font-semibold ${PAYMENT_CLASSES[paymentState]}`}>{t(`booking.payment.${paymentState}`)}</span>
+      <span className={`rounded-full px-3 py-0.5 text-base font-semibold ${PAYMENT_CLASSES[paymentState]}`}>{t(`booking.payment.${paymentState}`)}</span>
     </span>
   );
 }
