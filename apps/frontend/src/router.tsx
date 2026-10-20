@@ -19,7 +19,6 @@ import { DisputesPage } from './pages/staff/DisputesPage';
 import { NewCustomerPage } from './pages/staff/NewCustomerPage';
 import { RefundsPage } from './pages/staff/RefundsPage';
 import { SearchPage } from './pages/staff/SearchPage';
-import { SpecialEventPage } from './pages/staff/SpecialEventPage';
 import { StaffLayout } from './pages/staff/StaffLayout';
 import { UnpaidPage } from './pages/staff/UnpaidPage';
 
@@ -61,7 +60,6 @@ export const routes: RouteObject[] = [
                   { path: 'clienti/:id', element: <CustomerPage /> },
                   { path: 'nuovo-cliente', element: <NewCustomerPage /> },
                   { path: 'tessera/:customerId', element: <CardPrintPage /> },
-                  { path: 'evento-speciale', element: <SpecialEventPage /> },
                   { path: 'chiudi-campo', element: <ClosurePage /> },
                   { path: 'non-pagate', element: <UnpaidPage /> },
                   { path: 'rimborsi', element: <RefundsPage /> },

@@ -9,7 +9,6 @@
     "agenda": "Agenda",
     "search": "Cerca cliente",
     "newCustomer": "Nuovo cliente",
-    "special": "Evento speciale",
     "closure": "Chiudi campo",
     "unpaid": "Non pagate",
     "refunds": "Rimborsi",
@@ -45,10 +44,6 @@
       "unpaid_strike": "Non pagata",
       "waived": "Condonata",
       "none": "Niente da pagare"
-    },
-    "kind": {
-      "standard": "Prenotazione normale",
-      "special": "Evento speciale"
     }
   },
   "agenda": {
@@ -79,7 +74,6 @@
     "title": "Dettaglio della prenotazione",
     "court": "Campo",
     "when": "Quando",
-    "kind": "Tipo",
     "who": "Chi",
     "openCustomer": "Apri la scheda del cliente",
     "price": "Prezzo",
@@ -253,40 +247,6 @@
     "cardLabel": "Tessera",
     "brand": "Palle Girate",
     "qrAlt": "Codice QR della tessera {{number}}"
-  },
-  "special": {
-    "title": "Evento speciale",
-    "noCourts": "Al momento non ci sono campi da mostrare.",
-    "court": "Campo",
-    "day": "Giorno",
-    "otherDay": "Un altro giorno",
-    "otherDayHint": "Per un giorno più avanti dei giorni qui sopra. Il sistema controlla se il campo è libero quando confermi.",
-    "start": "Ora di inizio",
-    "chooseStart": "Scegli l'ora",
-    "noFree": "Nessuna fascia libera in questo giorno",
-    "slotCount": "Numero di fasce di fila",
-    "slotCountHint": "Da 1 a 20.",
-    "until": "Finisce alle {{time}}.",
-    "forWhom": "Per chi",
-    "ownerCustomer": "Un cliente",
-    "ownerLabel": "Un nome libero (torneo, scuola…)",
-    "label": "Nome dell'evento",
-    "labelHint": "Per esempio «Torneo di tennis».",
-    "customerMissing": "Scegli un cliente.",
-    "priceTitle": "Prezzo",
-    "listPrice": "Prezzo di listino: {{price}}",
-    "customPrice": "Voglio un prezzo diverso",
-    "priceEuro": "Prezzo in euro",
-    "priceNote": "Perché questo prezzo?",
-    "priceNoteHint": "Obbligatoria quando il prezzo è diverso dal listino.",
-    "incomplete": "Completa i campi segnati.",
-    "review": "Controlla e conferma",
-    "confirmTitle": "Confermi l'evento speciale?",
-    "time": "Orario",
-    "slots": "{{count}} fasce",
-    "confirm": "Sì, prenota",
-    "back": "No, torna indietro",
-    "done": "Evento speciale prenotato."
   },
   "closure": {
     "title": "Chiudi campo",

@@ -84,7 +84,7 @@ function BookingItem({ booking, onCancel, onMove }: { booking: CustomerBooking; 
 
 /** Solo le prenotazioni attive, non ancora pagate e non troppo vicine si possono cancellare; solo quelle in tempo si spostano. */
 function canCancel(b: CustomerBooking): boolean {
-  return b.kind === 'standard' && b.state === 'active' && b.paymentState === 'due' && b.cancellation !== 'not_allowed';
+  return b.state === 'active' && b.paymentState === 'due' && b.cancellation !== 'not_allowed';
 }
 
 function canMove(b: CustomerBooking): boolean {

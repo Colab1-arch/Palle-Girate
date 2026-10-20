@@ -118,7 +118,6 @@ async function insertEndedUnpaidBooking(reception: UserActor, customerId: string
           .values({
             court_id: court.id,
             customer_id: customerId,
-            kind: 'standard',
             starts_at: slot.startsAt,
             ends_at: slot.endsAt,
             price_cents: priceCents,

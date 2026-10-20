@@ -1,7 +1,6 @@
 /** Forme delle risposte dell'API del gestionale. */
 import type { CustomerBooking, CustomerStatus } from './types';
 
-export type BookingKind = 'standard' | 'special';
 export type BookingState = 'active' | 'cancelled' | 'late_cancelled' | 'closure_cancelled';
 export type PaymentState = 'due' | 'paid' | 'unpaid_strike' | 'waived' | 'none';
 
@@ -9,16 +8,14 @@ export interface AgendaEntry {
   bookingId: string;
   courtId: string;
   courtName: string;
-  kind: BookingKind;
   startsAt: string;
   endsAt: string;
   state: BookingState;
   paymentState: PaymentState;
   priceCents: number;
-  customerId: string | null;
+  customerId: string;
   customerName: string | null;
   cardNumber: string | null;
-  label: string | null;
 }
 
 export interface UnpaidEntry {
@@ -28,14 +25,13 @@ export interface UnpaidEntry {
   state: BookingState;
   paymentState: PaymentState;
   priceCents: number;
-  customerId: string | null;
+  customerId: string;
   customerName: string | null;
-  label: string | null;
 }
 
 export interface RefundDue {
   bookingId: string;
-  customerId: string | null;
+  customerId: string;
   priceCents: number;
   startsAt: string;
 }
@@ -44,9 +40,7 @@ export interface BookingDetail {
   booking: {
     id: string;
     courtId: string;
-    customerId: string | null;
-    label: string | null;
-    kind: BookingKind;
+    customerId: string;
     startsAt: string;
     endsAt: string;
     state: BookingState;

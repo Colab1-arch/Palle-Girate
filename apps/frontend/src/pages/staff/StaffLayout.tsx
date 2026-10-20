@@ -7,7 +7,6 @@ const ITEMS = [
   { to: '/gestionale', key: 'agenda', end: true },
   { to: '/gestionale/cerca', key: 'search', end: false },
   { to: '/gestionale/nuovo-cliente', key: 'newCustomer', end: false },
-  { to: '/gestionale/evento-speciale', key: 'special', end: false },
   { to: '/gestionale/chiudi-campo', key: 'closure', end: false },
   { to: '/gestionale/non-pagate', key: 'unpaid', end: false },
   { to: '/gestionale/rimborsi', key: 'refunds', end: false },

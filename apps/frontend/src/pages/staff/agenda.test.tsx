@@ -23,7 +23,7 @@ describe('gestionale: menu', () => {
     const labels = within(menu)
       .getAllByRole('link')
       .map((link) => link.textContent);
-    expect(labels).toEqual(['Agenda', 'Cerca cliente', 'Nuovo cliente', 'Evento speciale', 'Chiudi campo', 'Non pagate', 'Rimborsi', 'Richieste dei clienti']);
+    expect(labels).toEqual(['Agenda', 'Cerca cliente', 'Nuovo cliente', 'Chiudi campo', 'Non pagate', 'Rimborsi', 'Richieste dei clienti']);
     expect(within(menu).queryByRole('list')).not.toBeInTheDocument();
   });
 
@@ -36,18 +36,16 @@ describe('gestionale: menu', () => {
 });
 
 describe('gestionale: agenda', () => {
-  it('mostra i campi in colonna e le fasce in riga, con nome o etichetta, tessera e stato del pagamento', async () => {
+  it('mostra i campi in colonna e le fasce in riga, con il nome, tessera e stato del pagamento', async () => {
     staffApi([
       agendaEntry(),
       agendaEntry({
         bookingId: 'b2',
         startsAt: rome(TODAY, '09:00'),
         endsAt: rome(TODAY, '10:00'),
-        customerId: null,
-        customerName: null,
+        customerId: '44444444-4444-4444-8444-444444444444',
+        customerName: 'Anna Bianchi',
         cardNumber: null,
-        label: 'Torneo di tennis',
-        kind: 'special',
         paymentState: 'paid',
       }),
     ]);
@@ -64,9 +62,9 @@ describe('gestionale: agenda', () => {
     expect(marioCell).toHaveTextContent('Tessera ABCDEF1234');
     expect(marioCell).toHaveTextContent('Da incassare');
 
-    const event = within(table).getByText('Torneo di tennis').closest('td');
+    const event = within(table).getByRole('link', { name: 'Anna Bianchi' }).closest('td');
     expect(event).toHaveTextContent('Pagata');
-    // Un evento già pagato non si incassa di nuovo.
+    // Una prenotazione già pagata non si incassa di nuovo.
     expect(within(event as HTMLElement).queryByRole('button', { name: /^Incassa/ })).not.toBeInTheDocument();
   });
 

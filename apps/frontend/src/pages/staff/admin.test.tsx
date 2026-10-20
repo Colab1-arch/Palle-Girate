@@ -30,7 +30,7 @@ describe('gestionale admin: menu e accesso', () => {
     const menu = await screen.findByRole('navigation', { name: 'Menu del gestionale' });
     const labels = within(menu).getAllByRole('link').map((link) => link.textContent);
     expect(labels).toEqual([
-      'Agenda', 'Cerca cliente', 'Nuovo cliente', 'Evento speciale', 'Chiudi campo', 'Non pagate', 'Rimborsi', 'Richieste dei clienti',
+      'Agenda', 'Cerca cliente', 'Nuovo cliente', 'Chiudi campo', 'Non pagate', 'Rimborsi', 'Richieste dei clienti',
       'Prezzi', 'Orari', 'Account reception',
     ]);
   });
@@ -267,7 +267,7 @@ describe('gestionale admin: account reception', () => {
 describe('gestionale admin: annullo di un pagamento', () => {
   const DETAIL = {
     booking: {
-      id: 'b1', courtId: 'c', customerId: CUSTOMER_ID, label: null, kind: 'standard', startsAt: rome(TODAY, '10:00'), endsAt: rome(TODAY, '11:00'),
+      id: 'b1', courtId: 'c', customerId: CUSTOMER_ID, startsAt: rome(TODAY, '10:00'), endsAt: rome(TODAY, '11:00'),
       state: 'active', paymentState: 'paid', priceCents: 1200, priceNote: null,
     },
     payments: [

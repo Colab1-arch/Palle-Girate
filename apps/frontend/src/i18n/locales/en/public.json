@@ -255,7 +255,6 @@
     "CANCEL_NOT_ALLOWED": "This booking can no longer be cancelled.",
     "ALREADY_PAID": "This booking has already been paid.",
     "PAYMENT_NOT_DUE": "There is nothing to pay for this booking.",
-    "SERIES_CONFLICT": "Some dates are already taken.",
     "UNAUTHENTICATED": "Please log in to continue.",
     "INVALID_CREDENTIALS": "The email, username or password is not correct.",
     "WRONG_PASSWORD": "The current password is not correct.",

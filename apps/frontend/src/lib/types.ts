@@ -39,7 +39,6 @@ export interface CustomerBooking {
   id: string;
   courtId: string;
   courtName: string;
-  kind: 'standard' | 'special';
   startsAt: string;
   endsAt: string;
   state: 'active' | 'cancelled' | 'late_cancelled' | 'closure_cancelled';

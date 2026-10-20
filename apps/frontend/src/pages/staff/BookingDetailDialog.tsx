@@ -62,17 +62,11 @@ export function BookingDetailDialog({ bookingId, courtName, onClose }: { booking
           <dd>
             {format.dayOfInstant(booking.startsAt)}, {format.range(booking.startsAt, booking.endsAt)}
           </dd>
-          <dt className="font-semibold">{t('detail.kind')}</dt>
-          <dd>{t(`booking.kind.${booking.kind}`)}</dd>
           <dt className="font-semibold">{t('detail.who')}</dt>
           <dd>
-            {booking.customerId ? (
-              <Link to={`/gestionale/clienti/${booking.customerId}`} className="font-semibold underline">
-                {t('detail.openCustomer')}
-              </Link>
-            ) : (
-              booking.label
-            )}
+            <Link to={`/gestionale/clienti/${booking.customerId}`} className="font-semibold underline">
+              {t('detail.openCustomer')}
+            </Link>
           </dd>
           <dt className="font-semibold">{t('detail.price')}</dt>
           <dd>

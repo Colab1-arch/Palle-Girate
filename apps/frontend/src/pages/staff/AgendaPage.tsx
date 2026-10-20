@@ -28,7 +28,7 @@ interface CourtColumn {
 }
 
 function whoOf(entry: AgendaEntry, fallback: string): string {
-  return entry.customerName ?? entry.label ?? fallback;
+  return entry.customerName ?? fallback;
 }
 
 function AgendaBooking({ entry, onPay, onDetail }: { entry: AgendaEntry; onPay: () => void; onDetail: () => void }) {
@@ -39,13 +39,9 @@ function AgendaBooking({ entry, onPay, onDetail }: { entry: AgendaEntry; onPay: 
   return (
     <div className="flex flex-col gap-1 rounded-lg border-2 border-sage bg-white p-2">
       <p className="font-bold">
-        {entry.customerId ? (
-          <Link to={`/gestionale/clienti/${entry.customerId}`} className="underline">
-            {who}
-          </Link>
-        ) : (
-          who
-        )}
+        <Link to={`/gestionale/clienti/${entry.customerId}`} className="underline">
+          {who}
+        </Link>
       </p>
       <p>
         {format.range(entry.startsAt, entry.endsAt)} · {format.price(entry.priceCents)}

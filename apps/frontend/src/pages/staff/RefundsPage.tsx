@@ -35,11 +35,9 @@ export function RefundsPage() {
               <div className="flex flex-col gap-1">
                 <p className="text-lg font-bold">{t('refunds.amount', { price: format.price(refund.priceCents) })}</p>
                 <p>{t('refunds.booking', { when })}</p>
-                {refund.customerId ? (
-                  <Link to={`/gestionale/clienti/${refund.customerId}`} className="font-semibold underline">
-                    {t('refunds.openCustomer')}
-                  </Link>
-                ) : null}
+                <Link to={`/gestionale/clienti/${refund.customerId}`} className="font-semibold underline">
+                  {t('refunds.openCustomer')}
+                </Link>
               </div>
               <Button
                 aria-label={`${t('refunds.done')}: ${format.price(refund.priceCents)}, ${when}`}

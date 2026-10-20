@@ -29,7 +29,7 @@ function CancelledBooking({ bookingId, courtName, refundDue }: { bookingId: stri
   } else {
     const { booking } = detail.data;
     when = `${format.dayOfInstant(booking.startsAt)}, ${format.range(booking.startsAt, booking.endsAt)}`;
-    who = booking.customerId ? <CustomerLink customerId={booking.customerId} /> : <p className="font-semibold">{booking.label ?? ''}</p>;
+    who = <CustomerLink customerId={booking.customerId} />;
   }
 
   return (

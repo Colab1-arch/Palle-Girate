@@ -90,7 +90,6 @@ describe('namespace staff', () => {
     const dynamic = [
       ...prefixed('booking.state', ['active', 'cancelled', 'late_cancelled', 'closure_cancelled']),
       ...prefixed('booking.payment', ['due', 'paid', 'unpaid_strike', 'waived', 'none']),
-      ...prefixed('booking.kind', ['standard', 'special']),
       ...prefixed('card.status', ['pending', 'active', 'blocked', 'replaced', 'deactivated', 'none']),
       ...prefixed('card.reason', ['lost', 'other']),
       ...prefixed('customer.status', ['active', 'deletion_pending', 'anonymized']),
@@ -99,7 +98,7 @@ describe('namespace staff', () => {
       ...prefixed('detail.movement', ['payment', 'refund']),
       ...prefixed('role', ['reception', 'admin']),
       ...prefixed('locales', LOCALES),
-      ...prefixed('menu', ['agenda', 'search', 'newCustomer', 'special', 'closure', 'unpaid', 'refunds', 'prices', 'hours', 'accounts']),
+      ...prefixed('menu', ['agenda', 'search', 'newCustomer', 'closure', 'unpaid', 'refunds', 'prices', 'hours', 'accounts']),
       ...prefixed('accounts.status', ['active', 'disabled']),
     ];
     expect(dynamic.filter((key) => !staffKeys.has(key))).toEqual([]);

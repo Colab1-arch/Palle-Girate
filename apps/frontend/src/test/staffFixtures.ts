@@ -8,7 +8,6 @@ export function agendaEntry(overrides: Record<string, unknown> = {}) {
     bookingId: 'b1',
     courtId: TENNIS_ID,
     courtName: 'Tennis 1',
-    kind: 'standard',
     startsAt: rome(TODAY, '10:00'),
     endsAt: rome(TODAY, '11:00'),
     state: 'active',
@@ -17,7 +16,6 @@ export function agendaEntry(overrides: Record<string, unknown> = {}) {
     customerId: CUSTOMER_ID,
     customerName: 'Mario Rossi',
     cardNumber: 'ABCDEF1234',
-    label: null,
     ...overrides,
   };
 }

@@ -29,19 +29,15 @@ export function UnpaidPage() {
     body = (
       <ul aria-label={t('unpaid.title')} className="flex flex-col gap-2">
         {unpaid.data.map((entry) => {
-          const who = entry.customerName ?? entry.label ?? t('agenda.noName');
+          const who = entry.customerName ?? t('agenda.noName');
           const summary = `${who}, ${entry.courtName}, ${format.dayOfInstant(entry.startsAt)}, ${format.time(entry.startsAt)}`;
           return (
             <li key={entry.bookingId} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-sage bg-white p-3">
               <div className="flex flex-col gap-1">
                 <p className="text-lg font-bold">
-                  {entry.customerId ? (
-                    <Link to={`/gestionale/clienti/${entry.customerId}`} className="underline">
-                      {who}
-                    </Link>
-                  ) : (
-                    who
-                  )}
+                  <Link to={`/gestionale/clienti/${entry.customerId}`} className="underline">
+                    {who}
+                  </Link>
                 </p>
                 <p>
                   {entry.courtName}, {format.dayOfInstant(entry.startsAt)}, {format.time(entry.startsAt)} · {format.price(entry.priceCents)}

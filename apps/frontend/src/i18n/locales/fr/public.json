@@ -255,7 +255,6 @@
     "CANCEL_NOT_ALLOWED": "Cette réservation ne peut plus être annulée.",
     "ALREADY_PAID": "Cette réservation a déjà été payée.",
     "PAYMENT_NOT_DUE": "Il n'y a rien à payer pour cette réservation.",
-    "SERIES_CONFLICT": "Certaines dates sont déjà prises.",
     "UNAUTHENTICATED": "Connectez-vous pour continuer.",
     "INVALID_CREDENTIALS": "L'e-mail, le nom d'utilisateur ou le mot de passe n'est pas correct.",
     "WRONG_PASSWORD": "Le mot de passe actuel n'est pas correct.",

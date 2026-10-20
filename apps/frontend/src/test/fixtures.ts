@@ -80,7 +80,6 @@ export function bookingView(overrides: Record<string, unknown> = {}) {
     id: 'b1',
     courtId: TENNIS_ID,
     courtName: 'Tennis 1',
-    kind: 'standard',
     startsAt: rome(TOMORROW, '10:00'),
     endsAt: rome(TOMORROW, '11:00'),
     state: 'active',
