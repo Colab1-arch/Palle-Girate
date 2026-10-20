@@ -1,4 +1,6 @@
-# Solo sviluppo: espone il DB sulla macchina locale (mai su tutte le interfacce).
+# Solo sviluppo: espone il DB sulla macchina locale (mai su tutte le interfacce), per npm run dev, i test E2E e
+# gli script di backup. Uso: docker compose -f compose.yaml -f compose.dev.yaml up -d db  (solo il database)
+# oppure ... up -d --build  (stack completo con il DB raggiungibile da 127.0.0.1).
 services:
   db:
     ports:

@@ -1,0 +1,12 @@
+# HTTPS automatico (Let's Encrypt) davanti al frontend, solo nel profilo production di Compose.
+# DOMAIN arriva dal .env: senza dominio Caddy non parte, ed è voluto.
+# Con Caddy attivo i proxy davanti al backend sono due (Caddy + nginx): nel .env serve TRUST_PROXY=2.
+
+{$DOMAIN} {
+	reverse_proxy frontend:8080
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+}

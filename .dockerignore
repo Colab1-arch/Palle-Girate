@@ -1,0 +1,51 @@
+# Contesto di build delle immagini Docker: solo ciò che serve, mai segreti né dati personali.
+
+# --- Segreti e configurazione locale ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+secrets/
+
+# --- Dati e backup del database (contengono dati personali) ---
+backups/
+pgdata/
+*.dump
+*.sql.gz
+*.backup
+*.bak
+
+# --- Repository, strumenti, documentazione ---
+.git
+.gitignore
+.gitattributes
+.superpowers
+.vscode
+.idea
+docs
+*.md
+HANDOFF_*
+requirments.txt
+caddy_data/
+caddy_config/
+
+# --- Dipendenze e output (si rigenerano nell'immagine) ---
+**/node_modules
+**/dist
+**/coverage
+**/*.tsbuildinfo
+**/*.log
+
+# --- Test (non servono a runtime né alla build) ---
+**/*.test.ts
+**/*.test.tsx
+**/test
+**/vitest.config.ts
+playwright-report
+test-results
+blob-report
+e2e
