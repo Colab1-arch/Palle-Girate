@@ -115,6 +115,19 @@ describe('logout e cambio password', () => {
     expect((await app.inject({ method: 'GET', url: '/api/auth/me', headers: { cookie: s.cookie } })).statusCode).toBe(401);
   });
 
+  it('logout con sessione scaduta o già revocata risponde 204 e cancella comunque il cookie', async () => {
+    const t = db();
+    const { app, setNow } = await makeApp(t.appDb, NOW);
+    const customerId = await insertCustomer(t.ownerDb);
+    const s = await loginAs(app, await setPassword(t.ownerDb, customerId, PASSWORD), PASSWORD);
+    setNow(new Date(NOW.getTime() + 31 * 24 * 3_600_000));
+    const out = await app.inject({ method: 'POST', url: '/api/auth/logout', headers: authHeaders(s) });
+    expect(out.statusCode).toBe(204);
+    expect(String(out.headers['set-cookie'])).toContain(`${COOKIE_NAME}=;`);
+    const anonymous = await app.inject({ method: 'POST', url: '/api/auth/logout', headers: { origin: APP_ORIGIN } });
+    expect([anonymous.statusCode, String(anonymous.headers['set-cookie'])]).toEqual([204, expect.stringContaining(`${COOKIE_NAME}=;`) as unknown]);
+  });
+
   it('password temporanea: tutto bloccato tranne il cambio; dopo il cambio la vecchia sessione non vale più', async () => {
     const t = db();
     const { app } = await makeApp(t.appDb, NOW, (a) => {

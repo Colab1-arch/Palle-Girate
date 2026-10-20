@@ -27,7 +27,7 @@ export async function makeApp(db: Kysely<Database>, now: Date, setup?: (app: Fas
     db,
     cipher: testCipher,
     now: () => current,
-    config: { appOrigin: APP_ORIGIN, cookieSecure: true, trustProxy: false, logLevel: 'silent' },
+    config: { appOrigin: APP_ORIGIN, cookieSecure: true, trustProxy: 0, logLevel: 'silent' },
   });
   setup?.(app);
   await app.ready();

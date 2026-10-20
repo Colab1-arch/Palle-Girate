@@ -81,4 +81,25 @@ describe('LoginThrottle', () => {
     expect(fresh.reserve('bloccato', '10.0.0.1', after(MINUTE))).toBe(false);
     expect(fresh.pairCount).toBe(2);
   });
+
+  it('con la mappa piena di blocchi una chiave nuova è rifiutata e non sostituisce nessun blocco', () => {
+    const throttle = new LoginThrottle({ maxEntries: 2 });
+    for (const login of ['a', 'b']) for (let i = 0; i < 5; i++) throttle.reserve(login, '10.0.0.1', T0);
+    expect(throttle.pairCount).toBe(2);
+    // Coppia nuova (login nuovo): niente posto e nessun blocco da togliere → rifiutata.
+    expect(throttle.reserve('c', '10.0.0.1', after(MINUTE))).toBe(false);
+    expect(throttle.pairCount).toBe(2);
+    // I blocchi esistenti restano in piedi.
+    expect(throttle.reserve('a', '10.0.0.1', after(MINUTE))).toBe(false);
+    expect(throttle.reserve('b', '10.0.0.1', after(MINUTE))).toBe(false);
+    // Passato il blocco, la mappa torna a far posto.
+    expect(throttle.reserve('c', '10.0.0.1', after(15 * MINUTE))).toBe(true);
+  });
+
+  it('a mappa piena di blocchi una chiave già presente continua a essere contata', () => {
+    const throttle = new LoginThrottle({ maxEntries: 2 });
+    for (let i = 0; i < 5; i++) throttle.reserve('a', '10.0.0.1', T0);
+    throttle.reserve('b', '10.0.0.1', T0);
+    expect(throttle.reserve('b', '10.0.0.1', T0)).toBe(true);
+  });
 });

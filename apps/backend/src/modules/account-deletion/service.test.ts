@@ -78,11 +78,16 @@ describe('richiesta di cancellazione senza debito: anonimizzazione immediata', (
     const futurePaid = await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-11-04T18:00'), courtName: 'Tennis 2', paymentState: 'paid' });
     await insertPaymentRow(t, futurePaid, admin.id);
     const otherBooking = await insertBookingRow(t.ownerDb, { customerId: otherId, startsAt: rome('2026-11-03T18:00'), courtName: 'Calcio' });
-    await createSession(t.appDb, { id: customerId, role: 'customer' }, NOW);
-    await createSession(t.appDb, { id: customerId, role: 'customer' }, NOW);
-    await createSession(t.appDb, { id: otherId, role: 'customer' }, NOW);
+    await createSession(t.appDb, { id: customerId, role: 'customer' }, NOW, 'Mozilla/5.0 (Windows)');
+    await createSession(t.appDb, { id: customerId, role: 'customer' }, NOW, 'Mozilla/5.0 (Android)');
+    await createSession(t.appDb, { id: otherId, role: 'customer' }, NOW, 'Mozilla/5.0 (Mac)');
 
     expect(await requestAccountDeletion(ctx, customerActor(customerId))).toEqual({ status: 'anonymized' });
+
+    // Lo user-agent è un dato personale: sparisce dalle sessioni del cliente, resta quello degli altri.
+    const agents = await t.ownerDb.selectFrom('sessions').select(['user_id', 'user_agent']).execute();
+    expect(agents.filter((r) => r.user_id === customerId).map((r) => r.user_agent)).toEqual([null, null]);
+    expect(agents.filter((r) => r.user_id === otherId).map((r) => r.user_agent)).toEqual(['Mozilla/5.0 (Mac)']);
 
     const c = await customerRow(t, customerId);
     expect(c).toMatchObject({

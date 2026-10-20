@@ -46,7 +46,7 @@ describe('fondamenta HTTP', () => {
   it('una route senza config.access impedisce l\'avvio', async () => {
     const app = await buildApp({
       db: db().appDb, cipher: testCipher, now: () => NOW,
-      config: { appOrigin: APP_ORIGIN, cookieSecure: true, trustProxy: false, logLevel: 'silent' },
+      config: { appOrigin: APP_ORIGIN, cookieSecure: true, trustProxy: 0, logLevel: 'silent' },
     });
     // A seconda di quando Fastify esegue gli hook onRoute, l'errore arriva alla registrazione o a ready().
     let registrationError: unknown;

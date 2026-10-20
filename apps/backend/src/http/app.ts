@@ -60,7 +60,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
             censor: '[redatto]',
           },
         },
-    trustProxy: config.trustProxy,
+    // Fastify 5 con un numero come trustProxy non si fida di nessuno (fail-closed): serve una funzione che conta gli hop.
+    // Con n proxy fidati, l'IP del client è quello che il proxy più vicino a noi ha visto (l'n-esimo da destra).
+    trustProxy: config.trustProxy > 0 ? (_address: string, hop: number) => hop < config.trustProxy : false,
     bodyLimit: 32 * 1024,
     // URL malformati (es. "%E0%A4%A") non arrivano agli hook né al gestore degli errori: rispondiamo qui, in JSON.
     frameworkErrors: (_error, _request, reply) => {

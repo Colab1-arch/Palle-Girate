@@ -15,13 +15,17 @@ const listQuery = z.object({ scope: bookingScopeSchema.default('upcoming') }).st
 
 export function meRoutes(app: FastifyInstance): void {
   const access = { config: { access: 'customer' as const } };
-  // Scritture di prenotazione: 30 ogni 10 minuti per cliente (spec §7.4). L'hook di sicurezza gira prima del limitatore,
-  // quindi `request.auth` è già valorizzato quando si genera la chiave.
+  // Scritture di prenotazione: 30 ogni 10 minuti per cliente (spec §7.4), con UN solo contatore condiviso da creazione,
+  // cancellazione e modifica, non 30 + 30 + 30. Con la configurazione per route @fastify/rate-limit crea un contatore
+  // per ogni route; un limitatore creato una volta sola e agganciato a tutte e tre le route li unisce.
+  // Gira dopo l'hook di sicurezza globale, quindi `request.auth` è già valorizzato quando si genera la chiave.
   const bookingWrite = {
-    config: {
-      access: 'customer' as const,
-      rateLimit: { max: 30, timeWindow: '10 minutes', keyGenerator: (request: FastifyRequest) => request.auth.actor?.id ?? request.ip },
-    },
+    config: { access: 'customer' as const },
+    onRequest: app.rateLimit({
+      max: 30,
+      timeWindow: '10 minutes',
+      keyGenerator: (request: FastifyRequest) => request.auth.actor?.id ?? request.ip,
+    }),
   };
 
   app.get('/api/me/status', access, (request) => getCustomerOverview(app.deps.db, app.deps.cipher, requireActor(request).id, app.deps.now()));

@@ -7,7 +7,8 @@ export const ACCESS_LEVELS: readonly Access[] = ['public', 'authenticated', 'cus
 export interface AppConfig {
   appOrigin: string;
   cookieSecure: boolean;
-  trustProxy: boolean;
+  /** Numero di proxy fidati davanti al backend (0 = nessuno): Fastify legge l'IP da X-Forwarded-For saltando quegli hop. */
+  trustProxy: number;
   logLevel: string;
   /** Solo per i test della redazione dei log. */
   logStream?: NodeJS.WritableStream;

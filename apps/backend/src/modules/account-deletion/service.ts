@@ -141,6 +141,7 @@ async function anonymize(trx: Trx, actor: Actor, customerId: string, now: Date):
 
   // 6. Sessioni.
   await revokeAllSessions(trx, customerId, now);
+  await trx.updateTable('sessions').set({ user_agent: null }).where('user_id', '=', customerId).execute();
 
   // 7. Login.
   await trx

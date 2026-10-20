@@ -8,7 +8,8 @@ import { authHeaders, makeApp, sessionFor, type TestSession } from '../helpers/h
 const db = useTestDatabase();
 const NOW = rome('2026-11-02T10:00');
 
-const PUBLIC_URLS = new Set(['/api/health', '/api/ready', '/api/auth/register', '/api/auth/login']);
+// Il logout è pubblico di proposito: con una sessione scaduta o revocata deve comunque cancellare il cookie.
+const PUBLIC_URLS = new Set(['/api/health', '/api/ready', '/api/auth/register', '/api/auth/login', '/api/auth/logout']);
 
 /** Il prefisso dell'URL determina il livello di accesso atteso: una route "staff" dichiarata pubblica è un errore. */
 function expectedAccess(url: string): Access {

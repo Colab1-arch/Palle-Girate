@@ -38,8 +38,10 @@ export function authRoutes(app: FastifyInstance): void {
     return { user, csrfToken: csrfTokenFor(token) };
   });
 
-  app.post('/api/auth/logout', { config: { access: 'authenticated', allowWhilePasswordChange: true } }, async (request, reply) => {
-    await revokeSession(db, requireSession(request).sessionId, app.deps.now());
+  // Pubblica di proposito: con una sessione scaduta o revocata il logout deve comunque cancellare il cookie, non rispondere 401.
+  app.post('/api/auth/logout', { config: { access: 'public' } }, async (request, reply) => {
+    const { session } = request.auth;
+    if (session) await revokeSession(db, session.sessionId, app.deps.now());
     clearSessionCookie(reply, config);
     return reply.code(204).send();
   });
