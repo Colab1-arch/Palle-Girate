@@ -87,10 +87,11 @@ export function BoardPage() {
     content = (
       <>
         <DayPicker dates={dates} selected={day} onSelect={chooseDay} />
+        {/* key: cambiando giorno la bacheca riparte da capo, così le righe del nuovo giorno rifanno l'ingresso. */}
         {sport ? (
-          <SportBoard columns={columns} selected={sport} onSelectSport={chooseSport} canBook={canBook} onPick={pick} />
+          <SportBoard key={day} columns={columns} selected={sport} onSelectSport={chooseSport} canBook={canBook} onPick={pick} />
         ) : (
-          <p>{t('board.noSlots')}</p>
+          <p>{t('board.noCourts')}</p>
         )}
       </>
     );

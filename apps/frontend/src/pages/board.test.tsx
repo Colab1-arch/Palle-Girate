@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import i18n from '../i18n';
 import { AVAILABILITY, CALCIO_ID, INFO, rome, TENNIS_ID, TODAY, TOMORROW } from '../test/fixtures';
@@ -26,6 +26,15 @@ function sportSection(name: string): HTMLElement {
   return screen.getByRole('region', { name });
 }
 
+/**
+ * Fine di un'animazione CSS. jsdom non ha `AnimationEvent`, quindi React ascolta il nome con prefisso
+ * (`webkitAnimationEnd`); il browser usa `animationend`. Si mandano entrambi.
+ */
+function endAnimation(element: HTMLElement) {
+  fireEvent.animationEnd(element);
+  fireEvent(element, new Event('webkitAnimationEnd', { bubbles: true }));
+}
+
 /** La riga (`<li>`) di un orario dentro la sezione di uno sport. */
 function rowAt(section: HTMLElement, time: string): HTMLElement {
   const row = within(section).getByText(time).closest('li');
@@ -45,7 +54,10 @@ describe('bacheca', () => {
     const booked = rowAt(tennis, '10:00');
     expect(within(booked).queryByRole('button')).not.toBeInTheDocument();
     expect(within(booked).getByText('Prenotato')).toBeInTheDocument();
-    expect(booked.firstElementChild).toHaveClass('opacity-55');
+    // Attenuata con un colore che resta leggibile (AA), non con l'opacità.
+    expect(booked.firstElementChild).toHaveClass('border-dashed', 'text-brand/75');
+    expect(booked.firstElementChild?.className).not.toMatch(/opacity/);
+    expect(within(booked).getByText('Prenotato')).toHaveClass('bg-line/5');
     expect(within(rowAt(tennis, '11:00')).getByText('Chiuso')).toBeInTheDocument();
     // Le fasce passate non compaiono.
     expect(within(tennis).queryByText('09:00')).not.toBeInTheDocument();
@@ -120,6 +132,29 @@ describe('bacheca', () => {
     const rows = within(tennis).getAllByRole('listitem');
     for (const row of rows) expect(row).toHaveClass('animate-fade-up');
     expect(rows.map((row) => row.style.getPropertyValue('--stagger'))).toEqual(['0', '15', '30']);
+
+    // Finito l'ingresso dell'ultima riga l'animazione si toglie: le colonne che passano da nascoste a visibili
+    // (cambio di larghezza oltre md) non rifanno l'ingresso e non restano sbiadite.
+    const [first, , last] = rows;
+    if (!first || !last) throw new Error('righe mancanti');
+    endAnimation(first);
+    expect(first).toHaveClass('animate-fade-up');
+    endAnimation(last);
+    for (const row of within(tennis).getAllByRole('listitem')) {
+      expect(row).not.toHaveClass('animate-fade-up');
+      expect(row.style.getPropertyValue('--stagger')).toBe('');
+    }
+  });
+
+  it('senza campi di uno sport conosciuto dice che non ci sono campi', async () => {
+    const unknown = { courts: AVAILABILITY.courts.map((court) => ({ ...court, sport: 'padel' })) };
+    mockApi({
+      'GET /api/auth/me': ME_ANONYMOUS,
+      'GET /api/public/availability?days=15': { body: unknown },
+      'GET /api/public/info': { body: INFO },
+    });
+    renderApp('/');
+    expect(await screen.findByText('Al momento non ci sono campi da mostrare.')).toBeInTheDocument();
   });
 
   it('da anonimo, toccando un orario libero porta all\'accesso e poi torna alla conferma dello stesso sport, ora e campo', async () => {
@@ -273,5 +308,9 @@ describe('bacheca', () => {
     expect(within(calcio).getByText('Libero')).toBeInTheDocument();
     expect(within(tennis).queryAllByRole('button')).toHaveLength(0);
     expect(within(calcio).queryAllByRole('button')).toHaveLength(0);
+    // Le righe libere sono piatte, senza ombra: non sembrano da toccare.
+    const free = rowAt(tennis, '12:00').firstElementChild;
+    expect(free).not.toHaveClass('shadow-card');
+    expect(free).toHaveClass('ring-line/10');
   });
 });

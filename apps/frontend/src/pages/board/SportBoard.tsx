@@ -1,4 +1,4 @@
-import { useId, type CSSProperties } from 'react';
+import { useId, useState, type AnimationEvent, type CSSProperties } from 'react';
 import { useAreaTranslation } from '../../auth/useAreaTranslation';
 import type { SportColumn, SportKey, SportRow } from '../../lib/board';
 import { useFormatters } from '../../lib/useFormatters';
@@ -24,10 +24,20 @@ const SPORT_GRID: Record<number, string> = {
 const SPORT_BUTTON =
   'flex min-h-11 items-center justify-center rounded-xl px-2 py-2 text-center text-base font-semibold leading-tight transition duration-150 ease-soft active:scale-[0.98]';
 
-const ROW = 'flex min-h-14 w-full items-center justify-between gap-3 rounded-xl px-4 py-2.5 text-left';
+// Da md le colonne possono essere strette (4 sport in 64rem): meno margine interno, così lo stato resta su una riga.
+const ROW = 'flex min-h-14 w-full items-center justify-between gap-2 rounded-xl px-4 py-2.5 text-left md:px-3';
+/** Prenotabile: card in rilievo. */
+const ROW_BOOKABLE = `${ROW} bg-surface shadow-card ring-1 ring-line/5 transition duration-150 ease-soft hover:shadow-lift hover:ring-sage active:scale-[0.99]`;
+/** Libera ma solo da guardare (personale): piatta, senza ombra, così non sembra da toccare. */
+const ROW_FREE_READONLY = `${ROW} bg-surface ring-1 ring-line/10`;
+/** Prenotata o chiusa: bordo tratteggiato e testo attenuato, senza opacità (brand/75 su canvas ≈ 5,8:1, AA). */
+const ROW_UNAVAILABLE = `${ROW} border border-dashed border-line/25 text-brand/75`;
 const TIME = 'shrink-0 text-xl font-bold tabular-nums';
 // rounded-2xl: su una riga è una pillola; se una colonna stretta manda a capo il testo, diventa un rettangolo arrotondato.
 const PILL = 'min-w-0 rounded-2xl px-3 py-0.5 text-right text-base font-semibold';
+const PILL_FREE = `${PILL} bg-sage/25`;
+/** Pillola tenue degli stati non liberi: brand/75 su line/5 ≈ 5,5:1 (AA). */
+const PILL_UNAVAILABLE = `${PILL} bg-line/5`;
 
 /**
  * Bacheca per sport: sul telefono si sceglie lo sport e si vede la sua lista di orari;
@@ -58,7 +68,7 @@ export function SportBoard({ columns, selected, onSelectSport, canBook, onPick }
           ))}
         </div>
       ) : null}
-      <div className="md:grid md:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] md:gap-6">
+      <div className="md:grid md:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] md:gap-4">
         {columns.map((column) => (
           <SportSection key={column.sport} column={column} visible={column.sport === selected} canBook={canBook} onPick={onPick} />
         ))}
@@ -104,36 +114,66 @@ function SportSection({ column, visible, canBook, onPick }: SportSectionProps) {
       {column.rows.length === 0 ? (
         <p className="rounded-xl border border-dashed border-line/20 px-4 py-3 text-brand/75">{t('board.noRows')}</p>
       ) : (
-        <ul className="flex flex-col gap-2">
-          {column.rows.map((row, index) => {
-            const time = format.time(row.startsAt);
-            const status = statusText(row);
-            const free = row.status === 'free';
-            // Ingresso sfalsato di 15 ms per riga, al massimo 180 ms: le liste lunghe non si fanno aspettare.
-            const stagger = { '--stagger': Math.min(index * 15, 180) } as CSSProperties;
-            return (
-              <li key={row.startsAt} className="animate-fade-up" style={stagger}>
-                {free && canBook ? (
-                  <button
-                    type="button"
-                    aria-label={t('board.rowLabel', { sport: sportName, time, status })}
-                    className={`${ROW} bg-surface shadow-card ring-1 ring-line/5 transition duration-150 ease-soft hover:shadow-lift hover:ring-sage active:scale-[0.99]`}
-                    onClick={() => { onPick(column, row); }}
-                  >
-                    <span className={TIME}>{time}</span>
-                    <span className={`${PILL} bg-sage/25`}>{status}</span>
-                  </button>
-                ) : (
-                  <div className={free ? `${ROW} bg-surface shadow-card ring-1 ring-line/5` : `${ROW} border border-dashed border-line/25 opacity-55`}>
-                    <span className={TIME}>{time}</span>
-                    <span className={free ? `${PILL} bg-sage/25` : PILL}>{status}</span>
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+        <RowList
+          rows={column.rows}
+          statusText={statusText}
+          label={(time, status) => t('board.rowLabel', { sport: sportName, time, status })}
+          canBook={canBook}
+          onPick={(row) => { onPick(column, row); }}
+        />
       )}
     </section>
+  );
+}
+
+interface RowListProps {
+  rows: readonly SportRow[];
+  statusText: (row: SportRow) => string;
+  label: (time: string, status: string) => string;
+  canBook: boolean;
+  onPick: (row: SportRow) => void;
+}
+
+/**
+ * Le righe di uno sport. Entrano con `animate-fade-up`, sfalsate; finito l'ingresso la classe si toglie.
+ * Un'animazione CSS riparte ogni volta che l'elemento passa da `display: none` a visibile: senza toglierla,
+ * le colonne `hidden md:flex` rifarebbero l'ingresso a ogni passaggio di `md` (finestra ridimensionata,
+ * tablet ruotato, cattura di una pagina intera) e resterebbero per un attimo sbiadite.
+ * Sul telefono le colonne nascoste non animano finché non si vedono: lo sport scelto entra la prima volta che compare.
+ */
+function RowList({ rows, statusText, label, canBook, onPick }: RowListProps) {
+  const format = useFormatters();
+  const [entered, setEntered] = useState(false);
+
+  // L'ultima riga è quella con il ritardo più lungo: quando ha finito, hanno finito tutte.
+  function onAnimationEnd(event: AnimationEvent<HTMLUListElement>) {
+    if (event.target === event.currentTarget.lastElementChild) setEntered(true);
+  }
+
+  return (
+    <ul className="flex flex-col gap-2" onAnimationEnd={onAnimationEnd}>
+      {rows.map((row, index) => {
+        const time = format.time(row.startsAt);
+        const status = statusText(row);
+        const free = row.status === 'free';
+        // Ingresso sfalsato di 15 ms per riga, al massimo 180 ms: le liste lunghe non si fanno aspettare.
+        const stagger = entered ? undefined : ({ '--stagger': Math.min(index * 15, 180) } as CSSProperties);
+        return (
+          <li key={row.startsAt} className={entered ? undefined : 'animate-fade-up'} style={stagger}>
+            {free && canBook ? (
+              <button type="button" aria-label={label(time, status)} className={ROW_BOOKABLE} onClick={() => { onPick(row); }}>
+                <span className={TIME}>{time}</span>
+                <span className={PILL_FREE}>{status}</span>
+              </button>
+            ) : (
+              <div className={free ? ROW_FREE_READONLY : ROW_UNAVAILABLE}>
+                <span className={TIME}>{time}</span>
+                <span className={free ? PILL_FREE : PILL_UNAVAILABLE}>{status}</span>
+              </div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
