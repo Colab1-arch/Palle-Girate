@@ -67,3 +67,6 @@ $RECYCLE.BIN/
 # --- Caddy (certificati e stato, solo produzione) ---
 caddy_data/
 caddy_config/
+
+# --- E2E (dati preparati dal global-setup, con password: mai in git) ---
+e2e/.auth/

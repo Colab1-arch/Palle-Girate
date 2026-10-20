@@ -6,14 +6,16 @@
   "workspaces": ["packages/*", "apps/*"],
   "scripts": {
     "lint": "eslint .",
-    "typecheck": "npm run typecheck --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p e2e/tsconfig.json --noEmit",
     "test": "npm run test --workspaces --if-present",
     "secrets:scan": "node scripts/secrets-scan.mjs",
     "smoke": "node scripts/smoke.mjs",
+    "e2e": "playwright test -c e2e/playwright.config.ts",
     "verify": "npm run lint && npm run typecheck && npm run test && npm audit --audit-level=high && npm run secrets:scan"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@playwright/test": "1.63.0",
     "@types/node": "24.19.2",
     "eslint": "10.12.0",
     "eslint-plugin-react-hooks": "7.1.1",
