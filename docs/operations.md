@@ -73,7 +73,7 @@ Se il disco si guasta, se qualcuno lancia `down -v` per sbaglio, se arriva un ra
 
 - Un backup **alla settimana** e **prima di ogni aggiornamento**.
 - Una **copia fuori dal server** (altro computer, disco esterno, cloud privato).
-- Una **prova di ripristino** ogni tanto, su un database di prova, per sapere che funziona.
+- Una **prova di ripristino** ogni tanto, su un database di prova, per sapere che funziona (procedura sotto).
 
 > **Conserva la chiave di cifratura insieme ai backup.**
 > Senza `ENCRYPTION_KEYS` del `.env` i telefoni dei clienti nel backup sono illeggibili.
@@ -108,6 +108,31 @@ Lo script:
 5. riavvia il backend, anche in caso di errore.
 
 Il ciclo dump e ripristino è provato da un test automatico su un database di prova.
+
+### Prova di ripristino (su un database di prova)
+
+Serve a sapere che il backup funziona, **senza toccare i dati veri**.
+
+> **Lo script ferma il backend per tutta la durata della prova e poi lo riavvia.** Durante la prova l'app non risponde.
+> Falla quando il centro è chiuso.
+
+Da eseguire sul server, dalla cartella del progetto. Il nome `prova_ripristino` è solo un esempio: **non usare mai il nome del database vero**.
+
+```bash
+# 1. Crea il database di prova (il nome utente è letto dal container, nessuna password da scrivere)
+docker compose exec db sh -c 'createdb -U "$POSTGRES_USER" prova_ripristino'
+
+# 2. Ripristina il backup nel database di prova (scrivi RIPRISTINA quando richiesto)
+RESTORE_DB=prova_ripristino RESTORE_SKIP_MIGRATE=1 bash scripts/restore.sh backups/palle_girate_<data>.dump
+
+# 3. Controlla che i dati ci siano (per esempio il numero di campi)
+docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d prova_ripristino -c "SELECT count(*) FROM courts"'
+
+# 4. Cancella il database di prova
+docker compose exec db sh -c 'dropdb -U "$POSTGRES_USER" prova_ripristino'
+```
+
+Se il conteggio è maggiore di zero, il backup è buono.
 
 ## Cambiare le password del database
 
@@ -185,8 +210,16 @@ Se cambi `FRONTEND_PORT`, cambia anche `APP_ORIGIN` (devono andare insieme).
 
 ## Uso in LAN senza HTTPS
 
-Se il server è usato solo nella rete interna e non c'è un dominio: nel `.env` metti `COOKIE_SECURE=false`
-e `APP_ORIGIN=http://<indirizzo-del-server>:8080`.
+Se il server è usato solo nella rete interna e non c'è un dominio. Nel `.env` metti:
+
+```text
+COOKIE_SECURE=false
+APP_ORIGIN=http://<indirizzo-del-server>:8080
+FRONTEND_BIND=0.0.0.0
+```
+
+Poi `docker compose up -d`. `FRONTEND_BIND=0.0.0.0` apre la porta 8080 agli altri dispositivi della rete (di default è `127.0.0.1`, solo il server).
+Con Caddy e HTTPS (profilo `production`) lascia `FRONTEND_BIND=127.0.0.1`: Caddy raggiunge il frontend dalla rete interna di Docker.
 
 > **Rischio:** senza HTTPS password e sessioni viaggiano in chiaro sulla rete. Chi è sulla stessa rete può leggerle.
 > Usalo solo su una rete fidata, mai su Internet. Con `COOKIE_SECURE=true` e un indirizzo `http://` che non è `localhost`

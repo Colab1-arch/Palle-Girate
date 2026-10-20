@@ -42,7 +42,7 @@ Fai confermare al cliente, per iscritto, queste regole (vedi `docs/superpowers/b
 - [ ] `POSTGRES_OWNER_PASSWORD` e `APP_DB_PASSWORD` sono lunghe e casuali.
 - [ ] `ENCRYPTION_KEYS` è una chiave vera e **copiata in un posto sicuro** insieme ai backup.
 - [ ] `APP_ORIGIN` è l'indirizzo vero (`https://<dominio>`), senza barra finale.
-- [ ] `COOKIE_SECURE=true` (solo in LAN senza HTTPS: `false`, sapendo il rischio).
+- [ ] `COOKIE_SECURE=true` (solo in LAN senza HTTPS: `false` con `FRONTEND_BIND=0.0.0.0`, sapendo il rischio).
 - [ ] `TRUST_PROXY` è coerente con i proxy: `1` con nginx da solo, `2` con Caddy + nginx (profilo `production`).
 - [ ] `DOMAIN` è impostato se usi Caddy. Le porte 80 e 443 sono aperte.
 - [ ] La porta del backend **non** è pubblicata (`docker compose ps` non mostra porte per `backend`).
@@ -52,7 +52,7 @@ Fai confermare al cliente, per iscritto, queste regole (vedi `docs/superpowers/b
 
 - [ ] Primo backup: `bash scripts/backup.sh`.
 - [ ] Una copia del backup **e** della chiave di cifratura è fuori dal server.
-- [ ] Prova di ripristino su un database di prova, non su quello vero. Vedi «Backup e ripristino» in `docs/operations.md`.
+- [ ] Prova di ripristino su un database di prova, non su quello vero. Segui «Prova di ripristino» in `docs/operations.md` (ferma il backend per qualche minuto: fallo a centro chiuso).
 - [ ] Hai deciso **chi** fa il backup settimanale e dove lo conserva.
 
 ## 7. Ultimi controlli
