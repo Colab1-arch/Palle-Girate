@@ -8,7 +8,6 @@ import { Loading } from '../../components/Loading';
 import { SelectField, TextField } from '../../components/fields';
 import { api } from '../../lib/api';
 import { romeDate } from '../../lib/format';
-import { usePublicInfo } from '../../lib/queries';
 import { useActiveCourts } from '../../lib/staffQueries';
 import type { BoardCourt } from '../../lib/types';
 import { useFormatters } from '../../lib/useFormatters';
@@ -46,8 +45,8 @@ function ClosureForm({
   onDone,
 }: {
   courts: readonly BoardCourt[];
-  /** Orari di apertura: finché non sono caricati non si può scegliere «Giornate intere». */
-  hours: { open: string; close: string } | null;
+  /** Orari di apertura, usati per «Giornate intere». */
+  hours: { open: string; close: string };
   onDone: (result: ClosureOutcome) => void;
 }) {
   const { t } = useStaffT();
@@ -56,6 +55,7 @@ function ClosureForm({
   const [today] = useState(() => romeDate(new Date().toISOString()));
   const [dayFrom, setDayFrom] = useState(today);
   const [dayTo, setDayTo] = useState(today);
+  const [dayToTouched, setDayToTouched] = useState(false);
   const [wholeDays, setWholeDays] = useState(true);
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
@@ -66,13 +66,11 @@ function ClosureForm({
 
   function changeDayFrom(value: string) {
     setDayFrom(value);
-    // L'ultimo giorno segue il primo se è vuoto o verrebbe prima.
-    if (value !== '' && (dayTo === '' || dayTo < value)) setDayTo(value);
+    // L'ultimo giorno segue il primo finché non lo si è scelto a mano, e comunque se verrebbe prima.
+    if (value !== '' && (!dayToTouched || dayTo === '' || dayTo < value)) setDayTo(value);
   }
 
   function review() {
-    // Senza gli orari di apertura non si può calcolare nulla: il modulo mostra il caricamento.
-    if (!hours) return;
     const problems = new Set<string>();
     if (dayFrom === '') problems.add('dayFrom');
     if (dayTo === '') problems.add('dayTo');
@@ -133,16 +131,12 @@ function ClosureForm({
           type="date"
           value={dayTo}
           error={bad.has('dayTo') && dayFrom !== '' && dayTo !== '' ? t('closure.dayToInvalid') : flag('dayTo')}
-          onChange={(event) => { setDayTo(event.target.value); }}
+          onChange={(event) => { setDayTo(event.target.value); setDayToTouched(true); }}
         />
-        {hours ? (
-          <label className="inline-flex min-h-11 items-center gap-2">
-            <input type="checkbox" className="size-5" checked={wholeDays} onChange={(event) => { setWholeDays(event.target.checked); }} />
-            {t('closure.wholeDays')}
-          </label>
-        ) : (
-          <Loading />
-        )}
+        <label className="inline-flex min-h-11 items-center gap-2">
+          <input type="checkbox" className="size-5" checked={wholeDays} onChange={(event) => { setWholeDays(event.target.checked); }} />
+          {t('closure.wholeDays')}
+        </label>
         {wholeDays ? null : (
           <>
             <TextField label={t('closure.from')} type="time" value={from} error={flag('from')} onChange={(event) => { setFrom(event.target.value); }} />
@@ -201,7 +195,6 @@ function ClosureForm({
 export function ClosurePage() {
   const { t, errorText } = useStaffT();
   const active = useActiveCourts();
-  const info = usePublicInfo();
   const [result, setResult] = useState<ClosureOutcome | null>(null);
 
   let body;
@@ -212,7 +205,7 @@ export function ClosurePage() {
   } else if (active.courts.length === 0) {
     body = <p>{t('closure.noCourts')}</p>;
   } else {
-    body = <ClosureForm courts={active.courts} hours={info.data?.hours ?? null} onDone={setResult} />;
+    body = <ClosureForm courts={active.courts} hours={active.hours} onDone={setResult} />;
   }
 
   return (

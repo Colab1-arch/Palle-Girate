@@ -311,6 +311,32 @@ describe('gestionale: chiudi campo', () => {
     expect(calls.some((c) => c.method === 'POST')).toBe(false);
   });
 
+  async function setDayFrom(user: ReturnType<typeof renderApp>['user'], value: string) {
+    await user.clear(screen.getByLabelText('Dal giorno'));
+    await user.type(screen.getByLabelText('Dal giorno'), value);
+  }
+
+  it("l'ultimo giorno segue il primo anche quando questo viene corretto all'indietro", async () => {
+    staffApi(OPEN_HOURS);
+    const { user } = renderApp('/gestionale/chiudi-campo');
+    await screen.findByLabelText('Campo');
+    await setDayFrom(user, '2026-10-25');
+    expect(screen.getByLabelText('Al giorno')).toHaveValue('2026-10-25');
+    await setDayFrom(user, '2026-10-22');
+    expect(screen.getByLabelText('Al giorno')).toHaveValue('2026-10-22');
+  });
+
+  it("l'ultimo giorno scelto a mano non viene più spostato dal primo", async () => {
+    staffApi(OPEN_HOURS);
+    const { user } = renderApp('/gestionale/chiudi-campo');
+    await screen.findByLabelText('Campo');
+    await setDayFrom(user, '2026-10-25');
+    await user.clear(screen.getByLabelText('Al giorno'));
+    await user.type(screen.getByLabelText('Al giorno'), '2026-10-28');
+    await setDayFrom(user, '2026-10-23');
+    expect(screen.getByLabelText('Al giorno')).toHaveValue('2026-10-28');
+  });
+
   it("non accetta una fine che non segue l'inizio e non chiede conferma", async () => {
     const calls = staffApi(OPEN_HOURS);
     const { user } = renderApp('/gestionale/chiudi-campo');
