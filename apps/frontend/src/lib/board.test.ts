@@ -13,11 +13,20 @@ function court(name: string, sport: string, statuses: SlotStatus[], priceCents =
     sport,
     slotMinutes: 60,
     priceCents,
-    days: [{ date, slots: statuses.map((status, i) => ({ startsAt: T[i] ?? '', endsAt: T[i + 1] ?? '2026-10-21T11:00:00Z', status })) }],
+    days: [
+      {
+        date,
+        slots: statuses.map((status, i) => {
+          const startsAt = T[i];
+          if (startsAt === undefined) throw new Error('più stati che orari di inizio');
+          return { startsAt, endsAt: T[i + 1] ?? '2026-10-21T11:00:00Z', status };
+        }),
+      },
+    ],
   };
 }
 
-/** La prima colonna del risultato; fallisce se non ce n'�. */
+/** La prima colonna del risultato; fallisce se non ce n'è. */
 function firstColumn(courts: BoardCourt[], date: string): SportColumn {
   const [first] = sportColumns(courts, date);
   if (!first) throw new Error('nessuna colonna');
@@ -40,6 +49,12 @@ describe('sportColumns', () => {
     expect(column.rows[0]?.status).toBe('free');
     expect(column.rows[0]?.freeCourts.map((c) => c.name)).toEqual(['Tennis 1', 'Tennis 2']);
     expect(column.slotMinutes).toBe(60);
+  });
+
+  it('i nomi con numeri si ordinano per valore: Tennis 2 prima di Tennis 10', () => {
+    const column = firstColumn([court('Tennis 10', 'tennis', ['free']), court('Tennis 2', 'tennis', ['free'])], DATE);
+    expect(column.courts.map((c) => c.name)).toEqual(['Tennis 2', 'Tennis 10']);
+    expect(column.rows[0]?.freeCourts.map((c) => c.name)).toEqual(['Tennis 2', 'Tennis 10']);
   });
 
   it('un campo libero e uno prenotato: free con un solo campo', () => {
