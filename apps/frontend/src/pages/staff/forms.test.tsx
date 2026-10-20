@@ -270,7 +270,7 @@ describe('gestionale: non pagate', () => {
         body: [
           {
             bookingId: 'b7', courtName: 'Tennis 1', startsAt: rome(TODAY, '10:00'), state: 'active', paymentState: 'unpaid_strike', priceCents: 1200,
-            customerId: CUSTOMER_ID, customerName: 'Mario Rossi', label: null,
+            customerId: CUSTOMER_ID, customerName: 'Mario Rossi',
           },
         ],
       },

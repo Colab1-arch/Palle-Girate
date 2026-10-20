@@ -99,11 +99,6 @@
     "card": "Tessera {{number}} ({{status}})",
     "open": "Apri la scheda"
   },
-  "picker": {
-    "selected": "Cliente scelto: {{name}}",
-    "change": "Cambia cliente",
-    "choose": "Scegli"
-  },
   "card": {
     "status": {
       "pending": "In attesa di attivazione",

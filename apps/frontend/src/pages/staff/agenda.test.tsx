@@ -131,7 +131,7 @@ describe('gestionale: agenda', () => {
       'GET /api/staff/bookings/b1': {
         body: {
           booking: {
-            id: 'b1', courtId: 'c', customerId: CUSTOMER_ID, label: null, kind: 'standard', startsAt: rome(TODAY, '10:00'), endsAt: rome(TODAY, '11:00'),
+            id: 'b1', courtId: 'c', customerId: CUSTOMER_ID, startsAt: rome(TODAY, '10:00'), endsAt: rome(TODAY, '11:00'),
             state: 'active', paymentState: 'paid', priceCents: 1200, priceNote: null,
           },
           payments: [
