@@ -32,7 +32,6 @@ Fai confermare al cliente, per iscritto, queste regole (vedi `docs/superpowers/b
 
 - [ ] Cancellazione tardiva dentro una chiusura decisa dopo: va condonata in automatico?
 - [ ] Tessera bloccata per «altro motivo» e poi sostituita: il blocco passa alla nuova tessera?
-- [ ] Prenotazioni speciali con la sola etichetta non pagate: l'admin deve poterle condonare?
 - [ ] Le assunzioni A1–A7 della specifica.
 - [ ] Cancellazione dell'account con debito aperto: le prenotazioni future restano valide finché non salda?
 

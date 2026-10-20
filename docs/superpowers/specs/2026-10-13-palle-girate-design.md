@@ -62,7 +62,7 @@ Web app per il centro sportivo **Palle Girate**. Sostituisce le prenotazioni man
   - le fasce libere e occupate;
   - i prezzi correnti;
   - le informazioni sulla struttura.
-- Le fasce occupate mostrano solo **«Prenotato»**, anche per le prenotazioni speciali. Nessun dato personale viene mai inviato dall'API pubblica.
+- Le fasce occupate mostrano solo **«Prenotato»**. Nessun dato personale viene mai inviato dall'API pubblica.
 - I campi fuori servizio mostrano **«Chiuso»**.
 - Ha una vista con tutti i campi affiancati.
 - È accessibile anche agli utenti con la tessera bloccata.
@@ -116,19 +116,7 @@ Web app per il centro sportivo **Palle Girate**. Sostituisce le prenotazioni man
 - **Fasce sovrapposte:** lo stesso cliente non può avere prenotazioni standard sovrapposte, nemmeno su sport diversi.
 - **Conferma:** automatica se il campo è libero. Il campo è occupato subito, anche se la prenotazione non è ancora pagata.
 
-**Prenotazione speciale** (solo reception e admin; D9, D10)
-- Copre una o più fasce consecutive sulla griglia di un campo, fino a una giornata intera.
-- È collegata a un cliente con tessera **oppure** porta un'etichetta libera (es. «Evento scuola»).
-- **Se collegata a un cliente:**
-  - il cliente deve essere idoneo;
-  - valgono pagamento e strike;
-  - **non** valgono il limite 3/14, l'orizzonte di 14 giorni e il divieto di sovrapposizione per cliente.
-- **Con etichetta:** niente strike automatici.
-- **Prezzo:** di default è la somma dei prezzi correnti delle fasce. La reception può indicare un importo diverso, con nota obbligatoria registrata nello storico *(assunzione A6)*.
-- **Serie ricorrenti:** si creano indicando giorno della settimana, fascia, data di inizio e data di fine. La serie si crea **tutta o niente**:
-  - prima della conferma il gestionale mostra le occorrenze in conflitto;
-  - la reception può escluderle esplicitamente e confermare le restanti.
-- In bacheca appaiono sempre come «Prenotato».
+**Prenotazione speciale e serie ricorrenti:** funzione ritirata il 2026-10-20 (vedi spec `2026-10-20-eventi-chiusure-restyling-design.md`, Parte A). Restano solo le prenotazioni standard.
 
 **Modifica da parte del cliente (D12)**
 - Consentita solo se mancano almeno 2 ore all'inizio e la prenotazione non è già pagata *(assunzione A1)*.
@@ -147,7 +135,7 @@ Web app per il centro sportivo **Palle Girate**. Sostituisce le prenotazioni man
 
 ### 2.5 Manutenzione e chiusure
 
-- Admin e reception dichiarano un campo fuori servizio per un intervallo (inizio, fine, motivo).
+- Admin e reception dichiarano un campo fuori servizio per un intervallo, anche su più giorni (inizio, fine, motivo).
 - Le prenotazioni attive che si sovrappongono all'intervallo:
   - diventano `closure_cancelled`;
   - non generano alcun debito;
@@ -222,7 +210,7 @@ Web app per il centro sportivo **Palle Girate**. Sostituisce le prenotazioni man
 |---|---|---|---|
 | Consultare la bacheca | ✓ (anche senza login) | ✓ | ✓ |
 | Prenotare per sé (se idoneo), modificare e cancellare le proprie prenotazioni | ✓ | — | — |
-| Prenotazioni standard per conto di clienti, speciali, ricorrenti | — | ✓ | ✓ |
+| Prenotazioni standard per conto di clienti | — | ✓ | ✓ |
 | Vedere i dati dei clienti | solo i propri | ✓ | ✓ |
 | Creare clienti in presenza, attivare e sostituire tessere | — | ✓ | ✓ |
 | Modificare l'anagrafica (nome, nascita, email, telefono) | solo la propria | — | ✓ |
@@ -303,8 +291,8 @@ Sono riservati all'admin e si filtrano per periodo:
 - D6. Pagare il dovuto azzera gli strike.
 - D7. Condoni solo dall'admin.
 - D8. La reception vede, crea e attiva i clienti, ma non ne modifica i dati.
-- D9. Prenotazioni ricorrenti solo per la reception.
-- D10. Prenotazioni speciali con cliente opzionale.
+- D9. Prenotazioni ricorrenti solo per la reception. *(Ritirata il 2026-10-20.)*
+- D10. Prenotazioni speciali con cliente opzionale. *(Ritirata il 2026-10-20.)*
 - D11. Cancellazione dell'account per anonimizzazione.
 - D12. Modifica atomica fino a 2 ore prima.
 - D13. Reset di emergenza dell'admin.
@@ -332,7 +320,7 @@ I testi completi sono in `HANDOFF_PalleGirate_v2.md`, §3.
 - **A3.** Sessioni: 30 giorni scorrevoli per i clienti, 12 ore per lo staff.
 - **A4.** I token monouso (collegamento Telegram, reset password) si salvano come hash SHA-256 invece che cifrati: si confrontano soltanto, nessuno li rilegge.
 - **A5.** Nessuna tabella delle multe: la multa è calcolata.
-- **A6.** Le prenotazioni speciali hanno come prezzo predefinito la somma delle fasce; la reception può cambiarlo con una nota.
+- **A6.** Le prenotazioni speciali hanno come prezzo predefinito la somma delle fasce; la reception può cambiarlo con una nota. *(Ritirata il 2026-10-20.)*
 - **A7.** Gli account mai attivati non vengono eliminati automaticamente. Un'eventuale politica di pulizia si decide più avanti.
 
 ---
@@ -444,12 +432,10 @@ Ogni modulo del backend ha tre livelli: route (validazione e permesso), servizio
 - `open_time`, `close_time`, `cancellation_window_minutes` (120), `booking_horizon_days` (14), `max_active_bookings` (3), `strike_block_threshold` (2).
 - `facility_info` (jsonb, testi per lingua), `updated_by`, `updated_at`.
 
-**`booking_series`**
-- `id`, `court_id`, `customer_id` (null ammesso), `label`, `weekday`, `slot_start_local`, `slot_count`.
-- `date_from`, `date_to`, `created_by`, `created_at`.
+**`booking_series`**: tabella rimossa dalla migrazione 0007 (2026-10-20).
 
 **`bookings`**
-- **Identificazione e tipo:** `id`, `court_id`, `customer_id` (null ammesso), `label`, `kind` (`standard` | `special`), `series_id`, `rescheduled_from`.
+- **Identificazione e tipo:** `id`, `court_id`, `customer_id` (sempre valorizzato dalla 0007), `rescheduled_from`. Le colonne `label`, `kind` e `series_id` sono rimosse dalla 0007.
 - **Orari:** `starts_at`, `ends_at`, `period tstzrange GENERATED ALWAYS AS (tstzrange(starts_at, ends_at, '[)')) STORED`.
 - **Importo:** `price_cents`, `price_note`.
 - **Stato:**
@@ -458,8 +444,8 @@ Ogni modulo del backend ha tre livelli: route (validazione e permesso), servizio
 - **Tracciamento:** `created_by`, `created_at`, `cancelled_at`, `cancelled_by`, `cancel_reason`, `reminder_sent_at`.
 - **Vincoli:**
   - `EXCLUDE USING gist (court_id WITH =, period WITH &&) WHERE (state = 'active')`: **niente doppie prenotazioni dello stesso campo**;
-  - `EXCLUDE USING gist (customer_id WITH =, period WITH &&) WHERE (state = 'active' AND kind = 'standard')`: niente fasce sovrapposte per lo stesso cliente;
-  - `CHECK`: una prenotazione `standard` ha sempre `customer_id`; una `special` ha `customer_id` oppure `label`; `ends_at > starts_at`;
+  - `EXCLUDE USING gist (customer_id WITH =, period WITH &&) WHERE (state = 'active')`: niente fasce sovrapposte per lo stesso cliente (dalla 0007 senza la condizione su `kind`);
+  - `customer_id` è `NOT NULL` (dalla 0007, al posto del vecchio `CHECK` su `kind`/`label`); `CHECK`: `ends_at > starts_at`;
   - `CHECK` sulle combinazioni ammesse di `state` e `payment_state`:
 
 | `state` | `payment_state` ammessi | Stato della v1 |
@@ -579,7 +565,6 @@ L'annullamento del pagamento (solo admin) ripristina gli strike che quel pagamen
   3. `INSERT strikes` (`automatic`; `ON CONFLICT DO NOTHING`);
   4. se gli strike attivi arrivano alla soglia, notifica il blocco;
   5. scrive audit e outbox.
-- Le prenotazioni speciali con etichetta e non pagate generano solo un avviso allo staff (una volta, tramite `dedupe_key`).
 - Il job seleziona per `ends_at <= now`: dopo un fermo del server recupera tutti gli arretrati.
 - Pagamento e job prendono lo stesso lock sul cliente, quindi un pagamento registrato prima della fine della fascia non può ricevere lo strike.
 
@@ -717,7 +702,6 @@ L'annullamento del pagamento (solo admin) ripristina gli strike che quel pagamen
 - scheda cliente, con tessera, strike, debito, prenotazioni e storico;
 - cassa;
 - chiusure;
-- prenotazioni speciali e serie ricorrenti;
 - stampa della tessera.
 
 **Gestionale admin:** tutto quello della reception, più:
@@ -757,7 +741,6 @@ Queste decisioni prevalgono sulle parti di §9 in conflitto.
     - password temporanea;
     - incasso e «salda tutto»;
     - prenotazione per un cliente;
-    - eventi speciali (fasce consecutive, cliente o etichetta);
     - chiusura di un campo;
     - prenotazioni non pagate;
     - rimborsi;
@@ -769,7 +752,6 @@ Queste decisioni prevalgono sulle parti di §9 in conflitto.
     - annullo di un pagamento errato;
     - rimozione di strike e condono.
   - **Nascoste** (presenti nell'API, assenti nell'interfaccia):
-    - serie ricorrenti;
     - strike manuali;
     - regole avanzate (finestra di cancellazione, orizzonte, limite, soglia strike);
     - sostituzione della tessera;

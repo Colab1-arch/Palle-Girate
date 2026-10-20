@@ -8,7 +8,9 @@
 
 Agisci come **architetto software e sviluppatore senior**. Rispondi in italiano.
 
-**Fase attuale:** la v1 è **completa e integrata in `main`**. Restano i controlli di rilascio da fare di persona e i punti minori del backlog. Nessun remote git: il repository è solo locale.
+**Fase attuale:** la v1 è **completa e integrata in `main`**. Il **piano 6** (ritiro di prenotazioni speciali e serie ricorrenti, chiusure su più giorni) è **fatto** sul ramo `debug/2026-10-20`, **non ancora integrato in `main`**. Il prossimo passo è il **piano 7** (restyling): `docs/superpowers/plans/2026-10-20-piano-7-restyling.md`. Restano i controlli di rilascio da fare di persona e i punti minori del backlog.
+
+**Remote git:** dal 2026-10-20 esiste il remote `origin` = https://github.com/Colab1-arch/Palle-Girate. Non è stato ancora caricato nulla: si fa `git push` solo su richiesta esplicita del proprietario.
 
 Fatto finora:
 1. Progettazione chiusa: spec in `docs/superpowers/specs/2026-10-13-palle-girate-design.md`.
@@ -18,8 +20,9 @@ Fatto finora:
    - piano 3: job automatici, contestazioni, cancellazione dell'account;
    - piano 4: frontend v1;
    - piano 5: Docker completo, sicurezza di produzione, backup e ripristino, E2E, documentazione.
-3. Stato al 2026-10-20: `npm run verify` verde (566 test, 0 vulnerabilità, nessun segreto) e `npm run smoke` superato.
-4. Telegram ed email non ci sono (decisione D21 della spec): è la reception ad avvisare i clienti.
+3. Stato al 2026-10-20: `npm run verify` verde (554 test dopo il piano 6, 0 vulnerabilità, nessun segreto) e `npm run smoke` superato.
+4. Il piano 6 (spec `docs/superpowers/specs/2026-10-20-eventi-chiusure-restyling-design.md`, Parte A) ha ritirato le prenotazioni speciali e le serie ricorrenti (migrazione 0007) e portato «Chiudi campo» a un intervallo di più giorni.
+5. Telegram ed email non ci sono (decisione D21 della spec): è la reception ad avvisare i clienti.
 
 Dove trovare le cose:
 - `README.md`: avvio, sviluppo locale, comandi, test;
@@ -35,7 +38,7 @@ Accesso in sviluppo (http://localhost:8080, Docker Desktop acceso):
 
 Prossimi passi, chiedendo conferma a ogni passo:
 1. **Checklist di rilascio** (`docs/checklist-rilascio.md`). Da fare di persona: prova su un telefono vero, stampa reale della tessera ID-1, rilettura DE e FR da un madrelingua, conferma delle regole aperte con il cliente. Fattibili dalla chat: controllo del `.env`, primo backup e prova di ripristino.
-2. **Eventuale piano 6** con i punti del backlog che non dipendono dal cliente (hardening nginx/Caddy, casi limite di backup e ripristino, crash della CLI con stdin da pipe, transazione unica in `cleanup.ts`, test CSRF del logout, test instabili, caricamento pigro di `/gestionale`).
+2. **Piano 7 (restyling)**, poi eventuali altri punti del backlog che non dipendono dal cliente (hardening nginx/Caddy, casi limite di backup e ripristino, crash della CLI con stdin da pipe, transazione unica in `cleanup.ts`, test CSRF del logout, test instabili, caricamento pigro di `/gestionale`).
 3. Le regole confermate dal cliente vanno prima nella spec, poi in un piano.
 
 Stile di comunicazione: risposte sintetiche, una domanda alla volta, preferibilmente a scelta multipla con un'opzione raccomandata.

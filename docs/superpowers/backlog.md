@@ -6,7 +6,7 @@ Aggiornato al 2026-10-20. Sono punti minori emersi dalle revisioni, nessuno bloc
 
 - **Chiusura dopo una cancellazione tardiva.** Una cancellazione tardiva non pagata dentro una chiusura decisa dopo resta dovuta e genera lo strike. Va condonata automaticamente?
 - **Tessera bloccata per «altro motivo».** Se la reception la sostituisce, la nuova tessera nasce attiva. Il blocco deve passare alla nuova tessera?
-- **Speciali con sola etichetta non pagate.** Oggi l'admin non può condonarle (solo multe e cancellazioni tardive).
+- ~~**Speciali con sola etichetta non pagate.**~~ Chiuso dal piano 6 (2026-10-20): le prenotazioni speciali sono state ritirate.
 - **Assunzioni A1–A7 della spec.** Ancora da confermare formalmente.
 - **Cancellazione dell'account (piano 3):**
   - le prenotazioni future già pagate vanno nei «Rimborsi da effettuare», ma il cliente è già anonimizzato: la reception rimborsa solo se il cliente si presenta;
@@ -104,5 +104,5 @@ Aggiornato al 2026-10-20. Sono punti minori emersi dalle revisioni, nessuno bloc
   - l'avviso «Password cambiata.» ricompare se si ricarica la pagina o si torna indietro (sta nello stato della cronologia);
   - nell'elenco post-chiusura, se una prenotazione non si carica, la riga non dice quale; manca un test;
   - le pagine di stampa con nome (`page: card`) non funzionano su Safari vecchi e Firefox prima del 110 (stampano su formato standard);
-  - nel modulo dell'evento speciale, orari pubblici non validi farebbero fallire `slotsForDay` e il modulo;
+  - ~~nel modulo dell'evento speciale, orari pubblici non validi farebbero fallire `slotsForDay` e il modulo;~~ chiuso dal piano 6 (2026-10-20): il modulo è stato rimosso;
   - il test «clic sullo sfondo non chiude» della password temporanea non prova nulla.

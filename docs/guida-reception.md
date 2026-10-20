@@ -4,7 +4,7 @@ Questa guida spiega il lavoro di ogni giorno nel **Gestionale**. I nomi tra gras
 
 Per entrare: apri il sito, premi **Accedi**, scrivi il tuo nome utente e la password. Poi premi **Gestionale**.
 Al primo accesso devi scegliere una password tua.
-A sinistra c'è il menu: **Agenda**, **Cerca cliente**, **Nuovo cliente**, **Evento speciale**, **Chiudi campo**, **Non pagate**, **Rimborsi**, **Richieste dei clienti**.
+A sinistra c'è il menu: **Agenda**, **Cerca cliente**, **Nuovo cliente**, **Chiudi campo**, **Non pagate**, **Rimborsi**, **Richieste dei clienti**.
 
 > **Attenzione: i clienti non ricevono avvisi automatici.** Non partono email né messaggi. Se un campo chiude, devi avvisare tu i clienti.
 
@@ -45,8 +45,6 @@ Se la tessera è smarrita premi **Blocca** (motivo «Smarrita»). Con **Sblocca*
 3. Premi **Prenota per questo cliente**.
 4. Scegli il giorno e una fascia libera. Controlla il riepilogo e premi **Sì, prenota**.
 
-Per un torneo o una scuola usa **Evento speciale**: scegli campo, giorno, ora e numero di fasce, poi **Controlla e conferma**.
-
 ## Incassare un pagamento
 
 Si incassa sempre **in contanti, l'intero importo**.
@@ -74,9 +72,13 @@ Se il cliente ha già pagato e la cancellazione è gratuita, la finestra dice qu
 ## Chiudere un campo (pioggia, lavori)
 
 1. Premi **Chiudi campo**.
-2. Scegli campo, giorno, orario (**Dalle ore** e **Alle ore**) e scrivi il **Motivo**.
-3. Premi **Controlla e conferma**, poi **Sì, chiudi il campo**.
-4. Vedi l'elenco delle prenotazioni annullate.
+2. Scegli il campo e scrivi il **Motivo**.
+3. Scegli **Dal giorno** e **Al giorno**. Per chiudere un solo giorno, scegli lo stesso giorno in entrambi i campi. La chiusura può durare più giorni.
+4. Lascia la casella **Giornate intere (dall'apertura alla chiusura)** spuntata per chiudere ogni giorno dall'apertura alla chiusura.
+   Per chiudere solo una parte della giornata togli la spunta e compila **Dalle ore (primo giorno)** e **Alle ore (ultimo giorno)**.
+5. Premi **Controlla e conferma**. Nella conferma leggi anche la riga **Giorni: N**, con il numero di giorni chiusi.
+6. Premi **Sì, chiudi il campo**.
+7. Vedi l'elenco delle prenotazioni annullate.
 
 > **Avvisa tu i clienti** (telefono, di persona). Il sistema non manda nessun avviso.
 
