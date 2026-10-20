@@ -163,12 +163,24 @@ describe("gestionale: vecchio indirizzo dell'evento speciale", () => {
 });
 
 describe('gestionale: chiudi campo', () => {
-  async function fill(user: ReturnType<typeof renderApp>['user'], to = '12:00') {
+  /** Orari pubblici 08:00–23:00, così gli istanti dei test restano quelli attesi dal brief. */
+  const OPEN_HOURS = { 'GET /api/public/info': { body: { ...INFO, hours: { open: '08:00', close: '23:00' } } } };
+
+  async function fill(
+    user: ReturnType<typeof renderApp>['user'],
+    opts: { dayFrom?: string; dayTo?: string; hours?: { from: string; to: string } } = {},
+  ) {
+    const { dayFrom = '2026-10-20', dayTo = dayFrom, hours } = opts;
     await user.selectOptions(await screen.findByLabelText('Campo'), TENNIS_ID);
-    await user.clear(screen.getByLabelText('Giorno'));
-    await user.type(screen.getByLabelText('Giorno'), '2026-10-20');
-    await user.type(screen.getByLabelText('Dalle ore'), '10:00');
-    await user.type(screen.getByLabelText('Alle ore'), to);
+    await user.clear(screen.getByLabelText('Dal giorno'));
+    await user.type(screen.getByLabelText('Dal giorno'), dayFrom);
+    await user.clear(screen.getByLabelText('Al giorno'));
+    await user.type(screen.getByLabelText('Al giorno'), dayTo);
+    if (hours) {
+      await user.click(screen.getByRole('checkbox', { name: /Giornate intere/ }));
+      await user.type(screen.getByLabelText('Dalle ore (primo giorno)'), hours.from);
+      await user.type(screen.getByLabelText('Alle ore (ultimo giorno)'), hours.to);
+    }
     await user.type(screen.getByLabelText('Motivo'), 'Manutenzione del fondo');
   }
 
@@ -186,6 +198,7 @@ describe('gestionale: chiudi campo', () => {
 
   it('avvisa che le prenotazioni coinvolte verranno annullate e poi mostra quante lo sono state', async () => {
     const calls = staffApi({
+      ...OPEN_HOURS,
       'POST /api/staff/closures': { status: 201, body: { closureId: 'cl1', cancelledBookingIds: ['b1', 'b2'], refundsDue: ['b1'] } },
       'GET /api/staff/bookings/b1': cancelledBooking('b1', { paymentState: 'paid' }),
       'GET /api/staff/bookings/b2': cancelledBooking('b2', { customerId: OTHER_CUSTOMER_ID, startsAt: rome(TOMORROW, '11:00'), endsAt: rome(TOMORROW, '12:00') }),
@@ -193,14 +206,16 @@ describe('gestionale: chiudi campo', () => {
       [`GET /api/staff/customers/${OTHER_CUSTOMER_ID}`]: { body: staffCustomer({ customerId: OTHER_CUSTOMER_ID, firstName: 'Anna', lastName: 'Bianchi' }) },
     });
     const { user } = renderApp('/gestionale/chiudi-campo');
-    await fill(user);
+    await fill(user, { hours: { from: '10:00', to: '12:00' } });
     await user.click(screen.getByRole('button', { name: 'Controlla e conferma' }));
 
     const dialog = await screen.findByRole('dialog', { name: 'Vuoi chiudere il campo?' });
     expect(dialog).toHaveTextContent('le prenotazioni coinvolte verranno annullate');
     expect(dialog).toHaveTextContent('I clienti non ricevono avvisi: avvisali tu.');
     expect(dialog).toHaveTextContent('Tennis 1');
-    expect(dialog).toHaveTextContent('10:00–12:00');
+    expect(dialog).toHaveTextContent('10:00');
+    expect(dialog).toHaveTextContent('12:00');
+    expect(dialog).toHaveTextContent('Giorni: 1');
     expect(dialog).toHaveTextContent('Manutenzione del fondo');
     expect(calls.some((c) => c.method === 'POST')).toBe(false);
 
@@ -227,7 +242,7 @@ describe('gestionale: chiudi campo', () => {
   });
 
   it('se nessuna prenotazione è stata annullata lo dice', async () => {
-    staffApi({ 'POST /api/staff/closures': { status: 201, body: { closureId: 'cl1', cancelledBookingIds: [], refundsDue: [] } } });
+    staffApi({ ...OPEN_HOURS, 'POST /api/staff/closures': { status: 201, body: { closureId: 'cl1', cancelledBookingIds: [], refundsDue: [] } } });
     const { user } = renderApp('/gestionale/chiudi-campo');
     await fill(user);
     await user.click(screen.getByRole('button', { name: 'Controlla e conferma' }));
@@ -243,22 +258,76 @@ describe('gestionale: chiudi campo', () => {
     expect(within(select).getAllByRole('option').map((o) => o.textContent)).toEqual(['Tennis 1']);
   });
 
-  it('non accetta una fine che non segue l\'inizio e non chiede conferma', async () => {
-    const calls = staffApi();
+  it("di default chiude giornate intere: dall'apertura del primo giorno alla chiusura dell'ultimo", async () => {
+    const calls = staffApi({ ...OPEN_HOURS, 'POST /api/staff/closures': { status: 201, body: { closureId: 'cl1', cancelledBookingIds: [], refundsDue: [] } } });
     const { user } = renderApp('/gestionale/chiudi-campo');
-    await fill(user, '09:00');
+    await fill(user, { dayFrom: '2026-10-21', dayTo: '2026-10-22' });
     await user.click(screen.getByRole('button', { name: 'Controlla e conferma' }));
-    expect(await screen.findByText('L\'ora di fine deve essere dopo quella di inizio.')).toBeInTheDocument();
+    const dialog = await screen.findByRole('dialog', { name: 'Vuoi chiudere il campo?' });
+    expect(dialog).toHaveTextContent('Giorni: 2');
+    await user.click(within(dialog).getByRole('button', { name: 'Sì, chiudi il campo' }));
+    await screen.findByText('Nessuna prenotazione annullata.');
+    expect(calls.find((c) => c.method === 'POST')?.body).toEqual({
+      courtId: TENNIS_ID, startsAt: rome('2026-10-21', '08:00'), endsAt: rome('2026-10-22', '23:00'), reason: 'Manutenzione del fondo',
+    });
+  });
+
+  it("a cavallo del cambio dell'ora", async () => {
+    const calls = staffApi({ ...OPEN_HOURS, 'POST /api/staff/closures': { status: 201, body: { closureId: 'cl1', cancelledBookingIds: [], refundsDue: [] } } });
+    const { user } = renderApp('/gestionale/chiudi-campo');
+    await fill(user, { dayFrom: '2026-10-24', dayTo: '2026-10-26' });
+    await user.click(screen.getByRole('button', { name: 'Controlla e conferma' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Vuoi chiudere il campo?' });
+    expect(dialog).toHaveTextContent('Giorni: 3');
+    await user.click(within(dialog).getByRole('button', { name: 'Sì, chiudi il campo' }));
+    await screen.findByText('Nessuna prenotazione annullata.');
+    expect(calls.find((c) => c.method === 'POST')?.body).toMatchObject({
+      startsAt: '2026-10-24T06:00:00.000Z', endsAt: '2026-10-26T22:00:00.000Z',
+    });
+  });
+
+  it("senza giornate intere usa le ore: dalle sul primo giorno, alle sull'ultimo", async () => {
+    const calls = staffApi({ ...OPEN_HOURS, 'POST /api/staff/closures': { status: 201, body: { closureId: 'cl1', cancelledBookingIds: [], refundsDue: [] } } });
+    const { user } = renderApp('/gestionale/chiudi-campo');
+    await fill(user, { dayFrom: '2026-10-21', dayTo: '2026-10-23', hours: { from: '10:00', to: '12:00' } });
+    await user.click(screen.getByRole('button', { name: 'Controlla e conferma' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Vuoi chiudere il campo?' });
+    expect(dialog).toHaveTextContent('Giorni: 3');
+    await user.click(within(dialog).getByRole('button', { name: 'Sì, chiudi il campo' }));
+    await screen.findByText('Nessuna prenotazione annullata.');
+    expect(calls.find((c) => c.method === 'POST')?.body).toMatchObject({
+      startsAt: rome('2026-10-21', '10:00'), endsAt: rome('2026-10-23', '12:00'),
+    });
+  });
+
+  it("l'ultimo giorno prima del primo è rifiutato senza conferma", async () => {
+    const calls = staffApi(OPEN_HOURS);
+    const { user } = renderApp('/gestionale/chiudi-campo');
+    await fill(user, { dayFrom: '2026-10-22', dayTo: '2026-10-21' });
+    await user.click(screen.getByRole('button', { name: 'Controlla e conferma' }));
+    expect(await screen.findByText("L'ultimo giorno non può essere prima del primo.")).toBeInTheDocument();
+    expect(screen.getByLabelText('Al giorno')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(calls.some((c) => c.method === 'POST')).toBe(false);
+  });
+
+  it("non accetta una fine che non segue l'inizio e non chiede conferma", async () => {
+    const calls = staffApi(OPEN_HOURS);
+    const { user } = renderApp('/gestionale/chiudi-campo');
+    await fill(user, { hours: { from: '10:00', to: '09:00' } });
+    await user.click(screen.getByRole('button', { name: 'Controlla e conferma' }));
+    expect(await screen.findByText("L'ora di fine deve essere dopo quella di inizio.")).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(calls.some((c) => c.method === 'POST')).toBe(false);
   });
 
   it('segnala i campi mancanti', async () => {
-    staffApi();
+    staffApi(OPEN_HOURS);
     const { user } = renderApp('/gestionale/chiudi-campo');
     await user.click(await screen.findByRole('button', { name: 'Controlla e conferma' }));
-    expect(screen.getByLabelText('Dalle ore')).toHaveAttribute('aria-invalid', 'true');
     expect(screen.getByLabelText('Motivo')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText('Dal giorno')).toHaveAttribute('aria-invalid', 'false');
+    expect(screen.queryByLabelText('Dalle ore (primo giorno)')).not.toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });
