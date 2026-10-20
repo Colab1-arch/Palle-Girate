@@ -18,6 +18,20 @@ describe('intestazione e componenti comuni', () => {
     expect(within(nav).queryByRole('link', { name: 'Registrati' })).not.toBeInTheDocument();
   });
 
+  it('sul telefono l\'intestazione scorre con la pagina e la lingua resta etichettata', async () => {
+    mockApi({
+      'GET /api/auth/me': ME_ANONYMOUS,
+      'GET /api/public/availability?days=15': { body: AVAILABILITY },
+      'GET /api/public/info': { body: INFO },
+    });
+    renderApp('/');
+    const header = await screen.findByRole('banner');
+    // Fissa in alto solo da `sm` in su: sul telefono non toglie spazio alla bacheca.
+    expect(header).not.toHaveClass('sticky');
+    expect(header).toHaveClass('sm:sticky');
+    expect(within(header).getByRole('combobox', { name: 'Lingua' })).toBeInTheDocument();
+  });
+
   it('la finestra di dialogo non usa bordi spessi', () => {
     render(
       <Modal title="Prova" onClose={() => undefined}>

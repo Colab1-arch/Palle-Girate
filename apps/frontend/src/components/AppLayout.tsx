@@ -55,18 +55,28 @@ export function AppLayout() {
     }
   }
 
+  // Sul telefono l'intestazione scorre con la pagina e sta in due righe: marchio e lingua sopra, il menu sotto in una
+  // striscia che scorre di lato. Da `sm` in su resta fissa in alto, su una riga sola finché c'è spazio.
   return (
     <div className="min-h-screen bg-canvas text-brand print:bg-white">
-      <header className="sticky top-0 z-40 border-b border-line/10 bg-surface/90 backdrop-blur print:hidden">
-        <div className={`mx-auto flex ${width} flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3`}>
-          <NavLink to="/" className="inline-flex min-h-11 items-center gap-3 rounded-xl text-xl font-bold tracking-tight sm:text-2xl">
+      <header className="z-40 border-b border-line/10 bg-surface/90 backdrop-blur sm:sticky sm:top-0 print:hidden">
+        <div
+          className={`mx-auto grid ${width} grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-2 sm:flex sm:flex-wrap sm:justify-between sm:gap-x-6 sm:gap-y-2 sm:py-3`}
+        >
+          <NavLink
+            to="/"
+            className="inline-flex min-h-11 items-center gap-2 justify-self-start rounded-xl text-lg font-bold tracking-tight sm:gap-3 sm:text-2xl"
+          >
             {/* Marchio solo CSS: quadratino verde con un cerchio salvia. */}
-            <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand">
-              <span className="size-3.5 rounded-full bg-sage" />
+            <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-brand sm:size-8">
+              <span className="size-3 rounded-full bg-sage sm:size-3.5" />
             </span>
             {t('brand')}
           </NavLink>
-          <nav aria-label={t('nav.main')} className="flex flex-wrap items-center gap-2">
+          <nav
+            aria-label={t('nav.main')}
+            className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 py-1.5 whitespace-nowrap *:shrink-0 max-sm:col-span-2 max-sm:row-start-2 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:p-0"
+          >
             <NavLink to="/" end className={linkClass}>
               {t('nav.board')}
             </NavLink>
@@ -90,7 +100,11 @@ export function AppLayout() {
               </NavLink>
             )}
           </nav>
-          {staff ? null : <LanguageSelect />}
+          {staff ? null : (
+            <div className="max-sm:col-start-2 max-sm:row-start-1">
+              <LanguageSelect />
+            </div>
+          )}
         </div>
         {logoutError ? (
           <div className="mx-auto max-w-5xl px-4 pb-3">

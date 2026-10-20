@@ -7,7 +7,8 @@ export function LanguageSelect() {
   const id = useId();
   return (
     <div className="flex items-center gap-2">
-      <label htmlFor={id} className="font-semibold">
+      {/* Sul telefono l'etichetta è solo per i lettori di schermo: il menu a tendina mostra già la lingua scelta. */}
+      <label htmlFor={id} className="font-semibold max-sm:sr-only">
         {t('nav.language')}
       </label>
       <select

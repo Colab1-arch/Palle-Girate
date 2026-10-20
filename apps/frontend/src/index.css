@@ -33,9 +33,9 @@
   --ease-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
 
   /* Animazioni solo CSS, 150-250 ms. --stagger (ms) sfalsa l'ingresso degli elementi di una lista. */
-  --animate-fade-up: fade-up 220ms cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--stagger, 0) * 1ms) both;
-  --animate-pop: pop 160ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  --animate-sheet: sheet 250ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-fade-up: fade-up 220ms var(--ease-soft) calc(var(--stagger, 0) * 1ms) both;
+  --animate-pop: pop 160ms var(--ease-soft) both;
+  --animate-sheet: sheet 250ms var(--ease-soft) both;
 
   @keyframes fade-up {
     from {
