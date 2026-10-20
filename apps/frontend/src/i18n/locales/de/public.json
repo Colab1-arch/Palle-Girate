@@ -24,9 +24,8 @@
   "board": {
     "title": "Freie Plätze",
     "chooseDay": "Tag wählen",
+    "chooseSport": "Sportart wählen",
     "today": "Heute",
-    "tableCaption": "Zeitfenster am {{day}}",
-    "timeColumn": "Uhrzeit",
     "noSlots": "An diesem Tag gibt es keine Zeitfenster.",
     "noCourts": "Im Moment gibt es keine Plätze anzuzeigen.",
     "status": {
@@ -35,6 +34,18 @@
       "closed": "Geschlossen",
       "past": "Vorbei"
     },
+    "sport": {
+      "calcio": "Fußball",
+      "tennis": "Tennis",
+      "canestro": "Basketball",
+      "bocce": "Boccia"
+    },
+    "freeCount_one": "1 Platz frei",
+    "freeCount_other": "{{count}} Plätze frei",
+    "fromPrice": "ab {{price}}",
+    "perSlot": "{{price}} · {{duration}}",
+    "noRows": "Für diesen Tag gibt es keine Zeiten.",
+    "rowLabel": "{{sport}}, {{time}}: {{status}}",
     "infoTitle": "Preise und Informationen",
     "priceLine": "{{price}} für {{duration}}",
     "hours": "Geöffnet von {{open}} bis {{close}} Uhr.",

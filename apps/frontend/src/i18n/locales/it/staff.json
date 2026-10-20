@@ -195,6 +195,15 @@
     "title": "Prenota per {{name}}",
     "intro": "Scegli il giorno e una fascia libera.",
     "noCourts": "Al momento non ci sono campi da mostrare.",
+    "noSlots": "In questo giorno non ci sono fasce.",
+    "tableCaption": "Fasce orarie di {{day}}",
+    "timeColumn": "Orario",
+    "status": {
+      "free": "Libero",
+      "booked": "Prenotato",
+      "closed": "Chiuso",
+      "past": "Passato"
+    },
     "confirmTitle": "Confermi la prenotazione?",
     "customer": "Cliente",
     "court": "Campo",

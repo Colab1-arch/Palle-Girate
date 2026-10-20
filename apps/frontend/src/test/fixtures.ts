@@ -2,6 +2,7 @@
 
 export const TENNIS_ID = '11111111-1111-4111-8111-111111111111';
 export const CALCIO_ID = '22222222-2222-4222-8222-222222222222';
+export const TENNIS2_ID = '33333333-3333-4333-8333-333333333333';
 
 export const TODAY = '2026-10-19';
 export const TOMORROW = '2026-10-20';
@@ -25,10 +26,14 @@ export const INFO = {
   courts: [
     { courtId: TENNIS_ID, name: 'Tennis 1', sport: 'tennis', slotMinutes: 60, active: true, priceCents: 1200 },
     { courtId: CALCIO_ID, name: 'Calcio 1', sport: 'calcio', slotMinutes: 90, active: true, priceCents: 6000 },
+    { courtId: TENNIS2_ID, name: 'Tennis 2', sport: 'tennis', slotMinutes: 60, active: true, priceCents: 1200 },
   ],
 };
 
-/** Oggi: quattro stati diversi sul tennis. Domani: tutto libero. */
+/**
+ * Oggi: quattro stati diversi sul tennis, alle 12:00 entrambi i campi da tennis liberi.
+ * Domani: tutto libero tranne Tennis 2 alle 09:00 (prenotato), così a quell'ora c'è un solo campo da tennis libero.
+ */
 export const AVAILABILITY = {
   courts: [
     {
@@ -54,6 +59,20 @@ export const AVAILABILITY = {
       days: [
         { date: TODAY, slots: [slot(TODAY, '09:00', 90, 'past'), slot(TODAY, '10:30', 90, 'free')] },
         { date: TOMORROW, slots: [slot(TOMORROW, '09:00', 90, 'free'), slot(TOMORROW, '10:30', 90, 'free')] },
+      ],
+    },
+    {
+      courtId: TENNIS2_ID,
+      name: 'Tennis 2',
+      sport: 'tennis',
+      slotMinutes: 60,
+      priceCents: 1200,
+      days: [
+        {
+          date: TODAY,
+          slots: [slot(TODAY, '09:00', 60, 'past'), slot(TODAY, '10:00', 60, 'closed'), slot(TODAY, '11:00', 60, 'closed'), slot(TODAY, '12:00', 60, 'free')],
+        },
+        { date: TOMORROW, slots: [slot(TOMORROW, '09:00', 60, 'booked'), slot(TOMORROW, '10:00', 60, 'free')] },
       ],
     },
   ],

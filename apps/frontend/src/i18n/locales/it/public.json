@@ -24,9 +24,8 @@
   "board": {
     "title": "Campi liberi",
     "chooseDay": "Scegli il giorno",
+    "chooseSport": "Scegli lo sport",
     "today": "Oggi",
-    "tableCaption": "Fasce orarie di {{day}}",
-    "timeColumn": "Orario",
     "noSlots": "In questo giorno non ci sono fasce.",
     "noCourts": "Al momento non ci sono campi da mostrare.",
     "status": {
@@ -35,6 +34,18 @@
       "closed": "Chiuso",
       "past": "Passato"
     },
+    "sport": {
+      "calcio": "Calcio",
+      "tennis": "Tennis",
+      "canestro": "Canestro",
+      "bocce": "Bocce"
+    },
+    "freeCount_one": "1 campo libero",
+    "freeCount_other": "{{count}} campi liberi",
+    "fromPrice": "da {{price}}",
+    "perSlot": "{{price}} · {{duration}}",
+    "noRows": "Nessun orario per questo giorno.",
+    "rowLabel": "{{sport}}, {{time}}: {{status}}",
     "infoTitle": "Prezzi e informazioni",
     "priceLine": "{{price}} per {{duration}}",
     "hours": "Aperto dalle {{open}} alle {{close}}.",

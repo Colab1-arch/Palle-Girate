@@ -1,15 +1,16 @@
 import { DEFAULT_RULES } from '@palle/shared';
+import { useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import { useAreaTranslation } from '../auth/useAreaTranslation';
 import { DayPicker } from '../components/DayPicker';
 import { Loading, LoadError } from '../components/Loading';
+import { sportColumns, type SportColumn, type SportRow } from '../lib/board';
 import { errorMessage } from '../lib/errors';
 import { useAvailability, usePublicInfo } from '../lib/queries';
-import type { BoardCourt, BoardSlot } from '../lib/types';
-import { AvailabilityTable } from './board/AvailabilityTable';
 import { BookingDialog } from './board/BookingDialog';
 import { FacilityInfo } from './board/FacilityInfo';
+import { SportBoard } from './board/SportBoard';
 
 export function BoardPage() {
   const { t } = useAreaTranslation();
@@ -29,19 +30,35 @@ export function BoardPage() {
   const requestedDay = params.get('day');
   const day = dates.find((d) => d === requestedDay) ?? dates[0];
 
-  // La fascia scelta vive nell'indirizzo: così, dopo l'accesso, si torna alla finestra di conferma giusta.
+  const columns = useMemo(() => (courts && day ? sportColumns(courts, day) : []), [courts, day]);
+  // Lo sport mostrato sul telefono: quello dell'indirizzo se esiste, altrimenti il primo nell'ordine della bacheca.
+  const requestedSport = params.get('sport');
+  const sport = (columns.find((c) => c.sport === requestedSport) ?? columns[0])?.sport;
+
+  // Sport, campo e ora scelti vivono nell'indirizzo: così, dopo l'accesso, si torna alla finestra di conferma giusta.
   const courtId = params.get('court');
   const start = params.get('start');
   const pickedCourt = courts?.find((court) => court.courtId === courtId);
   const pickedSlot = pickedCourt?.days.flatMap((d) => d.slots).find((slot) => slot.startsAt === start);
 
-  function chooseDay(date: string) {
-    setParams({ day: date }, { replace: true });
+  /** Giorno e sport mostrati, senza la fascia scelta. */
+  function view(date: string | undefined, sportKey: string | undefined): Record<string, string> {
+    return { ...(date ? { day: date } : {}), ...(sportKey ? { sport: sportKey } : {}) };
   }
 
-  function pick(court: BoardCourt, slot: BoardSlot) {
-    if (!day) return;
-    const search = new URLSearchParams({ day, court: court.courtId, start: slot.startsAt });
+  function chooseDay(date: string) {
+    setParams(view(date, sport), { replace: true });
+  }
+
+  function chooseSport(sportKey: string) {
+    setParams(view(day, sportKey), { replace: true });
+  }
+
+  // Il campo proposto è il primo libero a quell'ora (in ordine di nome).
+  function pick(column: SportColumn, row: SportRow) {
+    const court = row.freeCourts[0];
+    if (!day || !court) return;
+    const search = new URLSearchParams({ day, sport: column.sport, court: court.courtId, start: row.startsAt });
     if (user === null) {
       void navigate('/accedi', { state: { from: `/?${search.toString()}` } });
       return;
@@ -50,7 +67,7 @@ export function BoardPage() {
   }
 
   function closeDialog() {
-    setParams(day ? { day } : {}, { replace: true });
+    setParams(view(day, sport), { replace: true });
   }
 
   let content;
@@ -70,7 +87,11 @@ export function BoardPage() {
     content = (
       <>
         <DayPicker dates={dates} selected={day} onSelect={chooseDay} />
-        <AvailabilityTable courts={courts} date={day} canBook={canBook} onPick={pick} />
+        {sport ? (
+          <SportBoard columns={columns} selected={sport} onSelectSport={chooseSport} canBook={canBook} onPick={pick} />
+        ) : (
+          <p>{t('board.noSlots')}</p>
+        )}
       </>
     );
   }

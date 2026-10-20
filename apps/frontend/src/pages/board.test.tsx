@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import i18n from '../i18n';
-import { AVAILABILITY, CALCIO_ID, INFO, rome, TENNIS_ID, TOMORROW } from '../test/fixtures';
+import { AVAILABILITY, CALCIO_ID, INFO, rome, TENNIS_ID, TODAY, TOMORROW } from '../test/fixtures';
 import { ME_ANONYMOUS, meAs, mockApi, renderApp } from '../test/render';
 
 const PUBLIC = {
@@ -21,67 +21,124 @@ const BOOKED = {
   priceNote: null,
 };
 
+/** La sezione di uno sport, trovata dal suo titolo. */
+function sportSection(name: string): HTMLElement {
+  return screen.getByRole('region', { name });
+}
+
+/** La riga (`<li>`) di un orario dentro la sezione di uno sport. */
+function rowAt(section: HTMLElement, time: string): HTMLElement {
+  const row = within(section).getByText(time).closest('li');
+  if (!row) throw new Error(`riga ${time} non trovata`);
+  return row;
+}
+
 describe('bacheca', () => {
-  it('mostra le fasce con testo e colore: libero, prenotato, chiuso, passato', async () => {
+  it('mostra per ogni sport gli orari con lo stato scritto', async () => {
     mockApi({ 'GET /api/auth/me': ME_ANONYMOUS, ...PUBLIC });
     renderApp('/');
-    const table = await screen.findByRole('table');
+    const tennis = await screen.findByRole('region', { name: 'Tennis' });
+    expect(within(tennis).getByRole('heading', { level: 2, name: 'Tennis' })).toBeInTheDocument();
+    expect(tennis).toHaveTextContent(/12,00/);
 
-    const tennis = within(table).getByRole('columnheader', { name: /Tennis 1/ });
-    expect(tennis).toBeInTheDocument();
-    expect(within(table).getByRole('columnheader', { name: /Calcio 1/ })).toBeInTheDocument();
+    expect(within(tennis).getByRole('button', { name: 'Tennis, 12:00: 2 campi liberi' })).toHaveTextContent('2 campi liberi');
+    const booked = rowAt(tennis, '10:00');
+    expect(within(booked).queryByRole('button')).not.toBeInTheDocument();
+    expect(within(booked).getByText('Prenotato')).toBeInTheDocument();
+    expect(booked.firstElementChild).toHaveClass('opacity-55');
+    expect(within(rowAt(tennis, '11:00')).getByText('Chiuso')).toBeInTheDocument();
+    // Le fasce passate non compaiono.
+    expect(within(tennis).queryByText('09:00')).not.toBeInTheDocument();
+    expect(within(tennis).getAllByRole('listitem')).toHaveLength(3);
 
-    const row = (time: string) => within(table).getByRole('rowheader', { name: time }).closest('tr');
-    const rowAt = (time: string) => {
-      const found = row(time);
-      if (!found) throw new Error(`riga ${time} non trovata`);
-      return within(found);
-    };
-    expect(rowAt('09:00').getAllByText('Passato')).toHaveLength(2);
-    expect(rowAt('10:00').getByText('Prenotato')).toBeInTheDocument();
-    expect(rowAt('11:00').getByText('Chiuso')).toBeInTheDocument();
-    expect(rowAt('12:00').getByText('Libero')).toBeInTheDocument();
+    const calcio = sportSection('Calcio');
+    expect(calcio).toHaveTextContent(/60,00/);
+    expect(within(calcio).getByRole('button', { name: 'Calcio, 10:30: Libero' })).toHaveTextContent('Libero');
+    expect(within(calcio).queryByText('09:00')).not.toBeInTheDocument();
+  });
 
-    // Solo le fasce libere si possono toccare.
-    expect(within(table).getAllByRole('button')).toHaveLength(2);
-    expect(within(table).getByRole('button', { name: /Libero.*Tennis 1.*12:00/ })).toBeInTheDocument();
-    expect(within(table).getByRole('button', { name: /Libero.*Calcio 1, 10:30/ })).toBeInTheDocument();
+  it('sul telefono si sceglie lo sport', async () => {
+    mockApi({ 'GET /api/auth/me': ME_ANONYMOUS, ...PUBLIC });
+    const { user, router } = renderApp('/');
+    const group = await screen.findByRole('group', { name: 'Scegli lo sport' });
+    expect(group).toHaveClass('md:hidden');
+    const calcio = within(group).getByRole('button', { name: 'Calcio' });
+    const tennis = within(group).getByRole('button', { name: 'Tennis' });
+    // All'inizio è scelto il primo sport presente: sotto md si vede solo la sua colonna.
+    expect(calcio).toHaveAttribute('aria-pressed', 'true');
+    expect(tennis).toHaveAttribute('aria-pressed', 'false');
+    expect(sportSection('Tennis')).toHaveClass('hidden', 'md:flex');
+    expect(sportSection('Calcio')).not.toHaveClass('hidden');
+
+    await user.click(tennis);
+    expect(tennis).toHaveAttribute('aria-pressed', 'true');
+    expect(calcio).toHaveAttribute('aria-pressed', 'false');
+    expect(router.state.location.search).toContain('sport=tennis');
+    expect(sportSection('Calcio')).toHaveClass('hidden', 'md:flex');
+    expect(sportSection('Tennis')).not.toHaveClass('hidden');
+
+    // Cambiando giorno lo sport scelto resta.
+    await user.click(screen.getByRole('button', { name: /20 ott/ }));
+    expect(router.state.location.search).toContain(`day=${TOMORROW}`);
+    expect(router.state.location.search).toContain('sport=tennis');
+    expect(within(group).getByRole('button', { name: 'Tennis' })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('cambia giorno con i pulsanti e mostra prezzi e orari della struttura', async () => {
     mockApi({ 'GET /api/auth/me': ME_ANONYMOUS, ...PUBLIC });
     const { user } = renderApp('/');
-    await screen.findByRole('table');
+    await screen.findByRole('region', { name: 'Tennis' });
     expect(screen.getByRole('button', { name: /Oggi/ })).toHaveAttribute('aria-pressed', 'true');
-    // Nessun testo sotto i 18 px: l'etichetta «Oggi» ha la stessa dimensione del resto.
-    expect(screen.getByText('Oggi')).not.toHaveClass('text-sm');
 
     await user.click(screen.getByRole('button', { name: /20 ott/ }));
-    const table = screen.getByRole('table');
-    expect(within(table).queryByText('Passato')).not.toBeInTheDocument();
-    expect(within(table).getAllByRole('button')).toHaveLength(4);
+    const tennis = sportSection('Tennis');
+    expect(within(tennis).getByRole('button', { name: 'Tennis, 09:00: 1 campo libero' })).toBeInTheDocument();
+    expect(within(tennis).getByRole('button', { name: 'Tennis, 10:00: 2 campi liberi' })).toBeInTheDocument();
+    expect(within(sportSection('Calcio')).getAllByRole('button')).toHaveLength(2);
 
     const info = screen.getByRole('region', { name: 'Prezzi e informazioni' });
     expect(info).toHaveTextContent(/Tennis 1/);
+    expect(info).toHaveTextContent(/Tennis 2/);
     expect(info).toHaveTextContent(/12,00/);
     expect(info).toHaveTextContent(/60,00/);
     expect(info).toHaveTextContent(/09:00/);
     expect(info).toHaveTextContent(/22:00/);
   });
 
-  it('da anonimo, toccando una fascia libera porta all\'accesso e poi torna al giorno e alla fascia scelti', async () => {
+  it('nessun testo sotto i 18 px', async () => {
+    mockApi({ 'GET /api/auth/me': ME_ANONYMOUS, ...PUBLIC });
+    renderApp('/');
+    await screen.findByRole('region', { name: 'Tennis' });
+    // La gerarchia si fa con peso e colore: nessuna classe di testo più piccola della base (18 px).
+    expect(document.body.querySelector('[class*="text-sm"], [class*="text-xs"]')).toBeNull();
+  });
+
+  it('le righe entrano sfalsate di 15 ms l\'una', async () => {
+    mockApi({ 'GET /api/auth/me': ME_ANONYMOUS, ...PUBLIC });
+    renderApp('/');
+    const tennis = await screen.findByRole('region', { name: 'Tennis' });
+    const rows = within(tennis).getAllByRole('listitem');
+    for (const row of rows) expect(row).toHaveClass('animate-fade-up');
+    expect(rows.map((row) => row.style.getPropertyValue('--stagger'))).toEqual(['0', '15', '30']);
+  });
+
+  it('da anonimo, toccando un orario libero porta all\'accesso e poi torna alla conferma dello stesso sport, ora e campo', async () => {
     const calls = mockApi({
       'GET /api/auth/me': ME_ANONYMOUS,
       'POST /api/auth/login': meAs('customer'),
       ...PUBLIC,
     });
     const { user, router } = renderApp('/');
-    await screen.findByRole('table');
+    await screen.findByRole('region', { name: 'Tennis' });
     await user.click(screen.getByRole('button', { name: /20 ott/ }));
-    await user.click(screen.getByRole('button', { name: /Libero.*Tennis 1, 10:00/ }));
+    await user.click(screen.getByRole('button', { name: 'Tennis, 10:00: 2 campi liberi' }));
 
     expect(await screen.findByRole('heading', { name: 'Accedi', level: 1 })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/accedi');
+    const { from } = router.state.location.state as { from: string };
+    expect(from).toContain('sport=tennis');
+    expect(from).toContain(`court=${TENNIS_ID}`);
+    expect(from).toContain('start=');
 
     await user.type(screen.getByLabelText('Email o nome utente'), 'mario@example.com');
     await user.type(screen.getByLabelText('Password'), 'una-password-lunga');
@@ -90,9 +147,32 @@ describe('bacheca', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Vuoi prenotare questo campo?' });
     expect(router.state.location.pathname).toBe('/');
     expect(router.state.location.search).toContain(`day=${TOMORROW}`);
+    expect(router.state.location.search).toContain('sport=tennis');
     expect(within(dialog).getByText('Tennis 1')).toBeInTheDocument();
     expect(within(dialog).getByText('10:00–11:00')).toBeInTheDocument();
     expect(calls.some((c) => c.method === 'POST' && c.path === '/api/me/bookings')).toBe(false);
+  });
+
+  it('uno sport senza orari per il giorno lo dice a parole', async () => {
+    const calcioPast = {
+      courts: AVAILABILITY.courts.map((court) => ({
+        ...court,
+        days: court.days.map((day) => ({
+          ...day,
+          slots: day.slots.map((s) => (court.courtId === CALCIO_ID && day.date === TODAY ? { ...s, status: 'past' } : s)),
+        })),
+      })),
+    };
+    mockApi({
+      'GET /api/auth/me': ME_ANONYMOUS,
+      'GET /api/public/availability?days=15': { body: calcioPast },
+      'GET /api/public/info': { body: INFO },
+    });
+    renderApp('/');
+    const calcio = await screen.findByRole('region', { name: 'Calcio' });
+    expect(calcio).toHaveTextContent('Nessun orario per questo giorno.');
+    expect(within(calcio).queryByRole('listitem')).not.toBeInTheDocument();
+    expect(within(sportSection('Tennis')).getAllByRole('listitem')).toHaveLength(3);
   });
 
   it('chiede conferma con campo, giorno, ora, prezzo e regola delle 2 ore, poi prenota con l\'istante in ISO', async () => {
@@ -101,10 +181,12 @@ describe('bacheca', () => {
       'POST /api/me/bookings': { status: 201, body: BOOKED },
       ...PUBLIC,
     });
-    const { user } = renderApp(`/?day=${TOMORROW}`);
-    await user.click(await screen.findByRole('button', { name: /Libero.*Tennis 1.*09:00/ }));
+    const { user, router } = renderApp(`/?day=${TOMORROW}&sport=tennis`);
+    // Alle 09:00 Tennis 2 è prenotato: l'app propone l'unico campo libero, Tennis 1.
+    await user.click(await screen.findByRole('button', { name: 'Tennis, 09:00: 1 campo libero' }));
 
     const dialog = await screen.findByRole('dialog', { name: 'Vuoi prenotare questo campo?' });
+    expect(router.state.location.search).toContain(`court=${TENNIS_ID}`);
     expect(within(dialog).getByText('Tennis 1')).toBeInTheDocument();
     expect(within(dialog).getByText(/martedì 20 ottobre/)).toBeInTheDocument();
     expect(within(dialog).getByText('09:00–10:00')).toBeInTheDocument();
@@ -128,7 +210,7 @@ describe('bacheca', () => {
       ...PUBLIC,
     });
     const { user } = renderApp(`/?day=${TOMORROW}`);
-    await user.click(await screen.findByRole('button', { name: /Libero.*Calcio 1, 10:30/ }));
+    await user.click(await screen.findByRole('button', { name: 'Calcio, 10:30: Libero' }));
     const dialog = await screen.findByRole('dialog');
     await user.click(within(dialog).getByRole('button', { name: 'Sì, prenota' }));
 
@@ -159,7 +241,7 @@ describe('bacheca', () => {
       'GET /api/public/info': { body: INFO },
     });
     const { user } = renderApp(`/?day=${TOMORROW}`);
-    await user.click(await screen.findByRole('button', { name: /Libero.*Calcio 1.*09:00/ }));
+    await user.click(await screen.findByRole('button', { name: 'Calcio, 09:00: Libero' }));
     const dialog = await screen.findByRole('dialog');
     await user.click(within(dialog).getByRole('button', { name: 'Sì, prenota' }));
 
@@ -168,24 +250,28 @@ describe('bacheca', () => {
   });
 
   it('mostra stati, giorni e prezzi nella lingua scelta, sempre in orario di Roma', async () => {
-    await i18n.changeLanguage('de');
+    await i18n.changeLanguage('en');
     mockApi({ 'GET /api/auth/me': ME_ANONYMOUS, ...PUBLIC });
     renderApp('/');
-    const table = await screen.findByRole('table');
-    expect(within(table).getAllByText('Vorbei').length).toBeGreaterThan(0);
-    expect(within(table).getByText('Gebucht')).toBeInTheDocument();
-    expect(within(table).getByText('Geschlossen')).toBeInTheDocument();
-    expect(within(table).getAllByText('Frei').length).toBeGreaterThan(0);
-    expect(within(table).getByRole('rowheader', { name: '12:00' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Heute/ })).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'Preise und Informationen' })).toHaveTextContent(/12,00/);
+    const football = await screen.findByRole('region', { name: 'Football' });
+    expect(within(football).getByRole('button', { name: 'Football, 10:30: Free' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Choose the sport' })).toBeInTheDocument();
+    const tennis = sportSection('Tennis');
+    expect(within(tennis).getByRole('button', { name: 'Tennis, 12:00: 2 courts free' })).toBeInTheDocument();
+    expect(within(rowAt(tennis, '10:00')).getByText('Booked')).toBeInTheDocument();
+    expect(within(rowAt(tennis, '11:00')).getByText('Closed')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Today/ })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Prices and information' })).toHaveTextContent(/12\.00/);
   });
 
-  it('al personale non offre la prenotazione: le fasce libere non sono pulsanti', async () => {
+  it('al personale non offre la prenotazione: gli orari liberi non sono pulsanti', async () => {
     mockApi({ 'GET /api/auth/me': meAs('reception'), ...PUBLIC });
     renderApp('/');
-    const table = await screen.findByRole('table');
-    expect(within(table).getAllByText('Libero').length).toBeGreaterThan(0);
-    expect(within(table).queryAllByRole('button')).toHaveLength(0);
+    const tennis = await screen.findByRole('region', { name: 'Tennis' });
+    const calcio = sportSection('Calcio');
+    expect(within(tennis).getByText('2 campi liberi')).toBeInTheDocument();
+    expect(within(calcio).getByText('Libero')).toBeInTheDocument();
+    expect(within(tennis).queryAllByRole('button')).toHaveLength(0);
+    expect(within(calcio).queryAllByRole('button')).toHaveLength(0);
   });
 });

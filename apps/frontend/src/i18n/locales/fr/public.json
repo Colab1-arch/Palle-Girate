@@ -24,9 +24,8 @@
   "board": {
     "title": "Terrains libres",
     "chooseDay": "Choisissez le jour",
+    "chooseSport": "Choisissez le sport",
     "today": "Aujourd'hui",
-    "tableCaption": "Créneaux du {{day}}",
-    "timeColumn": "Heure",
     "noSlots": "Il n'y a pas de créneaux ce jour-là.",
     "noCourts": "Il n'y a aucun terrain à afficher pour le moment.",
     "status": {
@@ -35,6 +34,18 @@
       "closed": "Fermé",
       "past": "Passé"
     },
+    "sport": {
+      "calcio": "Football",
+      "tennis": "Tennis",
+      "canestro": "Basket-ball",
+      "bocce": "Boules"
+    },
+    "freeCount_one": "1 terrain libre",
+    "freeCount_other": "{{count}} terrains libres",
+    "fromPrice": "à partir de {{price}}",
+    "perSlot": "{{price}} · {{duration}}",
+    "noRows": "Aucun horaire pour ce jour.",
+    "rowLabel": "{{sport}}, {{time}} : {{status}}",
     "infoTitle": "Tarifs et informations",
     "priceLine": "{{price}} pour {{duration}}",
     "hours": "Ouvert de {{open}} à {{close}}.",

@@ -10,7 +10,7 @@ import { useAvailability } from '../../../lib/queries';
 import type { BoardCourt, BoardSlot } from '../../../lib/types';
 import { useFormatters } from '../../../lib/useFormatters';
 import { useStaffT } from '../../../lib/useStaffT';
-import { AvailabilityTable } from '../../board/AvailabilityTable';
+import { SlotTable } from './SlotTable';
 
 interface Choice {
   court: BoardCourt;
@@ -71,7 +71,7 @@ export function BookForCustomerDialog({ customerId, customerName, onClose, onBoo
     content = (
       <>
         <DayPicker dates={dates} selected={day} onSelect={setPickedDay} />
-        <AvailabilityTable courts={courts} date={day} canBook onPick={(court, slot) => { setChoice({ court, slot }); }} />
+        <SlotTable courts={courts} date={day} onPick={(court, slot) => { setChoice({ court, slot }); }} />
       </>
     );
   }

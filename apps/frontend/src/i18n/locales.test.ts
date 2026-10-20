@@ -88,6 +88,7 @@ describe('namespace staff', () => {
   it('ha le chiavi scelte in base ai dati (stati, motivi, ruoli, lingue, menu)', () => {
     const prefixed = (prefix: string, names: readonly string[]) => names.map((name) => `${prefix}.${name}`);
     const dynamic = [
+      ...prefixed('book.status', ['free', 'booked', 'closed', 'past']),
       ...prefixed('booking.state', ['active', 'cancelled', 'late_cancelled', 'closure_cancelled']),
       ...prefixed('booking.payment', ['due', 'paid', 'unpaid_strike', 'waived', 'none']),
       ...prefixed('card.status', ['pending', 'active', 'blocked', 'replaced', 'deactivated', 'none']),

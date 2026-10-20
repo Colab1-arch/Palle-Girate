@@ -24,9 +24,8 @@
   "board": {
     "title": "Free courts",
     "chooseDay": "Choose the day",
+    "chooseSport": "Choose the sport",
     "today": "Today",
-    "tableCaption": "Time slots for {{day}}",
-    "timeColumn": "Time",
     "noSlots": "There are no time slots on this day.",
     "noCourts": "There are no courts to show right now.",
     "status": {
@@ -35,6 +34,18 @@
       "closed": "Closed",
       "past": "Past"
     },
+    "sport": {
+      "calcio": "Football",
+      "tennis": "Tennis",
+      "canestro": "Basketball",
+      "bocce": "Bocce"
+    },
+    "freeCount_one": "1 court free",
+    "freeCount_other": "{{count}} courts free",
+    "fromPrice": "from {{price}}",
+    "perSlot": "{{price}} · {{duration}}",
+    "noRows": "No times for this day.",
+    "rowLabel": "{{sport}}, {{time}}: {{status}}",
     "infoTitle": "Prices and information",
     "priceLine": "{{price}} for {{duration}}",
     "hours": "Open from {{open}} to {{close}}.",

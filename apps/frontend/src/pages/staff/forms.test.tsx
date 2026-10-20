@@ -255,7 +255,7 @@ describe('gestionale: chiudi campo', () => {
     staffApi({ 'GET /api/public/info': { body: inactiveCalcio } });
     renderApp('/gestionale/chiudi-campo');
     const select = await screen.findByLabelText('Campo');
-    expect(within(select).getAllByRole('option').map((o) => o.textContent)).toEqual(['Tennis 1']);
+    expect(within(select).getAllByRole('option').map((o) => o.textContent)).toEqual(['Tennis 1', 'Tennis 2']);
   });
 
   it("di default chiude giornate intere: dall'apertura del primo giorno alla chiusura dell'ultimo", async () => {
