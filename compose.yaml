@@ -114,7 +114,7 @@ services:
       backend:
         condition: service_healthy
 
-  # HTTPS automatico davanti al frontend, solo in produzione: docker compose --profile production up -d.
+  # HTTPS automatico davanti al frontend, solo in produzione: COMPOSE_PROFILES=production nel .env, poi docker compose up -d.
   # Richiede DOMAIN nel .env (senza dominio Caddy non parte) e TRUST_PROXY=2 (Caddy + nginx davanti al backend).
   caddy:
     <<: *hardening

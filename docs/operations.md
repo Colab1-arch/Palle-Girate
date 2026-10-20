@@ -30,6 +30,8 @@ I comandi vanno lanciati dalla **cartella del progetto**. Sul server è una shel
    ```
 
    Aspetta che `db`, `backend` e `frontend` siano `healthy`. L'app è su http://localhost:8080.
+   Nel browser scrivi **esattamente** l'indirizzo di `APP_ORIGIN` (qui `http://localhost:8080`, non `http://127.0.0.1:8080`):
+   con un indirizzo diverso l'accesso non riesce. Vale anche in LAN e con il dominio.
 4. Crea l'amministratore. Il comando chiede il nome utente e **mostra una password temporanea**: annotala, si vede una sola volta.
    Al primo accesso l'admin deve scegliere una password sua.
 
@@ -103,9 +105,23 @@ Lo script:
 
 1. chiede di scrivere esattamente `RIPRISTINA` (altro testo = nessuna modifica);
 2. ferma il backend;
-3. ripristina in **una sola transazione**: se qualcosa va storto, il database resta com'era;
-4. applica le migrazioni (utile se il backup è di una versione più vecchia);
-5. riavvia il backend, anche in caso di errore.
+3. ripristina il backup in un database **nuovo** (`palle_girate_ripristino`), in **una sola transazione**:
+   se qualcosa va storto, il database nuovo si elimina e quello attuale resta com'era;
+4. scambia i nomi: il database attuale diventa `palle_girate_prima_<AAAAMMGG-OOMMSS>`, quello nuovo diventa `palle_girate`.
+   Prima chiude le connessioni rimaste aperte al database (per esempio un `psql` dimenticato): il backend è già fermo;
+5. applica le migrazioni (utile se il backup è di una versione più vecchia);
+6. riavvia il backend, anche in caso di errore.
+
+Alla fine lo script dice come si chiama il database precedente e stampa il comando per eliminarlo, per esempio:
+
+```bash
+docker compose exec db sh -c 'dropdb -U "$POSTGRES_USER" palle_girate_prima_20261020-103000'
+```
+
+Eliminalo **solo dopo** aver controllato che l'app funziona (accesso, prenotazioni, pagamenti). Finché c'è occupa spazio
+e contiene i dati di prima, compresi quelli personali: non dimenticarlo.
+Se le migrazioni falliscono, lo script lo dice: il backup è già ripristinato ma l'app potrebbe non funzionare.
+Correggi la causa e rilancia `docker compose run --rm --no-deps migrate`; il database precedente resta conservato.
 
 Il ciclo dump e ripristino è provato da un test automatico su un database di prova.
 
@@ -128,11 +144,13 @@ RESTORE_DB=prova_ripristino RESTORE_SKIP_MIGRATE=1 bash scripts/restore.sh backu
 # 3. Controlla che i dati ci siano (per esempio il numero di campi)
 docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d prova_ripristino -c "SELECT count(*) FROM courts"'
 
-# 4. Cancella il database di prova
+# 4. Cancella il database di prova e quello «prima» creato dal ripristino (il nome esatto lo stampa lo script)
 docker compose exec db sh -c 'dropdb -U "$POSTGRES_USER" prova_ripristino'
+docker compose exec db sh -c 'dropdb -U "$POSTGRES_USER" prova_ripristino_prima_<data>'
 ```
 
-Se il conteggio è maggiore di zero, il backup è buono.
+Se il conteggio è maggiore di zero, il backup è buono. Il database vero non viene mai toccato:
+lo script lavora solo su `prova_ripristino`, `prova_ripristino_ripristino` e `prova_ripristino_prima_<data>`.
 
 ## Cambiare le password del database
 
@@ -193,19 +211,24 @@ Prima: un dominio che punta all'IP del server e le porte **80 e 443 aperte** sul
    APP_ORIGIN=https://prenota.example.it
    COOKIE_SECURE=true
    TRUST_PROXY=2
+   COMPOSE_PROFILES=production
    ```
 
    `TRUST_PROXY=2` perché davanti al backend ci sono due proxy (Caddy e nginx). Con `1` il rate limit vedrebbe l'IP di Caddy per tutti.
-2. Avvia con il profilo `production`:
+   `COMPOSE_PROFILES=production` accende Caddy: così anche tutti gli altri comandi di questa guida
+   (`docker compose up -d`, `down`, gli aggiornamenti) lo includono, senza doverlo ricordare ogni volta.
+2. Avvia:
 
    ```bash
-   docker compose --profile production up -d
+   docker compose up -d
    ```
 
 3. Caddy ottiene da solo il certificato. Apri `https://<dominio>` e controlla che si veda il lucchetto.
 
 `TRUST_PROXY` è il **numero di proxy** davanti al backend: `0` nessuno, `1` nginx (Docker), `2` Caddy + nginx. `true` non è accettato.
 Non pubblicare mai la porta del backend: deve essere raggiungibile solo dai proxy.
+Il backend si fida degli header dei proxy (l'IP del client) solo se arrivano da un indirizzo privato o locale:
+nginx e Caddy stanno sulla rete privata di Docker, quindi va bene così.
 Se cambi `FRONTEND_PORT`, cambia anche `APP_ORIGIN` (devono andare insieme).
 
 ## Uso in LAN senza HTTPS

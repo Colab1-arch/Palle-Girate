@@ -59,19 +59,22 @@ Aggiornato al 2026-10-20. Sono punti minori emersi dalle revisioni, nessuno bloc
 - **Fotocamera (R11):** l'header `Permissions-Policy: camera=()` blocca il futuro lettore QR nel browser (spec §4.1). Quando si farà serve `camera=(self)` (nginx, Caddy e smoke test).
 - **CLI:** `cli/io.ts` va in crash con `ERR_USE_AFTER_CLOSE` se lo stdin da pipe finisce prima della prima domanda.
 - **Docker e nginx:**
-  - `.dockerignore` copre `.env*`, `*.pem` e `*.key` solo nella radice: un `apps/frontend/.env.local` entrerebbe nella build di Vite (le variabili `VITE_` finiscono nel pacchetto). Aggiungere anche `**/.env*` e `e2e/.auth/`;
   - un asset mancante in `/assets/` risponde 404 con `Cache-Control: immutable` di un anno;
   - le risposte generate da nginx (502, 504, 400, 414) non hanno gli header di sicurezza;
   - Caddy pubblica solo 443/tcp (manca udp per HTTP/3) e sta sulla stessa rete del database;
   - il servizio `db` non è `read_only`; Caddy non è mai stato provato con `read_only` e `cap_drop`; `admin:emergency-reset` con filesystem in sola lettura è provato solo fino al controllo del terminale;
   - dietro Caddy `X-Forwarded-Proto` arriva sempre `http` (il backend non lo legge);
-  - `.env.example`: i valori di esempio hanno trattini, ma il commento chiede solo lettere e numeri; `FRONTEND_PORT` e `APP_ORIGIN` devono cambiare insieme (aggiungere un commento).
+  - `.env.example`: i valori di esempio hanno trattini, ma il commento chiede solo lettere e numeri.
 - **Backup e ripristino:**
   - `lib-env.sh` legge il `.env` in modo più stretto di Compose (niente `export`, né commenti a fine riga) e ricade in silenzio sui nomi predefiniti; una variabile della shell vince sul `.env`;
   - due backup nello stesso secondo si sovrascrivono;
   - su Windows `COMPOSE_FILE` vuole il separatore `;` (o `COMPOSE_PATH_SEPARATOR`), non `:` come negli header degli script;
-  - nel test: il `.env` è letto senza togliere le virgolette e senza guardare `process.env`; `afterAll` ignora un `dropdb` fallito; se l'output del backup non corrisponde alla regex il dump resta nella cartella; il test del dump corrotto taglia a metà e potrebbe fallire prima dei `DROP` (meglio tagliare vicino alla fine);
-  - `verify` ferma e riavvia il backend di sviluppo (via `restore.sh`).
+  - nel test: il `.env` è letto senza togliere le virgolette e senza guardare `process.env`; `afterAll` ignora un `dropdb` fallito; se l'output del backup non corrisponde alla regex il dump resta nella cartella;
+  - `verify` ferma e riavvia il backend di sviluppo (via `restore.sh`);
+  - il database `<db>_prima_<data>` lasciato da ogni ripristino va eliminato a mano (lo script stampa il comando): finché c'è occupa spazio e contiene i dati personali di prima.
+- **Server:**
+  - `npm run smoke` sul server richiede Node e `npm install` (non gira dentro i container);
+  - da Git Bash su Windows `docker compose exec` (senza `-T`) può richiedere `winpty` per avere un terminale interattivo.
 - **E2E:**
   - la guardia CSP è per pagina, non per contesto: pagine o popup aperti dopo non sono controllati;
   - il processo figlio del setup legge l'ambiente e crea il DB fuori dal `try`: un errore di configurazione mostra lo stack di ZodError (senza segreti);
@@ -81,7 +84,7 @@ Aggiornato al 2026-10-20. Sono punti minori emersi dalle revisioni, nessuno bloc
   - `cleanup.ts`: le due DELETE e l'audit non sono in un'unica transazione.
 - **Test:**
   - nessun test di regressione CSRF per il logout (sessione valida senza token o con origine estranea → 403, sessione intatta);
-  - `proxy.test` copre 0 e 1 hop, non 2; l'avviso del cookie in `server.ts` non è testato (la funzione pura sì);
+  - l'avviso del cookie in `server.ts` non è testato (la funzione pura sì);
   - test instabili sotto carico: `me.test` («prenotazione in corso non pagata») e due del frontend (`delete-account`, `customer`);
   - nei test del frontend la data è fissa alle 12:00 e il fixture `rome()` usa `+02:00` (vale fino al 2026-10-25; innocuo perché le date sono fisse).
 

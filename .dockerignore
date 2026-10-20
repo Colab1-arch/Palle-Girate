@@ -3,9 +3,13 @@
 # --- Segreti e configurazione locale ---
 .env
 .env.*
+**/.env
+**/.env.*
 !.env.example
 *.pem
 *.key
+**/*.pem
+**/*.key
 *.crt
 *.p12
 *.pfx

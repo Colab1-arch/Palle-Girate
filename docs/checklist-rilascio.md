@@ -45,6 +45,7 @@ Fai confermare al cliente, per iscritto, queste regole (vedi `docs/superpowers/b
 - [ ] `COOKIE_SECURE=true` (solo in LAN senza HTTPS: `false` con `FRONTEND_BIND=0.0.0.0`, sapendo il rischio).
 - [ ] `TRUST_PROXY` è coerente con i proxy: `1` con nginx da solo, `2` con Caddy + nginx (profilo `production`).
 - [ ] `DOMAIN` è impostato se usi Caddy. Le porte 80 e 443 sono aperte.
+- [ ] `COMPOSE_PROFILES=production` se usi Caddy (così Caddy riparte con ogni `docker compose up -d`).
 - [ ] La porta del backend **non** è pubblicata (`docker compose ps` non mostra porte per `backend`).
 - [ ] `.env` non è in git (`git status` non lo mostra).
 
