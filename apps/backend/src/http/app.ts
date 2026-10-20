@@ -1,3 +1,4 @@
+import { BlockList, isIP } from 'node:net';
 import cookie from '@fastify/cookie';
 import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
@@ -31,6 +32,19 @@ const FALLBACK_HEADERS: Readonly<Record<string, string>> = {
   'cache-control': 'no-store',
 };
 
+/** Loopback, link-local e privati/unique-local (come proxy-addr: loopback, linklocal, uniquelocal), anche in forma IPv4-mapped. */
+const PRIVATE_ADDRESSES = new BlockList();
+for (const [net, prefix] of [['127.0.0.0', 8], ['10.0.0.0', 8], ['172.16.0.0', 12], ['192.168.0.0', 16], ['169.254.0.0', 16]] as const) {
+  PRIVATE_ADDRESSES.addSubnet(net, prefix, 'ipv4');
+}
+for (const [net, prefix] of [['fe80::', 10], ['fc00::', 7]] as const) PRIVATE_ADDRESSES.addSubnet(net, prefix, 'ipv6');
+PRIVATE_ADDRESSES.addAddress('::1', 'ipv6');
+
+function isPrivateAddress(address: string): boolean {
+  const family = isIP(address);
+  return family !== 0 && PRIVATE_ADDRESSES.check(address, family === 4 ? 'ipv4' : 'ipv6');
+}
+
 export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const { config } = deps;
   const app = Fastify({
@@ -61,8 +75,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
           },
         },
     // Fastify 5 con un numero come trustProxy non si fida di nessuno (fail-closed): serve una funzione che conta gli hop.
-    // Con n proxy fidati, l'IP del client è quello che il proxy più vicino a noi ha visto (l'n-esimo da destra).
-    trustProxy: config.trustProxy > 0 ? (_address: string, hop: number) => hop < config.trustProxy : false,
+    // Un hop è fidato solo se rientra nel numero di proxy E ha un indirizzo privato: un client che raggiunge il backend
+    // direttamente da un indirizzo pubblico non può scegliersi l'IP con X-Forwarded-For.
+    trustProxy: config.trustProxy > 0 ? (address: string, hop: number) => hop < config.trustProxy && isPrivateAddress(address) : false,
     bodyLimit: 32 * 1024,
     // URL malformati (es. "%E0%A4%A") non arrivano agli hook né al gestore degli errori: rispondiamo qui, in JSON.
     frameworkErrors: (_error, _request, reply) => {
