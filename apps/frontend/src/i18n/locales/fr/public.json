@@ -115,7 +115,9 @@
     "unavailable": "Cette heure n'est plus libre. Choisissez-en une autre.",
     "doneTitle": "Réservation confirmée",
     "doneText": "À bientôt : {{court}}, {{day}}, {{time}}. N'oubliez pas de payer à la réception.",
-    "goToMine": "Voir mes réservations"
+    "goToMine": "Voir mes réservations",
+    "switched": "Quelqu'un vient de réserver {{taken}} : nous vous avons donné {{court}}.",
+    "switchedPrice": "Quelqu'un vient de réserver {{taken}}. {{court}} est libre à {{price}} : voulez-vous le réserver ?"
   },
   "bookings": {
     "upcoming": "Réservations à venir",

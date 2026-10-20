@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import i18n from '../i18n';
-import { AVAILABILITY, CALCIO_ID, INFO, rome, TENNIS_ID, TODAY, TOMORROW } from '../test/fixtures';
+import { AVAILABILITY, CALCIO_ID, INFO, rome, TENNIS_ID, TENNIS2_ID, TODAY, TOMORROW } from '../test/fixtures';
 import { ME_ANONYMOUS, meAs, mockApi, renderApp } from '../test/render';
 
 const PUBLIC = {
@@ -282,6 +282,80 @@ describe('bacheca', () => {
 
     expect(await within(dialog).findByText(/appena stato prenotato da qualcun altro/)).toBeInTheDocument();
     await waitFor(() => { expect(within(dialog).getByRole('button', { name: 'Sì, prenota' })).toBeDisabled(); });
+  });
+
+  it('se il campo proposto viene preso, prenota da solo l\'altro campo allo stesso prezzo', async () => {
+    const calls = mockApi({
+      'GET /api/auth/me': meAs('customer'),
+      'POST /api/me/bookings': ({ body }) =>
+        (body as { courtId: string }).courtId === TENNIS_ID
+          ? { status: 409, body: { error: { code: 'SLOT_TAKEN' } } }
+          : { status: 201, body: { ...BOOKED, courtId: TENNIS2_ID, startsAt: rome(TOMORROW, '10:00'), endsAt: rome(TOMORROW, '11:00') } },
+      ...PUBLIC,
+    });
+    const { user } = renderApp(`/?day=${TOMORROW}&sport=tennis`);
+    await user.click(await screen.findByRole('button', { name: 'Tennis, 10:00: 2 campi liberi' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Vuoi prenotare questo campo?' });
+    expect(within(dialog).getByText('Tennis 1')).toBeInTheDocument();
+
+    await user.click(within(dialog).getByRole('button', { name: 'Sì, prenota' }));
+
+    const done = await screen.findByRole('dialog', { name: 'Prenotazione confermata' });
+    expect(done).toHaveTextContent('Tennis 1 è stato appena prenotato da qualcun altro: ti abbiamo dato Tennis 2.');
+    expect(done).toHaveTextContent(/Ti aspettiamo: Tennis 2, /);
+    const posts = calls.filter((c) => c.method === 'POST' && c.path === '/api/me/bookings');
+    expect(posts.map((c) => (c.body as { courtId: string }).courtId)).toEqual([TENNIS_ID, TENNIS2_ID]);
+  });
+
+  it('se l\'altro campo costa diverso chiede di nuovo conferma', async () => {
+    const pricier = (court: { courtId: string; priceCents: number }) => (court.courtId === TENNIS2_ID ? { ...court, priceCents: 1500 } : court);
+    const calls = mockApi({
+      'GET /api/auth/me': meAs('customer'),
+      'POST /api/me/bookings': ({ body }) =>
+        (body as { courtId: string }).courtId === TENNIS_ID
+          ? { status: 409, body: { error: { code: 'SLOT_TAKEN' } } }
+          : { status: 201, body: { ...BOOKED, courtId: TENNIS2_ID, priceCents: 1500 } },
+      'GET /api/public/availability?days=15': { body: { courts: AVAILABILITY.courts.map(pricier) } },
+      'GET /api/public/info': { body: { ...INFO, courts: INFO.courts.map(pricier) } },
+    });
+    const posts = () => calls.filter((c) => c.method === 'POST' && c.path === '/api/me/bookings');
+    const { user } = renderApp(`/?day=${TOMORROW}&sport=tennis`);
+    await user.click(await screen.findByRole('button', { name: 'Tennis, 10:00: 2 campi liberi' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Vuoi prenotare questo campo?' });
+    await user.click(within(dialog).getByRole('button', { name: 'Sì, prenota' }));
+
+    expect(await within(dialog).findByText('Tennis 1 è stato appena prenotato da qualcun altro. È libero Tennis 2 a 15,00 €: vuoi prenotarlo?')).toBeInTheDocument();
+    expect(within(dialog).getByText('Tennis 2')).toBeInTheDocument();
+    expect(within(dialog).getByText('15,00 €')).toBeInTheDocument();
+    expect(within(dialog).queryByText('Tennis 1')).not.toBeInTheDocument();
+    // Il prezzo è cambiato: nessuna richiesta senza un nuovo «Sì, prenota».
+    expect(posts()).toHaveLength(1);
+    const confirm = within(dialog).getByRole('button', { name: 'Sì, prenota' });
+    await waitFor(() => { expect(confirm).toBeEnabled(); });
+    expect(posts()).toHaveLength(1);
+
+    await user.click(confirm);
+    const done = await screen.findByRole('dialog', { name: 'Prenotazione confermata' });
+    expect(done).toHaveTextContent(/Ti aspettiamo: Tennis 2, /);
+    expect(posts().map((c) => (c.body as { courtId: string }).courtId)).toEqual([TENNIS_ID, TENNIS2_ID]);
+  });
+
+  it('se anche l\'altro campo viene preso non riprova più e mostra il motivo', async () => {
+    const calls = mockApi({
+      'GET /api/auth/me': meAs('customer'),
+      'POST /api/me/bookings': { status: 409, body: { error: { code: 'SLOT_TAKEN' } } },
+      ...PUBLIC,
+    });
+    const { user } = renderApp(`/?day=${TOMORROW}&sport=tennis`);
+    await user.click(await screen.findByRole('button', { name: 'Tennis, 10:00: 2 campi liberi' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Vuoi prenotare questo campo?' });
+    await user.click(within(dialog).getByRole('button', { name: 'Sì, prenota' }));
+
+    expect(await within(dialog).findByText(/appena stato prenotato da qualcun altro\. Scegline un altro/)).toBeInTheDocument();
+    await waitFor(() => { expect(within(dialog).getByRole('button', { name: 'Sì, prenota' })).toBeDisabled(); });
+    const posts = calls.filter((c) => c.method === 'POST' && c.path === '/api/me/bookings');
+    // Un tentativo per campo, uno dopo l'altro: mai in giro all'infinito.
+    expect(posts.map((c) => (c.body as { courtId: string }).courtId)).toEqual([TENNIS_ID, TENNIS2_ID]);
   });
 
   it('mostra stati, giorni e prezzi nella lingua scelta, sempre in orario di Roma', async () => {

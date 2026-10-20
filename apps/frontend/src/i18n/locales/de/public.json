@@ -115,7 +115,9 @@
     "unavailable": "Diese Uhrzeit ist nicht mehr frei. Bitte wählen Sie eine andere.",
     "doneTitle": "Buchung bestätigt",
     "doneText": "Wir erwarten Sie: {{court}}, {{day}}, {{time}}. Denken Sie daran, an der Rezeption zu bezahlen.",
-    "goToMine": "Meine Buchungen ansehen"
+    "goToMine": "Meine Buchungen ansehen",
+    "switched": "Jemand anderes hat gerade {{taken}} gebucht: Wir haben Ihnen {{court}} gegeben.",
+    "switchedPrice": "Jemand anderes hat gerade {{taken}} gebucht. {{court}} ist für {{price}} frei: Möchten Sie ihn buchen?"
   },
   "bookings": {
     "upcoming": "Kommende Buchungen",

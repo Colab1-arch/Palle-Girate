@@ -39,7 +39,16 @@ export function BoardPage() {
   const courtId = params.get('court');
   const start = params.get('start');
   const pickedCourt = courts?.find((court) => court.courtId === courtId);
-  const pickedSlot = pickedCourt?.days.flatMap((d) => d.slots).find((slot) => slot.startsAt === start);
+  const pickedDay = pickedCourt?.days.find((d) => d.slots.some((slot) => slot.startsAt === start));
+  const pickedSlot = pickedDay?.slots.find((slot) => slot.startsAt === start);
+  // Gli altri campi liberi dello stesso sport a quell'ora, dalla riga della bacheca: il dialogo li prova se il campo proposto viene preso.
+  const alternatives = useMemo(() => {
+    if (!courts || !pickedCourt || !pickedDay) return [];
+    const row = sportColumns(courts, pickedDay.date)
+      .find((c) => c.sport === pickedCourt.sport)
+      ?.rows.find((r) => r.startsAt === start);
+    return row?.freeCourts.filter((c) => c.courtId !== pickedCourt.courtId) ?? [];
+  }, [courts, pickedCourt, pickedDay, start]);
 
   /** Giorno e sport mostrati, senza la fascia scelta. */
   function view(date: string | undefined, sportKey: string | undefined): Record<string, string> {
@@ -106,6 +115,7 @@ export function BoardPage() {
         <BookingDialog
           key={`${pickedCourt.courtId}-${pickedSlot.startsAt}`}
           court={pickedCourt}
+          alternatives={alternatives}
           slot={pickedSlot}
           cancellationWindowMinutes={info.data?.rules.cancellationWindowMinutes ?? DEFAULT_RULES.cancellationWindowMinutes}
           onClose={closeDialog}

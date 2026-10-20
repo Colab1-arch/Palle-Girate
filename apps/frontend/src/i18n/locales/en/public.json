@@ -115,7 +115,9 @@
     "unavailable": "This time is no longer free. Please choose another one.",
     "doneTitle": "Booking confirmed",
     "doneText": "See you there: {{court}}, {{day}}, {{time}}. Remember to pay at the reception desk.",
-    "goToMine": "See my bookings"
+    "goToMine": "See my bookings",
+    "switched": "Someone else has just booked {{taken}}: we gave you {{court}}.",
+    "switchedPrice": "Someone else has just booked {{taken}}. {{court}} is free at {{price}}: do you want to book it?"
   },
   "bookings": {
     "upcoming": "Upcoming bookings",
