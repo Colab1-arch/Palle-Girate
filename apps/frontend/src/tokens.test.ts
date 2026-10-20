@@ -38,4 +38,28 @@ describe('colori del design system (WCAG 2.2 AA)', () => {
       expect(contrast(token(`${state}-fg`), token('cream'))).toBeGreaterThanOrEqual(4.5);
     }
   });
+
+  it('il brand su surface e su canvas ha contrasto ≥ 4,5', () => {
+    expect(contrast(token('brand'), token('surface'))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(token('brand'), token('canvas'))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('il testo degli stati è leggibile anche su surface', () => {
+    for (const state of ['free', 'busy', 'closed', 'past', 'unpaid']) {
+      expect(contrast(token(`${state}-fg`), token('surface'))).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
+
+describe('movimento e carattere', () => {
+  it('con la riduzione del movimento le animazioni si spengono', () => {
+    expect(css).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(css).toContain('animation-duration: 0.01ms !important');
+    expect(css).toContain('transition-duration: 0.01ms !important');
+  });
+
+  it("il carattere è Inter, servito dall'app", () => {
+    expect(css).toContain("--font-sans: 'Inter Variable'");
+    expect(css).not.toContain('fonts.googleapis.com');
+  });
 });

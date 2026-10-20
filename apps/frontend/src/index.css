@@ -17,6 +17,56 @@
   --color-past-fg: #57503e;
   --color-unpaid-bg: #fde7b0;
   --color-unpaid-fg: #6b3a00;
+
+  /* Superfici: surface per le card, canvas per lo sfondo dell'app, line per i bordi (sempre con opacità, es. border-line/10). */
+  --color-surface: #fffdf7;
+  --color-canvas: #f8f3e6;
+  --color-line: #043725;
+
+  --shadow-card: 0 2px 10px rgb(4 55 37 / 0.07);
+  --shadow-lift: 0 6px 20px rgb(4 55 37 / 0.12);
+
+  /* Inter è servita dall'app (pacchetto @fontsource-variable/inter), mai da un CDN: la CSP ammette solo la stessa origine. */
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* Animazioni solo CSS, 150-250 ms. --stagger (ms) sfalsa l'ingresso degli elementi di una lista. */
+  --animate-fade-up: fade-up 220ms cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--stagger, 0) * 1ms) both;
+  --animate-pop: pop 160ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-sheet: sheet 250ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Dialogo che sale dal basso sul telefono. */
+  @keyframes sheet {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 }
 
 @layer base {
@@ -26,13 +76,26 @@
   }
 
   body {
-    background-color: var(--color-cream);
+    background-color: var(--color-canvas);
     color: var(--color-brand);
   }
 
   :focus-visible {
     outline: 3px solid var(--color-brand);
     outline-offset: 2px;
+  }
+}
+
+/* Con la riduzione del movimento si spengono tutte le animazioni e le transizioni. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
