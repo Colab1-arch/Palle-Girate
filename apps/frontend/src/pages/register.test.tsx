@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { ME_ANONYMOUS, mockApi, renderApp } from '../test/render';
@@ -55,5 +55,14 @@ describe('registrazione', () => {
     await fillForm(user);
     await user.click(screen.getByRole('button', { name: 'Registrati' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Esiste già un account con questa email');
+  });
+
+  it("dalla registrazione si torna all'accesso", async () => {
+    mockApi({ 'GET /api/auth/me': ME_ANONYMOUS });
+    const { user, router } = renderApp('/registrati');
+    const card = (await screen.findByRole('heading', { level: 1 })).closest('.shadow-card') as HTMLElement;
+    await user.click(within(card).getByRole('link', { name: 'Accedi' }));
+    expect(await screen.findByLabelText('Email o nome utente')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/accedi');
   });
 });

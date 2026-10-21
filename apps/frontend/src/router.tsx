@@ -2,11 +2,10 @@ import { createBrowserRouter, createMemoryRouter, Navigate, type RouteObject } f
 import { AuthGate, GuestOnly, RequireRole } from './auth/guards';
 import { STAFF_ROLES } from './auth/types';
 import { AppLayout } from './components/AppLayout';
+import { AuthPage } from './pages/AuthPage';
 import { BoardPage } from './pages/BoardPage';
 import { ChangePasswordPage } from './pages/ChangePasswordPage';
 import { CustomerAreaPage } from './pages/CustomerAreaPage';
-import { LoginPage } from './pages/LoginPage';
-import { RegisterPage } from './pages/RegisterPage';
 import { SupportPage } from './pages/SupportPage';
 import { AccountsPage } from './pages/staff/admin/AccountsPage';
 import { HoursPage } from './pages/staff/admin/HoursPage';
@@ -33,8 +32,8 @@ export const routes: RouteObject[] = [
           {
             element: <GuestOnly />,
             children: [
-              { path: 'accedi', element: <LoginPage /> },
-              { path: 'registrati', element: <RegisterPage /> },
+              { path: 'accedi', element: <AuthPage mode="login" /> },
+              { path: 'registrati', element: <AuthPage mode="register" /> },
             ],
           },
           {

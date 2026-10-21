@@ -124,4 +124,15 @@ describe('accesso', () => {
     await user.click(screen.getByRole('button', { name: 'Accedi' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Troppi tentativi. Aspetta qualche minuto e riprova.');
   });
+
+  it('la pagina di accesso offre di creare un account nella stessa pagina', async () => {
+    mockApi({ 'GET /api/auth/me': ME_ANONYMOUS });
+    const { user } = renderApp('/accedi');
+    const link = await screen.findByRole('link', { name: 'Crea un account' });
+    expect(link).toHaveAttribute('href', '/registrati');
+    await user.click(link);
+    expect(await screen.findByLabelText('Nome')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Registrati' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 }).closest('.shadow-card')).not.toBeNull();
+  });
 });

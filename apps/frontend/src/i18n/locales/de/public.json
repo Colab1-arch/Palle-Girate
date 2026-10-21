@@ -73,8 +73,8 @@
     "password": "Passwort",
     "missingFields": "Geben Sie Ihre E-Mail oder Ihren Benutzernamen und Ihr Passwort ein.",
     "submit": "Anmelden",
-    "noAccount": "Noch kein Konto?",
-    "registerLink": "Registrieren",
+    "firstTime": "Zum ersten Mal hier?",
+    "createAccount": "Konto erstellen",
     "forgotPassword": "Passwort vergessen? Fragen Sie an der Rezeption nach: Sie erhalten ein vorläufiges Passwort."
   },
   "register": {

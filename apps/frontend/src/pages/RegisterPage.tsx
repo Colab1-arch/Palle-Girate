@@ -15,7 +15,13 @@ interface RegisterResponse {
 
 type FormValues = Record<'firstName' | 'lastName' | 'birthDate' | 'email' | 'phone' | 'password' | 'locale', string>;
 
-export function RegisterPage() {
+export interface RegisterFormProps {
+  /** Avvisa la pagina che la registrazione è finita, così toglie il proprio titolo. */
+  onDone?: (done: boolean) => void;
+}
+
+/** Solo il modulo di registrazione (e l'esito): il titolo normale lo dà AuthPage. */
+export function RegisterForm({ onDone }: RegisterFormProps) {
   const { t, i18n } = useTranslation('public');
   const [values, setValues] = useState<FormValues>({
     firstName: '',
@@ -55,6 +61,7 @@ export function RegisterPage() {
     try {
       const result = await api.post<RegisterResponse>('/api/auth/register', parsed.data);
       setCardNumber(result.cardNumber);
+      onDone?.(true);
     } catch (e) {
       setBadFields(new Set(invalidFields(e)));
       setError(errorMessage(t, e));
@@ -64,7 +71,7 @@ export function RegisterPage() {
 
   if (cardNumber !== null) {
     return (
-      <div className="mx-auto flex max-w-md flex-col gap-4">
+      <>
         <h1 className="text-3xl font-bold">{t('register.successTitle')}</h1>
         <p>{t('register.cardNumber')}</p>
         <p className="rounded-lg border-2 border-brand bg-white p-4 text-center text-3xl font-bold tracking-widest">{cardNumber}</p>
@@ -72,13 +79,12 @@ export function RegisterPage() {
         <Link to="/accedi" className={buttonClasses()}>
           {t('register.goToLogin')}
         </Link>
-      </div>
+      </>
     );
   }
 
   return (
-    <div className="mx-auto flex max-w-md flex-col gap-4">
-      <h1 className="text-3xl font-bold">{t('register.title')}</h1>
+    <>
       <form onSubmit={(event) => void handleSubmit(event)} className="flex flex-col gap-4" noValidate>
         <TextField label={t('register.firstName')} autoComplete="given-name" {...bind('firstName')} />
         <TextField label={t('register.lastName')} autoComplete="family-name" {...bind('lastName')} />
@@ -104,12 +110,6 @@ export function RegisterPage() {
           {busy ? t('common.wait') : t('register.submit')}
         </Button>
       </form>
-      <p>
-        {t('register.haveAccount')}{' '}
-        <Link to="/accedi" className="inline-flex min-h-11 items-center font-semibold underline">
-          {t('register.loginLink')}
-        </Link>
-      </p>
-    </div>
+    </>
   );
 }

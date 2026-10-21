@@ -1,6 +1,5 @@
 import { loginRequestSchema } from '@palle/shared';
 import { useState, type SyntheticEvent } from 'react';
-import { Link } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import { Alert } from '../components/Alert';
 import { Button } from '../components/Button';
@@ -8,7 +7,8 @@ import { TextField } from '../components/fields';
 import { errorMessage } from '../lib/errors';
 import { useTranslation } from 'react-i18next';
 
-export function LoginPage() {
+/** Solo il modulo di accesso: titolo e contenitore li dà AuthPage. */
+export function LoginForm() {
   const { t } = useTranslation('public');
   const { login } = useAuth();
   const [loginName, setLoginName] = useState('');
@@ -35,8 +35,7 @@ export function LoginPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-md flex-col gap-4">
-      <h1 className="text-3xl font-bold">{t('login.title')}</h1>
+    <>
       <form onSubmit={(event) => void handleSubmit(event)} className="flex flex-col gap-4" noValidate>
         <TextField
           label={t('login.login')}
@@ -60,12 +59,6 @@ export function LoginPage() {
         </Button>
       </form>
       <p>{t('login.forgotPassword')}</p>
-      <p>
-        {t('login.noAccount')}{' '}
-        <Link to="/registrati" className="inline-flex min-h-11 items-center font-semibold underline">
-          {t('login.registerLink')}
-        </Link>
-      </p>
-    </div>
+    </>
   );
 }
