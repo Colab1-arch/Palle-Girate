@@ -41,7 +41,7 @@ const PILL_UNAVAILABLE = `${PILL} bg-line/5`;
 
 /**
  * Bacheca per sport: sul telefono si sceglie lo sport e si vede la sua lista di orari;
- * da `md` in su tutti gli sport stanno affiancati, una colonna ciascuno.
+ * da `md` in su tutti gli sport stanno affiancati su una riga, una colonna ciascuno (spec B3).
  */
 export function SportBoard({ columns, selected, onSelectSport, canBook, onPick }: SportBoardProps) {
   const { t } = useAreaTranslation();
@@ -68,7 +68,9 @@ export function SportBoard({ columns, selected, onSelectSport, canBook, onPick }
           ))}
         </div>
       ) : null}
-      <div className="md:grid md:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] md:gap-4">
+      {/* Da md gli sport stanno sempre su una riga, almeno 14rem ciascuno: se non ci stanno si scorre in orizzontale.
+          Il margine interno (compensato da quello negativo) lascia spazio a ombre e contorno del focus, che lo scorrimento taglierebbe. */}
+      <div className="md:-m-1.5 md:grid md:auto-cols-[minmax(14rem,1fr)] md:grid-flow-col md:gap-4 md:overflow-x-auto md:p-1.5">
         {columns.map((column) => (
           <SportSection key={column.sport} column={column} visible={column.sport === selected} canBook={canBook} onPick={onPick} />
         ))}

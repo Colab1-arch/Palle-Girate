@@ -119,7 +119,9 @@
     "doneText": "Ti aspettiamo: {{court}}, {{day}}, {{time}}. Ricorda di pagare in reception.",
     "goToMine": "Vedi le mie prenotazioni",
     "switched": "{{taken}} è stato appena prenotato da qualcun altro: ti abbiamo dato {{court}}.",
-    "switchedPrice": "{{taken}} è stato appena prenotato da qualcun altro. È libero {{court}} a {{price}}: vuoi prenotarlo?"
+    "switchedPrice": "{{taken}} è stato appena prenotato da qualcun altro. È libero {{court}} a {{price}}: vuoi prenotarlo?",
+    "courtChanged": "{{taken}} non è più libero. È libero {{court}} a {{price}}: vuoi prenotarlo?",
+    "priceChanged": "Il prezzo di {{court}} è cambiato: ora costa {{price}}. Vuoi prenotarlo?"
   },
   "bookings": {
     "upcoming": "Prossime prenotazioni",

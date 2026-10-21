@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import i18n from '../i18n';
-import { AVAILABILITY, CALCIO_ID, INFO, rome, TENNIS_ID, TENNIS2_ID, TODAY, TOMORROW } from '../test/fixtures';
+import { AVAILABILITY, CALCIO_ID, INFO, rome, type SlotStatus, TENNIS_ID, TENNIS2_ID, TODAY, TOMORROW } from '../test/fixtures';
 import { ME_ANONYMOUS, meAs, mockApi, renderApp } from '../test/render';
 
 const PUBLIC = {
@@ -38,22 +38,42 @@ function endAnimation(element: HTMLElement) {
 /** Domani alle 10:00: a quell'ora entrambi i campi da tennis sono liberi. */
 const AT_10 = rome(TOMORROW, '10:00');
 
-/** La disponibilità di prova con alcuni campi cambiati: un prezzo nuovo e/o la fascia di domani alle 10:00 prenotata. */
-function availabilityWith(changes: Record<string, { priceCents?: number; bookedAt10?: boolean }>) {
+/** Domani alle 09:00: Tennis 2 è prenotato, quindi c'è un solo campo da tennis libero. */
+const AT_9 = rome(TOMORROW, '09:00');
+
+interface CourtChange {
+  priceCents?: number;
+  /** La fascia di domani alle 10:00 prenotata. */
+  bookedAt10?: boolean;
+  /** Stati nuovi per fascia, per istante di inizio. */
+  slots?: Record<string, SlotStatus>;
+}
+
+/** La disponibilità di prova con alcuni campi cambiati: un prezzo nuovo e/o fasce con un altro stato. */
+function availabilityWith(changes: Record<string, CourtChange>) {
   return {
     courts: AVAILABILITY.courts.map((court) => {
       const change = changes[court.courtId];
       if (!change) return court;
+      const statuses: Record<string, SlotStatus> = { ...(change.bookedAt10 ? { [AT_10]: 'booked' } : {}), ...change.slots };
       return {
         ...court,
         priceCents: change.priceCents ?? court.priceCents,
         days: court.days.map((day) => ({
           ...day,
-          slots: day.slots.map((s) => (change.bookedAt10 && s.startsAt === AT_10 ? { ...s, status: 'booked' } : s)),
+          slots: day.slots.map((s) => {
+            const status = statuses[s.startsAt];
+            return status ? { ...s, status } : s;
+          }),
         })),
       };
     }),
   };
+}
+
+/** Le informazioni pubbliche con alcuni campi cambiati (prezzo, attivo). */
+function infoWith(changes: Record<string, { priceCents?: number; active?: boolean }>) {
+  return { ...INFO, courts: INFO.courts.map((court) => ({ ...court, ...changes[court.courtId] })) };
 }
 
 /** Il cliente torna sulla scheda: la bacheca ricarica la disponibilità (`refetchOnWindowFocus`). */
@@ -122,6 +142,14 @@ describe('bacheca', () => {
     expect(within(group).getByRole('button', { name: 'Tennis' })).toHaveAttribute('aria-pressed', 'true');
   });
 
+  it('da md gli sport stanno su una riga sola e, se non ci stanno, si scorre in orizzontale', async () => {
+    mockApi({ 'GET /api/auth/me': ME_ANONYMOUS, ...PUBLIC });
+    renderApp('/');
+    const columns = (await screen.findByRole('region', { name: 'Tennis' })).parentElement;
+    expect(columns).toHaveClass('md:grid', 'md:grid-flow-col', 'md:auto-cols-[minmax(14rem,1fr)]', 'md:overflow-x-auto');
+    expect(columns?.className).not.toMatch(/auto-fit|grid-cols/);
+  });
+
   it('cambia giorno con i pulsanti', async () => {
     mockApi({ 'GET /api/auth/me': ME_ANONYMOUS, ...PUBLIC });
     const { user } = renderApp('/');
@@ -177,6 +205,38 @@ describe('bacheca', () => {
     const info = await screen.findByRole('region', { name: 'Prezzi e informazioni' });
     expect(info).toHaveTextContent('da 12,00 €');
     expect(info).not.toHaveTextContent('15,00 €');
+  });
+
+  it('uno sport con tutti i campi non attivi non compare', async () => {
+    mockApi({ 'GET /api/auth/me': ME_ANONYMOUS, ...PUBLIC, 'GET /api/public/info': { body: infoWith({ [CALCIO_ID]: { active: false } }) } });
+    renderApp('/');
+    const info = await screen.findByRole('region', { name: 'Prezzi e informazioni' });
+    await waitFor(() => { expect(screen.queryByRole('region', { name: 'Calcio' })).not.toBeInTheDocument(); });
+    expect(sportSection('Tennis')).toBeInTheDocument();
+    // Resta un solo sport: niente pulsanti per sceglierlo, e nessun pulsante «Calcio».
+    expect(screen.queryByRole('group', { name: 'Scegli lo sport' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Calcio' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Calcio, / })).not.toBeInTheDocument();
+    expect(info).not.toHaveTextContent('Calcio');
+  });
+
+  it('in uno sport con un campo non attivo, il campo e il suo prezzo non contano', async () => {
+    const cheaper = availabilityWith({ [TENNIS2_ID]: { priceCents: 900 } });
+    mockApi({
+      'GET /api/auth/me': ME_ANONYMOUS,
+      'GET /api/public/availability?days=15': { body: cheaper },
+      'GET /api/public/info': { body: infoWith({ [TENNIS2_ID]: { active: false, priceCents: 900 } }) },
+    });
+    renderApp('/');
+    const info = await screen.findByRole('region', { name: 'Prezzi e informazioni' });
+    const tennis = sportSection('Tennis');
+    // Il prezzo è quello dell'unico campo attivo, senza «da».
+    await waitFor(() => { expect(tennis).toHaveTextContent('12,00 € · 1 ora'); });
+    expect(tennis).not.toHaveTextContent(/9,00/);
+    expect(tennis).not.toHaveTextContent(/da 12,00/);
+    expect(within(tennis).getByRole('button', { name: 'Tennis, 12:00: Libero' })).toBeInTheDocument();
+    expect(info).toHaveTextContent('1 campo · 1 ora');
+    expect(info).not.toHaveTextContent(/9,00/);
   });
 
   it('nessun testo sotto i 18 px', async () => {
@@ -445,30 +505,126 @@ describe('bacheca', () => {
     expect(posts.map((c) => c.body)).toEqual([{ courtId: TENNIS2_ID, startsAt: AT_10 }]);
   });
 
-  it('se il campo proposto viene preso mentre il dialogo è aperto, propone l\'altro campo libero', async () => {
+  it('se il campo mostrato viene preso mentre il dialogo è aperto, propone l\'altro e lo dice prima di prenotare', async () => {
     let refreshed = false;
     const calls = mockApi({
       'GET /api/auth/me': meAs('customer'),
-      'POST /api/me/bookings': { status: 201, body: { ...BOOKED, courtId: TENNIS2_ID, startsAt: AT_10 } },
-      'GET /api/public/availability?days=15': () => ({ body: refreshed ? availabilityWith({ [TENNIS_ID]: { bookedAt10: true } }) : AVAILABILITY }),
+      'POST /api/me/bookings': { status: 201, body: { ...BOOKED, courtId: TENNIS2_ID, startsAt: AT_10, priceCents: 1500 } },
+      'GET /api/public/availability?days=15': () => ({
+        body: refreshed ? availabilityWith({ [TENNIS_ID]: { bookedAt10: true }, [TENNIS2_ID]: { priceCents: 1500 } }) : AVAILABILITY,
+      }),
       'GET /api/public/info': { body: INFO },
     });
+    const posts = () => calls.filter((c) => c.method === 'POST' && c.path === '/api/me/bookings');
     const { user } = renderApp(`/?day=${TOMORROW}&sport=tennis`);
     await user.click(await screen.findByRole('button', { name: 'Tennis, 10:00: 2 campi liberi' }));
     const dialog = await screen.findByRole('dialog', { name: 'Vuoi prenotare questo campo?' });
     expect(within(dialog).getByText('Tennis 1')).toBeInTheDocument();
+    expect(within(dialog).getByText('12,00 €')).toBeInTheDocument();
 
     refreshed = true;
     backToTab();
 
-    expect(await within(dialog).findByText('Tennis 2')).toBeInTheDocument();
-    expect(within(dialog).queryByRole('alert')).not.toBeInTheDocument();
+    // Campo e prezzo cambiano sotto gli occhi del cliente: il dialogo lo dice, non li scambia in silenzio.
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Tennis 1 non è più libero. È libero Tennis 2 a 15,00 €: vuoi prenotarlo?');
+    expect(within(dialog).getByText('Tennis 2')).toBeInTheDocument();
+    expect(within(dialog).getByText('15,00 €')).toBeInTheDocument();
+    expect(posts()).toHaveLength(0);
     const confirm = within(dialog).getByRole('button', { name: 'Sì, prenota' });
     expect(confirm).toBeEnabled();
     await user.click(confirm);
-    expect(await screen.findByRole('dialog', { name: 'Prenotazione confermata' })).toHaveTextContent(/Ti aspettiamo: Tennis 2, /);
-    const posts = calls.filter((c) => c.method === 'POST' && c.path === '/api/me/bookings');
-    expect(posts.map((c) => (c.body as { courtId: string }).courtId)).toEqual([TENNIS2_ID]);
+    const done = await screen.findByRole('dialog', { name: 'Prenotazione confermata' });
+    expect(done).toHaveTextContent(/Ti aspettiamo: Tennis 2, /);
+    expect(done).not.toHaveTextContent(/ti abbiamo dato/);
+    expect(posts().map((c) => (c.body as { courtId: string }).courtId)).toEqual([TENNIS2_ID]);
+  });
+
+  it('se il prezzo del campo mostrato cambia mentre il dialogo è aperto, lo dice prima di prenotare', async () => {
+    let refreshed = false;
+    const calls = mockApi({
+      'GET /api/auth/me': meAs('customer'),
+      'POST /api/me/bookings': { status: 201, body: { ...BOOKED, startsAt: AT_10, priceCents: 1400 } },
+      'GET /api/public/availability?days=15': () => ({ body: refreshed ? availabilityWith({ [TENNIS_ID]: { priceCents: 1400 } }) : AVAILABILITY }),
+      'GET /api/public/info': { body: INFO },
+    });
+    const posts = () => calls.filter((c) => c.method === 'POST' && c.path === '/api/me/bookings');
+    const { user } = renderApp(`/?day=${TOMORROW}&sport=tennis`);
+    await user.click(await screen.findByRole('button', { name: 'Tennis, 10:00: 2 campi liberi' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Vuoi prenotare questo campo?' });
+    expect(within(dialog).getByText('12,00 €')).toBeInTheDocument();
+
+    refreshed = true;
+    backToTab();
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Il prezzo di Tennis 1 è cambiato: ora costa 14,00 €. Vuoi prenotarlo?');
+    expect(within(dialog).getByText('Tennis 1')).toBeInTheDocument();
+    expect(within(dialog).getByText('14,00 €')).toBeInTheDocument();
+    expect(posts()).toHaveLength(0);
+
+    await user.click(within(dialog).getByRole('button', { name: 'Sì, prenota' }));
+    expect(await screen.findByRole('dialog', { name: 'Prenotazione confermata' })).toHaveTextContent(/Ti aspettiamo: Tennis 1, /);
+    expect(posts().map((c) => c.body)).toEqual([{ courtId: TENNIS_ID, startsAt: AT_10 }]);
+  });
+
+  it('se dopo «non è più libero» si libera un altro campo, l\'avviso vecchio lascia il posto alla nuova proposta', async () => {
+    let refreshed = false;
+    mockApi({
+      'GET /api/auth/me': meAs('customer'),
+      'POST /api/me/bookings': { status: 409, body: { error: { code: 'SLOT_TAKEN' } } },
+      'GET /api/public/availability?days=15': () => ({
+        body: refreshed
+          ? availabilityWith({ [TENNIS_ID]: { slots: { [AT_9]: 'booked' } }, [TENNIS2_ID]: { priceCents: 1500, slots: { [AT_9]: 'free' } } })
+          : AVAILABILITY,
+      }),
+      'GET /api/public/info': { body: INFO },
+    });
+    const { user } = renderApp(`/?day=${TOMORROW}&sport=tennis`);
+    // Alle 09:00 Tennis 2 è prenotato: l'unico campo libero è Tennis 1.
+    await user.click(await screen.findByRole('button', { name: 'Tennis, 09:00: 1 campo libero' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Vuoi prenotare questo campo?' });
+    await user.click(within(dialog).getByRole('button', { name: 'Sì, prenota' }));
+    expect(await within(dialog).findByText(/appena stato prenotato da qualcun altro\. Scegline un altro/)).toBeInTheDocument();
+    await waitFor(() => { expect(within(dialog).getByRole('button', { name: 'Sì, prenota' })).toBeDisabled(); });
+
+    // Poi Tennis 2 si libera, a un altro prezzo.
+    refreshed = true;
+    backToTab();
+
+    expect(await within(dialog).findByText('Tennis 1 è stato appena prenotato da qualcun altro. È libero Tennis 2 a 15,00 €: vuoi prenotarlo?')).toBeInTheDocument();
+    expect(within(dialog).queryByText(/Scegline un altro/)).not.toBeInTheDocument();
+    expect(within(dialog).getAllByRole('alert')).toHaveLength(1);
+    expect(within(dialog).getByText('15,00 €')).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Sì, prenota' })).toBeEnabled();
+  });
+
+  it('chiuso il dialogo mentre la richiesta è in corso, non riprova da solo un altro campo', async () => {
+    let answer: (reply: { status: number; body: unknown }) => void = () => undefined;
+    const calls = mockApi({
+      'GET /api/auth/me': meAs('customer'),
+      'POST /api/me/bookings': () =>
+        new Promise((resolve) => {
+          answer = resolve;
+        }),
+      ...PUBLIC,
+    });
+    const posts = () => calls.filter((c) => c.method === 'POST' && c.path === '/api/me/bookings');
+    const availabilityGets = () => calls.filter((c) => c.method === 'GET' && c.path === '/api/public/availability?days=15').length;
+    const { user } = renderApp(`/?day=${TOMORROW}&sport=tennis`);
+    await user.click(await screen.findByRole('button', { name: 'Tennis, 10:00: 2 campi liberi' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Vuoi prenotare questo campo?' });
+    await user.click(within(dialog).getByRole('button', { name: 'Sì, prenota' }));
+    expect(posts()).toHaveLength(1);
+
+    // Il cliente chiude mentre aspetta; poi il server dice che Tennis 1 è stato preso (Tennis 2 costa uguale).
+    await user.click(within(dialog).getByRole('button', { name: 'Indietro' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    const before = availabilityGets();
+    answer({ status: 409, body: { error: { code: 'SLOT_TAKEN' } } });
+
+    // La bacheca si ricarica dopo l'esito: a quel punto la risposta è stata gestita del tutto.
+    await waitFor(() => { expect(availabilityGets()).toBeGreaterThan(before); });
+    expect(posts()).toHaveLength(1);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('il riepilogo mostra il prezzo aggiornato e il nuovo tentativo lo confronta con quello', async () => {
@@ -494,6 +650,7 @@ describe('bacheca', () => {
 
     expect(await within(dialog).findByText('14,00 €')).toBeInTheDocument();
     expect(within(dialog).queryByText('12,00 €')).not.toBeInTheDocument();
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('Il prezzo di Tennis 1 è cambiato: ora costa 14,00 €. Vuoi prenotarlo?');
     await user.click(within(dialog).getByRole('button', { name: 'Sì, prenota' }));
 
     // Il cliente ha visto 14,00 € e anche Tennis 2 costa 14,00 €: il nuovo tentativo parte da solo.
@@ -525,6 +682,8 @@ describe('bacheca', () => {
     await waitFor(() => { expect(document.body).toHaveTextContent(/da 12,00/); });
     expect(within(dialog).getByText('Tennis 1')).toBeInTheDocument();
     expect(within(dialog).getByText('12,00 €')).toBeInTheDocument();
+    // Stesso campo allo stesso prezzo: l'aggiornamento non disturba.
+    expect(within(dialog).queryByRole('alert')).not.toBeInTheDocument();
 
     await user.click(within(dialog).getByRole('button', { name: 'Sì, prenota' }));
 

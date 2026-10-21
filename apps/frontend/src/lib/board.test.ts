@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sportColumns, type SportColumn } from './board';
+import { activeCourts, priceSummary, sportColumns, type SportColumn } from './board';
 import type { BoardCourt, SlotStatus } from './types';
 
 const DATE = '2026-10-21';
@@ -90,5 +90,28 @@ describe('sportColumns', () => {
     const column = firstColumn([court('Tennis 1', 'tennis', ['free']), court('Tennis 2', 'tennis', ['free'], 1200, '2026-10-22')], DATE);
     expect(column.rows).toHaveLength(1);
     expect(column.rows[0]?.freeCourts.map((c) => c.name)).toEqual(['Tennis 1']);
+  });
+});
+
+describe('priceSummary', () => {
+  it('il minore dei prezzi e se sono tutti uguali', () => {
+    expect(priceSummary([{ priceCents: 1500 }, { priceCents: 1200 }])).toEqual({ minPriceCents: 1200, samePrice: false });
+    expect(priceSummary([{ priceCents: 1200 }, { priceCents: 1200 }])).toEqual({ minPriceCents: 1200, samePrice: true });
+  });
+});
+
+describe('activeCourts', () => {
+  const courts = [court('Tennis 1', 'tennis', ['free']), court('Tennis 2', 'tennis', ['free'])];
+
+  it('tiene solo i campi attivi secondo le informazioni pubbliche', () => {
+    const info = [
+      { courtId: 'id-Tennis 1', active: true },
+      { courtId: 'id-Tennis 2', active: false },
+    ];
+    expect(activeCourts(courts, info).map((c) => c.name)).toEqual(['Tennis 1']);
+  });
+
+  it('finché le informazioni non sono arrivate tiene tutti i campi', () => {
+    expect(activeCourts(courts, undefined)).toHaveLength(2);
   });
 });

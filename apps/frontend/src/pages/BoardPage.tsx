@@ -5,7 +5,7 @@ import { useAuth } from '../auth/AuthContext';
 import { useAreaTranslation } from '../auth/useAreaTranslation';
 import { DayPicker } from '../components/DayPicker';
 import { Loading, LoadError } from '../components/Loading';
-import { sportColumns, type SportColumn, type SportRow } from '../lib/board';
+import { activeCourts, sportColumns, type SportColumn, type SportRow } from '../lib/board';
 import { errorMessage } from '../lib/errors';
 import { useAvailability, usePublicInfo } from '../lib/queries';
 import { BookingDialog } from './board/BookingDialog';
@@ -23,7 +23,10 @@ export function BoardPage() {
   const isCustomer = user?.role === 'customer';
   // Il personale guarda soltanto: la prenotazione per un cliente si fa dal gestionale.
   const canBook = user === null || isCustomer;
-  const courts = availability.data?.courts;
+  // Solo i campi attivi: gli sport senza campi attivi non compaiono e i campi spenti non contano nel «da X €».
+  const allCourts = availability.data?.courts;
+  const infoCourts = info.data?.courts;
+  const courts = useMemo(() => (allCourts ? activeCourts(allCourts, infoCourts) : undefined), [allCourts, infoCourts]);
 
   // I giorni da mostrare li decide il server: oggi (a Roma) più i 14 successivi.
   const dates = courts?.[0]?.days.map((d) => d.date) ?? [];

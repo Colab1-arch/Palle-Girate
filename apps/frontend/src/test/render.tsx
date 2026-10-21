@@ -11,13 +11,19 @@ interface Reply {
   body?: unknown;
 }
 
-type Handler = Reply | ((request: { body: unknown }) => Reply);
+/** Una risposta, oppure una funzione che la calcola; può restituire una promessa per far aspettare la risposta. */
+type Handler = Reply | ((request: { body: unknown }) => Reply | Promise<Reply>);
 
 export interface RecordedCall {
   method: string;
   path: string;
   body: unknown;
   headers: Headers;
+}
+
+function toResponse({ status = 200, body }: Reply): Response {
+  const payload = status === 204 || body === undefined ? null : JSON.stringify(body);
+  return new Response(payload, { status });
 }
 
 /** Simula fetch: le chiavi sono «METODO /percorso». Un percorso non previsto risponde 404 NOT_FOUND. */
@@ -30,10 +36,8 @@ export function mockApi(routes: Record<string, Handler>): RecordedCall[] {
       const body: unknown = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined;
       calls.push({ method, path, body, headers: new Headers(init?.headers) });
       const handler = routes[`${method} ${path}`];
-      const reply: Reply = handler === undefined ? { status: 404, body: { error: { code: 'NOT_FOUND' } } } : typeof handler === 'function' ? handler({ body }) : handler;
-      const status = reply.status ?? 200;
-      const payload = status === 204 || reply.body === undefined ? null : JSON.stringify(reply.body);
-      return Promise.resolve(new Response(payload, { status }));
+      const reply = handler === undefined ? { status: 404, body: { error: { code: 'NOT_FOUND' } } } : typeof handler === 'function' ? handler({ body }) : handler;
+      return reply instanceof Promise ? reply.then(toResponse) : Promise.resolve(toResponse(reply));
     }),
   );
   return calls;

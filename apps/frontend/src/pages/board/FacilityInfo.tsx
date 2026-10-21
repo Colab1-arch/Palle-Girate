@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { useAreaTranslation } from '../../auth/useAreaTranslation';
-import { SPORT_ORDER, type SportKey } from '../../lib/board';
+import { priceSummary, SPORT_ORDER, type SportKey } from '../../lib/board';
 import type { PublicInfo } from '../../lib/types';
 import { useDisplayLanguage, useFormatters } from '../../lib/useFormatters';
 
@@ -26,10 +26,7 @@ export function FacilityInfo({ info }: { info: PublicInfo }) {
     const courts = active.filter((court) => court.sport === sport);
     const first = courts[0];
     if (!first) return [];
-    const prices = courts.map((court) => court.priceCents);
-    const min = Math.min(...prices);
-    const samePrice = prices.every((price) => price === min);
-    return [{ sport, count: courts.length, slotMinutes: first.slotMinutes, min, samePrice }];
+    return [{ sport, count: courts.length, slotMinutes: first.slotMinutes, ...priceSummary(courts) }];
   });
 
   return (
@@ -45,7 +42,7 @@ export function FacilityInfo({ info }: { info: PublicInfo }) {
               {t('board.courtsLine', { courts: t('board.courtsCount', { count: card.count }), duration: format.duration(card.slotMinutes) })}
             </span>
             <span className="text-xl font-bold tabular-nums">
-              {card.samePrice ? format.price(card.min) : t('board.fromPrice', { price: format.price(card.min) })}
+              {card.samePrice ? format.price(card.minPriceCents) : t('board.fromPrice', { price: format.price(card.minPriceCents) })}
             </span>
           </li>
         ))}

@@ -119,7 +119,9 @@
     "doneText": "See you there: {{court}}, {{day}}, {{time}}. Remember to pay at the reception desk.",
     "goToMine": "See my bookings",
     "switched": "Someone else has just booked {{taken}}: we gave you {{court}}.",
-    "switchedPrice": "Someone else has just booked {{taken}}. {{court}} is free at {{price}}: do you want to book it?"
+    "switchedPrice": "Someone else has just booked {{taken}}. {{court}} is free at {{price}}: do you want to book it?",
+    "courtChanged": "{{taken}} is no longer free. {{court}} is free at {{price}}: do you want to book it?",
+    "priceChanged": "The price of {{court}} has changed: it now costs {{price}}. Do you want to book it?"
   },
   "bookings": {
     "upcoming": "Upcoming bookings",
