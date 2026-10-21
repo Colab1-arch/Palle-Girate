@@ -7,7 +7,10 @@
 Usa un telefono vero (non il simulatore del PC), con il sito aperto da HTTPS o dalla rete locale.
 
 - [ ] **Bacheca** («Campi liberi»): si legge bene, i prezzi e gli orari sono giusti.
-- [ ] **Scorrimento** della tabella delle fasce: si scorre con il dito, senza spostare tutta la pagina.
+- [ ] **Pulsanti degli sport**: si tocca uno sport e compaiono i suoi orari; la scelta resta cambiando giorno.
+- [ ] **Barra dei giorni**: scorre con il dito, senza spostare tutta la pagina; «Oggi» è il primo giorno.
+- [ ] **Cambio di campo o di prezzo**: se il campo proposto viene preso mentre la conferma è aperta (prova con due telefoni),
+  la finestra mostra l'altro campo con il suo prezzo e lo dice con un avviso; a prezzo diverso chiede di nuovo «Sì, prenota».
 - [ ] **Prenotazione**: dalla bacheca prenoto una fascia, confermo, la vedo in «Le mie prenotazioni».
 - [ ] **Area cliente**: prenotazioni, «Il mio stato», profilo, cambio password, cancellazione di una prenotazione.
 - [ ] **Lingue**: italiano, English, Deutsch, Français. Nessun testo tagliato o in un'altra lingua.

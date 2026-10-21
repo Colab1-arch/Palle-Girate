@@ -21,9 +21,10 @@ L'**Agenda** mostra un giorno alla volta, all'inizio quello di oggi. Per cambiar
 - **Le azioni del blocco**: **Incassa** e **Dettaglio** compaiono passando sopra il blocco con il mouse.
   Su tablet o telefono tocca il blocco (non il nome): compaiono le azioni; un altro tocco le nasconde.
   Premendo il nome del cliente si apre la sua scheda.
-- **Cancellazioni tardive da incassare**: le prenotazioni cancellate meno di 2 ore prima liberano il campo, quindi non
-  stanno nel calendario. Sono in un elenco a parte sotto il calendario, con il campo scritto e i pulsanti sempre
-  visibili. L'importo è comunque dovuto: se non è ancora pagato, premi **Incassa**.
+- **Cancellazioni tardive da incassare**: le prenotazioni cancellate quando mancava meno della finestra di
+  cancellazione impostata (di base 2 ore) liberano il campo, quindi non stanno nel calendario. Sono in un elenco a
+  parte sotto il calendario, con il campo scritto e i pulsanti sempre visibili. L'importo è comunque dovuto: se non è
+  ancora pagato, premi **Incassa**.
 
 ## Cercare un cliente
 
@@ -83,7 +84,7 @@ L'elenco **Non pagate** mostra tutte le prenotazioni ancora da incassare.
 ## Cancellare una prenotazione per un cliente
 
 Nella scheda, vicino alla prenotazione, premi **Cancella**. La finestra dice se la cancellazione è gratuita o tardiva
-(meno di 2 ore prima dell'inizio: l'importo è comunque dovuto).
+(quando all'inizio manca meno della finestra di cancellazione impostata, di base 2 ore: l'importo è comunque dovuto).
 Se il cliente ha già pagato e la cancellazione è gratuita, la finestra dice quanto restituire in contanti. Restituiscili.
 
 ## Chiudere un campo (pioggia, lavori)

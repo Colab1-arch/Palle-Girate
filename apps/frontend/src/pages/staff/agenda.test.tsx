@@ -187,6 +187,27 @@ describe('gestionale: agenda', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
+  it('tornando a oggi la linea è subito all\'ora giusta, non a quella dell\'ultima volta', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'], now: new Date(rome(TODAY, '12:00')) });
+    // Anche domani c'è una prenotazione: il calendario resta montato passando da un giorno all'altro.
+    const tomorrow = agendaEntry({ bookingId: 'b-domani', startsAt: rome('2026-10-20', '10:00'), endsAt: rome('2026-10-20', '11:00') });
+    staffApi([agendaEntry()], { 'GET /api/staff/agenda?date=2026-10-20': { body: [tomorrow] } });
+    const { user } = renderApp(AGENDA_URL);
+    await screen.findByRole('list', { name: 'Prenotazioni di Tennis 1' });
+    await user.click(screen.getByRole('button', { name: 'Giorno dopo' }));
+    await screen.findByRole('heading', { level: 2, name: 'martedì 20 ottobre' });
+    expect(document.querySelector('[data-now-line]')).toBeNull();
+
+    // Si torna a oggi due ore dopo, senza che sia scattato il timer del minuto (fermo mentre si guardava domani).
+    vi.setSystemTime(new Date(rome(TODAY, '14:00')));
+    await user.click(screen.getByRole('button', { name: 'Oggi' }));
+    await screen.findByRole('heading', { level: 2, name: 'lunedì 19 ottobre' });
+    const lines = [...document.querySelectorAll<HTMLElement>('[data-now-line]')];
+    expect(lines.length).toBeGreaterThan(0);
+    // Alle 14:00 la linea è a 5 ore su 13.
+    for (const line of lines) expect(parseFloat(line.style.top)).toBeCloseTo((5 / 13) * 100, 2);
+  });
+
   it('negli altri giorni la linea dell\'ora attuale non c\'è', async () => {
     staffApi([], {
       'GET /api/staff/agenda?date=2026-10-20': {

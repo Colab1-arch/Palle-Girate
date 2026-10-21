@@ -40,6 +40,8 @@ Aggiornato al 2026-10-20. Sono punti minori emersi dalle revisioni, nessuno bloc
 ## Frontend dopo la v1 (rinviati dalla revisione del piano 4)
 
 - **Prima del rilascio (obbligatori, vedi `docs/checklist-rilascio.md`):** prova su un telefono vero (scorrimento della bacheca, prenotazione) e stampa reale della tessera ID-1.
+- **Prima del rilascio: controllo del prezzo sul server (R17).** `POST /api/me/bookings` accetta un `expectedPriceCents` facoltativo; se il prezzo che il server memorizzerebbe è diverso risponde 409 `PRICE_CHANGED` e non prenota. `BookingDialog` lo gestisce come un cambio di campo a prezzo diverso: mostra il prezzo nuovo e chiede un nuovo «Sì, prenota».
+  - Perché: la disponibilità può essere vecchia fino a 60 s e il nuovo tentativo automatico dopo `SLOT_TAKEN` confronta prezzi letti dal client. Oggi il dialogo avvisa dei cambi che vede, ma un prezzo cambiato tra l'ultimo aggiornamento e l'invio viene memorizzato senza che il cliente l'abbia visto.
 - **Avvisi preventivi:**
   - banner sulla bacheca per la tessera in attesa, letto da `/api/me/status`, invece di scoprirlo all'ultimo passo;
   - in reception, «Prenota per questo cliente» deve mostrare il motivo se il cliente non può prenotare.
@@ -85,7 +87,7 @@ Aggiornato al 2026-10-20. Sono punti minori emersi dalle revisioni, nessuno bloc
 - **Test:**
   - nessun test di regressione CSRF per il logout (sessione valida senza token o con origine estranea → 403, sessione intatta);
   - l'avviso del cookie in `server.ts` non è testato (la funzione pura sì);
-  - test instabili sotto carico: `me.test` («prenotazione in corso non pagata») e `customer` del frontend (`delete-account` risolto nel piano 7: il costo d'avvio delle query per ruolo ora si paga in `src/test/setup.ts`, fuori dal primo `findBy*`);
+  - test instabili sotto carico: `me.test` («prenotazione in corso non pagata»), `customer.test` e `disputes.test` del frontend (falliti solo con carico triplo voluto, mai in un'esecuzione normale; `delete-account` risolto nel piano 7: il costo d'avvio delle query per ruolo ora si paga in `src/test/setup.ts`, fuori dal primo `findBy*`);
   - nei test del frontend la data è fissa alle 12:00 e il fixture `rome()` usa `+02:00` (vale fino al 2026-10-25; innocuo perché le date sono fisse).
 
 ## Copertura dei test (quando si tocca il codice relativo)

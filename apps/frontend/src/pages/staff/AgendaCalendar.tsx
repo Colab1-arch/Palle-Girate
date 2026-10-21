@@ -118,6 +118,12 @@ function AgendaBlock({ entry, open, close, onPay, onDetail }: CardProps & { open
 /** Ora attuale, aggiornata ogni minuto finché serve; il timer si ferma allo smontaggio. */
 function useNow(active: boolean): Date {
   const [now, setNow] = useState(() => new Date());
+  // Tornando a oggi l'ora salvata può essere vecchia (il timer era fermo): si riparte da adesso, già in questo disegno.
+  const [wasActive, setWasActive] = useState(active);
+  if (active !== wasActive) {
+    setWasActive(active);
+    if (active) setNow(new Date());
+  }
   useEffect(() => {
     if (!active) return undefined;
     const timer = setInterval(() => { setNow(new Date()); }, 60_000);
