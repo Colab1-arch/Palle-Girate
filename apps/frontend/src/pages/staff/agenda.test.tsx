@@ -1,12 +1,13 @@
-import { screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
-import { AVAILABILITY, rome, TODAY } from '../../test/fixtures';
+import { act, cleanup, screen, within } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { AVAILABILITY, CALCIO_ID, INFO, rome, TENNIS2_ID, TODAY } from '../../test/fixtures';
 import { meAs, mockApi, renderApp } from '../../test/render';
 import { agendaEntry, CUSTOMER_ID } from '../../test/staffFixtures';
 
 function staffApi(agenda: unknown[], extra: Parameters<typeof mockApi>[0] = {}) {
   return mockApi({
     'GET /api/auth/me': meAs('reception'),
+    'GET /api/public/info': { body: INFO },
     [`GET /api/staff/agenda?date=${TODAY}`]: { body: agenda },
     'GET /api/public/availability?days=15': { body: AVAILABILITY },
     ...extra,
@@ -30,13 +31,13 @@ describe('gestionale: menu', () => {
   it('non mostra le funzioni nascoste (D22): serie, strike manuali, sostituzione tessera, fotocamera', async () => {
     staffApi([]);
     renderApp(AGENDA_URL);
-    await screen.findByRole('heading', { name: 'Agenda del giorno' });
+    await screen.findByRole('heading', { level: 2, name: 'lunedì 19 ottobre' });
     expect(screen.queryByText(/serie|ricorrent|strike manual|sostitu|fotocamera|scansion/i)).not.toBeInTheDocument();
   });
 });
 
 describe('gestionale: agenda', () => {
-  it('mostra i campi in colonna e le fasce in riga, con il nome, tessera e stato del pagamento', async () => {
+  it('mostra un calendario per campo con chi ha prenotato, orario, tessera e stato del pagamento', async () => {
     staffApi([
       agendaEntry(),
       agendaEntry({
@@ -51,21 +52,135 @@ describe('gestionale: agenda', () => {
     ]);
     renderApp(AGENDA_URL);
 
-    const table = await screen.findByRole('table', { name: /Prenotazioni di lunedì 19 ottobre/ });
-    expect(within(table).getByRole('columnheader', { name: 'Tennis 1' })).toBeInTheDocument();
-    expect(within(table).getByRole('columnheader', { name: 'Calcio 1' })).toBeInTheDocument();
-    expect(within(table).getByRole('rowheader', { name: '10:00' })).toBeInTheDocument();
+    const tennis = await screen.findByRole('region', { name: 'Tennis 1' });
+    expect(within(tennis).getByRole('heading', { level: 3 })).toHaveTextContent('1 ora');
+    expect(screen.getByRole('region', { name: 'Calcio 1' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Tennis 2' })).toBeInTheDocument();
+    const list = within(tennis).getByRole('list', { name: 'Prenotazioni di Tennis 1' });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(2);
 
-    const mario = within(table).getByRole('link', { name: 'Mario Rossi' });
+    const mario = within(list).getByRole('link', { name: 'Mario Rossi' });
     expect(mario).toHaveAttribute('href', `/gestionale/clienti/${CUSTOMER_ID}`);
-    const marioCell = mario.closest('td');
-    expect(marioCell).toHaveTextContent('Tessera ABCDEF1234');
-    expect(marioCell).toHaveTextContent('Da incassare');
+    const marioBlock = mario.closest('li') as HTMLElement;
+    expect(marioBlock).toHaveTextContent('10:00–11:00');
+    expect(marioBlock).toHaveTextContent('12,00');
+    expect(marioBlock).toHaveTextContent('Tessera ABCDEF1234');
+    expect(marioBlock).toHaveTextContent('Da incassare');
+    // Blocco alto quanto dura: 10:00–11:00 in una giornata 09:00–22:00.
+    expect(parseFloat(marioBlock.style.top)).toBeCloseTo(7.692, 2);
+    expect(parseFloat(marioBlock.style.height)).toBeCloseTo(7.692, 2);
 
-    const event = within(table).getByRole('link', { name: 'Anna Bianchi' }).closest('td');
-    expect(event).toHaveTextContent('Pagata');
+    const anna = within(list).getByRole('link', { name: 'Anna Bianchi' }).closest('li') as HTMLElement;
+    expect(anna).toHaveTextContent('Pagata');
     // Una prenotazione già pagata non si incassa di nuovo.
-    expect(within(event as HTMLElement).queryByRole('button', { name: /^Incassa/ })).not.toBeInTheDocument();
+    expect(within(anna).queryByRole('button', { name: /^Incassa/ })).not.toBeInTheDocument();
+    expect(within(anna).getByRole('button', { name: /^Dettaglio/ })).toBeInTheDocument();
+  });
+
+  it('in testa mostra prenotazioni, da incassare e non pagate', async () => {
+    staffApi([
+      agendaEntry(),
+      agendaEntry({ bookingId: 'b2', startsAt: rome(TODAY, '09:00'), endsAt: rome(TODAY, '10:00'), paymentState: 'paid' }),
+      agendaEntry({ bookingId: 'b3', courtId: CALCIO_ID, courtName: 'Calcio 1', state: 'late_cancelled', priceCents: 1800 }),
+      agendaEntry({ bookingId: 'b4', courtId: TENNIS2_ID, courtName: 'Tennis 2', paymentState: 'unpaid_strike', priceCents: 1500 }),
+    ]);
+    renderApp(AGENDA_URL);
+    await screen.findByRole('region', { name: 'Tennis 1' });
+    expect(screen.getAllByRole('term').map((term) => term.textContent)).toEqual(['Prenotazioni', 'Da incassare', 'Non pagate']);
+    const values = screen.getAllByRole('definition').map((value) => value.textContent);
+    expect(values[0]).toBe('3');
+    expect(values[1]).toMatch(/^45,00\s€$/);
+    expect(values[2]).toBe('1');
+  });
+
+  it('le cancellazioni tardive stanno in un elenco a parte e non nel calendario', async () => {
+    staffApi([
+      agendaEntry({ state: 'late_cancelled' }),
+      agendaEntry({
+        bookingId: 'b2',
+        customerId: '44444444-4444-4444-8444-444444444444',
+        customerName: 'Anna Bianchi',
+        cardNumber: null,
+        paymentState: 'paid',
+      }),
+    ]);
+    const { user } = renderApp(AGENDA_URL);
+
+    const list = await screen.findByRole('list', { name: 'Prenotazioni di Tennis 1' });
+    const inCalendar = within(list).getAllByRole('listitem');
+    expect(inCalendar).toHaveLength(1);
+    expect(inCalendar[0]).toHaveTextContent('Anna Bianchi');
+
+    expect(screen.getByRole('heading', { level: 3, name: 'Cancellazioni tardive da incassare' })).toBeInTheDocument();
+    const late = screen.getByRole('list', { name: 'Cancellazioni tardive da incassare' });
+    const lateRows = within(late).getAllByRole('listitem');
+    expect(lateRows).toHaveLength(1);
+    const row = lateRows[0] as HTMLElement;
+    expect(row).toHaveTextContent('Mario Rossi');
+    expect(row).toHaveTextContent('Tennis 1');
+    expect(row).toHaveTextContent('10:00–11:00');
+    expect(row).toHaveTextContent('Cancellata in ritardo');
+
+    await user.click(within(row).getByRole('button', { name: 'Incassa: Mario Rossi, Tennis 1, 10:00–11:00' }));
+    expect(await screen.findByRole('dialog', { name: 'Vuoi incassare questa prenotazione?' })).toBeInTheDocument();
+  });
+
+  it('senza cancellazioni tardive l\'elenco a parte non c\'è', async () => {
+    staffApi([agendaEntry()]);
+    renderApp(AGENDA_URL);
+    await screen.findByRole('list', { name: 'Prenotazioni di Tennis 1' });
+    expect(screen.queryByRole('list', { name: 'Cancellazioni tardive da incassare' })).not.toBeInTheDocument();
+  });
+
+  it('Incassa si raggiunge con la tastiera', async () => {
+    staffApi([agendaEntry()]);
+    const { user } = renderApp(AGENDA_URL);
+    const collect = await screen.findByRole('button', { name: 'Incassa: Mario Rossi, Tennis 1, 10:00–11:00' });
+    // A riposo le azioni sono trasparenti, ma restano nel DOM e compaiono con il focus.
+    const actions = collect.parentElement as HTMLElement;
+    expect(actions).toHaveClass('opacity-0', 'group-focus-within:opacity-100', 'group-hover:opacity-100');
+    for (let i = 0; i < 40 && document.activeElement !== collect; i += 1) await user.tab();
+    expect(collect).toHaveFocus();
+  });
+
+  it('un tocco sul blocco mostra e nasconde le azioni', async () => {
+    staffApi([agendaEntry()]);
+    const { user } = renderApp(AGENDA_URL);
+    const list = await screen.findByRole('list', { name: 'Prenotazioni di Tennis 1' });
+    const block = within(list).getByRole('listitem');
+    expect(block).not.toHaveAttribute('data-open');
+    await user.click(within(block).getByText(/10:00–11:00/));
+    expect(block).toHaveAttribute('data-open');
+    await user.click(within(block).getByText(/10:00–11:00/));
+    expect(block).not.toHaveAttribute('data-open');
+  });
+
+  it('oggi segna l\'ora attuale con una linea che si aggiorna ogni minuto e si ferma all\'uscita', async () => {
+    // Qui si fingono anche i timer a intervallo, per far scorrere il minuto e contare i timer rimasti dopo lo smontaggio.
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'], now: new Date(rome(TODAY, '12:00')) });
+    staffApi([agendaEntry()]);
+    renderApp(AGENDA_URL);
+    await screen.findByRole('list', { name: 'Prenotazioni di Tennis 1' });
+    const lines = () => [...document.querySelectorAll<HTMLElement>('[data-now-line]')];
+    expect(lines().length).toBeGreaterThan(0);
+    for (const line of lines()) expect(line).toHaveAttribute('aria-hidden', 'true');
+    // Alle 12:00 la linea è a 3 ore su 13; un minuto dopo si è spostata.
+    for (const line of lines()) expect(parseFloat(line.style.top)).toBeCloseTo((3 / 13) * 100, 2);
+    act(() => { vi.advanceTimersByTime(60_000); });
+    for (const line of lines()) expect(parseFloat(line.style.top)).toBeCloseTo(((3 + 1 / 60) / 13) * 100, 2);
+    cleanup();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('negli altri giorni la linea dell\'ora attuale non c\'è', async () => {
+    staffApi([], {
+      'GET /api/staff/agenda?date=2026-10-20': {
+        body: [agendaEntry({ startsAt: rome('2026-10-20', '10:00'), endsAt: rome('2026-10-20', '11:00') })],
+      },
+    });
+    renderApp('/gestionale?giorno=2026-10-20');
+    await screen.findByRole('list', { name: 'Prenotazioni di Tennis 1' });
+    expect(document.querySelector('[data-now-line]')).toBeNull();
   });
 
   it('dice a parole quando la giornata è vuota', async () => {

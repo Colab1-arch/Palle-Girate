@@ -38,7 +38,7 @@ describe('gestionale admin: menu e accesso', () => {
   it('la reception non vede le voci admin e, se apre l\'indirizzo, torna all\'agenda', async () => {
     adminApi({}, 'reception');
     const { router } = renderApp('/gestionale/prezzi');
-    expect(await screen.findByRole('heading', { name: 'Agenda del giorno' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 2, name: 'lunedì 19 ottobre' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/gestionale');
     const menu = screen.getByRole('navigation', { name: 'Menu del gestionale' });
     for (const name of ['Prezzi', 'Orari', 'Account reception']) {

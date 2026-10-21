@@ -52,14 +52,16 @@
     "previousDay": "Giorno prima",
     "nextDay": "Giorno dopo",
     "today": "Oggi",
-    "caption": "Prenotazioni di {{day}}",
-    "time": "Orario",
+    "summaryBookings": "Prenotazioni",
+    "summaryToCollect": "Da incassare",
+    "summaryUnpaid": "Non pagate",
+    "courtBookings": "Prenotazioni di {{court}}",
+    "lateTitle": "Cancellazioni tardive da incassare",
     "empty": "Non ci sono prenotazioni in questo giorno.",
     "noName": "Senza nome",
     "card": "Tessera {{number}}",
     "collect": "Incassa",
-    "detail": "Dettaglio",
-    "busyUntil": "Occupato fino alle {{time}}"
+    "detail": "Dettaglio"
   },
   "pay": {
     "title": "Vuoi incassare questa prenotazione?",
