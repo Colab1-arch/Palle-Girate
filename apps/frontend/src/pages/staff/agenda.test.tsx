@@ -139,6 +139,13 @@ describe('gestionale: agenda', () => {
     // A riposo le azioni sono trasparenti, ma restano nel DOM e compaiono con il focus.
     const actions = collect.parentElement as HTMLElement;
     expect(actions).toHaveClass('opacity-0', 'group-focus-within:opacity-100', 'group-hover:opacity-100');
+    // Invisibili non devono prendere i tocchi; li riprendono quando si vedono.
+    expect(actions).toHaveClass(
+      'pointer-events-none',
+      'group-hover:pointer-events-auto',
+      'group-focus-within:pointer-events-auto',
+      'group-data-open:pointer-events-auto',
+    );
     for (let i = 0; i < 40 && document.activeElement !== collect; i += 1) await user.tab();
     expect(collect).toHaveFocus();
   });
@@ -153,6 +160,14 @@ describe('gestionale: agenda', () => {
     expect(block).toHaveAttribute('data-open');
     await user.click(within(block).getByText(/10:00–11:00/));
     expect(block).not.toHaveAttribute('data-open');
+  });
+
+  it('nel blocco a riposo il nome sta su una riga e si legge intero quando il blocco si apre', async () => {
+    staffApi([agendaEntry()]);
+    renderApp(AGENDA_URL);
+    const list = await screen.findByRole('list', { name: 'Prenotazioni di Tennis 1' });
+    const name = within(list).getByRole('link', { name: 'Mario Rossi' });
+    expect(name).toHaveClass('truncate', 'group-hover:whitespace-normal', 'group-focus-within:whitespace-normal', 'group-data-open:whitespace-normal');
   });
 
   it('oggi segna l\'ora attuale con una linea che si aggiorna ogni minuto e si ferma all\'uscita', async () => {

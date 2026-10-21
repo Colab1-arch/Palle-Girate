@@ -29,8 +29,14 @@ interface CardProps {
   onDetail: (entry: AgendaEntry) => void;
 }
 
-/** Ciò che a riposo il blocco non mostra: compare al passaggio, col focus della tastiera o dopo un tocco. */
-const REVEAL = 'opacity-0 transition-opacity duration-150 ease-soft group-hover:opacity-100 group-focus-within:opacity-100 group-data-open:opacity-100';
+/**
+ * Ciò che a riposo il blocco non mostra: compare al passaggio, col focus della tastiera o dopo un tocco.
+ * Trasparente non basta: sullo schermo touch un tocco sul blocco premerebbe un pulsante invisibile. A riposo quindi
+ * non riceve i tocchi (che arrivano al blocco e lo aprono) e li riprende alle stesse condizioni in cui si vede;
+ * il focus della tastiera non dipende da `pointer-events`.
+ */
+const REVEAL =
+  'pointer-events-none opacity-0 transition-opacity duration-150 ease-soft group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-data-open:pointer-events-auto group-data-open:opacity-100';
 
 /**
  * Scheda di una prenotazione: nel calendario (`block`) è alta quanto dura e si allarga al passaggio, col focus o dopo un tocco;
@@ -48,7 +54,15 @@ export function AgendaCard({ entry, onPay, onDetail, variant }: CardProps & { va
   return (
     <div className={`${frame} rounded-xl bg-surface shadow-card ring-1 ring-line/10 transition-shadow duration-150 ease-soft`}>
       <div className={`flex flex-wrap items-center gap-x-2 ${block ? 'gap-y-0.5' : 'gap-y-1'}`}>
-        <Link to={`/gestionale/clienti/${entry.customerId}`} className="font-bold underline">
+        {/* Nel blocco a riposo anche il nome sta su una riga, con i puntini: un nome lungo non spinge fuori lo stato. */}
+        <Link
+          to={`/gestionale/clienti/${entry.customerId}`}
+          className={
+            block
+              ? 'max-w-full truncate font-bold underline group-hover:whitespace-normal group-focus-within:whitespace-normal group-data-open:whitespace-normal'
+              : 'font-bold underline'
+          }
+        >
           {entry.customerName ?? t('agenda.noName')}
         </Link>
         <BookingBadges state={entry.state} paymentState={entry.paymentState} />

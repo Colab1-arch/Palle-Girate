@@ -40,4 +40,19 @@ describe('intestazione e componenti comuni', () => {
     );
     expect(screen.getByRole('dialog', { name: 'Prova' })).not.toHaveClass('border-2');
   });
+
+  it('una finestra più alta dello schermo si scorre fino al titolo', () => {
+    render(
+      <Modal title="Prova" onClose={() => undefined}>
+        <p>Contenuto</p>
+      </Modal>,
+    );
+    const dialog = screen.getByRole('dialog', { name: 'Prova' });
+    // In basso sul telefono e al centro da `sm` con i margini automatici: allineata con items-end o items-center,
+    // la parte che non ci sta finirebbe sopra lo schermo, dove lo scorrimento non arriva.
+    expect(dialog).toHaveClass('mt-auto', 'sm:mb-auto');
+    expect(dialog.parentElement).toHaveClass('overflow-y-auto');
+    expect(dialog.parentElement).not.toHaveClass('items-end');
+    expect(dialog.parentElement).not.toHaveClass('sm:items-center');
+  });
 });
