@@ -16,31 +16,39 @@ interface BookingDialogProps {
   court: BoardCourt;
   /** Gli altri campi liberi dello stesso sport alla stessa ora, in ordine di nome. */
   alternatives: BoardCourt[];
+  /** La fascia del campo proposto. */
   slot: BoardSlot;
   cancellationWindowMinutes: number;
   onClose: () => void;
 }
 
+/**
+ * Solo identificativi e nomi: campo, prezzo e disponibilità si leggono a ogni disegno dai dati aggiornati,
+ * così il riepilogo non mostra mai un prezzo vecchio.
+ */
 interface DialogState {
-  /** Il campo mostrato nel riepilogo, cioè quello che si sta prenotando. */
-  current: BoardCourt;
-  /** Le alternative non ancora provate. */
-  remaining: BoardCourt[];
-  /** Il campo confermato dal cliente e poi preso da altri, se l'app ne ha proposto un altro. */
-  switchedFrom: BoardCourt | null;
+  /** Il campo da mostrare nel riepilogo, se è ancora libero. */
+  currentId: string;
+  /** I campi che il server ha detto già presi: non si propongono più. */
+  takenIds: string[];
+  /** Il nome del campo confermato dal cliente e poi preso da altri, se l'app ne ha proposto un altro. */
+  switchedFrom: string | null;
   /** Il nuovo campo costa diverso: serve un nuovo «Sì, prenota». */
   needsReconfirm: boolean;
 }
 
-/**
- * Un tentativo di prenotazione. Porta con sé le alternative rimaste e il campo confermato dal cliente,
- * così il nuovo tentativo non dipende dallo stato di React del momento in cui era partita la richiesta.
- */
+/** Un tentativo di prenotazione: tutto quello che serve per decidere il passo dopo, senza lo stato di React. */
 interface Attempt {
-  court: BoardCourt;
-  remaining: BoardCourt[];
-  /** Il campo (e quindi il prezzo) che il cliente ha visto quando ha toccato «Sì, prenota». */
-  confirmed: BoardCourt;
+  courtId: string;
+  courtName: string;
+  /** Il prezzo che il cliente ha visto quando ha toccato «Sì, prenota». */
+  priceCents: number;
+  /** Il campo che il cliente ha confermato. */
+  confirmedName: string;
+  /** I campi già presi prima di questo tentativo. */
+  takenIds: string[];
+  /** Vero se il campo l'ha scelto l'app da sola dopo che quello confermato era stato preso. */
+  automatic: boolean;
 }
 
 function isSlotTaken(error: unknown): boolean {
@@ -55,7 +63,15 @@ export function BookingDialog({ court, alternatives, slot, cancellationWindowMin
   const { t } = useAreaTranslation();
   const format = useFormatters();
   const refresh = useRefreshAfterBookingChange();
-  const [state, setState] = useState<DialogState>(() => ({ current: court, remaining: alternatives, switchedFrom: null, needsReconfirm: false }));
+  const [state, setState] = useState<DialogState>(() => ({ currentId: court.courtId, takenIds: [], switchedFrom: null, needsReconfirm: false }));
+
+  // I campi liberi a quell'ora secondo gli ultimi dati, in ordine: prima il proposto, poi le alternative.
+  const liveFree = slot.status === 'free' ? [court, ...alternatives] : alternatives;
+  // Per il nuovo tentativo, che parte dopo la risposta del server, servono i dati più recenti, non quelli del tocco.
+  const latestFree = useRef(liveFree);
+  useEffect(() => {
+    latestFree.current = liveFree;
+  });
   // Chiuso il dialogo, nessun nuovo tentativo: il cliente non vedrebbe né il campo né l'esito.
   const open = useRef(true);
   useEffect(() => {
@@ -64,25 +80,46 @@ export function BookingDialog({ court, alternatives, slot, cancellationWindowMin
       open.current = false;
     };
   }, []);
+
   const book = useMutation({
-    mutationFn: (attempt: Attempt) => api.post('/api/me/bookings', { courtId: attempt.court.courtId, startsAt: new Date(slot.startsAt).toISOString() }),
+    mutationFn: (attempt: Attempt) => api.post('/api/me/bookings', { courtId: attempt.courtId, startsAt: new Date(slot.startsAt).toISOString() }),
     onError: (error, attempt) => {
-      // Ogni tentativo consuma un'alternativa: al massimo un nuovo tentativo per campo, mai in giro all'infinito.
-      const [next, ...rest] = attempt.remaining;
-      if (!isSlotTaken(error) || !next || !open.current) return;
-      const samePrice = next.priceCents === attempt.confirmed.priceCents;
-      setState({ current: next, remaining: rest, switchedFrom: attempt.confirmed, needsReconfirm: !samePrice });
+      if (!isSlotTaken(error)) return;
+      // Ogni campo preso esce dai candidati: al massimo un tentativo per campo, mai in giro all'infinito.
+      const takenIds = [...attempt.takenIds, attempt.courtId];
+      const next = latestFree.current.find((c) => !takenIds.includes(c.courtId));
+      if (!next || !open.current) {
+        setState((s) => ({ ...s, takenIds }));
+        return;
+      }
+      const samePrice = next.priceCents === attempt.priceCents;
+      setState({ currentId: next.courtId, takenIds, switchedFrom: attempt.confirmedName, needsReconfirm: !samePrice });
       // Il tentativo precedente è già fallito, quindi le richieste non si sovrappongono mai.
-      if (samePrice) book.mutate({ court: next, remaining: rest, confirmed: attempt.confirmed });
+      if (samePrice) {
+        book.mutate({ courtId: next.courtId, courtName: next.name, priceCents: attempt.priceCents, confirmedName: attempt.confirmedName, takenIds, automatic: true });
+      }
     },
     onSettled: () => {
       void refresh();
     },
   });
 
+  const free = liveFree.filter((c) => !state.takenIds.includes(c.courtId));
+  // Se il campo mostrato non è più libero, si passa al prossimo libero (stesso sport, stessa ora):
+  // il cliente vede campo e prezzo prima di toccare «Sì, prenota».
+  const current = free.find((c) => c.courtId === state.currentId) ?? free[0] ?? null;
+
   function confirm() {
-    setState((s) => ({ ...s, needsReconfirm: false }));
-    book.mutate({ court: state.current, remaining: state.remaining, confirmed: state.current });
+    if (!current) return;
+    setState((s) => ({ ...s, currentId: current.courtId, needsReconfirm: false }));
+    book.mutate({
+      courtId: current.courtId,
+      courtName: current.name,
+      priceCents: current.priceCents,
+      confirmedName: current.name,
+      takenIds: state.takenIds,
+      automatic: false,
+    });
   }
 
   const day = format.dayOfInstant(slot.startsAt);
@@ -91,11 +128,11 @@ export function BookingDialog({ court, alternatives, slot, cancellationWindowMin
 
   if (book.isSuccess) {
     // Il campo effettivamente prenotato è quello dell'ultima richiesta andata a buon fine.
-    const booked = book.variables.court;
+    const booked = book.variables;
     return (
       <Modal title={t('booking.doneTitle')} onClose={onClose}>
-        {state.switchedFrom ? <p>{t('booking.switched', { taken: state.switchedFrom.name, court: booked.name })}</p> : null}
-        <Alert tone="info">{t('booking.doneText', { court: booked.name, day, time: range })}</Alert>
+        {booked.automatic ? <p>{t('booking.switched', { taken: booked.confirmedName, court: booked.courtName })}</p> : null}
+        <Alert tone="info">{t('booking.doneText', { court: booked.courtName, day, time: range })}</Alert>
         <p>{freeCancel}</p>
         <div className="flex flex-col gap-2 sm:flex-row-reverse">
           <Link to="/area" className={buttonClasses()}>
@@ -109,36 +146,34 @@ export function BookingDialog({ court, alternatives, slot, cancellationWindowMin
     );
   }
 
-  const { current, switchedFrom, needsReconfirm } = state;
-  // Lo stato della fascia arriva dalla bacheca e riguarda il campo proposto: dopo un cambio decide il server.
-  const unavailable = switchedFrom === null && slot.status !== 'free';
-  // Fascia presa e nessun altro campo da proporre: non si riprova.
-  const lost = isSlotTaken(book.error) && !needsReconfirm;
+  // Nessun campo libero: si mostra l'ultimo provato (o il proposto, se non si è ancora provato nulla),
+  // ma non si può più prenotare.
+  const shown = current ?? (book.variables ? { name: book.variables.courtName, priceCents: book.variables.priceCents } : court);
   let notice = null;
-  if (needsReconfirm && switchedFrom) {
-    notice = <Alert>{t('booking.switchedPrice', { taken: switchedFrom.name, court: current.name, price: format.price(current.priceCents) })}</Alert>;
+  if (state.needsReconfirm && state.switchedFrom && current) {
+    notice = <Alert>{t('booking.switchedPrice', { taken: state.switchedFrom, court: current.name, price: format.price(current.priceCents) })}</Alert>;
   } else if (book.error) {
     notice = <Alert>{errorMessage(t, book.error)}</Alert>;
-  } else if (unavailable) {
+  } else if (!current) {
     notice = <Alert>{t('booking.unavailable')}</Alert>;
   }
   return (
     <Modal title={t('booking.title')} onClose={onClose}>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
         <dt className="font-semibold">{t('booking.court')}</dt>
-        <dd>{current.name}</dd>
+        <dd>{shown.name}</dd>
         <dt className="font-semibold">{t('booking.day')}</dt>
         <dd>{day}</dd>
         <dt className="font-semibold">{t('booking.time')}</dt>
         <dd>{range}</dd>
         <dt className="font-semibold">{t('booking.price')}</dt>
-        <dd>{format.price(current.priceCents)}</dd>
+        <dd>{format.price(shown.priceCents)}</dd>
       </dl>
       <p>{freeCancel}</p>
       <p>{t('booking.payAtDesk')}</p>
       {notice}
       <div className="flex flex-col gap-2 sm:flex-row-reverse">
-        <Button disabled={book.isPending || unavailable || lost} onClick={confirm}>
+        <Button disabled={book.isPending || !current} onClick={confirm}>
           {book.isPending ? t('common.wait') : t('booking.confirm')}
         </Button>
         <Button variant="secondary" onClick={onClose}>

@@ -41,7 +41,7 @@ export function BoardPage() {
   const pickedCourt = courts?.find((court) => court.courtId === courtId);
   const pickedDay = pickedCourt?.days.find((d) => d.slots.some((slot) => slot.startsAt === start));
   const pickedSlot = pickedDay?.slots.find((slot) => slot.startsAt === start);
-  // Gli altri campi liberi dello stesso sport a quell'ora, dalla riga della bacheca: il dialogo li prova se il campo proposto viene preso.
+  // Gli altri campi liberi dello stesso sport a quell'ora, dalla riga della bacheca: il dialogo li propone se il campo proposto è (o viene) preso.
   const alternatives = useMemo(() => {
     if (!courts || !pickedCourt || !pickedDay) return [];
     const row = sportColumns(courts, pickedDay.date)
