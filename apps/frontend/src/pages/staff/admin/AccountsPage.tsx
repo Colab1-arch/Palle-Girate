@@ -112,7 +112,7 @@ export function AccountsPage() {
     body = (
       <ul aria-label={t('accounts.list')} className="flex max-w-2xl flex-col gap-3">
         {accounts.data.map((account) => (
-          <li key={account.id} className="flex flex-col gap-2 rounded-lg border-2 border-sage bg-white p-3">
+          <li key={account.id} className="flex flex-col gap-2 rounded-2xl bg-surface shadow-card ring-1 ring-line/10 p-3">
             <p className="text-xl font-bold">{account.login}</p>
             <p className="font-semibold">{t(`accounts.status.${account.status}`)}</p>
             {account.mustChangePassword ? <p>{t('accounts.mustChange')}</p> : null}

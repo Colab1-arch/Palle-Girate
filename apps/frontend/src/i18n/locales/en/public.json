@@ -30,8 +30,7 @@
     "status": {
       "free": "Free",
       "booked": "Booked",
-      "closed": "Closed",
-      "past": "Past"
+      "closed": "Closed"
     },
     "sport": {
       "calcio": "Football",

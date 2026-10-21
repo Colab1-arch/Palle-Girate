@@ -68,11 +68,11 @@ export function NewCustomerPage() {
         <h2 className="text-2xl font-bold">{t('newCustomer.doneTitle')}</h2>
         <section className="flex flex-col gap-2">
           <p>{t('newCustomer.cardNumber')}</p>
-          <p className="rounded-lg border-2 border-brand bg-white p-4 text-center text-3xl font-bold tracking-widest">{created.cardNumber}</p>
+          <p className="rounded-2xl bg-surface shadow-card ring-1 ring-line/10 p-4 text-center text-3xl font-bold tracking-widest">{created.cardNumber}</p>
         </section>
         <section className="flex flex-col gap-2">
           <p>{t('newCustomer.password')}</p>
-          <p className="select-all rounded-lg border-2 border-brand bg-white p-4 text-center font-mono text-4xl font-bold tracking-widest">
+          <p className="select-all rounded-2xl bg-surface shadow-card ring-1 ring-line/10 p-4 text-center font-mono text-4xl font-bold tracking-widest">
             {created.temporaryPassword}
           </p>
           <Alert tone="info">{t('newCustomer.passwordOnlyOnce')}</Alert>

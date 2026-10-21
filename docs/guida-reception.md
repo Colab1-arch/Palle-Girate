@@ -8,6 +8,23 @@ A sinistra c'è il menu: **Agenda**, **Cerca cliente**, **Nuovo cliente**, **Chi
 
 > **Attenzione: i clienti non ricevono avvisi automatici.** Non partono email né messaggi. Se un campo chiude, devi avvisare tu i clienti.
 
+## Agenda
+
+L'**Agenda** mostra un giorno alla volta, all'inizio quello di oggi. Per cambiarlo premi **Giorno prima**, **Oggi**,
+**Giorno dopo** oppure scegli una data in **Giorno**.
+
+- **I numeri del giorno**, in alto: **Prenotazioni** (quelle confermate), **Da incassare** (il totale ancora da
+  prendere in contanti) e **Non pagate** (le prenotazioni finite senza pagamento, che hanno dato uno strike).
+- **Il calendario**: le ore sono a sinistra e c'è una colonna per ogni campo. Ogni prenotazione è un blocco alto
+  quanto dura, con il nome del cliente e lo stato scritto (per esempio «Confermata» e «Da incassare»).
+  Guardando oggi, una linea rossa segna l'ora attuale.
+- **Le azioni del blocco**: **Incassa** e **Dettaglio** compaiono passando sopra il blocco con il mouse.
+  Su tablet o telefono tocca il blocco (non il nome): compaiono le azioni; un altro tocco le nasconde.
+  Premendo il nome del cliente si apre la sua scheda.
+- **Cancellazioni tardive da incassare**: le prenotazioni cancellate meno di 2 ore prima liberano il campo, quindi non
+  stanno nel calendario. Sono in un elenco a parte sotto il calendario, con il campo scritto e i pulsanti sempre
+  visibili. L'importo è comunque dovuto: se non è ancora pagato, premi **Incassa**.
+
 ## Cercare un cliente
 
 1. Premi **Cerca cliente**.

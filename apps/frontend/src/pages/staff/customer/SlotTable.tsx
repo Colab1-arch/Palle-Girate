@@ -2,14 +2,17 @@ import type { BoardCourt, BoardSlot, SlotStatus } from '../../../lib/types';
 import { useFormatters } from '../../../lib/useFormatters';
 import { useStaffT } from '../../../lib/useStaffT';
 
+// Tinta tenue dello stato con un filo dello stesso colore, come gli avvisi; lo stato è comunque scritto nella cella.
 const STATUS_CLASSES: Record<SlotStatus, string> = {
-  free: 'border-free-fg bg-free-bg text-free-fg',
-  booked: 'border-busy-fg bg-busy-bg text-busy-fg',
-  closed: 'border-closed-fg bg-closed-bg text-closed-fg',
-  past: 'border-past-fg bg-past-bg text-past-fg',
+  free: 'bg-free-bg text-free-fg',
+  booked: 'bg-busy-bg text-busy-fg',
+  closed: 'bg-closed-bg text-closed-fg',
+  past: 'bg-past-bg text-past-fg',
 };
 
-const CELL = 'flex min-h-11 w-full items-center justify-center rounded-lg border-2 px-2 py-1 text-base font-semibold';
+const CELL = 'flex min-h-11 w-full items-center justify-center rounded-xl px-2 py-1 text-base font-semibold ring-1 ring-current/15 ring-inset';
+/** Fascia libera: in rilievo come le righe prenotabili della bacheca, così si capisce che si tocca. */
+const CELL_BOOKABLE = 'shadow-card transition duration-150 ease-soft hover:shadow-lift active:scale-[0.98]';
 
 interface SlotTableProps {
   courts: readonly BoardCourt[];
@@ -35,7 +38,7 @@ export function SlotTable({ courts, date, onPick }: SlotTableProps) {
   if (starts.length === 0) return <p>{t('book.noSlots')}</p>;
 
   return (
-    <div className="-mx-4 overflow-x-auto px-4">
+    <div className="overflow-x-auto rounded-2xl border border-line/10 bg-surface p-1 shadow-card">
       <table className="min-w-full border-separate border-spacing-1">
         <caption className="sr-only">{t('book.tableCaption', { day: format.dayOfDate(date) })}</caption>
         <thead>
@@ -68,7 +71,7 @@ export function SlotTable({ courts, date, onPick }: SlotTableProps) {
                       <button
                         type="button"
                         aria-label={`${status}: ${court.name}, ${format.range(slot.startsAt, slot.endsAt)}`}
-                        className={`${classes} hover:brightness-95`}
+                        className={`${classes} ${CELL_BOOKABLE}`}
                         onClick={() => { onPick(court, slot); }}
                       >
                         {status}

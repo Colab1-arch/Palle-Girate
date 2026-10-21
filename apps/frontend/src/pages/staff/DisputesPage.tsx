@@ -73,7 +73,7 @@ export function DisputesPage() {
           const created = `${format.dayOfInstant(dispute.createdAt)}, ${format.time(dispute.createdAt)}`;
           const label = `${t(`disputes.type.${dispute.type}`)}, ${name}, ${created}`;
           return (
-            <li key={dispute.id} className="flex flex-col gap-2 rounded-xl border-2 border-sage bg-white p-3">
+            <li key={dispute.id} className="flex flex-col gap-2 rounded-2xl bg-surface shadow-card ring-1 ring-line/10 p-3">
               <p className="text-lg font-bold">
                 {t(`disputes.type.${dispute.type}`)} · {t(`disputes.status.${dispute.status}`)}
               </p>

@@ -74,7 +74,7 @@ export function RegisterForm({ onDone }: RegisterFormProps) {
       <>
         <h1 className="text-3xl font-bold">{t('register.successTitle')}</h1>
         <p>{t('register.cardNumber')}</p>
-        <p className="rounded-lg border-2 border-brand bg-white p-4 text-center text-3xl font-bold tracking-widest">{cardNumber}</p>
+        <p className="rounded-2xl bg-surface shadow-card ring-1 ring-line/10 p-4 text-center text-3xl font-bold tracking-widest">{cardNumber}</p>
         <Alert tone="info">{t('register.successMessage')}</Alert>
         <Link to="/accedi" className={buttonClasses()}>
           {t('register.goToLogin')}

@@ -33,7 +33,7 @@ function CancelledBooking({ bookingId, courtName, refundDue }: { bookingId: stri
   }
 
   return (
-    <li className="flex flex-col gap-1 rounded-xl border-2 border-sage bg-white p-3">
+    <li className="flex flex-col gap-1 rounded-2xl bg-surface shadow-card ring-1 ring-line/10 p-3">
       {when ? (
         <p className="text-lg font-bold">
           {when} · {courtName}

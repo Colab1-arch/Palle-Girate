@@ -14,7 +14,7 @@ function cardKey(card: CustomerStatus['card']): 'active' | 'pending' | 'blocked'
 
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-2 rounded-xl border-2 border-sage bg-white p-4">
+    <section className="flex flex-col gap-2 rounded-2xl bg-surface shadow-card ring-1 ring-line/10 p-4">
       <h3 className="text-xl font-bold">{title}</h3>
       {children}
     </section>

@@ -32,7 +32,7 @@ export function UnpaidPage() {
           const who = entry.customerName ?? t('agenda.noName');
           const summary = `${who}, ${entry.courtName}, ${format.dayOfInstant(entry.startsAt)}, ${format.time(entry.startsAt)}`;
           return (
-            <li key={entry.bookingId} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-sage bg-white p-3">
+            <li key={entry.bookingId} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-surface shadow-card ring-1 ring-line/10 p-3">
               <div className="flex flex-col gap-1">
                 <p className="text-lg font-bold">
                   <Link to={`/gestionale/clienti/${entry.customerId}`} className="underline">

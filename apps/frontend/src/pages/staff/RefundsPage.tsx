@@ -31,7 +31,7 @@ export function RefundsPage() {
         {refunds.data.map((refund) => {
           const when = `${format.dayOfInstant(refund.startsAt)}, ${format.time(refund.startsAt)}`;
           return (
-            <li key={refund.bookingId} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-sage bg-white p-3">
+            <li key={refund.bookingId} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-surface shadow-card ring-1 ring-line/10 p-3">
               <div className="flex flex-col gap-1">
                 <p className="text-lg font-bold">{t('refunds.amount', { price: format.price(refund.priceCents) })}</p>
                 <p>{t('refunds.booking', { when })}</p>

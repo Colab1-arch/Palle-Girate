@@ -68,7 +68,7 @@ function RequestForm() {
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 font-semibold">{t('support.typeLegend')}</legend>
         {TYPES.map((name) => (
-          <label key={name} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border-2 border-sage bg-white px-3 py-2 has-checked:border-brand">
+          <label key={name} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl bg-surface px-3 py-2 ring-1 ring-line/20 transition-shadow duration-150 ease-soft has-checked:ring-2 has-checked:ring-brand">
             <input
               type="radio"
               name="type"
@@ -127,7 +127,7 @@ function RequestItem({ item }: { item: CustomerDisputeDto }) {
   const { t } = useAreaTranslation();
   const format = useFormatters();
   return (
-    <li className="flex flex-col gap-2 rounded-xl border-2 border-sage bg-white p-4">
+    <li className="flex flex-col gap-2 rounded-2xl bg-surface shadow-card ring-1 ring-line/10 p-4">
       <p className="flex flex-wrap items-center gap-2">
         <span className="text-lg font-bold">{t(`support.listType.${item.type}`)}</span>
         <span className={`rounded-lg px-3 py-1 font-semibold ${STATUS_CLASSES[item.status]}`}>{t(`support.status.${item.status}`)}</span>

@@ -49,7 +49,7 @@ function BookingItem({ booking, onCancel, onMove }: { booking: CustomerBooking; 
   const payment = paymentKey(booking);
   const label = `${booking.courtName}, ${format.dayOfInstant(booking.startsAt)}, ${format.range(booking.startsAt, booking.endsAt)}`;
   return (
-    <li className="flex flex-col gap-2 rounded-xl border-2 border-sage bg-white p-4">
+    <li className="flex flex-col gap-2 rounded-2xl bg-surface shadow-card ring-1 ring-line/10 p-4">
       <p className="text-lg font-bold">{booking.courtName}</p>
       <p>
         {format.dayOfInstant(booking.startsAt)}

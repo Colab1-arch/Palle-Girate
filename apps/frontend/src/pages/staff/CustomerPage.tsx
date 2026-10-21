@@ -26,7 +26,7 @@ type Dialog =
 
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-2 rounded-xl border-2 border-sage bg-white p-4">
+    <section className="flex flex-col gap-2 rounded-2xl bg-surface shadow-card ring-1 ring-line/10 p-4">
       <h3 className="text-xl font-bold">{title}</h3>
       {children}
     </section>
@@ -47,7 +47,7 @@ function BookingRow({ booking, onPay, onCancel, onWaive }: {
   const format = useFormatters();
   const label = `${booking.courtName}, ${format.dayOfInstant(booking.startsAt)}, ${format.range(booking.startsAt, booking.endsAt)}`;
   return (
-    <li className="flex flex-col gap-2 rounded-lg border-2 border-sage p-3">
+    <li className="flex flex-col gap-2 rounded-2xl bg-surface shadow-card ring-1 ring-line/10 p-3">
       <p className="font-bold">{label}</p>
       <p>{format.price(booking.priceCents)}</p>
       <BookingBadges state={booking.state} paymentState={booking.paymentState} />

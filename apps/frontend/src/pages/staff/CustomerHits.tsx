@@ -17,7 +17,7 @@ export function CustomerHits({ query, renderAction }: { query: string; renderAct
   return (
     <ul aria-label={t('search.results')} className="flex flex-col gap-2">
       {search.data.map((hit) => (
-        <li key={hit.customerId} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-sage bg-white p-3">
+        <li key={hit.customerId} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-surface shadow-card ring-1 ring-line/10 p-3">
           <div>
             <p className="text-lg font-bold">{customerLabel(hit)}</p>
             <p>{hit.email ?? t('search.noEmail')}</p>

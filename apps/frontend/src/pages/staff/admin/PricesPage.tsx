@@ -33,7 +33,7 @@ function CourtPriceRow({ court, onSaved }: { court: Court; onSaved: (message: st
   }
 
   return (
-    <li className="flex flex-col gap-2 rounded-lg border-2 border-sage p-3">
+    <li className="flex flex-col gap-2 rounded-2xl bg-surface shadow-card ring-1 ring-line/10 p-3">
       <form
         className="flex flex-col gap-2 sm:flex-row sm:items-end"
         noValidate

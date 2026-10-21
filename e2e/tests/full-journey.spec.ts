@@ -5,9 +5,13 @@ import { RECEPTION_LOGIN, readFixtureData } from '../helpers/fixture-data.js';
 import { expect, test } from '../helpers/test.js';
 import { logIn } from '../helpers/ui.js';
 
+/** Etichetta delle righe libere della bacheca: «{sport}, HH:MM: {stato}». */
+const FREE_ROW = /^[^,]+, \d{2}:\d{2}: /;
+
 /**
  * Prima fascia libera della bacheca, giorno per giorno a partire da domani: una fascia di oggi potrebbe iniziare
- * mentre il test è in corso e passare tra le prenotazioni passate.
+ * mentre il test è in corso e passare tra le prenotazioni passate. Sul telefono si vede uno sport alla volta,
+ * quindi per ogni giorno si passano le sezioni degli sport.
  */
 async function findFreeSlot(page: Page): Promise<Locator> {
   const days = page.getByRole('group', { name: 'Scegli il giorno' }).getByRole('button');
@@ -16,10 +20,24 @@ async function findFreeSlot(page: Page): Promise<Locator> {
   for (let index = 1; index < count; index++) {
     await days.nth(index).click();
     await expect(days.nth(index)).toHaveAttribute('aria-pressed', 'true');
-    const free = page.getByRole('button', { name: /^Libero: / });
-    if ((await free.count()) > 0) return free.first();
+    const sports = page.getByRole('group', { name: 'Scegli lo sport' }).getByRole('button');
+    for (const sport of await sports.all()) {
+      await sport.click();
+      await expect(sport).toHaveAttribute('aria-pressed', 'true');
+      const section = page.getByRole('region', { name: (await sport.innerText()).trim(), exact: true });
+      await expect(section).toBeVisible();
+      const free = section.getByRole('button', { name: FREE_ROW });
+      if ((await free.count()) > 0) return free.first();
+    }
   }
   throw new Error('Nessuna fascia libera sulla bacheca nei giorni prenotabili.');
+}
+
+/** Valore di una voce del riepilogo (`<dl>`) del dialogo, cercata per la sua etichetta. */
+async function summaryValue(dialog: Locator, term: string): Promise<string> {
+  const value = dialog.locator(`xpath=.//dt[normalize-space()="${term}"]/following-sibling::dd[1]`);
+  await expect(value).toHaveCount(1);
+  return (await value.innerText()).trim();
 }
 
 test('scenario 2: registrazione, attivazione in reception, prenotazione, pagamento', async ({ page, browser, baseURL, cspGuard }) => {
@@ -69,14 +87,17 @@ test('scenario 2: registrazione, attivazione in reception, prenotazione, pagamen
     await expect(page).toHaveURL(/\/area$/);
     await page.getByRole('navigation', { name: 'Menu principale' }).getByRole('link', { name: 'Campi liberi' }).click();
     const slot = await findFreeSlot(page);
-    const slotLabel = (await slot.getAttribute('aria-label')) ?? '';
-    const parsed = /^Libero: (.+), (\d{2}:\d{2}–\d{2}:\d{2})$/.exec(slotLabel);
-    expect(parsed, `etichetta della fascia: «${slotLabel}»`).not.toBeNull();
-    const [, court = '', range = ''] = parsed ?? [];
     await slot.click();
-    await page.getByRole('dialog', { name: 'Vuoi prenotare questo campo?' }).getByRole('button', { name: 'Sì, prenota' }).click();
+    // Il campo lo sceglie l'app: campo e orario si leggono dal riepilogo del dialogo, non dall'etichetta della riga.
+    const confirm = page.getByRole('dialog', { name: 'Vuoi prenotare questo campo?' });
+    const court = await summaryValue(confirm, 'Campo');
+    const range = await summaryValue(confirm, 'Ora');
+    expect(range, 'orario del riepilogo').toMatch(/^\d{2}:\d{2}–\d{2}:\d{2}$/);
+    await confirm.getByRole('button', { name: 'Sì, prenota' }).click();
     const done = page.getByRole('dialog', { name: 'Prenotazione confermata' });
     await expect(done).toBeVisible();
+    await expect(done).toContainText(`${court}, `);
+    await expect(done).toContainText(range);
     await done.getByRole('link', { name: 'Vedi le mie prenotazioni' }).click();
     await expect(page).toHaveURL(/\/area$/);
     const booking = page.getByRole('list', { name: 'Prossime prenotazioni' }).getByRole('listitem').filter({ hasText: court }).filter({ hasText: range });

@@ -57,7 +57,7 @@ export function DeleteAccountSection() {
   if (status.isError || status.data.status !== 'active') return null;
 
   return (
-    <section className="flex flex-col gap-3 rounded-xl border-2 border-sage bg-white p-4">
+    <section className="flex flex-col gap-3 rounded-2xl bg-surface shadow-card ring-1 ring-line/10 p-4">
       <h2 className="text-2xl font-bold">{t('deleteAccount.title')}</h2>
       <p>{t('deleteAccount.intro')}</p>
       <ul className="list-disc pl-6">
@@ -86,7 +86,7 @@ export function DeletionPendingNotice() {
 
   if (status.data?.status !== 'deletion_pending') return null;
   return (
-    <div className="flex flex-col gap-3 rounded-xl border-2 border-brand bg-free-bg p-4 text-free-fg">
+    <div className="flex flex-col gap-3 rounded-2xl bg-free-bg p-4 text-free-fg shadow-card ring-1 ring-current/15 ring-inset">
       <p className="font-semibold">{t('deleteAccount.pending', { importo: format.price(status.data.deletionDebtCents ?? 0) })}</p>
       {withdraw.error ? <Alert>{errorMessage(t, withdraw.error)}</Alert> : null}
       <Button variant="secondary" className="self-start" disabled={withdraw.isPending} onClick={() => { withdraw.mutate(); }}>
