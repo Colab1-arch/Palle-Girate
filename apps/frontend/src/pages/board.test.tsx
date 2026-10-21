@@ -122,7 +122,7 @@ describe('bacheca', () => {
     expect(within(group).getByRole('button', { name: 'Tennis' })).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it('cambia giorno con i pulsanti e mostra prezzi e orari della struttura', async () => {
+  it('cambia giorno con i pulsanti', async () => {
     mockApi({ 'GET /api/auth/me': ME_ANONYMOUS, ...PUBLIC });
     const { user } = renderApp('/');
     await screen.findByRole('region', { name: 'Tennis' });
@@ -133,14 +133,50 @@ describe('bacheca', () => {
     expect(within(tennis).getByRole('button', { name: 'Tennis, 09:00: 1 campo libero' })).toBeInTheDocument();
     expect(within(tennis).getByRole('button', { name: 'Tennis, 10:00: 2 campi liberi' })).toBeInTheDocument();
     expect(within(sportSection('Calcio')).getAllByRole('button')).toHaveLength(2);
+  });
 
-    const info = screen.getByRole('region', { name: 'Prezzi e informazioni' });
-    expect(info).toHaveTextContent(/Tennis 1/);
-    expect(info).toHaveTextContent(/Tennis 2/);
-    expect(info).toHaveTextContent(/12,00/);
-    expect(info).toHaveTextContent(/60,00/);
-    expect(info).toHaveTextContent(/09:00/);
-    expect(info).toHaveTextContent(/22:00/);
+  it('Prezzi e informazioni mostra una scheda per sport e le regole in breve', async () => {
+    mockApi({ 'GET /api/auth/me': ME_ANONYMOUS, ...PUBLIC });
+    renderApp('/');
+    const info = await screen.findByRole('region', { name: 'Prezzi e informazioni' });
+    const cards = within(info).getAllByRole('listitem').filter((li) => li.dataset.sport);
+    expect(cards.map((c) => c.dataset.sport)).toEqual(['calcio', 'tennis']);
+    expect(info).toHaveTextContent('Tennis');
+    expect(info).toHaveTextContent('2 campi · 1 ora');
+    expect(info).toHaveTextContent('12,00 €');
+    expect(info).toHaveTextContent('Calcio');
+    expect(info).toHaveTextContent('1 campo · 90 minuti');
+    expect(info).toHaveTextContent('60,00 €');
+    expect(info).toHaveTextContent('Aperto dalle 09:00 alle 22:00.');
+    expect(info).toHaveTextContent('Prenoti fino a 14 giorni prima');
+    expect(info).toHaveTextContent('Cancellazione gratuita fino a 2 ore prima');
+    expect(info).toHaveTextContent('Si paga in contanti alla reception, prima di giocare');
+  });
+
+  it('senza testo della struttura non mostra frasi segnaposto', async () => {
+    mockApi({ 'GET /api/auth/me': ME_ANONYMOUS, ...PUBLIC });
+    renderApp('/');
+    await screen.findByRole('region', { name: 'Prezzi e informazioni' });
+    expect(screen.queryByText(/saranno presto disponibili/)).toBeNull();
+  });
+
+  it('il testo della struttura compare sotto, se esiste', async () => {
+    mockApi({
+      'GET /api/auth/me': ME_ANONYMOUS,
+      ...PUBLIC,
+      'GET /api/public/info': { body: { ...INFO, facilityInfo: { it: 'Parcheggio gratuito.' } } },
+    });
+    renderApp('/');
+    expect(await screen.findByText('Parcheggio gratuito.')).toBeInTheDocument();
+  });
+
+  it('con prezzi diversi nello stesso sport mostra da X €', async () => {
+    const courts = INFO.courts.map((court) => (court.courtId === TENNIS2_ID ? { ...court, priceCents: 1500 } : court));
+    mockApi({ 'GET /api/auth/me': ME_ANONYMOUS, ...PUBLIC, 'GET /api/public/info': { body: { ...INFO, courts } } });
+    renderApp('/');
+    const info = await screen.findByRole('region', { name: 'Prezzi e informazioni' });
+    expect(info).toHaveTextContent('da 12,00 €');
+    expect(info).not.toHaveTextContent('15,00 €');
   });
 
   it('nessun testo sotto i 18 px', async () => {

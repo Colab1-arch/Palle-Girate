@@ -46,10 +46,13 @@
     "noRows": "Nessun orario per questo giorno.",
     "rowLabel": "{{sport}}, {{time}}: {{status}}",
     "infoTitle": "Prezzi e informazioni",
-    "priceLine": "{{price}} per {{duration}}",
+    "courtsCount_one": "1 campo",
+    "courtsCount_other": "{{count}} campi",
+    "courtsLine": "{{courts}} · {{duration}}",
     "hours": "Aperto dalle {{open}} alle {{close}}.",
-    "horizon": "Si può prenotare con un anticipo massimo di {{time}}.",
-    "infoPlaceholder": "Le informazioni sulla struttura saranno presto disponibili."
+    "horizonShort": "Prenoti fino a {{time}} prima",
+    "cancelFree": "Cancellazione gratuita fino a {{time}} prima",
+    "cashAtDesk": "Si paga in contanti alla reception, prima di giocare"
   },
   "area": {
     "title": "Le mie prenotazioni",

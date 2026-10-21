@@ -46,10 +46,13 @@
     "noRows": "Aucun horaire pour ce jour.",
     "rowLabel": "{{sport}}, {{time}} : {{status}}",
     "infoTitle": "Tarifs et informations",
-    "priceLine": "{{price}} pour {{duration}}",
+    "courtsCount_one": "1 terrain",
+    "courtsCount_other": "{{count}} terrains",
+    "courtsLine": "{{courts}} · {{duration}}",
     "hours": "Ouvert de {{open}} à {{close}}.",
-    "horizon": "Vous pouvez réserver jusqu'à {{time}} à l'avance.",
-    "infoPlaceholder": "Les informations sur l'installation seront bientôt disponibles."
+    "horizonShort": "Réservation jusqu'à {{time}} à l'avance",
+    "cancelFree": "Annulation gratuite jusqu'à {{time}} avant",
+    "cashAtDesk": "Paiement en espèces à la réception, avant de jouer"
   },
   "area": {
     "title": "Mes réservations",

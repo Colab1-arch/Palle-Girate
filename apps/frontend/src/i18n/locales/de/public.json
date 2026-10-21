@@ -46,10 +46,13 @@
     "noRows": "Für diesen Tag gibt es keine Zeiten.",
     "rowLabel": "{{sport}}, {{time}}: {{status}}",
     "infoTitle": "Preise und Informationen",
-    "priceLine": "{{price}} für {{duration}}",
+    "courtsCount_one": "1 Platz",
+    "courtsCount_other": "{{count}} Plätze",
+    "courtsLine": "{{courts}} · {{duration}}",
     "hours": "Geöffnet von {{open}} bis {{close}} Uhr.",
-    "horizon": "Sie können höchstens {{time}} im Voraus buchen.",
-    "infoPlaceholder": "Informationen zur Anlage folgen in Kürze."
+    "horizonShort": "Buchbar bis {{time}} im Voraus",
+    "cancelFree": "Kostenlose Stornierung bis {{time}} vorher",
+    "cashAtDesk": "Barzahlung an der Rezeption, vor dem Spielen"
   },
   "area": {
     "title": "Meine Buchungen",

@@ -46,10 +46,13 @@
     "noRows": "No times for this day.",
     "rowLabel": "{{sport}}, {{time}}: {{status}}",
     "infoTitle": "Prices and information",
-    "priceLine": "{{price}} for {{duration}}",
+    "courtsCount_one": "1 court",
+    "courtsCount_other": "{{count}} courts",
+    "courtsLine": "{{courts}} · {{duration}}",
     "hours": "Open from {{open}} to {{close}}.",
-    "horizon": "You can book up to {{time}} ahead.",
-    "infoPlaceholder": "Information about the facility will be available soon."
+    "horizonShort": "Book up to {{time}} ahead",
+    "cancelFree": "Free cancellation up to {{time}} before",
+    "cashAtDesk": "Pay in cash at the front desk, before you play"
   },
   "area": {
     "title": "My bookings",
