@@ -23,7 +23,7 @@ Fatto finora:
 3. Stato al 2026-10-20: `npm run verify` verde (554 test dopo il piano 6, 0 vulnerabilità, nessun segreto) e `npm run smoke` superato.
 4. Il piano 6 (spec `docs/superpowers/specs/2026-10-20-eventi-chiusure-restyling-design.md`, Parte A) ha ritirato le prenotazioni speciali e le serie ricorrenti (migrazione 0007) e portato «Chiudi campo» a un intervallo di più giorni.
    Il piano 7 (stessa spec, restyling) ha dato all'app il nuovo aspetto: carattere Inter servito dall'app, superfici a schede, bacheca per sport con il campo scelto dall'app, accesso e registrazione in una pagina, agenda a calendario con i numeri del giorno e le cancellazioni tardive a parte.
-   Stato al 2026-10-21, sul ramo `debug/2026-10-20`: `npm run verify` verde (611 test, 0 vulnerabilità, nessun segreto), `npm run smoke` e `npm run e2e` superati.
+   Stato al 2026-10-21, sul ramo `debug/2026-10-20`: `npm run verify` verde (621 test, 0 vulnerabilità, nessun segreto), `npm run smoke` e `npm run e2e` superati.
 5. Telegram ed email non ci sono (decisione D21 della spec): è la reception ad avvisare i clienti.
 
 Dove trovare le cose:
