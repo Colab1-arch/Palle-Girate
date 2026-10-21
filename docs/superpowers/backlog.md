@@ -85,7 +85,7 @@ Aggiornato al 2026-10-20. Sono punti minori emersi dalle revisioni, nessuno bloc
 - **Test:**
   - nessun test di regressione CSRF per il logout (sessione valida senza token o con origine estranea → 403, sessione intatta);
   - l'avviso del cookie in `server.ts` non è testato (la funzione pura sì);
-  - test instabili sotto carico: `me.test` («prenotazione in corso non pagata») e due del frontend (`delete-account`, `customer`);
+  - test instabili sotto carico: `me.test` («prenotazione in corso non pagata») e `customer` del frontend (`delete-account` risolto nel piano 7: il costo d'avvio delle query per ruolo ora si paga in `src/test/setup.ts`, fuori dal primo `findBy*`);
   - nei test del frontend la data è fissa alle 12:00 e il fixture `rome()` usa `+02:00` (vale fino al 2026-10-25; innocuo perché le date sono fisse).
 
 ## Copertura dei test (quando si tocca il codice relativo)
