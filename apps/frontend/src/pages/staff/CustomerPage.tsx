@@ -12,14 +12,14 @@ import { useStaffT } from '../../lib/useStaffT';
 import { BookingBadges } from './BookingBadges';
 import { BookForCustomerDialog } from './customer/BookForCustomerDialog';
 import { cancelNotice, CancelBookingDialog, type CancelResult } from './customer/CancelBookingDialog';
-import { ActivateCardDialog, BlockCardDialog, UnblockCardDialog } from './customer/CardDialogs';
+import { ActivateCardDialog, BlockCardDialog, RenewCardDialog, UnblockCardDialog } from './customer/CardDialogs';
 import { SettleDialog, type SettleResult } from './customer/SettleDialog';
 import { RemoveStrikeDialog, WaiveDebtDialog } from './customer/AdminDialogs';
 import { TemporaryPasswordDialog } from './customer/TemporaryPasswordDialog';
 import { paidNotice, PayDialog, type PayTarget } from './PayDialog';
 
 type Dialog =
-  | { kind: 'activate' | 'block' | 'unblock' | 'settle' | 'password' | 'book' }
+  | { kind: 'activate' | 'block' | 'unblock' | 'renew' | 'settle' | 'password' | 'book' }
   | { kind: 'cancel' | 'waive'; booking: CustomerBooking }
   | { kind: 'strike'; strikeId: string; day: string }
   | null;
@@ -166,6 +166,9 @@ export function CustomerPage() {
             <>
               <p className="text-2xl font-bold tracking-widest">{card.number}</p>
               <p className="font-semibold">{t(`card.status.${card.status}`)}</p>
+              {card.validUntil ? (
+                <p>{card.expired ? t('card.expiredOn', { date: format.shortDate(card.validUntil) }) : t('card.validUntil', { date: format.shortDate(card.validUntil) })}</p>
+              ) : null}
               {card.status === 'blocked' && card.blockReason ? <p>{t('card.blockedFor', { reason: t(`card.reason.${card.blockReason}`) })}</p> : null}
               <div className="flex flex-wrap gap-2">
                 {card.status === 'pending' ? <Button onClick={() => { setNotice(null); setDialog({ kind: 'activate' }); }}>{t('card.activate')}</Button> : null}
@@ -173,6 +176,9 @@ export function CustomerPage() {
                   <Button variant="secondary" onClick={() => { setNotice(null); setDialog({ kind: 'block' }); }}>
                     {t('card.block')}
                   </Button>
+                ) : null}
+                {isAdmin && card.status === 'active' && card.validFrom && card.validUntil ? (
+                  <Button onClick={() => { setNotice(null); setDialog({ kind: 'renew' }); }}>{t('card.renew')}</Button>
                 ) : null}
                 {card.status === 'blocked' ? <Button onClick={() => { setNotice(null); setDialog({ kind: 'unblock' }); }}>{t('card.unblock')}</Button> : null}
               </div>
@@ -245,6 +251,16 @@ export function CustomerPage() {
       ) : null}
       {card && dialog?.kind === 'block' ? (
         <BlockCardDialog cardId={card.id} cardNumber={card.number} onClose={closeDialog} onDone={() => { done(t('card.blocked')); }} />
+      ) : null}
+      {card?.validFrom && card.validUntil && dialog?.kind === 'renew' ? (
+        <RenewCardDialog
+          cardId={card.id}
+          cardNumber={card.number}
+          validFrom={card.validFrom}
+          validUntil={card.validUntil}
+          onClose={closeDialog}
+          onRenewed={(validUntil) => { done(t('card.renewed', { date: format.shortDate(validUntil) })); }}
+        />
       ) : null}
       {card && dialog?.kind === 'unblock' ? (
         <UnblockCardDialog cardId={card.id} cardNumber={card.number} onClose={closeDialog} onDone={() => { done(t('card.unblocked')); }} />

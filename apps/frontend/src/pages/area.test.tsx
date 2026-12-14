@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { AVAILABILITY, bookingView, INFO, rome, STATUS_OK, TENNIS_ID, TOMORROW } from '../test/fixtures';
+import { AVAILABILITY, bookingView, CARD_VALIDITY, INFO, rome, STATUS_OK, TENNIS_ID, TOMORROW } from '../test/fixtures';
 import { meAs, mockApi, renderApp } from '../test/render';
 
 function areaApi(upcoming: unknown[], extra: Parameters<typeof mockApi>[0] = {}, status: unknown = STATUS_OK) {
@@ -137,7 +137,7 @@ describe('area cliente: stato', () => {
     });
     const { user } = renderApp('/area');
     await user.click(await screen.findByRole('button', { name: 'Il mio stato' }));
-    expect(await screen.findByText('La tua tessera non è ancora attiva: passa in reception con un documento.')).toBeInTheDocument();
+    expect(await screen.findByText('La tua tessera non è ancora attiva: passa in reception.')).toBeInTheDocument();
     expect(screen.getByText('Strike attivi: 1')).toBeInTheDocument();
     expect(screen.getByText(/Da pagare in reception: 72,00/)).toBeInTheDocument();
     expect(screen.queryByText('Puoi prenotare.')).not.toBeInTheDocument();
@@ -179,5 +179,34 @@ describe('area cliente: profilo', () => {
     expect(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true');
     expect(calls.some((c) => c.method === 'PATCH')).toBe(false);
     expect(screen.getByRole('link', { name: 'Cambia password' })).toHaveAttribute('href', '/cambia-password');
+  });
+});
+
+describe('area cliente: scadenza della tessera', () => {
+  const card = (overrides: Record<string, unknown>) => ({ ...STATUS_OK, card: { ...STATUS_OK.card, ...CARD_VALIDITY, ...overrides } });
+
+  it('mostra numero della tessera e «Valida fino al 13/12/2027»', async () => {
+    areaApi([]);
+    const { user } = renderApp('/area');
+    await user.click(await screen.findByRole('button', { name: 'Il mio stato' }));
+    expect(await screen.findByText('Numero tessera: ABCDEF1234')).toBeInTheDocument();
+    expect(screen.getByText('Valida fino al 13/12/2027')).toBeInTheDocument();
+    expect(screen.queryByText(/scade il/)).not.toBeInTheDocument();
+  });
+
+  it('a 30 giorni dalla scadenza mostra l\'avviso di rinnovo', async () => {
+    areaApi([], {}, card({ expiresSoon: true }));
+    const { user } = renderApp('/area');
+    await user.click(await screen.findByRole('button', { name: 'Il mio stato' }));
+    expect(await screen.findByText('La tua tessera scade il 13/12/2027: rinnovala in reception.')).toBeInTheDocument();
+  });
+
+  it('con tessera scaduta mostra il messaggio e non può prenotare', async () => {
+    areaApi([], {}, { ...card({ expired: true }), eligibility: { eligible: false, reason: 'CARD_EXPIRED' } });
+    const { user } = renderApp('/area');
+    await user.click(await screen.findByRole('button', { name: 'Il mio stato' }));
+    expect(await screen.findByText('Tessera scaduta il 13/12/2027: rinnovala in reception per prenotare.')).toBeInTheDocument();
+    expect(screen.getByText('Non puoi prenotare: la tessera è scaduta.')).toBeInTheDocument();
+    expect(screen.queryByText('Valida fino al 13/12/2027')).not.toBeInTheDocument();
   });
 });

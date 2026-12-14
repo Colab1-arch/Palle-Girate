@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { AVAILABILITY, bookingView, rome, STATUS_OK, TENNIS_ID, TODAY } from '../../test/fixtures';
+import { AVAILABILITY, bookingView, CARD_VALIDITY, rome, STATUS_OK, TENNIS_ID, TODAY } from '../../test/fixtures';
 import { meAs, mockApi, renderApp } from '../../test/render';
 import { CUSTOMER_ID, staffCustomer } from '../../test/staffFixtures';
 
@@ -302,5 +302,44 @@ describe('gestionale: prenota per questo cliente', () => {
     await user.click(await screen.findByRole('button', { name: /Libero: Tennis 1, 12:00–13:00/ }));
     await user.click(await screen.findByRole('button', { name: 'Sì, prenota' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('La tessera del cliente non è attiva: attivala prima di prenotare.');
+  });
+});
+
+describe('gestionale: scadenza e rinnovo della tessera', () => {
+  const card = (overrides: Record<string, unknown>) => ({ id: 'c1', number: 'ABCDEF1234', status: 'active', blockReason: null, ...CARD_VALIDITY, ...overrides });
+
+  it('l\'admin vede la scadenza e «Rinnova»; dopo la conferma chiama il rinnovo e mostra la nuova data', async () => {
+    const calls = customerApi(staffCustomer({ card: card({}) }), {
+      'GET /api/auth/me': meAs('admin'),
+      'POST /api/staff/cards/c1/renew': { body: { validFrom: '2026-12-14', validUntil: '2028-12-13' } },
+    });
+    const { user } = renderApp(CUSTOMER_URL);
+    expect(await screen.findByText('Valida fino al 13/12/2027')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Rinnova' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Vuoi rinnovare la tessera?' });
+    expect(dialog).toHaveTextContent('varrà fino al 13/12/2028');
+    expect(calls.some((c) => c.method === 'POST')).toBe(false);
+    await user.click(within(dialog).getByRole('button', { name: 'Sì, rinnova' }));
+    expect(await screen.findByText('Tessera rinnovata: vale fino al 13/12/2028.')).toBeInTheDocument();
+    expect(calls.some((c) => c.method === 'POST' && c.path === '/api/staff/cards/c1/renew')).toBe(true);
+  });
+
+  it('una tessera scaduta mostra la data di scadenza', async () => {
+    customerApi(staffCustomer({ card: card({ expired: true }), eligibility: { eligible: false, reason: 'CARD_EXPIRED' } }), { 'GET /api/auth/me': meAs('admin') });
+    renderApp(CUSTOMER_URL);
+    expect(await screen.findByText('Scaduta il 13/12/2027')).toBeInTheDocument();
+    expect(screen.getByText('Non può prenotare: la tessera è scaduta.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Rinnova' })).toBeInTheDocument();
+  });
+
+  it.each([
+    ['bloccata', { status: 'blocked', blockReason: 'lost' }, 'Bloccata', 'admin'],
+    ['in attesa', { status: 'pending', validFrom: null, validUntil: null }, 'In attesa di attivazione', 'admin'],
+    ['attiva, per la reception', {}, 'Attiva', 'reception'],
+  ] as const)('«Rinnova» non c\'è per una tessera %s', async (_name, overrides, label, role) => {
+    customerApi(staffCustomer({ card: card(overrides) }), { 'GET /api/auth/me': meAs(role) });
+    renderApp(CUSTOMER_URL);
+    await screen.findByText(label);
+    expect(screen.queryByRole('button', { name: 'Rinnova' })).not.toBeInTheDocument();
   });
 });

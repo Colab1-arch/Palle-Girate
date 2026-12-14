@@ -79,7 +79,7 @@
     "loginLink": "Se connecter",
     "successTitle": "Inscription terminée",
     "cardNumber": "Votre numéro de carte",
-    "successMessage": "Passez à la réception avec une pièce d'identité pour activer votre carte. Une fois la carte activée, vous pourrez réserver.",
+    "successMessage": "Passez à la réception pour activer votre carte. Une fois la carte activée, vous pourrez réserver.",
     "goToLogin": "Aller à la connexion"
   },
   "changePassword": {
@@ -154,15 +154,19 @@
     "cardTitle": "Carte",
     "card": {
       "active": "Votre carte est active.",
-      "pending": "Votre carte n'est pas encore active : passez à la réception avec une pièce d'identité.",
+      "expired": "Card expired on {{date}}: renew it at reception to book.",
+      "pending": "Votre carte n'est pas encore active : passez à la réception.",
       "blocked": "Votre carte est bloquée : adressez-vous à la réception.",
       "none": "Vous n'avez pas de carte valide : adressez-vous à la réception."
     },
     "cardNumber": "Numéro de carte : {{number}}",
+    "validUntil": "Valid until {{date}}",
+    "expiresSoon": "Your card expires on {{date}}: renew it at reception.",
     "canBook": "Vous pouvez réserver.",
     "cannotBook": {
       "ACCOUNT_NOT_ACTIVE": "Vous ne pouvez pas réserver pour le moment : votre compte n'est pas actif.",
       "CARD_NOT_ACTIVE": "Vous ne pouvez pas encore réserver : il faut une carte active.",
+      "CARD_EXPIRED": "You cannot book: your card has expired.",
       "STRIKE_BLOCKED": "Vous ne pouvez pas réserver car vous avez trop de strikes. Adressez-vous à la réception."
     },
     "strikesTitle": "Strikes",
@@ -245,7 +249,7 @@
     "INVALID_STATE": "Ce n'est plus possible car la situation a changé. Actualisez la page.",
     "EMAIL_TAKEN": "Un compte existe déjà avec cet e-mail. Essayez de vous connecter.",
     "ACCOUNT_NOT_ACTIVE": "Votre compte n'est pas actif. Adressez-vous à la réception.",
-    "CARD_NOT_ACTIVE": "Votre carte n'est pas encore active. Passez à la réception avec une pièce d'identité.",
+    "CARD_NOT_ACTIVE": "Votre carte n'est pas encore active. Passez à la réception.",
     "CARD_EXPIRED": "Card expired: renew it at reception to book.",
     "CARD_EXPIRES_BEFORE_SLOT": "Your card expires on {{validUntil}}: you can't book a match after that date.",
     "STRIKE_BLOCKED": "Vous ne pouvez pas réserver car vous avez deux strikes ou plus (réservations non payées). Adressez-vous à la réception.",

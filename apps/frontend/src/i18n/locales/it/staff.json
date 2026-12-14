@@ -126,7 +126,7 @@
     "blockedFor": "Motivo del blocco: {{reason}}",
     "activate": "Attiva",
     "activateTitle": "Vuoi attivare la tessera?",
-    "activateText": "Attiva la tessera {{number}} solo dopo aver controllato un documento d'identità e consegnato la tessera stampata.",
+    "activateText": "Attiva la tessera {{number}} e consegna la tessera stampata al cliente.",
     "activateConfirm": "Sì, attiva",
     "activateCancel": "No, torna indietro",
     "activated": "Tessera attivata.",
@@ -143,7 +143,15 @@
     "unblockText": "La tessera {{number}} tornerà attiva.",
     "unblockConfirm": "Sì, sblocca",
     "unblockCancel": "No, torna indietro",
-    "unblocked": "Tessera sbloccata."
+    "unblocked": "Tessera sbloccata.",
+    "validUntil": "Valida fino al {{date}}",
+    "expiredOn": "Scaduta il {{date}}",
+    "renew": "Rinnova",
+    "renewTitle": "Vuoi rinnovare la tessera?",
+    "renewText": "La tessera {{number}} varrà fino al {{date}}.",
+    "renewConfirm": "Sì, rinnova",
+    "renewCancel": "No, torna indietro",
+    "renewed": "Tessera rinnovata: vale fino al {{date}}."
   },
   "customer": {
     "status": {
@@ -165,6 +173,7 @@
     "cannotBook": {
       "ACCOUNT_NOT_ACTIVE": "Non può prenotare: l'account non è attivo.",
       "CARD_NOT_ACTIVE": "Non può prenotare: serve una tessera attiva.",
+      "CARD_EXPIRED": "Non può prenotare: la tessera è scaduta.",
       "STRIKE_BLOCKED": "Non può prenotare: ha due o più strike."
     },
     "strikesTitle": "Strike",
@@ -240,6 +249,7 @@
     "submit": "Crea il cliente",
     "doneTitle": "Cliente creato",
     "cardNumber": "Numero della tessera",
+    "validUntil": "Tessera valida fino al {{date}}",
     "password": "Password temporanea",
     "passwordOnlyOnce": "Questa password si vede una sola volta: consegnala ora al cliente.",
     "openCustomer": "Apri la scheda",
@@ -251,8 +261,7 @@
     "button": "Stampa",
     "noCard": "Questo cliente non ha una tessera da stampare.",
     "cardLabel": "Tessera",
-    "brand": "Palle Girate",
-    "qrAlt": "Codice QR della tessera {{number}}"
+    "brand": "Palle Girate"
   },
   "special": {
     "title": "Evento speciale",

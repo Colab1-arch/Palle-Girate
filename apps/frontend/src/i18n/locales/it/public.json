@@ -79,7 +79,7 @@
     "loginLink": "Accedi",
     "successTitle": "Registrazione completata",
     "cardNumber": "Il numero della tua tessera",
-    "successMessage": "Passa in reception con un documento per attivare la tessera. Dopo l'attivazione potrai prenotare.",
+    "successMessage": "Passa in reception per attivare la tessera. Dopo l'attivazione potrai prenotare.",
     "goToLogin": "Vai all'accesso"
   },
   "changePassword": {
@@ -154,15 +154,19 @@
     "cardTitle": "Tessera",
     "card": {
       "active": "La tua tessera è attiva.",
-      "pending": "La tua tessera non è ancora attiva: passa in reception con un documento.",
+      "expired": "Tessera scaduta il {{date}}: rinnovala in reception per prenotare.",
+      "pending": "La tua tessera non è ancora attiva: passa in reception.",
       "blocked": "La tua tessera è bloccata: rivolgiti alla reception.",
       "none": "Non hai una tessera valida: rivolgiti alla reception."
     },
     "cardNumber": "Numero tessera: {{number}}",
+    "validUntil": "Valida fino al {{date}}",
+    "expiresSoon": "La tua tessera scade il {{date}}: rinnovala in reception.",
     "canBook": "Puoi prenotare.",
     "cannotBook": {
       "ACCOUNT_NOT_ACTIVE": "Al momento non puoi prenotare: il tuo account non è attivo.",
       "CARD_NOT_ACTIVE": "Non puoi ancora prenotare: serve una tessera attiva.",
+      "CARD_EXPIRED": "Non puoi prenotare: la tessera è scaduta.",
       "STRIKE_BLOCKED": "Non puoi prenotare perché hai troppi strike. Rivolgiti alla reception."
     },
     "strikesTitle": "Strike",
@@ -245,7 +249,7 @@
     "INVALID_STATE": "Questa operazione non è più possibile perché la situazione è cambiata. Aggiorna la pagina.",
     "EMAIL_TAKEN": "Esiste già un account con questa email. Prova ad accedere.",
     "ACCOUNT_NOT_ACTIVE": "Il tuo account non è attivo. Rivolgiti alla reception.",
-    "CARD_NOT_ACTIVE": "La tua tessera non è ancora attiva. Passa in reception con un documento.",
+    "CARD_NOT_ACTIVE": "La tua tessera non è ancora attiva. Passa in reception.",
     "CARD_EXPIRED": "Tessera scaduta: rinnovala in reception per prenotare.",
     "CARD_EXPIRES_BEFORE_SLOT": "La tua tessera scade il {{validUntil}}: non puoi prenotare una partita dopo quella data.",
     "STRIKE_BLOCKED": "Non puoi prenotare perché hai due o più strike (prenotazioni non pagate). Rivolgiti alla reception.",

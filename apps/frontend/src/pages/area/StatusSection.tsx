@@ -7,7 +7,8 @@ import { useCustomerStatus } from '../../lib/queries';
 import type { CustomerStatus } from '../../lib/types';
 import { useFormatters } from '../../lib/useFormatters';
 
-function cardKey(card: CustomerStatus['card']): 'active' | 'pending' | 'blocked' | 'none' {
+function cardKey(card: CustomerStatus['card']): 'active' | 'expired' | 'pending' | 'blocked' | 'none' {
+  if (card?.status === 'active' && card.expired) return 'expired';
   if (card?.status === 'active' || card?.status === 'pending' || card?.status === 'blocked') return card.status;
   return 'none';
 }
@@ -36,8 +37,14 @@ export function StatusSection() {
     <div className="flex flex-col gap-4">
       <h2 className="text-2xl font-bold">{t('status.title')}</h2>
       <Block title={t('status.cardTitle')}>
-        <p className="font-semibold">{t(`status.card.${cardState}`)}</p>
+        <p className="font-semibold">
+          {cardState === 'expired' ? t('status.card.expired', { date: format.shortDate(card?.validUntil ?? '') }) : t(`status.card.${cardState}`)}
+        </p>
         {card && cardState !== 'none' ? <p>{t('status.cardNumber', { number: card.number })}</p> : null}
+        {card?.validUntil && cardState === 'active' ? <p>{t('status.validUntil', { date: format.shortDate(card.validUntil) })}</p> : null}
+        {card?.validUntil && card.expiresSoon && cardState === 'active' ? (
+          <Alert tone="info">{t('status.expiresSoon', { date: format.shortDate(card.validUntil) })}</Alert>
+        ) : null}
         <p>{eligibility.eligible ? t('status.canBook') : t(`status.cannotBook.${eligibility.reason}`)}</p>
       </Block>
       <Block title={t('status.strikesTitle')}>

@@ -1,7 +1,9 @@
+import { localDateOf, renewCardValidity } from '@palle/shared';
 import { useState } from 'react';
 import { ConfirmDialog } from '../../../components/ConfirmDialog';
 import { SelectField, TextField } from '../../../components/fields';
 import { api } from '../../../lib/api';
+import { useFormatters } from '../../../lib/useFormatters';
 import { useStaffT } from '../../../lib/useStaffT';
 
 interface CardDialogProps {
@@ -68,6 +70,32 @@ export function UnblockCardDialog({ cardId, cardNumber, onClose, onDone }: CardD
       onClose={onClose}
     >
       <p>{t('card.unblockText', { number: cardNumber })}</p>
+    </ConfirmDialog>
+  );
+}
+
+interface RenewCardDialogProps extends Omit<CardDialogProps, 'onDone'> {
+  validFrom: string;
+  validUntil: string;
+  /** Con la nuova data di fine, dopo il rinnovo. */
+  onRenewed: (validUntil: string) => void;
+}
+
+/** Rinnovo annuale (solo admin): il testo dice la nuova fine prima della conferma. */
+export function RenewCardDialog({ cardId, cardNumber, validFrom, validUntil, onClose, onRenewed }: RenewCardDialogProps) {
+  const { t } = useStaffT();
+  const format = useFormatters();
+  const renewed = renewCardValidity({ validFrom, validUntil }, localDateOf(new Date()));
+  return (
+    <ConfirmDialog
+      title={t('card.renewTitle')}
+      confirmLabel={t('card.renewConfirm')}
+      cancelLabel={t('card.renewCancel')}
+      run={() => api.post<{ validFrom: string; validUntil: string }>(`/api/staff/cards/${cardId}/renew`)}
+      onDone={(result) => { onRenewed(result.validUntil); }}
+      onClose={onClose}
+    >
+      <p>{t('card.renewText', { number: cardNumber, date: format.shortDate(renewed.validUntil) })}</p>
     </ConfirmDialog>
   );
 }

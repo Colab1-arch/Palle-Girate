@@ -139,9 +139,26 @@ describe('bacheca', () => {
     const dialog = await screen.findByRole('dialog');
     await user.click(within(dialog).getByRole('button', { name: 'Sì, prenota' }));
 
-    expect(await within(dialog).findByRole('alert')).toHaveTextContent('La tua tessera non è ancora attiva. Passa in reception con un documento.');
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('La tua tessera non è ancora attiva. Passa in reception.');
     expect(dialog).not.toHaveTextContent('CARD_NOT_ACTIVE');
     expect(within(dialog).getByRole('button', { name: 'Sì, prenota' })).toBeEnabled();
+  });
+
+  it('con CARD_EXPIRES_BEFORE_SLOT mostra la data di scadenza', async () => {
+    mockApi({
+      'GET /api/public/features': featuresOn(...FEATURES),
+      'GET /api/auth/me': meAs('customer'),
+      'POST /api/me/bookings': { status: 422, body: { error: { code: 'CARD_EXPIRES_BEFORE_SLOT', details: { validUntil: '2027-12-13' } } } },
+      ...PUBLIC,
+    });
+    const { user } = renderApp(`/?day=${TOMORROW}`);
+    await user.click(await screen.findByRole('button', { name: /Libero.*Calcio 1, 10:30/ }));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Sì, prenota' }));
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'La tua tessera scade il 13/12/2027: non puoi prenotare una partita dopo quella data.',
+    );
   });
 
   it('se la fascia viene presa da altri mostra il motivo e non permette di riprovare', async () => {

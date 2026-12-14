@@ -79,7 +79,7 @@
     "loginLink": "Log in",
     "successTitle": "You are registered",
     "cardNumber": "Your card number",
-    "successMessage": "Come to the reception desk with an ID document to activate your card. Once it is active you can book.",
+    "successMessage": "Come to the reception desk to activate your card. Once it is active you can book.",
     "goToLogin": "Go to log in"
   },
   "changePassword": {
@@ -154,15 +154,19 @@
     "cardTitle": "Card",
     "card": {
       "active": "Your card is active.",
-      "pending": "Your card is not active yet: come to the reception desk with an ID document.",
+      "expired": "Card expired on {{date}}: renew it at reception to book.",
+      "pending": "Your card is not active yet: come to the reception desk.",
       "blocked": "Your card is blocked: please ask at the reception desk.",
       "none": "You do not have a valid card: please ask at the reception desk."
     },
     "cardNumber": "Card number: {{number}}",
+    "validUntil": "Valid until {{date}}",
+    "expiresSoon": "Your card expires on {{date}}: renew it at reception.",
     "canBook": "You can book.",
     "cannotBook": {
       "ACCOUNT_NOT_ACTIVE": "You cannot book right now: your account is not active.",
       "CARD_NOT_ACTIVE": "You cannot book yet: you need an active card.",
+      "CARD_EXPIRED": "You cannot book: your card has expired.",
       "STRIKE_BLOCKED": "You cannot book because you have too many strikes. Please ask at the reception desk."
     },
     "strikesTitle": "Strikes",
@@ -245,7 +249,7 @@
     "INVALID_STATE": "This is no longer possible because things have changed. Please refresh the page.",
     "EMAIL_TAKEN": "An account with this email already exists. Try logging in.",
     "ACCOUNT_NOT_ACTIVE": "Your account is not active. Please ask at the reception desk.",
-    "CARD_NOT_ACTIVE": "Your card is not active yet. Come to the reception desk with an ID document.",
+    "CARD_NOT_ACTIVE": "Your card is not active yet. Come to the reception desk.",
     "CARD_EXPIRED": "Card expired: renew it at reception to book.",
     "CARD_EXPIRES_BEFORE_SLOT": "Your card expires on {{validUntil}}: you can't book a match after that date.",
     "STRIKE_BLOCKED": "You cannot book because you have two or more strikes (unpaid bookings). Please ask at the reception desk.",

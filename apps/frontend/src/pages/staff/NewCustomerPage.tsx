@@ -8,6 +8,7 @@ import { SelectField, TextField } from '../../components/fields';
 import { api } from '../../lib/api';
 import { invalidFields } from '../../lib/errors';
 import { useRefreshStaff } from '../../lib/staffQueries';
+import { useFormatters } from '../../lib/useFormatters';
 import { useStaffT } from '../../lib/useStaffT';
 
 type FormValues = Record<'firstName' | 'lastName' | 'birthDate' | 'email' | 'phone' | 'locale', string>;
@@ -17,12 +18,14 @@ const EMPTY: FormValues = { firstName: '', lastName: '', birthDate: '', email: '
 interface Created {
   customerId: string;
   cardNumber: string;
+  cardValidUntil: string;
   temporaryPassword: string;
 }
 
 /** Nuovo cliente in presenza: la tessera nasce già attiva e si consegna una password temporanea. */
 export function NewCustomerPage() {
   const { t, errorText } = useStaffT();
+  const format = useFormatters();
   const refresh = useRefreshStaff();
   const extraLanguages = useFeature('extra_languages');
   const [values, setValues] = useState<FormValues>(EMPTY);
@@ -71,6 +74,7 @@ export function NewCustomerPage() {
         <section className="flex flex-col gap-2">
           <p>{t('newCustomer.cardNumber')}</p>
           <p className="rounded-lg border-2 border-brand bg-white p-4 text-center text-3xl font-bold tracking-widest">{created.cardNumber}</p>
+          <p>{t('newCustomer.validUntil', { date: format.shortDate(created.cardValidUntil) })}</p>
         </section>
         <section className="flex flex-col gap-2">
           <p>{t('newCustomer.password')}</p>

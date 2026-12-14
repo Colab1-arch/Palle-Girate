@@ -58,9 +58,19 @@ export interface CustomerStatus {
   phone: string | null;
   locale: 'it' | 'en' | 'de' | 'fr';
   status: 'active' | 'deletion_pending' | 'anonymized';
-  card: { id: string; number: string; status: 'pending' | 'active' | 'blocked' | 'replaced' | 'deactivated'; blockReason: 'lost' | 'other' | null } | null;
+  card: {
+    id: string;
+    number: string;
+    status: 'pending' | 'active' | 'blocked' | 'replaced' | 'deactivated';
+    blockReason: 'lost' | 'other' | null;
+    /** Date locali `yyyy-MM-dd`: la tessera vale dal primo al secondo giorno compresi. */
+    validFrom: string | null;
+    validUntil: string | null;
+    expired: boolean;
+    expiresSoon: boolean;
+  } | null;
   activeStrikes: Array<{ id: string; kind: 'automatic' | 'manual'; reason: string | null; bookingId: string | null; createdAt: string }>;
-  eligibility: { eligible: true } | { eligible: false; reason: 'ACCOUNT_NOT_ACTIVE' | 'CARD_NOT_ACTIVE' | 'STRIKE_BLOCKED' };
+  eligibility: { eligible: true } | { eligible: false; reason: 'ACCOUNT_NOT_ACTIVE' | 'CARD_NOT_ACTIVE' | 'CARD_EXPIRED' | 'STRIKE_BLOCKED' };
   openDebt: { fineCents: number; lateCancellationCents: number; totalCents: number; bookingIds: string[] };
   /** Solo con status deletion_pending: l'importo da saldare perché la cancellazione avvenga (include le prenotazioni già iniziate e non pagate). */
   deletionDebtCents: number | null;

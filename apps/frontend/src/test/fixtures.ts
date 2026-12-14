@@ -59,6 +59,9 @@ export const AVAILABILITY = {
   ],
 };
 
+/** Tessera attiva dal 14/12/2026 al 13/12/2027, non scaduta. */
+export const CARD_VALIDITY = { validFrom: '2026-12-14', validUntil: '2027-12-13', expired: false, expiresSoon: false };
+
 export const STATUS_OK = {
   customerId: 'u1',
   firstName: 'Mario',
@@ -68,7 +71,7 @@ export const STATUS_OK = {
   phone: '+393331234567',
   locale: 'it',
   status: 'active',
-  card: { id: 'c1', number: 'ABCDEF1234', status: 'active', blockReason: null },
+  card: { id: 'c1', number: 'ABCDEF1234', status: 'active', blockReason: null, ...CARD_VALIDITY },
   activeStrikes: [],
   eligibility: { eligible: true },
   openDebt: { fineCents: 0, lateCancellationCents: 0, totalCents: 0, bookingIds: [] },
