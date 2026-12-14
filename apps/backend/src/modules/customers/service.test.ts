@@ -55,6 +55,23 @@ describe('creazione in reception', () => {
     expect(user.must_change_password).toBe(true);
   });
 
+  it('createCustomerInPresence restituisce cardValidUntil', async () => {
+    const { appDb, ownerDb } = db();
+    const reception = await insertStaff(ownerDb, 'reception');
+    const result = await createCustomerInPresence(makeCtx(appDb, NOW), reception, { ...VALID_PROFILE, passwordHash: 'tmp' });
+    expect(result.cardValidUntil).toBe('2027-11-01');
+    const card = await ownerDb.selectFrom('cards').select(['valid_from', 'valid_until']).where('id', '=', result.cardId).executeTakeFirstOrThrow();
+    expect(card).toEqual({ valid_from: '2026-11-02', valid_until: '2027-11-01' });
+  });
+
+  it('la registrazione online lascia la tessera senza date', async () => {
+    const { appDb, ownerDb } = db();
+    const result = await registerCustomerOnline(makeCtx(appDb, NOW), { ...VALID_PROFILE, passwordHash: 'x' });
+    expect(result.cardValidUntil).toBeNull();
+    const card = await ownerDb.selectFrom('cards').select(['valid_from', 'valid_until']).where('id', '=', result.cardId).executeTakeFirstOrThrow();
+    expect(card).toEqual({ valid_from: null, valid_until: null });
+  });
+
   it('un cliente non può creare altri clienti', async () => {
     const { appDb, ownerDb } = db();
     const reception = await insertStaff(ownerDb, 'reception');

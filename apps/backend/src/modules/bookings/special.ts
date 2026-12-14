@@ -6,7 +6,7 @@ import { DomainError } from '../../domain/errors.js';
 import { lockCourtForBooking } from '../courts/repository.js';
 import { getCurrentPriceCents } from '../courts/pricing.js';
 import { getSettings } from '../courts/settings.js';
-import { assertEligible } from '../customers/eligibility.js';
+import { assertCardCoversSlot, assertEligible } from '../customers/eligibility.js';
 import { lockCustomerOrFail } from '../customers/repository.js';
 import { withBookingConstraints } from './constraints.js';
 import { hasOverlappingClosure, insertBooking, type Booking } from './repository.js';
@@ -53,7 +53,8 @@ export async function createSpecialBooking(ctx: ServiceContext, actor: Actor, in
       if (span.startsAt.getTime() <= now.getTime()) throw new DomainError('SLOT_IN_PAST');
       if (owner.customerId) {
         await lockCustomerOrFail(trx, owner.customerId);
-        await assertEligible(trx, owner.customerId, settings.rules);
+        await assertEligible(trx, owner.customerId, settings.rules, now);
+        await assertCardCoversSlot(trx, owner.customerId, span.startsAt);
       }
       if (await hasOverlappingClosure(trx, court.id, span.startsAt, span.endsAt)) throw new DomainError('COURT_CLOSED');
 

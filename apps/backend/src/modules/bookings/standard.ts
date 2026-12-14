@@ -9,7 +9,7 @@ import { enqueueNotification, TEMPLATES } from '../../domain/outbox.js';
 import { lockCourtForBooking, type CourtRow } from '../courts/repository.js';
 import { getCurrentPriceCents } from '../courts/pricing.js';
 import { getSettings, type FacilitySettings } from '../courts/settings.js';
-import { assertEligible } from '../customers/eligibility.js';
+import { assertCardCoversSlot, assertEligible } from '../customers/eligibility.js';
 import { lockCustomerOrFail } from '../customers/repository.js';
 import { withBookingConstraints } from './constraints.js';
 import { countActiveStandardBookings, hasOverlappingClosure, insertBooking, type Booking } from './repository.js';
@@ -42,7 +42,8 @@ export async function prepareStandardSlot(trx: Kysely<Database>, courtId: string
 /** Da chiamare con il cliente già bloccato (lockCustomerOrFail). */
 export async function assertStandardBookable(trx: Kysely<Database>, customerId: string, prepared: PreparedSlot, now: Date): Promise<void> {
   const { court, slot, settings } = prepared;
-  await assertEligible(trx, customerId, settings.rules);
+  await assertEligible(trx, customerId, settings.rules, now);
+  await assertCardCoversSlot(trx, customerId, slot.startsAt);
   if (await hasOverlappingClosure(trx, court.id, slot.startsAt, slot.endsAt)) throw new DomainError('COURT_CLOSED');
   const active = await countActiveStandardBookings(trx, customerId, now, horizonEnd(now, settings.rules));
   if (active >= settings.rules.maxActiveBookings) throw new DomainError('BOOKING_LIMIT_REACHED');

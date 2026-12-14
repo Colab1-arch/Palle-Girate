@@ -73,3 +73,17 @@ describe('modifyBooking', () => {
     await expectDomainError(modifyBooking(ctx, customerActor(other), { bookingId: booking.id, courtId: tennis2.id, startsAt: rome('2026-11-04T19:00') }), 'FORBIDDEN');
   });
 });
+
+describe('modifyBooking e scadenza della tessera', () => {
+  it('lo spostamento del cliente verso una data dopo la scadenza è rifiutato e la prenotazione resta', async () => {
+    const t = db();
+    const ctx = makeCtx(t.appDb, NOW);
+    const customerId = await insertCustomer(t.ownerDb, { cardValidUntil: '2026-11-05' });
+    const actor = customerActor(customerId);
+    const tennis1 = await courtByName(t.ownerDb, 'Tennis 1');
+    const booking = await createStandardBooking(ctx, actor, { customerId, courtId: tennis1.id, startsAt: rome('2026-11-05T18:00') });
+    const attempt = modifyBooking(ctx, actor, { bookingId: booking.id, courtId: tennis1.id, startsAt: rome('2026-11-06T18:00') });
+    await expect(attempt).rejects.toMatchObject({ code: 'CARD_EXPIRES_BEFORE_SLOT', details: { validUntil: '2026-11-05' } });
+    expect(await stateOf(t, booking.id)).toEqual({ state: 'active', payment_state: 'due', cancel_reason: null });
+  });
+});

@@ -20,6 +20,8 @@ export interface NewCustomerResult {
   customerId: string;
   cardId: string;
   cardNumber: string;
+  /** Ultimo giorno di validità della tessera; null se è in attesa di attivazione. */
+  cardValidUntil: string | null;
 }
 
 function parseProfile(input: CustomerProfileInput): CustomerProfile {
@@ -66,7 +68,7 @@ async function insertCustomer(
     .execute();
 
   const card = await insertNewCard(trx, user.id, options.cardStatus, options.activatedBy, options.now);
-  return { customerId: user.id, cardId: card.id, cardNumber: card.number };
+  return { customerId: user.id, cardId: card.id, cardNumber: card.number, cardValidUntil: card.validUntil };
 }
 
 /** Registrazione dal sito: tessera in attesa finché la reception non la attiva in presenza (D2). */

@@ -20,8 +20,9 @@ describe('gestionale: clienti e tessere', () => {
     const { app, call } = await setup();
     const res = await call('POST', '/api/staff/customers', VALID_PROFILE);
     expect(res.statusCode).toBe(201);
-    const body: { customerId: string; cardNumber: string; temporaryPassword: string } = res.json();
+    const body: { customerId: string; cardNumber: string; cardValidUntil: string; temporaryPassword: string } = res.json();
     expect(body.temporaryPassword).toHaveLength(16);
+    expect(body.cardValidUntil).toBe('2027-11-01');
     const session = await loginAs(app, 'giulia.bianchi@example.test', body.temporaryPassword);
     const me = (await app.inject({ method: 'GET', url: '/api/auth/me', headers: authHeaders(session) })).json<{ user: { mustChangePassword: boolean } }>();
     expect(me.user.mustChangePassword).toBe(true);
@@ -77,5 +78,32 @@ describe('gestionale: clienti e tessere', () => {
     expect((await call('POST', `/api/staff/customers/${id}/temporary-password`)).json<{ temporaryPassword: string }>().temporaryPassword).toHaveLength(16);
     const colleague = await insertStaff(t.ownerDb, 'reception');
     expect((await call('POST', `/api/staff/customers/${colleague.id}/temporary-password`)).statusCode).toBe(403);
+  });
+
+  it('POST /api/staff/cards/:id/renew da admin → 200 { validFrom, validUntil }; la reception riceve 403', async () => {
+    const { t, app, call } = await setup();
+    const admin = await sessionFor(t.appDb, await insertStaff(t.ownerDb, 'admin'), NOW);
+    const id = await insertCustomer(t.ownerDb, { cardValidUntil: '2026-11-20' });
+    const card = await t.ownerDb.selectFrom('cards').select('id').where('customer_id', '=', id).executeTakeFirstOrThrow();
+    const url = `/api/staff/cards/${card.id}/renew`;
+    expect((await call('POST', url)).statusCode).toBe(403);
+    const renewed = await app.inject({ method: 'POST', url, headers: authHeaders(admin) });
+    expect(renewed.statusCode).toBe(200);
+    expect(renewed.json()).toEqual({ validFrom: '2020-01-01', validUntil: '2027-11-20' });
+  });
+
+  it('GET /api/staff/customers/:id riporta validUntil, expired ed expiresSoon', async () => {
+    const { t, call } = await setup();
+    const card = async (cardValidUntil?: string) => {
+      const id = await insertCustomer(t.ownerDb, cardValidUntil ? { cardValidUntil } : { cardStatus: 'pending' });
+      return (await call('GET', `/api/staff/customers/${id}`)).json<{ card: object; eligibility: object }>();
+    };
+    const soon = await card('2026-11-20');
+    expect(soon.card).toMatchObject({ validFrom: '2020-01-01', validUntil: '2026-11-20', expired: false, expiresSoon: true });
+    expect(soon.eligibility).toEqual({ eligible: true });
+    const expired = await card('2026-11-01');
+    expect(expired.card).toMatchObject({ validUntil: '2026-11-01', expired: true, expiresSoon: false });
+    expect(expired.eligibility).toEqual({ eligible: false, reason: 'CARD_EXPIRED' });
+    expect((await card()).card).toMatchObject({ validFrom: null, validUntil: null, expired: false, expiresSoon: false });
   });
 });

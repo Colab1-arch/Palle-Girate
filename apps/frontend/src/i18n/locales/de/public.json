@@ -246,6 +246,8 @@
     "EMAIL_TAKEN": "Es gibt bereits ein Konto mit dieser E-Mail. Versuchen Sie, sich anzumelden.",
     "ACCOUNT_NOT_ACTIVE": "Ihr Konto ist nicht aktiv. Bitte fragen Sie an der Rezeption nach.",
     "CARD_NOT_ACTIVE": "Ihre Karte ist noch nicht aktiv. Kommen Sie mit einem Ausweis an die Rezeption.",
+    "CARD_EXPIRED": "Card expired: renew it at reception to book.",
+    "CARD_EXPIRES_BEFORE_SLOT": "Your card expires on {{validUntil}}: you can't book a match after that date.",
     "STRIKE_BLOCKED": "Sie können nicht buchen, weil Sie zwei oder mehr Strikes (unbezahlte Buchungen) haben. Bitte fragen Sie an der Rezeption nach.",
     "COURT_INACTIVE": "Dieser Platz ist im Moment nicht verfügbar.",
     "COURT_CLOSED": "Der Platz ist zu dieser Zeit geschlossen.",

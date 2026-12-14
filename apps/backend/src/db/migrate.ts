@@ -23,10 +23,22 @@ class SqlFileMigrationProvider implements MigrationProvider {
   }
 }
 
+type MigrationOutcome = Awaited<ReturnType<Migrator['migrateToLatest']>>;
+
+function appliedNames({ error, results }: MigrationOutcome): string[] {
+  if (error) throw error instanceof Error ? error : new Error('Migrazione fallita', { cause: error });
+  return (results ?? []).map((r) => r.migrationName);
+}
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- il migratore lavora su qualsiasi schema
 export async function migrateToLatest(db: Kysely<any>): Promise<string[]> {
   const migrator = new Migrator({ db, provider: new SqlFileMigrationProvider() });
-  const { error, results } = await migrator.migrateToLatest();
-  if (error) throw error instanceof Error ? error : new Error('Migrazione fallita', { cause: error });
-  return (results ?? []).map((r) => r.migrationName);
+  return appliedNames(await migrator.migrateToLatest());
+}
+
+/** Applica le migrazioni fino a `migrationName` compresa (nome del file senza .sql). Serve ai test delle migrazioni. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- il migratore lavora su qualsiasi schema
+export async function migrateTo(db: Kysely<any>, migrationName: string): Promise<string[]> {
+  const migrator = new Migrator({ db, provider: new SqlFileMigrationProvider() });
+  return appliedNames(await migrator.migrateTo(migrationName));
 }

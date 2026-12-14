@@ -45,11 +45,11 @@ describe('registerPayment', () => {
     const unpaid = await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-11-01T18:00'), paymentState: 'unpaid_strike' });
     await insertStrikeRow(t.ownerDb, customerId, { bookingId: unpaid });
     await insertStrikeRow(t.ownerDb, customerId);
-    expect(await checkEligibility(t.appDb, customerId, DEFAULT_RULES)).toEqual({ eligible: false, reason: 'STRIKE_BLOCKED' });
+    expect(await checkEligibility(t.appDb, customerId, DEFAULT_RULES, NOW)).toEqual({ eligible: false, reason: 'STRIKE_BLOCKED' });
 
     const result = await registerPayment(ctx, reception, { bookingId: unpaid });
     expect(result.strikesCleared).toBe(2);
-    expect(await checkEligibility(t.appDb, customerId, DEFAULT_RULES)).toEqual({ eligible: true });
+    expect(await checkEligibility(t.appDb, customerId, DEFAULT_RULES, NOW)).toEqual({ eligible: true });
     const strikes = await t.ownerDb.selectFrom('strikes').select(['clear_reason', 'cleared_by']).execute();
     expect(strikes).toEqual([
       { clear_reason: 'payment', cleared_by: reception.id },
@@ -146,7 +146,7 @@ describe('voidPayment', () => {
 
     const paid = await registerPayment(ctx, reception, { bookingId: fine });
     expect(paid.strikesCleared).toBe(2);
-    expect(await checkEligibility(t.appDb, customerId, DEFAULT_RULES)).toEqual({ eligible: true });
+    expect(await checkEligibility(t.appDb, customerId, DEFAULT_RULES, NOW)).toEqual({ eligible: true });
 
     await voidPayment(ctx, admin, { paymentId: paid.paymentId, reason: 'Pagata per errore' });
 
@@ -161,7 +161,7 @@ describe('voidPayment', () => {
     }
     const row = await t.ownerDb.selectFrom('bookings').select('payment_state').where('id', '=', fine).executeTakeFirstOrThrow();
     expect(row.payment_state).toBe('unpaid_strike');
-    expect(await checkEligibility(t.appDb, customerId, DEFAULT_RULES)).toEqual({ eligible: false, reason: 'STRIKE_BLOCKED' });
+    expect(await checkEligibility(t.appDb, customerId, DEFAULT_RULES, NOW)).toEqual({ eligible: false, reason: 'STRIKE_BLOCKED' });
     const audit = await t.ownerDb.selectFrom('audit_log').select('details').where('action', '=', 'payment.voided').executeTakeFirstOrThrow();
     expect((audit.details as { restoredStrikeIds: string[] }).restoredStrikeIds.sort()).toEqual([automatic, manual].sort());
   });
@@ -219,7 +219,7 @@ describe('annullo di pagamenti in sequenza (requisito d\'ingresso del piano 2)',
     expect(await s.paymentStateOf(s.f1)).toBe('due');
     await voidPayment(s.ctx, s.admin, { paymentId: s.q2.paymentId, reason: 'Errore di cassa' });
     expect([await s.paymentStateOf(s.f1), await s.paymentStateOf(s.f2)]).toEqual(['unpaid_strike', 'unpaid_strike']);
-    expect(await checkEligibility(s.t.appDb, s.customerId, DEFAULT_RULES)).toEqual({ eligible: false, reason: 'STRIKE_BLOCKED' });
+    expect(await checkEligibility(s.t.appDb, s.customerId, DEFAULT_RULES, NOW)).toEqual({ eligible: false, reason: 'STRIKE_BLOCKED' });
     expect(await getOpenDebt(s.t.appDb, s.customerId)).toMatchObject({ fineCents: 3600 });
     expect((await processEndedSlots(s.ctx)).failedBookingIds).toEqual([]);
   });

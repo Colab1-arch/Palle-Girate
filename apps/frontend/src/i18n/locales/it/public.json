@@ -246,6 +246,8 @@
     "EMAIL_TAKEN": "Esiste già un account con questa email. Prova ad accedere.",
     "ACCOUNT_NOT_ACTIVE": "Il tuo account non è attivo. Rivolgiti alla reception.",
     "CARD_NOT_ACTIVE": "La tua tessera non è ancora attiva. Passa in reception con un documento.",
+    "CARD_EXPIRED": "Tessera scaduta: rinnovala in reception per prenotare.",
+    "CARD_EXPIRES_BEFORE_SLOT": "La tua tessera scade il {{validUntil}}: non puoi prenotare una partita dopo quella data.",
     "STRIKE_BLOCKED": "Non puoi prenotare perché hai due o più strike (prenotazioni non pagate). Rivolgiti alla reception.",
     "COURT_INACTIVE": "Questo campo al momento non è disponibile.",
     "COURT_CLOSED": "Il campo è chiuso in questo orario.",

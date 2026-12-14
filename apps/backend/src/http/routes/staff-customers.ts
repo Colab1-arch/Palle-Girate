@@ -5,7 +5,7 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { DomainError } from '../../domain/errors.js';
 import { setTemporaryPassword } from '../../modules/accounts/service.js';
-import { activateCard, blockCard, replaceCard, unblockCard } from '../../modules/cards/service.js';
+import { activateCard, blockCard, renewCard, replaceCard, unblockCard } from '../../modules/cards/service.js';
 import { findCustomerByCardNumber, getCustomerOverview, listCustomerBookings, searchCustomers } from '../../modules/customers/queries.js';
 import { createCustomerInPresence } from '../../modules/customers/service.js';
 import { getOpenDebt, settleAllDebts } from '../../modules/payments/service.js';
@@ -17,6 +17,7 @@ const cardNumberParams = z.object({ number: z.string().regex(/^[0-9A-Za-z]{10}$/
 
 export function staffCustomerRoutes(app: FastifyInstance): void {
   const access = { config: { access: 'staff' as const } };
+  const adminAccess = { config: { access: 'admin' as const } };
   const strikes = { config: { access: 'staff' as const, feature: 'manual_strikes' as const } };
   const replaceCardAccess = { config: { access: 'staff' as const, feature: 'card_replacement' as const } };
   const { db, cipher } = app.deps;
@@ -45,7 +46,9 @@ export function staffCustomerRoutes(app: FastifyInstance): void {
     const profile = parse(staffCreateCustomerSchema, request.body);
     const temporaryPassword = generateTemporaryPassword();
     const result = await createCustomerInPresence(app.deps, requireActor(request), { ...profile, passwordHash: await hashPassword(temporaryPassword) });
-    return reply.code(201).send({ customerId: result.customerId, cardNumber: result.cardNumber, temporaryPassword });
+    return reply.code(201).send({
+      customerId: result.customerId, cardNumber: result.cardNumber, cardValidUntil: result.cardValidUntil, temporaryPassword,
+    });
   });
 
   app.post('/api/staff/customers/:id/temporary-password', access, async (request) => {
@@ -69,6 +72,9 @@ export function staffCustomerRoutes(app: FastifyInstance): void {
     await unblockCard(app.deps, requireActor(request), parse(idParams, request.params).id, body.note ?? null);
     return reply.code(204).send();
   });
+
+  app.post('/api/staff/cards/:id/renew', adminAccess, (request) =>
+    renewCard(app.deps, requireActor(request), parse(idParams, request.params).id));
 
   app.post('/api/staff/customers/:id/replace-card', replaceCardAccess, (request) =>
     replaceCard(app.deps, requireActor(request), parse(idParams, request.params).id));

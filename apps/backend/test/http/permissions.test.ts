@@ -10,12 +10,15 @@ const NOW = rome('2026-11-02T10:00');
 
 // Il logout è pubblico di proposito: con una sessione scaduta o revocata deve comunque cancellare il cookie.
 const PUBLIC_URLS = new Set(['/api/health', '/api/ready', '/api/auth/register', '/api/auth/login', '/api/auth/logout']);
+// Operazioni sulla scheda cliente del gestionale riservate all'admin (il rinnovo della tessera).
+const ADMIN_STAFF_URLS = new Set(['/api/staff/cards/:id/renew']);
 
 /** Il prefisso dell'URL determina il livello di accesso atteso: una route "staff" dichiarata pubblica è un errore. */
 function expectedAccess(url: string): Access {
   if (PUBLIC_URLS.has(url) || url.startsWith('/api/public/')) return 'public';
   if (url.startsWith('/api/auth/')) return 'authenticated';
   if (url.startsWith('/api/me/')) return 'customer';
+  if (ADMIN_STAFF_URLS.has(url)) return 'admin';
   if (url.startsWith('/api/staff/')) return 'staff';
   if (url.startsWith('/api/admin/')) return 'admin';
   throw new Error(`Prefisso sconosciuto: ${url}`);

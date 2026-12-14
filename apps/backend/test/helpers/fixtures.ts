@@ -52,6 +52,8 @@ export interface CustomerFixtureOptions {
   status?: 'active' | 'deletion_pending';
   /** Informativa privacy già letta (predefinito: sì, così i test esistenti non cambiano). */
   privacyRead?: boolean;
+  /** Ultimo giorno di validità della tessera attiva o bloccata (predefinito: '2099-12-31'). */
+  cardValidUntil?: string;
 }
 
 /** Inserisce direttamente un cliente con tessera (di default attivo e prenotabile). */
@@ -77,6 +79,7 @@ export async function insertCustomer(db: Kysely<Database>, options: CustomerFixt
     })
     .execute();
   const cardStatus = options.cardStatus ?? 'active';
+  const valid = cardStatus !== 'pending';
   await db
     .insertInto('cards')
     .values({
@@ -84,6 +87,8 @@ export async function insertCustomer(db: Kysely<Database>, options: CustomerFixt
       number: fixtureCardNumber(),
       status: cardStatus,
       block_reason: cardStatus === 'blocked' ? 'lost' : null,
+      valid_from: valid ? '2020-01-01' : null,
+      valid_until: valid ? (options.cardValidUntil ?? '2099-12-31') : null,
     })
     .execute();
   return id;

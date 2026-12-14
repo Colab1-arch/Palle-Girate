@@ -45,6 +45,9 @@ export interface CardsTable {
   activated_at: Date | null;
   activated_by: string | null;
   created_at: Generated<Date>;
+  /** Primo e ultimo giorno di validità ('YYYY-MM-DD', ora di Roma). NULL solo per le tessere in attesa. */
+  valid_from: string | null;
+  valid_until: string | null;
 }
 
 export interface CourtsTable {

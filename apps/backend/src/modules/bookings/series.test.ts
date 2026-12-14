@@ -57,6 +57,18 @@ describe('serie ricorrenti (D9)', () => {
     expect(bookingIds).toHaveLength(20);
   });
 
+  it('per un cliente ogni occorrenza deve cadere entro la scadenza della tessera', async () => {
+    const { t, ctx, reception, base } = await setup();
+    const customerId = await insertCustomer(t.ownerDb, { cardValidUntil: '2026-12-15' });
+    const forCustomer = { ...base, label: undefined, customerId };
+    await expect(createSeries(ctx, reception, forCustomer)).rejects.toMatchObject({
+      code: 'CARD_EXPIRES_BEFORE_SLOT', details: { validUntil: '2026-12-15' },
+    });
+    expect(await t.ownerDb.selectFrom('bookings').select('id').execute()).toHaveLength(0);
+    const { bookingIds } = await createSeries(ctx, reception, { ...forCustomer, dateTo: '2026-12-15' });
+    expect(bookingIds).toHaveLength(7);
+  });
+
   it('validazioni e permessi', async () => {
     const { t, ctx, reception, base } = await setup();
     await expectDomainError(createSeries(ctx, reception, { ...base, dateTo: '2028-01-01' }), 'INVALID_INPUT');

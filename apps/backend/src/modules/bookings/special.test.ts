@@ -67,6 +67,20 @@ describe('createSpecialBooking', () => {
     );
   });
 
+  it('collegata a un cliente: la tessera deve coprire la data, scaduta è CARD_EXPIRED', async () => {
+    const { t, ctx, reception, calcio } = await setup();
+    const customerId = await insertCustomer(t.ownerDb, { cardValidUntil: '2026-11-07' });
+    await createSpecialBooking(ctx, reception, { courtId: calcio.id, startsAt: rome('2026-11-07T21:30'), slotCount: 1, customerId });
+    await expect(
+      createSpecialBooking(ctx, reception, { courtId: calcio.id, startsAt: rome('2026-11-08T08:00'), slotCount: 1, customerId }),
+    ).rejects.toMatchObject({ code: 'CARD_EXPIRES_BEFORE_SLOT', details: { validUntil: '2026-11-07' } });
+    const expired = await insertCustomer(t.ownerDb, { cardValidUntil: '2026-11-01' });
+    await expectDomainError(
+      createSpecialBooking(ctx, reception, { courtId: calcio.id, startsAt: rome('2026-11-09T08:00'), slotCount: 1, customerId: expired }),
+      'CARD_EXPIRED',
+    );
+  });
+
   it('validazioni e permessi', async () => {
     const { t, ctx, reception, calcio } = await setup();
     await expectDomainError(createSpecialBooking(ctx, reception, { courtId: calcio.id, startsAt: rome('2026-11-07T20:00'), slotCount: 3, label: 'X' }), 'SLOT_NOT_ON_GRID');

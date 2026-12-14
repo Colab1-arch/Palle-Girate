@@ -1,4 +1,4 @@
-import { classifyCancellation, type CancellationKind } from '@palle/shared';
+import { cardExpiresSoon, classifyCancellation, isCardExpired, localDateOf, type CancellationKind } from '@palle/shared';
 import { sql, type Kysely } from 'kysely';
 import type { BookingKind, BookingState, CardStatus, CustomerStatus, Database, Locale, PaymentState } from '../../db/database.js';
 import { DomainError } from '../../domain/errors.js';
@@ -19,7 +19,16 @@ export interface CustomerOverview {
   phone: string | null;
   locale: Locale;
   status: CustomerStatus;
-  card: { id: string; number: string; status: CardStatus; blockReason: 'lost' | 'other' | null } | null;
+  card: {
+    id: string;
+    number: string;
+    status: CardStatus;
+    blockReason: 'lost' | 'other' | null;
+    validFrom: string | null;
+    validUntil: string | null;
+    expired: boolean;
+    expiresSoon: boolean;
+  } | null;
   activeStrikes: Array<{ id: string; kind: 'automatic' | 'manual'; reason: string | null; bookingId: string | null; createdAt: string }>;
   eligibility: Eligibility;
   openDebt: OpenDebt;
@@ -57,6 +66,7 @@ export async function getCustomerOverview(db: Kysely<Database>, cipher: FieldCip
     .orderBy('created_at')
     .execute();
   const { rules } = await getSettings(db);
+  const today = localDateOf(now);
   return {
     customerId: c.user_id,
     firstName: c.first_name,
@@ -66,9 +76,20 @@ export async function getCustomerOverview(db: Kysely<Database>, cipher: FieldCip
     phone: c.phone_enc ? cipher.decrypt(c.phone_enc, PHONE_CONTEXT) : null,
     locale: c.locale,
     status: c.status,
-    card: card ? { id: card.id, number: card.number, status: card.status, blockReason: card.block_reason } : null,
+    card: card
+      ? {
+          id: card.id,
+          number: card.number,
+          status: card.status,
+          blockReason: card.block_reason,
+          validFrom: card.valid_from,
+          validUntil: card.valid_until,
+          expired: card.valid_until !== null && isCardExpired(card.valid_until, today),
+          expiresSoon: card.valid_until !== null && cardExpiresSoon(card.valid_until, today),
+        }
+      : null,
     activeStrikes: strikes.map((s) => ({ id: s.id, kind: s.kind, reason: s.reason, bookingId: s.booking_id, createdAt: s.created_at.toISOString() })),
-    eligibility: await checkEligibility(db, customerId, rules),
+    eligibility: await checkEligibility(db, customerId, rules, now),
     openDebt: await getOpenDebt(db, customerId),
     deletionDebtCents: c.status === 'deletion_pending' ? await deletionDebtCents(db, customerId, now) : null,
   };

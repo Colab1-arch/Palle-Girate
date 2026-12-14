@@ -1,7 +1,8 @@
+import { cardValidUntil, localDateOf, renewCardValidity } from '@palle/shared';
 import type { Kysely, Selectable } from 'kysely';
 import type { CardsTable, Database } from '../../db/database.js';
 import { writeAudit } from '../../domain/audit.js';
-import { requireStaff } from '../../domain/authz.js';
+import { requireAdmin, requireStaff } from '../../domain/authz.js';
 import type { Actor, ServiceContext, Trx } from '../../domain/context.js';
 import { DomainError } from '../../domain/errors.js';
 import { findCurrentCard, lockCustomerOrFail } from '../customers/repository.js';
@@ -9,13 +10,28 @@ import { generateCardNumber } from './card-number.js';
 
 export type CardBlockReason = 'lost' | 'other';
 
+export interface CardValidity {
+  validFrom: string;
+  validUntil: string;
+}
+
+/** Validità di una tessera attivata oggi (ora di Roma): un anno meno un giorno. */
+function validityFrom(now: Date): CardValidity {
+  const validFrom = localDateOf(now);
+  return { validFrom, validUntil: cardValidUntil(validFrom) };
+}
+
+/** Una tessera attiva ha sempre le date: `validity` se data, altrimenti un anno da oggi. Una in attesa non ne ha. */
 export async function insertNewCard(
   trx: Kysely<Database>,
   customerId: string,
   status: 'pending' | 'active',
   activatedBy: string | null,
   now: Date,
-): Promise<{ id: string; number: string }> {
+  validity?: CardValidity,
+): Promise<{ id: string; number: string; validUntil: string | null }> {
+  const active = status === 'active';
+  const dates = active ? (validity ?? validityFrom(now)) : null;
   for (let attempt = 0; attempt < 5; attempt++) {
     const row = await trx
       .insertInto('cards')
@@ -23,11 +39,13 @@ export async function insertNewCard(
         customer_id: customerId,
         number: generateCardNumber(),
         status,
-        activated_at: status === 'active' ? now : null,
-        activated_by: status === 'active' ? activatedBy : null,
+        activated_at: active ? now : null,
+        activated_by: active ? activatedBy : null,
+        valid_from: dates?.validFrom ?? null,
+        valid_until: dates?.validUntil ?? null,
       })
       .onConflict((oc) => oc.column('number').doNothing())
-      .returning(['id', 'number'])
+      .returning(['id', 'number', 'valid_until as validUntil'])
       .executeTakeFirst();
     if (row) return row;
   }
@@ -53,8 +71,35 @@ export async function activateCard(ctx: ServiceContext, actor: Actor, cardId: st
   const now = ctx.now();
   await withLockedCard(ctx, cardId, async (trx, card) => {
     if (card.status !== 'pending') throw new DomainError('INVALID_STATE', 'La tessera non è in attesa di attivazione');
-    await trx.updateTable('cards').set({ status: 'active', activated_at: now, activated_by: actor.id }).where('id', '=', cardId).execute();
+    const { validFrom, validUntil } = validityFrom(now);
+    await trx
+      .updateTable('cards')
+      .set({ status: 'active', activated_at: now, activated_by: actor.id, valid_from: validFrom, valid_until: validUntil })
+      .where('id', '=', cardId)
+      .execute();
     await writeAudit(trx, actor, now, { action: 'card.activated', entityType: 'card', entityId: cardId });
+  });
+}
+
+/** Rinnovo annuale, solo dall'admin: stesso numero; dalla fine se non è scaduta, da oggi se lo è. */
+export async function renewCard(ctx: ServiceContext, actor: Actor, cardId: string): Promise<CardValidity> {
+  requireAdmin(actor);
+  const now = ctx.now();
+  return withLockedCard(ctx, cardId, async (trx, card) => {
+    if (card.status !== 'active' || card.valid_from === null || card.valid_until === null) {
+      throw new DomainError('INVALID_STATE', 'Si possono rinnovare solo tessere attive');
+    }
+    const renewed = renewCardValidity({ validFrom: card.valid_from, validUntil: card.valid_until }, localDateOf(now));
+    await trx
+      .updateTable('cards')
+      .set({ valid_from: renewed.validFrom, valid_until: renewed.validUntil })
+      .where('id', '=', cardId)
+      .execute();
+    await writeAudit(trx, actor, now, {
+      action: 'card.renewed', entityType: 'card', entityId: cardId,
+      details: { previousValidUntil: card.valid_until, validUntil: renewed.validUntil },
+    });
+    return renewed;
   });
 }
 
@@ -102,7 +147,11 @@ export async function replaceCard(ctx: ServiceContext, actor: Actor, customerId:
       .set({ status: 'replaced', block_reason: null, block_note: null })
       .where('id', '=', current.id)
       .execute();
-    const fresh = await insertNewCard(trx, customerId, 'active', actor.id, now);
+    // La nuova tessera eredita il periodo di validità; se la vecchia era in attesa, vale un anno da oggi.
+    const validity = current.valid_from !== null && current.valid_until !== null
+      ? { validFrom: current.valid_from, validUntil: current.valid_until }
+      : undefined;
+    const fresh = await insertNewCard(trx, customerId, 'active', actor.id, now, validity);
     await writeAudit(trx, actor, now, {
       action: 'card.replaced', entityType: 'card', entityId: fresh.id,
       details: { previousCardId: current.id, previousStatus: current.status },

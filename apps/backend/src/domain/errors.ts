@@ -6,6 +6,8 @@ export type DomainErrorCode =
   | 'EMAIL_TAKEN'
   | 'ACCOUNT_NOT_ACTIVE'
   | 'CARD_NOT_ACTIVE'
+  | 'CARD_EXPIRED'
+  | 'CARD_EXPIRES_BEFORE_SLOT'
   | 'STRIKE_BLOCKED'
   | 'COURT_INACTIVE'
   | 'COURT_CLOSED'

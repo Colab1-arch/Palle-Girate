@@ -20,7 +20,7 @@ describe('strike manuali', () => {
       .toMatchObject({ activeStrikes: 1, blocked: false });
     expect(await assignManualStrike(ctx, reception, { customerId, reason: 'Danni al campo' }))
       .toMatchObject({ activeStrikes: 2, blocked: true });
-    expect(await checkEligibility(t.appDb, customerId, DEFAULT_RULES)).toEqual({ eligible: false, reason: 'STRIKE_BLOCKED' });
+    expect(await checkEligibility(t.appDb, customerId, DEFAULT_RULES, NOW)).toEqual({ eligible: false, reason: 'STRIKE_BLOCKED' });
     const blocked = await t.ownerDb.selectFrom('notification_outbox').select('id').where('template', '=', 'strike.blocked').execute();
     expect(blocked).toHaveLength(1);
   });
@@ -47,7 +47,7 @@ describe('condoni (solo admin, D7)', () => {
     await expectDomainError(removeStrike(ctx, reception, { strikeId: s1, note: 'x' }), 'FORBIDDEN');
     await expectDomainError(removeStrike(ctx, admin, { strikeId: s1, note: '' }), 'INVALID_INPUT');
     await removeStrike(ctx, admin, { strikeId: s1, note: 'Contestazione accolta' });
-    expect(await checkEligibility(t.appDb, customerId, DEFAULT_RULES)).toEqual({ eligible: true });
+    expect(await checkEligibility(t.appDb, customerId, DEFAULT_RULES, NOW)).toEqual({ eligible: true });
     const s = await t.ownerDb.selectFrom('strikes').selectAll().where('id', '=', s1).executeTakeFirstOrThrow();
     expect(s).toMatchObject({ clear_reason: 'admin_waiver', cleared_by: admin.id, clear_note: 'Contestazione accolta' });
     await expectDomainError(removeStrike(ctx, admin, { strikeId: s1, note: 'di nuovo' }), 'INVALID_STATE');

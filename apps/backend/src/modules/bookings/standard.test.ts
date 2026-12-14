@@ -127,3 +127,35 @@ describe('createStandardBooking', () => {
     expect(booking.created_by).toBe(reception.id);
   });
 });
+
+describe('createStandardBooking e scadenza della tessera', () => {
+  const BEFORE_EXPIRY = rome('2027-12-10T10:00');
+
+  async function expiringCustomer(cardValidUntil: string, now: Date) {
+    const t = db();
+    const customerId = await insertCustomer(t.ownerDb, { cardValidUntil });
+    const tennis1 = await courtByName(t.ownerDb, 'Tennis 1');
+    return { t, ctx: makeCtx(t.appDb, now), customerId, actor: customerActor(customerId), tennis1 };
+  }
+
+  it('si prenota la partita del giorno di scadenza alle 21:00', async () => {
+    const { ctx, customerId, actor, tennis1 } = await expiringCustomer('2027-12-13', BEFORE_EXPIRY);
+    const booking = await createStandardBooking(ctx, actor, { customerId, courtId: tennis1.id, startsAt: rome('2027-12-13T21:00') });
+    expect(booking.state).toBe('active');
+  });
+
+  it('una partita il giorno dopo la scadenza → CARD_EXPIRES_BEFORE_SLOT con details.validUntil', async () => {
+    const { t, ctx, customerId, actor, tennis1 } = await expiringCustomer('2027-12-13', BEFORE_EXPIRY);
+    const attempt = createStandardBooking(ctx, actor, { customerId, courtId: tennis1.id, startsAt: rome('2027-12-14T09:00') });
+    await expect(attempt).rejects.toMatchObject({ code: 'CARD_EXPIRES_BEFORE_SLOT', details: { validUntil: '2027-12-13' } });
+    const count = await t.ownerDb.selectFrom('bookings').select((eb) => eb.fn.countAll<string>().as('n')).executeTakeFirstOrThrow();
+    expect(count.n).toBe('0');
+  });
+
+  it('con tessera scaduta la prenotazione è rifiutata con CARD_EXPIRED, prima di ogni altro controllo sullo slot', async () => {
+    // La fascia è valida e libera, ma è anche dopo la scadenza: vince CARD_EXPIRED, non CARD_EXPIRES_BEFORE_SLOT.
+    const { ctx, customerId, actor, tennis1 } = await expiringCustomer('2026-11-01', NOW);
+    const attempt = createStandardBooking(ctx, actor, { customerId, courtId: tennis1.id, startsAt: rome('2026-11-03T18:00') });
+    await expect(attempt).rejects.toMatchObject({ code: 'CARD_EXPIRED', details: { validUntil: '2026-11-01' } });
+  });
+});

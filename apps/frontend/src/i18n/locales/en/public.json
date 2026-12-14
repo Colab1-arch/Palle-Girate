@@ -246,6 +246,8 @@
     "EMAIL_TAKEN": "An account with this email already exists. Try logging in.",
     "ACCOUNT_NOT_ACTIVE": "Your account is not active. Please ask at the reception desk.",
     "CARD_NOT_ACTIVE": "Your card is not active yet. Come to the reception desk with an ID document.",
+    "CARD_EXPIRED": "Card expired: renew it at reception to book.",
+    "CARD_EXPIRES_BEFORE_SLOT": "Your card expires on {{validUntil}}: you can't book a match after that date.",
     "STRIKE_BLOCKED": "You cannot book because you have two or more strikes (unpaid bookings). Please ask at the reception desk.",
     "COURT_INACTIVE": "This court is not available right now.",
     "COURT_CLOSED": "The court is closed at this time.",

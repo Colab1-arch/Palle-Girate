@@ -10,7 +10,7 @@ import { enqueueNotification, TEMPLATES } from '../../domain/outbox.js';
 import { lockCourtForBooking } from '../courts/repository.js';
 import { getCurrentPriceCents } from '../courts/pricing.js';
 import { getSettings } from '../courts/settings.js';
-import { assertEligible } from '../customers/eligibility.js';
+import { assertCardCoversSlot, assertEligible } from '../customers/eligibility.js';
 import { lockCustomerOrFail } from '../customers/repository.js';
 import { withBookingConstraints } from './constraints.js';
 import { insertBooking } from './repository.js';
@@ -124,7 +124,8 @@ export async function createSeries(ctx: ServiceContext, actor: Actor, input: Ser
       const occurrences = seriesOccurrences(input, court.slot_minutes, settings.hours);
       if (owner.customerId) {
         await lockCustomerOrFail(trx, owner.customerId);
-        await assertEligible(trx, owner.customerId, settings.rules);
+        await assertEligible(trx, owner.customerId, settings.rules, now);
+        for (const o of occurrences) await assertCardCoversSlot(trx, owner.customerId, o.startsAt);
       }
       const conflicts = await findSeriesConflicts(trx, court.id, occurrences, now);
       if (conflicts.length > 0) throw new DomainError('SERIES_CONFLICT', 'Alcune date non sono disponibili', { conflicts });

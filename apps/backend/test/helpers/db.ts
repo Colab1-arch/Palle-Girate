@@ -29,6 +29,18 @@ export async function createTestDatabase(): Promise<TestDatabase> {
   const cfg = inject('pg');
   const name = `t_${randomUUID().replaceAll('-', '')}`;
   await adminQuery(`CREATE DATABASE ${name} TEMPLATE ${cfg.templateDb}`);
+  return connectTestDatabase(name);
+}
+
+/** Un database senza template, cioè senza migrazioni né seed: per i test delle migrazioni. */
+export async function createEmptyDatabase(): Promise<TestDatabase> {
+  const name = `e_${randomUUID().replaceAll('-', '')}`;
+  await adminQuery(`CREATE DATABASE ${name}`);
+  return connectTestDatabase(name);
+}
+
+function connectTestDatabase(name: string): TestDatabase {
+  const cfg = inject('pg');
   const base = `postgres://%USER%@${cfg.host}:${cfg.port}/${name}`;
   const ownerDb = createDb(base.replace('%USER%', `${cfg.ownerUser}:${cfg.ownerPassword}`), { maxConnections: 5 });
   const appDb = createDb(base.replace('%USER%', `palle_app:${cfg.appPassword}`), { maxConnections: 30 });
