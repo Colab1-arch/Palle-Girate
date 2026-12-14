@@ -11,6 +11,7 @@
     "db:migrate": "tsx src/cli/migrate.ts",
     "admin:create": "tsx --conditions=development src/cli/run.ts admin:create",
     "admin:emergency-reset": "tsx --conditions=development src/cli/run.ts admin:emergency-reset",
+    "admin:set-email": "tsx --conditions=development src/cli/run.ts admin:set-email",
     "keys:rotate": "tsx --conditions=development src/cli/run.ts keys:rotate"
   },
   "dependencies": {

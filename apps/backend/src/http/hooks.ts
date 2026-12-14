@@ -1,5 +1,5 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import { csrfTokenFor, resolveSession, safeEqual, sessionCookieName } from '../security/sessions.js';
+import { csrfTokenFor, resolveSession, revokeSession, safeEqual, sessionCookieName } from '../security/sessions.js';
 import { sendError } from './errors.js';
 import type { Access, AppConfig } from './types.js';
 
@@ -56,7 +56,10 @@ export function registerSecurityHooks(app: FastifyInstance): void {
     const token = request.cookies[sessionCookieName(config.cookieSecure)];
     if (token) {
       const session = await resolveSession(db, token, now);
-      if (session) {
+      if (session?.role === 'reception' && !config.features.has('reception')) {
+        // Reception spenta: la sessione già aperta non vale più e la richiesta prosegue da anonima.
+        await revokeSession(db, session.sessionId, now);
+      } else if (session) {
         request.auth = { session, actor: { type: 'user', id: session.userId, role: session.role } };
         if (session.touched) setSessionCookie(reply, config, token, session.expiresAt);
       }

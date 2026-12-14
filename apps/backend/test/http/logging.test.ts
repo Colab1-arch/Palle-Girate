@@ -1,4 +1,5 @@
 import { Writable } from 'node:stream';
+import { FEATURES } from '@palle/shared';
 import { describe, expect, it } from 'vitest';
 import { buildApp } from '../../src/http/app.js';
 import { useTestDatabase } from '../helpers/db.js';
@@ -59,7 +60,7 @@ describe('log', () => {
     });
     const app = await buildApp({
       db: t.appDb, cipher: testCipher, now: () => NOW,
-      config: { appOrigin: APP_ORIGIN, cookieSecure: true, trustProxy: 0, logLevel: 'info', features: new Set(), logStream },
+      config: { appOrigin: APP_ORIGIN, cookieSecure: true, trustProxy: 0, logLevel: 'info', features: new Set(FEATURES), logStream },
     });
     app.get('/api/test/log-phone', { config: { access: 'public' } }, (request) => {
       request.log.info({ phone: '+39 333 1234567', customer: { phone: '+39 333 7654321' } }, 'probe-phone');

@@ -28,7 +28,8 @@ export function authRoutes(app: FastifyInstance): void {
     // Il tentativo si conta prima di verificare la password: una raffica in parallelo non supera il limite.
     if (!throttle.reserve(login, request.ip, now)) throw new DomainError('TOO_MANY_ATTEMPTS');
     const user = await authenticate(db, body.login, body.password);
-    if (!user) throw new DomainError('INVALID_CREDENTIALS');
+    // Reception spenta: stessa risposta di una password sbagliata, e il contatore dei tentativi non si azzera.
+    if (!user || (user.role === 'reception' && !config.features.has('reception'))) throw new DomainError('INVALID_CREDENTIALS');
     throttle.clear(login, request.ip);
     // Rotazione: un login dallo stesso browser invalida la sessione precedente.
     if (request.auth.session) await revokeSession(db, request.auth.session.sessionId, now);

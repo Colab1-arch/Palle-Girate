@@ -2,9 +2,17 @@ import type { Kysely } from 'kysely';
 import type { Database } from '../db/database.js';
 import { writeAudit } from '../domain/audit.js';
 import { isPgError } from '../domain/errors.js';
-import { STAFF_LOGIN_RE } from '../modules/accounts/service.js';
 import { generateTemporaryPassword, hashPassword } from '../security/password.js';
+import { z } from 'zod';
 import type { CliIo } from './io.js';
+
+const emailSchema = z.email();
+
+/** Normalizza (spazi, minuscolo) e valida un'email: `null` se non è valida. */
+export function parseAdminEmail(raw: string): string | null {
+  const email = raw.trim().toLowerCase();
+  return emailSchema.safeParse(email).success ? email : null;
+}
 
 /** Crea l'unico amministratore (spec §10): la password temporanea va cambiata al primo accesso. */
 export async function createAdminAccount(db: Kysely<Database>, io: CliIo, now: Date): Promise<number> {
@@ -13,9 +21,9 @@ export async function createAdminAccount(db: Kysely<Database>, io: CliIo, now: D
     io.print('Esiste già un amministratore: comando annullato. Per recuperare l\'accesso usa admin:emergency-reset.');
     return 1;
   }
-  const login = (await io.ask('Nome utente dell\'amministratore: ')).trim().toLowerCase();
-  if (!STAFF_LOGIN_RE.test(login)) {
-    io.print('Nome utente non valido: 3-32 caratteri tra a-z, 0-9, punto, trattino e underscore.');
+  const login = parseAdminEmail(await io.ask('Email dell\'amministratore: '));
+  if (!login) {
+    io.print('Email non valida.');
     return 1;
   }
   const temporaryPassword = generateTemporaryPassword();
@@ -31,7 +39,7 @@ export async function createAdminAccount(db: Kysely<Database>, io: CliIo, now: D
     });
   } catch (error) {
     if (isPgError(error, '23505')) {
-      io.print('Nome utente già in uso oppure amministratore già presente: comando annullato.');
+      io.print('Email già in uso oppure amministratore già presente: comando annullato.');
       return 1;
     }
     throw error;

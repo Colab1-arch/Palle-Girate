@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { useTestDatabase } from '../helpers/db.js';
 import { VALID_PROFILE, insertCustomer, insertStaff, rome } from '../helpers/fixtures.js';
-import { APP_ORIGIN, COOKIE_NAME, authHeaders, cookieFrom, loginAs, makeApp, setPassword } from '../helpers/http.js';
+import { APP_ORIGIN, COOKIE_NAME, authHeaders, cookieFrom, loginAs, makeApp, sessionFor, setPassword } from '../helpers/http.js';
 
 const db = useTestDatabase();
 const NOW = rome('2026-11-02T10:00');
@@ -100,6 +100,40 @@ describe('login', () => {
     const second = await app.inject({ method: 'POST', url: '/api/auth/login', headers: authHeaders(first), payload: { login, password: PASSWORD } });
     expect(second.statusCode).toBe(200);
     expect((await app.inject({ method: 'GET', url: '/api/auth/me', headers: { cookie: first.cookie } })).statusCode).toBe(401);
+  });
+});
+
+describe('reception spenta e admin con email', () => {
+  it('senza reception, un account reception non entra: stesse credenziali, 401 INVALID_CREDENTIALS', async () => {
+    const t = db();
+    const { app } = await makeApp(t.appDb, NOW, undefined, { features: [] });
+    const reception = await insertStaff(t.ownerDb, 'reception');
+    const login = await setPassword(t.ownerDb, reception.id, PASSWORD);
+    const res = await app.inject({ method: 'POST', url: '/api/auth/login', headers: { origin: APP_ORIGIN }, payload: { login, password: PASSWORD } });
+    expect([res.statusCode, res.json()]).toEqual([401, { error: { code: 'INVALID_CREDENTIALS' } }]);
+  });
+
+  it('senza reception, una sessione reception già aperta viene revocata alla prima richiesta', async () => {
+    const t = db();
+    const { app } = await makeApp(t.appDb, NOW, undefined, { features: [] });
+    const reception = await insertStaff(t.ownerDb, 'reception');
+    const s = await sessionFor(t.appDb, reception, NOW);
+    const me = await app.inject({ method: 'GET', url: '/api/auth/me', headers: { cookie: s.cookie } });
+    expect([me.statusCode, me.json()]).toEqual([401, { error: { code: 'UNAUTHENTICATED' } }]);
+    const rows = await t.ownerDb.selectFrom('sessions').select('revoked_at').where('user_id', '=', reception.id).execute();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.revoked_at).not.toBeNull();
+  });
+
+  it('l\'admin entra con la sua email', async () => {
+    const t = db();
+    const { app } = await makeApp(t.appDb, NOW, undefined, { features: [] });
+    const admin = await insertStaff(t.ownerDb, 'admin');
+    await t.ownerDb.updateTable('users').set({ login: 'gabbiotto@example.test' }).where('id', '=', admin.id).execute();
+    await setPassword(t.ownerDb, admin.id, PASSWORD);
+    const res = await app.inject({ method: 'POST', url: '/api/auth/login', headers: { origin: APP_ORIGIN }, payload: { login: 'Gabbiotto@Example.test', password: PASSWORD } });
+    expect(res.statusCode).toBe(200);
+    expect(res.json<{ user: { role: string } }>().user.role).toBe('admin');
   });
 });
 
