@@ -43,6 +43,22 @@ describe('area cliente: prenotazioni', () => {
     expect(screen.getByText('Cancellata')).toBeInTheDocument();
   });
 
+  it('la prenotazione cancellata dal blocco per strike lo spiega', async () => {
+    areaApi([bookingView({ state: 'cancelled', paymentState: 'none', cancellation: 'not_allowed', cancelReason: 'strike_blocked' })]);
+    renderApp('/area');
+    const list = await screen.findByRole('list', { name: 'Prossime prenotazioni' });
+    expect(within(list).getByRole('listitem')).toHaveTextContent('Cancellata: con 2 strike non puoi prenotare');
+  });
+
+  it('in inglese la prenotazione cancellata dal blocco per strike lo spiega', async () => {
+    areaApi([bookingView({ state: 'cancelled', paymentState: 'none', cancellation: 'not_allowed', cancelReason: 'strike_blocked' })], {
+      'GET /api/auth/me': { body: { user: { id: 'u1', role: 'customer', mustChangePassword: false, privacyPending: false, locale: 'en' }, csrfToken: 'csrf-1' } },
+    });
+    renderApp('/area');
+    const list = await screen.findByRole('list', { name: 'Upcoming bookings' });
+    expect(within(list).getByRole('listitem')).toHaveTextContent("Cancelled: with 2 strikes you can't book");
+  });
+
   it('spiega che la cancellazione gratuita non costa nulla e la esegue dopo la conferma', async () => {
     const calls = areaApi([bookingView()], {
       'POST /api/me/bookings/b1/cancel': { body: { booking: { id: 'b1' }, kind: 'free' } },

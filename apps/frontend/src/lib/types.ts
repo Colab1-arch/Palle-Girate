@@ -47,6 +47,8 @@ export interface CustomerBooking {
   paymentState: 'due' | 'paid' | 'unpaid_strike' | 'waived' | 'none';
   priceCents: number;
   cancellation: CancellationKind;
+  /** Perché è stata cancellata (es. 'strike_blocked'); null se non lo è. */
+  cancelReason: string | null;
 }
 
 export interface CustomerStatus {

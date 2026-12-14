@@ -1,5 +1,3 @@
-import type { Kysely } from 'kysely';
-import type { Database } from '../../db/database.js';
 import { writeAudit } from '../../domain/audit.js';
 import { requireAdmin, requireStaff } from '../../domain/authz.js';
 import type { Actor, ServiceContext, Trx, UserActor } from '../../domain/context.js';
@@ -8,6 +6,7 @@ import { enqueueNotification, TEMPLATES } from '../../domain/outbox.js';
 import { lockBooking } from '../bookings/repository.js';
 import { getSettings } from '../courts/settings.js';
 import { countActiveStrikes, lockCustomerOrFail } from '../customers/repository.js';
+import { cancelFutureUnpaidOnBlock } from './block.js';
 
 function requiredText(value: string, field: string): string {
   const trimmed = value.trim();
@@ -15,14 +14,18 @@ function requiredText(value: string, field: string): string {
   return trimmed;
 }
 
-/** Conteggio e notifiche dopo un nuovo strike (manuale o automatico). Il cliente deve essere già bloccato. */
+/**
+ * Conteggio, notifiche e cancellazione delle prenotazioni future non pagate (M6) dopo un nuovo strike (manuale o
+ * automatico). Il cliente deve essere già bloccato.
+ */
 export async function afterStrikeAdded(
-  trx: Kysely<Database>,
+  trx: Trx,
+  actor: Actor,
   customerId: string,
   strikeId: string,
   bookingId: string | null,
   now: Date,
-): Promise<{ activeStrikes: number; blocked: boolean }> {
+): Promise<{ activeStrikes: number; blocked: boolean; cancelledBookingIds: string[] }> {
   const { rules } = await getSettings(trx);
   const activeStrikes = await countActiveStrikes(trx, customerId);
   await enqueueNotification(trx, {
@@ -38,14 +41,15 @@ export async function afterStrikeAdded(
   await enqueueNotification(trx, {
     channel: 'staff', template: TEMPLATES.staffStrike, params: { strikeId, customerId, activeStrikes }, scheduledFor: now,
   });
-  return { activeStrikes, blocked: activeStrikes >= rules.strikeBlockThreshold };
+  const cancelledBookingIds = await cancelFutureUnpaidOnBlock(trx, actor, customerId, now);
+  return { activeStrikes, blocked: activeStrikes >= rules.strikeBlockThreshold, cancelledBookingIds };
 }
 
 export async function assignManualStrike(
   ctx: ServiceContext,
   actor: Actor,
   input: { customerId: string; reason: string },
-): Promise<{ strikeId: string; activeStrikes: number; blocked: boolean }> {
+): Promise<{ strikeId: string; activeStrikes: number; blocked: boolean; cancelledBookingIds: string[] }> {
   requireStaff(actor);
   const reason = requiredText(input.reason, 'Motivo');
   const now = ctx.now();
@@ -56,7 +60,7 @@ export async function assignManualStrike(
       .values({ customer_id: input.customerId, kind: 'manual', reason, created_by: actor.id, created_at: now })
       .returning('id')
       .executeTakeFirstOrThrow();
-    const outcome = await afterStrikeAdded(trx, input.customerId, id, null, now);
+    const outcome = await afterStrikeAdded(trx, actor, input.customerId, id, null, now);
     await writeAudit(trx, actor, now, { action: 'strike.assigned', entityType: 'customer', entityId: input.customerId, reason, details: { strikeId: id } });
     return { strikeId: id, ...outcome };
   });

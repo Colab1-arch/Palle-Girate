@@ -90,7 +90,9 @@
       "payment": "Incasso",
       "refund": "Rimborso"
     },
-    "voided": "annullato"
+    "voided": "annullato",
+    "cancelReason": "Motivo della cancellazione",
+    "strikeBlocked": "Cancellata: con 2 strike il cliente non può prenotare"
   },
   "search": {
     "title": "Cerca cliente",

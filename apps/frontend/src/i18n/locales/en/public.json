@@ -119,7 +119,8 @@
       "confirmed": "Confirmed",
       "cancelled": "Cancelled",
       "lateCancelled": "Cancelled late",
-      "closureCancelled": "Cancelled by the facility"
+      "closureCancelled": "Cancelled by the facility",
+      "strikeBlocked": "Cancelled: with 2 strikes you can't book"
     },
     "payment": {
       "due": "To pay at reception",

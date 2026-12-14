@@ -119,7 +119,8 @@
       "confirmed": "Confermata",
       "cancelled": "Cancellata",
       "lateCancelled": "Cancellata in ritardo",
-      "closureCancelled": "Annullata dalla struttura"
+      "closureCancelled": "Annullata dalla struttura",
+      "strikeBlocked": "Cancellata: con 2 strike non puoi prenotare"
     },
     "payment": {
       "due": "Da pagare in reception",

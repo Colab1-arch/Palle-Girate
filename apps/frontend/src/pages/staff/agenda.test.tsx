@@ -136,7 +136,7 @@ describe('gestionale: agenda', () => {
         body: {
           booking: {
             id: 'b1', courtId: 'c', customerId: CUSTOMER_ID, label: null, kind: 'standard', startsAt: rome(TODAY, '10:00'), endsAt: rome(TODAY, '11:00'),
-            state: 'active', paymentState: 'paid', priceCents: 1200, priceNote: null,
+            state: 'active', paymentState: 'paid', priceCents: 1200, priceNote: null, cancelReason: null,
           },
           payments: [
             { id: 'p1', kind: 'payment', amountCents: 1200, receivedAt: rome(TODAY, '09:30'), note: null, voidedAt: null, voidReason: null },
@@ -150,5 +150,23 @@ describe('gestionale: agenda', () => {
     expect(await within(dialog).findByText(/Incasso 12,00/)).toBeInTheDocument();
     expect(dialog).toHaveTextContent('Tennis 1');
     expect(dialog).toHaveTextContent('Pagata');
+  });
+
+  it('il dettaglio di una prenotazione cancellata dal blocco per strike ne mostra il motivo', async () => {
+    staffApi([agendaEntry()], {
+      'GET /api/staff/bookings/b1': {
+        body: {
+          booking: {
+            id: 'b1', courtId: 'c', customerId: CUSTOMER_ID, label: null, kind: 'standard', startsAt: rome(TODAY, '10:00'), endsAt: rome(TODAY, '11:00'),
+            state: 'cancelled', paymentState: 'none', priceCents: 1200, priceNote: null, cancelReason: 'strike_blocked',
+          },
+          payments: [],
+        },
+      },
+    });
+    const { user } = renderApp(AGENDA_URL);
+    await user.click(await screen.findByRole('button', { name: /^Dettaglio/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Dettaglio della prenotazione' });
+    expect(await within(dialog).findByText('Cancellata: con 2 strike il cliente non può prenotare')).toBeInTheDocument();
   });
 });

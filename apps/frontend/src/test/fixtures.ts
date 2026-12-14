@@ -90,6 +90,7 @@ export function bookingView(overrides: Record<string, unknown> = {}) {
     paymentState: 'due',
     priceCents: 1200,
     cancellation: 'free',
+    cancelReason: null,
     ...overrides,
   };
 }

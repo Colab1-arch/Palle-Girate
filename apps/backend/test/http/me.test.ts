@@ -26,7 +26,7 @@ describe('area cliente', () => {
     const booking: { id: string; priceCents: number; startsAt: string } = created.json();
     expect([booking.priceCents, booking.startsAt]).toEqual([1800, '2026-11-03T17:00:00.000Z']);
     const list: Array<{ id: string; cancellation: string; courtName: string }> = (await call('GET', '/api/me/bookings?scope=upcoming')).json();
-    expect(list).toEqual([expect.objectContaining({ id: booking.id, cancellation: 'free', courtName: 'Tennis 1' })]);
+    expect(list).toEqual([expect.objectContaining({ id: booking.id, cancellation: 'free', courtName: 'Tennis 1', cancelReason: null })]);
     const moved = await call('POST', `/api/me/bookings/${booking.id}/modify`, { courtId: tennis1.id, startsAt: '2026-11-04T18:00:00+01:00' });
     expect(moved.statusCode).toBe(200);
     const movedId = moved.json<{ id: string }>().id;

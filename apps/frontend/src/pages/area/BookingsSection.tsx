@@ -43,6 +43,12 @@ const STATE_KEYS: Record<CustomerBooking['state'], string> = {
   closure_cancelled: 'closureCancelled',
 };
 
+/** La cancellazione dovuta al blocco per strike (M6) ha un testo suo, che ne spiega il motivo. */
+function stateKey(booking: CustomerBooking): string {
+  if (booking.state === 'cancelled' && booking.cancelReason === 'strike_blocked') return 'strikeBlocked';
+  return STATE_KEYS[booking.state];
+}
+
 function BookingItem({ booking, onCancel, onMove }: { booking: CustomerBooking; onCancel: (() => void) | null; onMove: (() => void) | null }) {
   const { t } = useAreaTranslation();
   const format = useFormatters();
@@ -57,7 +63,7 @@ function BookingItem({ booking, onCancel, onMove }: { booking: CustomerBooking; 
         {format.range(booking.startsAt, booking.endsAt)} · {format.price(booking.priceCents)}
       </p>
       <p className="flex flex-wrap gap-2">
-        <span className={`rounded-lg px-3 py-1 font-semibold ${STATE_CLASSES[booking.state]}`}>{t(`bookings.state.${STATE_KEYS[booking.state]}`)}</span>
+        <span className={`rounded-lg px-3 py-1 font-semibold ${STATE_CLASSES[booking.state]}`}>{t(`bookings.state.${stateKey(booking)}`)}</span>
         {payment ? (
           <span className={`rounded-lg px-3 py-1 font-semibold ${payment === 'paid' || payment === 'waived' ? 'bg-free-bg text-free-fg' : 'bg-unpaid-bg text-unpaid-fg'}`}>
             {t(`bookings.payment.${payment}`)}

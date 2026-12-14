@@ -7,6 +7,7 @@ import { DomainError } from '../../domain/errors.js';
 import { lockBooking, type Booking } from '../bookings/repository.js';
 import { lockCourtForBooking } from '../courts/repository.js';
 import { lockCustomerOrFail } from '../customers/repository.js';
+import { cancelFutureUnpaidOnBlock } from '../strikes/block.js';
 
 export interface OpenDebt {
   fineCents: number;
@@ -226,6 +227,8 @@ export async function voidPayment(ctx: ServiceContext, actor: Actor, input: { pa
       action: 'payment.voided', entityType: 'booking', entityId: booking.id, reason,
       details: { paymentId: locked.id, restoredStrikeIds: restoredIds },
     });
+    // M6: se gli strike ripristinati riportano il cliente al blocco, le sue prenotazioni future non pagate si cancellano.
+    if (restoredIds.length > 0 && head.customer_id) await cancelFutureUnpaidOnBlock(trx, actor, head.customer_id, now);
   });
 }
 

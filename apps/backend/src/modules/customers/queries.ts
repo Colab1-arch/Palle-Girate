@@ -47,6 +47,8 @@ export interface CustomerBookingView {
   paymentState: PaymentState;
   priceCents: number;
   cancellation: CancellationKind;
+  /** Perché è stata cancellata (es. 'strike_blocked'); null se non lo è. */
+  cancelReason: string | null;
 }
 
 export async function getCustomerOverview(db: Kysely<Database>, cipher: FieldCipher, customerId: string, now: Date): Promise<CustomerOverview> {
@@ -108,7 +110,7 @@ export async function listCustomerBookings(
     .innerJoin('courts', 'courts.id', 'bookings.court_id')
     .select([
       'bookings.id', 'bookings.court_id', 'courts.name as court_name', 'bookings.kind', 'bookings.starts_at', 'bookings.ends_at',
-      'bookings.state', 'bookings.payment_state', 'bookings.price_cents',
+      'bookings.state', 'bookings.payment_state', 'bookings.price_cents', 'bookings.cancel_reason',
     ])
     .where('bookings.customer_id', '=', customerId);
   const rows = scope === 'upcoming'
@@ -125,6 +127,7 @@ export async function listCustomerBookings(
     paymentState: b.payment_state,
     priceCents: b.price_cents,
     cancellation: b.state === 'active' ? classifyCancellation(b.starts_at, now, rules) : 'not_allowed',
+    cancelReason: b.cancel_reason,
   }));
 }
 

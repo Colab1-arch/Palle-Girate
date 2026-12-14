@@ -53,6 +53,8 @@ export interface BookingDetail {
     paymentState: PaymentState;
     priceCents: number;
     priceNote: string | null;
+    /** Perché è stata cancellata (es. 'strike_blocked'); null se non lo è. */
+    cancelReason: string | null;
   };
   payments: Array<{
     id: string;

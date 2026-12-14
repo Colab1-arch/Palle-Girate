@@ -83,6 +83,12 @@ export function BookingDetailDialog({ bookingId, courtName, onClose }: { booking
           <dd>
             <BookingBadges state={booking.state} paymentState={booking.paymentState} />
           </dd>
+          {booking.cancelReason === 'strike_blocked' ? (
+            <>
+              <dt className="font-semibold">{t('detail.cancelReason')}</dt>
+              <dd>{t('detail.strikeBlocked')}</dd>
+            </>
+          ) : null}
         </dl>
         {notice ? <Alert tone="info">{notice}</Alert> : null}
         <h3 className="text-xl font-bold">{t('detail.movements')}</h3>

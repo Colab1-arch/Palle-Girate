@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { useTestDatabase } from '../helpers/db.js';
-import { courtByName, insertCustomer, insertStaff, rome } from '../helpers/fixtures.js';
+import { courtByName, insertCustomer, insertStaff, insertStrikeRow, rome } from '../helpers/fixtures.js';
 import { authHeaders, makeApp, sessionFor } from '../helpers/http.js';
 
 const db = useTestDatabase();
@@ -69,7 +69,7 @@ describe('gestionale: dettaglio prenotazione', () => {
     const customerId = await insertCustomer(t.ownerDb);
     const id = (await call('POST', '/api/staff/bookings', { customerId, courtId: tennis1.id, startsAt: '2026-11-03T17:00:00Z' })).json<{ id: string }>().id;
     const empty = await call('GET', `/api/staff/bookings/${id}`);
-    expect([empty.statusCode, empty.json()]).toEqual([200, { booking: expect.objectContaining({ id, customerId, state: 'active' }) as unknown, payments: [] }]);
+    expect([empty.statusCode, empty.json()]).toEqual([200, { booking: expect.objectContaining({ id, customerId, state: 'active', cancelReason: null }) as unknown, payments: [] }]);
 
     const { paymentId } = (await call('POST', `/api/staff/bookings/${id}/payments`, { note: 'contanti' })).json<{ paymentId: string }>();
     const paid = (await call('GET', `/api/staff/bookings/${id}`)).json<{ booking: { paymentState: string }; payments: unknown[] }>();
@@ -91,5 +91,15 @@ describe('gestionale: dettaglio prenotazione', () => {
     const customer = await sessionFor(t.appDb, { id: customerId, role: 'customer' }, NOW);
     const forbidden = await app.inject({ method: 'GET', url: `/api/staff/bookings/${id}`, headers: authHeaders(customer) });
     expect(forbidden.statusCode).toBe(403);
+  });
+
+  it('una prenotazione cancellata dal blocco per strike espone il motivo', async () => {
+    const { t, call, tennis1 } = await setup();
+    const customerId = await insertCustomer(t.ownerDb);
+    const id = (await call('POST', '/api/staff/bookings', { customerId, courtId: tennis1.id, startsAt: '2026-11-03T17:00:00Z' })).json<{ id: string }>().id;
+    await insertStrikeRow(t.ownerDb, customerId);
+    expect((await call('POST', `/api/staff/customers/${customerId}/strikes`, { reason: 'Danni al campo' })).json()).toMatchObject({ cancelledBookingIds: [id] });
+    const detail = (await call('GET', `/api/staff/bookings/${id}`)).json<{ booking: { state: string; cancelReason: string | null } }>();
+    expect(detail.booking).toMatchObject({ state: 'cancelled', cancelReason: 'strike_blocked' });
   });
 });

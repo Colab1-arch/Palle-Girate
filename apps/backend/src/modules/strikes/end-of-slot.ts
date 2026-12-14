@@ -32,7 +32,7 @@ async function strikeIfStillUnpaid(ctx: ServiceContext, bookingId: string, custo
       .values({ customer_id: customerId, booking_id: bookingId, kind: 'automatic', created_at: now })
       .returning('id')
       .executeTakeFirstOrThrow();
-    await afterStrikeAdded(trx, customerId, strikeId, bookingId, now);
+    await afterStrikeAdded(trx, SYSTEM_ACTOR, customerId, strikeId, bookingId, now);
     await enqueueNotification(trx, {
       channel: 'staff', template: TEMPLATES.staffBookingUnpaid, params: { bookingId }, dedupeKey: `unpaid:${bookingId}:${strikeId}`, scheduledFor: now,
     });

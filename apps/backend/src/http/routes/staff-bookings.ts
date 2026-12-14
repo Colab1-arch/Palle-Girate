@@ -26,7 +26,7 @@ export function staffBookingRoutes(app: FastifyInstance): void {
 
   app.get('/api/staff/bookings/:id', access, async (request) => {
     const { booking, payments } = await getBookingWithPayments(db, parse(idParams, request.params).id);
-    return { booking: bookingDto(booking), payments };
+    return { booking: { ...bookingDto(booking), cancelReason: booking.cancel_reason }, payments };
   });
 
   app.post('/api/staff/bookings', access, async (request, reply) => {
