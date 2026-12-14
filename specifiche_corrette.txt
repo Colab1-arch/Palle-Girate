@@ -1,0 +1,389 @@
+Requirements — ASD Palle Girate
+Stato: bozza consolidata da validare con l'ASD
+Fonte: note di raccolta requisiti fornite dal committente
+Scopo del documento: riordinare le informazioni raccolte, renderle verificabili e distinguere i requisiti già chiari dalle decisioni ancora da prendere.
+
+Nota di lettura: i requisiti contrassegnati come [DA CONFERMARE] derivano da note ambigue o potenzialmente contraddittorie. Non dovrebbero essere trasformati in regole definitive di implementazione prima della conferma dell'ASD.
+
+1. Contesto e obiettivi
+L'ASD Palle Girate gestisce diversi impianti sportivi. Attualmente le prenotazioni avvengono per telefono o tramite un bar del paese; poiché il bar e l'ASD non sono sempre aperti e la comunicazione tra i canali può essere incoerente, si verificano errori e sovrapposizioni nelle prenotazioni.
+
+Il sistema dovrà centralizzare la disponibilità degli impianti e le prenotazioni, permettendo ai soci di consultare da smartphone i campi occupati e di prenotare autonomamente. Gli amministratori dovranno poter gestire le operazioni da uno schermo di dimensioni maggiori e continuare ad assistere chi prenota di persona.
+
+1.1 Obiettivi principali
+Rendere consultabile la disponibilità dei campi online e da smartphone.
+Consentire ai soci con tessera valida di prenotare autonomamente.
+Ridurre doppie prenotazioni ed errori di comunicazione.
+Permettere agli amministratori di creare e gestire prenotazioni, rinnovi delle tessere, pagamenti e penalità.
+Rendere visibili le prenotazioni in una bacheca/calendario consultabile anche senza poter prenotare.
+Rendere il servizio almeno in italiano e inglese; valutare ulteriori lingue.
+2. Perimetro del sistema
+2.1 Incluso
+Bacheca/calendario della disponibilità e delle prenotazioni.
+Creazione, consultazione e cancellazione delle prenotazioni.
+Controlli sulla validità della tessera e sui limiti di prenotazione.
+Registrazione dei soci e associazione tra utente e tessera.
+Gestione amministrativa di tessere, prenotazioni, pagamenti, debiti e penalità.
+Notifiche agli utenti avviate manualmente dall'amministratore.
+Interfaccia multilingua, almeno italiano e inglese.
+2.2 Escluso o non previsto al momento
+Pagamenti online: i pagamenti avvengono in contanti.
+Gestione completa dei processi associativi che non riguardano prenotazioni e bacheca.
+Account amministrativi distinti e registri delle attività degli amministratori: le note indicano per ora un solo account amministratore condiviso e nessun log dedicato.
+Ruolo di super amministratore.
+3. Impianti sportivi e regole di prenotazione
+3.1 Impianti disponibili
+Impianto	Quantità	Durata standard di una prenotazione	Tariffa annotata
+Calcio	1	90 minuti	60 €*
+Tennis	2	60 minuti	18 €*
+Pallacanestro	1	60 minuti	25 €*
+Bocce	1	60 minuti	10 €*
+* [DA CONFERMARE] Le note indicano «costi per blocco di tempo», ma non specificano in modo definitivo se gli importi siano il costo dell'intera prenotazione standard o una tariffa oraria. Gli importi sono riportati come euro per interpretazione delle note.
+
+3.2 Orari e calendario
+REQ-TIME-01 — Il sistema deve consentire prenotazioni tutti i giorni, festivi inclusi.
+REQ-TIME-02 — La fascia di apertura indicata è dalle 08:00 alle 23:00.
+REQ-TIME-03 — Gli orari di inizio delle prenotazioni devono essere selezionabili a intervalli discreti di 15 minuti.
+REQ-TIME-04 — La durata standard deve essere di 90 minuti per il calcio e di 60 minuti per tennis, pallacanestro e bocce.
+REQ-TIME-05 — Il sistema deve impedire prenotazioni sovrapposte sul medesimo impianto.
+REQ-TIME-06 — Il sistema deve mostrare chiaramente gli intervalli occupati e quelli disponibili.
+[DA CONFERMARE] Occorre chiarire se le 23:00 rappresentino l'orario massimo di fine attività o anche l'ultimo orario di inizio prenotabile. Per esempio, una partita di calcio iniziata alle 22:00 terminerebbe alle 23:30.
+
+3.3 Finestra di prenotazione
+REQ-BOOK-01 — Un socio può prenotare con un anticipo massimo di 14 giorni; non deve poter prenotare una data oltre tale finestra.
+REQ-BOOK-02 — Il sistema deve impedire che lo stesso impianto venga assegnato a più prenotazioni incompatibili per data e ora.
+REQ-BOOK-03 — Prima di confermare la prenotazione, il sistema deve verificare che il socio sia abilitato a prenotare, che la tessera sia valida e che i limiti applicabili non siano superati.
+3.4 Limite di prenotazioni per socio
+Le note riportano sia un massimo di 3 prenotazioni attive contemporaneamente, sia un massimo di 3 prenotazioni nell'arco di due settimane. Un esempio aggiuntivo suggerisce che le prenotazioni passate smettano di occupare il limite quando il giorno è trascorso.
+
+REQ-BOOK-04 — interpretazione provvisoria: un socio può avere al massimo 3 prenotazioni future attive contemporaneamente nella finestra prenotabile di 14 giorni. Le prenotazioni concluse e quelle cancellate non devono più occupare uno dei tre posti.
+[DA CONFERMARE] Validare questa interpretazione prima dello sviluppo: le note non chiariscono del tutto se si intenda un limite di tre prenotazioni future attive, tre prenotazioni per ogni finestra mobile di 14 giorni o una combinazione di limiti.
+REQ-BOOK-05 — Le prenotazioni create dall'amministratore a proprio nome sono esenti dai limiti di prenotazione dei soci, compresi il limite numerico e la finestra di 14 giorni.
+4. Utenti, tessere e registrazione
+4.1 Dati dell'utente
+Le informazioni indicate per l'utente sono:
+
+Nome.
+Cognome.
+Indirizzo email.
+ID della tessera associativa.
+[DA CONFERMARE] Le note non specificano se servano altri dati (per esempio numero di telefono) né come debba essere effettuato l'accesso all'account.
+
+4.2 Tessera associativa
+REQ-MEM-01 — La tessera associativa è obbligatoria per effettuare prenotazioni.
+REQ-MEM-02 — Il costo di emissione/rinnovo indicato è di 5 € e viene pagato di persona al gabbiotto o nel punto incaricato.
+REQ-MEM-03 — La tessera deve avere una data di inizio validità e una data di fine validità.
+REQ-MEM-04 — Alla creazione di una tessera, l'amministratore deve poter creare o associare anche l'account dell'utente, includendo email, nome, cognome e ID tessera.
+REQ-MEM-05 — Il rinnovo della tessera viene effettuato di persona; l'amministratore registra poi il rinnovo nel sistema e aggiorna la validità.
+REQ-MEM-06 — Un utente con tessera scaduta può consultare la bacheca, ma non può effettuare prenotazioni.
+REQ-MEM-07 — Se l'utente prova a prenotare con una tessera scaduta, il sistema deve comunicare chiaramente «Tessera scaduta».
+REQ-MEM-08 — Il sistema non deve permettere a un socio di prenotare una sessione che ricada oltre la data di scadenza della sua tessera.
+REQ-MEM-09 — nice to have — Il sistema dovrebbe avvisare l'utente dell'avvicinarsi della scadenza della tessera.
+Le note menzionano che la tessera include l'assicurazione. Non sono descritti ulteriori processi assicurativi, che restano fuori dal perimetro finché non diversamente richiesto.
+
+5. Consultazione e interfacce
+REQ-UI-01 — La bacheca delle prenotazioni deve essere consultabile anche dagli utenti non autenticati o privi di tessera valida, senza consentire loro di prenotare.
+REQ-UI-02 — La consultazione deve essere comoda da smartphone.
+REQ-UI-03 — Le operazioni di gestione amministrativa devono essere utilizzabili da uno schermo di dimensioni maggiori, come quello presente presso l'impianto.
+REQ-UI-04 — L'interfaccia deve supportare almeno italiano e inglese.
+REQ-UI-05 — desiderabile — Aggiungere francese, tedesco e altre lingue utili ai visitatori stranieri.
+REQ-UI-06 — La bacheca deve indicare in modo comprensibile quali impianti sono prenotati e quali sono liberi.
+[DA CONFERMARE] È presente il sito ASDPalleGirate.it. Va deciso se il sistema sarà integrato nel sito esistente, lo sostituirà oppure sarà raggiungibile da un collegamento al suo interno.
+
+6. Creazione e gestione delle prenotazioni
+6.1 Prenotazione autonoma
+REQ-BOOK-06 — Un socio abilitato deve poter scegliere impianto, data e orario disponibile e inviare la prenotazione dal sito.
+REQ-BOOK-07 — Prima della conferma, il sistema deve mostrare i dettagli della prenotazione e il costo applicabile, una volta confermata la politica tariffaria.
+REQ-BOOK-08 — Una prenotazione deve essere associata all'utente che l'ha effettuata e all'impianto, alla data e all'ora selezionati.
+6.2 Prenotazioni inserite dall'amministratore
+REQ-BOOK-09 — L'amministratore deve poter inserire una prenotazione per conto di un socio che la richieda di persona al gabbiotto o tramite un altro canale gestito dall'ASD.
+REQ-BOOK-10 — Le prenotazioni ordinarie inserite dall'amministratore per conto di un socio devono risultare intestate al socio che ne usufruisce.
+REQ-BOOK-11 — L'amministratore deve poter creare una prenotazione intestata a sé stesso; tali prenotazioni non sono soggette ai limiti di prenotazione dei soci.
+REQ-BOOK-12 — caso eccezionale da definire — Le note ammettono che una prenotazione intestata all'amministratore possa essere ceduta a un socio senza modificarne il nome. Il sistema deve preservare l'intestatario amministratore; è da chiarire se sia necessario registrare separatamente il socio beneficiario o aggiungere una nota.
+6.3 Cancellazione da parte del socio
+REQ-CAN-01 — Un socio può cancellare una prenotazione senza dover pagare la sessione se la cancellazione avviene almeno 2 ore prima dell'inizio.
+REQ-CAN-02 — Se la cancellazione avviene a meno di 2 ore dall'inizio, il costo resta dovuto, ma la fascia oraria deve essere liberata e resa prenotabile da altri.
+REQ-CAN-03 — La cancellazione deve aggiornare tempestivamente la disponibilità mostrata nella bacheca.
+6.4 Mancata presentazione (no-show)
+REQ-NS-01 — Se il socio non si presenta a una prenotazione, il costo della sessione resta dovuto.
+REQ-NS-02 — La prenotazione e il socio devono essere identificabili in modo che l'amministratore possa registrare il mancato pagamento e recuperare successivamente il debito.
+REQ-NS-03 — Un altro utente non può utilizzare automaticamente un impianto solo perché il titolare della prenotazione non si è presentato.
+REQ-NS-04 — L'amministratore può liberare manualmente l'occupazione di una prenotazione soltanto quando la relativa sessione è in corso in quel momento, così da permettere eccezionalmente l'utilizzo del campo.
+[DA CONFERMARE] Le note non chiariscono in modo completo come una sessione venga marcata come «non presentata», chi possa farlo e in quale momento.
+6.5 Cancellazioni o spostamenti da parte dell'amministratore
+REQ-ADM-01 — In casi eccezionali, l'amministratore deve poter cancellare una prenotazione anche se effettuata da un socio, qualora l'impianto sia necessario per un'esigenza straordinaria.
+REQ-ADM-02 — In caso di cancellazione straordinaria, l'amministratore deve poter spostare la prenotazione a una data successiva, secondo le disponibilità e le regole definite dall'ASD.
+REQ-ADM-03 — nice to have — Quando l'amministratore cancella la prenotazione di un socio, dovrebbe poter inserire un motivo della cancellazione, consultabile e/o comunicabile al socio.
+[DA CONFERMARE] Definire se lo spostamento sia obbligatorio, proposto come alternativa o facoltativo, e se il socio debba accettare la nuova data.
+7. Pagamenti, debiti e penalità
+7.1 Modalità e stato del pagamento
+REQ-PAY-01 — Al momento non devono essere previsti pagamenti online.
+REQ-PAY-02 — I pagamenti vengono effettuati in contanti.
+REQ-PAY-03 — Il sistema deve registrare per ogni prenotazione se il relativo importo risulta pagato o non pagato.
+REQ-PAY-04 — L'amministratore deve poter modificare lo stato del pagamento quando necessario, per esempio dopo un pagamento tardivo o in presenza di una giustificazione eccezionale.
+REQ-PAY-05 — Un debito deve poter essere regolarizzato successivamente; l'amministratore deve poter aggiornare lo stato dei pagamenti arretrati.
+7.2 Penalità per mancato pagamento
+L'interpretazione prevalente delle note è che il sistema permetta di registrare un debito e impedisca nuove prenotazioni quando si raggiunge la soglia prevista, anziché impedire in assoluto ogni situazione di mancato pagamento.
+
+REQ-PAY-06 — regola provvisoria — Alla prima penalità per mancato pagamento, l'utente deve essere avvisato.
+REQ-PAY-07 — regola provvisoria — Alla seconda penalità per mancato pagamento, l'utente non può effettuare ulteriori prenotazioni.
+REQ-PAY-08 — L'amministratore deve poter annullare retroattivamente un debito o una penalità in casi eccezionali giustificati.
+REQ-PAY-09 — Se un utente viene bloccato quando ha già prenotazioni future, il sistema deve consentire all'amministratore di gestire la rimozione di tali prenotazioni; le note indicano che le prenotazioni future dell'utente bloccato devono essere eliminate.
+REQ-PAY-10 — caso limite da confermare — Una nota prevede che in una situazione eccezionale di più mancate presentazioni possa essere necessario bloccare l'utente dopo 3 mancati pagamenti anziché 2. La condizione esatta non è definita e deve essere confermata prima dell'implementazione.
+7.3 Notifiche sui pagamenti
+REQ-NOT-01 — Le notifiche relative ai pagamenti non devono partire automaticamente: l'amministratore deve poter avviare manualmente l'invio tramite un comando nell'interfaccia.
+REQ-NOT-02 — L'amministratore deve poter avvisare un utente in relazione a un pagamento non ancora effettuato e alla relativa penalità.
+[DA CONFERMARE] Va definito il canale delle notifiche (per esempio email o altro) e se il sistema debba conservare l'esito dell'invio.
+8. Ruolo amministratore
+REQ-ADMIN-01 — È previsto un solo ruolo amministrativo ordinario; non è previsto un super amministratore.
+REQ-ADMIN-02 — In questa fase è previsto un unico account amministratore condiviso, senza account separati per ciascun amministratore.
+REQ-ADMIN-03 — Gli amministratori devono poter gestire tessere, prenotazioni, rinnovi, stato dei pagamenti, penalità, cancellazioni e notifiche.
+REQ-ADMIN-04 — Gli amministratori non sono soggetti ai limiti numerici e temporali applicati alle prenotazioni dei soci quando la prenotazione è intestata a loro.
+REQ-ADMIN-05 — Non è richiesto al momento un registro delle azioni (audit log) né una cronologia delle operazioni effettuate dai singoli amministratori.
+9. Requisiti non funzionali e vincoli operativi
+REQ-NFR-01 — usabilità: le operazioni principali di consultazione e prenotazione devono essere comprensibili anche a utenti con poca familiarità con il sistema.
+REQ-NFR-02 — compatibilità: la consultazione deve funzionare su smartphone; l'interfaccia amministrativa deve essere utilizzabile su uno schermo più grande.
+REQ-NFR-03 — coerenza dei dati: la disponibilità mostrata e le prenotazioni confermate devono essere sincronizzate per prevenire doppie assegnazioni dello stesso impianto.
+REQ-NFR-04 — multilingua: almeno italiano e inglese devono essere disponibili; ulteriori lingue sono desiderabili.
+REQ-NFR-05 — periodo di punta: il sistema deve essere pensato per l'utilizzo nei periodi estivi, quando l'attività è intensa e le prenotazioni sono numerose. Le note menzionano fino a circa 20 persone che occupano gli impianti, ma non definiscono un obiettivo tecnico di carico o concorrenza.
+10. Regole di business riepilogative
+La tessera è obbligatoria per prenotare; una tessera scaduta permette la consultazione ma non la prenotazione.
+La tessera ha una data di inizio e una data di fine; non si prenota oltre la sua scadenza.
+La prenotazione può essere effettuata al massimo 14 giorni in anticipo.
+Le durate standard sono: calcio 90 minuti; tennis, pallacanestro e bocce 60 minuti.
+Gli inizi delle prenotazioni sono selezionabili a intervalli di 15 minuti.
+Una cancellazione effettuata almeno 2 ore prima non comporta il pagamento della sessione; una cancellazione più tardiva libera comunque il campo, ma il costo resta dovuto.
+Una mancata presentazione comporta il costo dovuto; il campo non viene liberato automaticamente senza intervento amministrativo durante la sessione.
+I pagamenti sono in contanti e lo stato pagato/non pagato è registrato nel sistema.
+Le notifiche sui pagamenti sono avviate manualmente dall'amministratore.
+La policy definitiva sul limite di tre prenotazioni e sul numero di penalità deve essere confermata.
+11. Questioni aperte da risolvere con l'ASD
+Le seguenti domande sono le più importanti da chiarire prima di definire il comportamento finale del sistema.
+
+Priorità alta — bloccanti per alcune regole di business
+Limite di tre prenotazioni: si intendono al massimo tre prenotazioni future attive contemporaneamente, oppure tre prenotazioni effettuate in qualsiasi finestra mobile di 14 giorni? Le prenotazioni di oggi smettono di contare quando la sessione finisce?
+Penalità: il blocco scatta sempre al secondo mancato pagamento oppure esiste un caso preciso in cui scatta al terzo? «Nessun utente non pagante» significa blocco immediato o si applica il sistema di avviso alla prima penalità e blocco alla seconda?
+Tariffe: gli importi 60/18/25/10 € sono per l'intera prenotazione standard o per ora? In particolare, il calcio dura 90 minuti.
+Orario finale: le 23:00 sono l'ora di chiusura (quindi ogni sessione deve terminare entro quell'ora) o l'ultimo orario d'inizio?
+No-show: chi conferma che l'utente non si è presentato e quando? Il campo resta occupato fino all'intervento dell'amministratore?
+Prenotazione intestata all'amministratore ma ceduta: si deve annotare il socio che userà effettivamente il campo senza cambiare l'intestatario amministratore?
+Priorità media — importanti per progettazione e interfaccia
+Accesso account: come riceve le credenziali il socio quando viene emessa la tessera? Sono previsti password, recupero account o altro metodo di accesso?
+Notifiche: vengono inviate via email? La stessa notifica deve poter essere inviata nuovamente?
+Sito esistente: il sistema deve integrarsi nel sito ASDPalleGirate.it, sostituirlo o essere collegato da esso?
+Cancellazione amministrativa: la prenotazione va sempre spostata a una data successiva oppure l'amministratore può soltanto cancellarla? Il socio deve essere informato e/o confermare lo spostamento?
+Dati visibili in bacheca: quali informazioni sulle prenotazioni possono vedere gli utenti non autenticati? Ad esempio, è opportuno mostrare soltanto impianto, orario e stato, senza nome e cognome?
+Validità tessera: qual è la durata usuale della tessera? Il sistema deve ricordare la scadenza via email o basta un avviso nella piattaforma?
+Priorità aggiuntiva — da definire prima della messa online
+Privacy e conservazione: informativa privacy, gestione dei dati personali, tempi di conservazione e procedure di cancellazione.
+Account amministratore condiviso: confermare come saranno gestite credenziali e accessi, considerato che non sono previsti account amministrativi separati o audit log.
+Lingue: italiano e inglese sono sufficienti per la prima versione? Francese e tedesco sono requisiti successivi o desiderabili senza una scadenza definita?
+Prezzo e riepilogo della prenotazione: quali importi e condizioni devono essere mostrati all'utente prima della conferma?
+12. Criteri minimi di verifica
+La prima versione potrà essere verificata almeno attraverso i seguenti casi:
+
+Un utente senza tessera valida riesce a vedere la bacheca ma non a prenotare.
+Un utente con tessera scaduta riceve il messaggio «Tessera scaduta» quando prova a prenotare.
+Un utente non può prenotare oltre i 14 giorni consentiti né oltre la scadenza della tessera.
+Due utenti non possono ottenere la stessa fascia incompatibile sul medesimo impianto.
+Le durate standard e gli orari d'inizio a intervalli di 15 minuti sono rispettati.
+Una cancellazione effettuata almeno 2 ore prima libera il posto e non genera un importo dovuto; una cancellazione più tardiva libera il posto ma lascia il costo dovuto.
+L'amministratore può inserire una prenotazione per conto di un socio, aggiornare una tessera, registrare un pagamento tardivo e correggere lo stato di un debito in un caso autorizzato.
+Il sistema applica la regola definitiva sulle prenotazioni massime e sulle penalità solo dopo la conferma delle questioni aperte.
+L'interfaccia è consultabile da smartphone e disponibile almeno in italiano e inglese.
+Prossimo passo consigliato: risolvere le sei questioni ad alta priorità nella sezione 11. Il resto del documento può già essere usato come base per confrontarsi con il team di sviluppo, mantenendo evidenti le decisioni ancora provvisorie.
+
+Requirements — ASD Palle Girate
+Stato: bozza consolidata da validare con l'ASD
+Fonte: note di raccolta requisiti fornite dal committente
+Scopo del documento: riordinare le informazioni raccolte, renderle verificabili e distinguere i requisiti già chiari dalle decisioni ancora da prendere.
+
+Nota di lettura: i requisiti contrassegnati come [DA CONFERMARE] derivano da note ambigue o potenzialmente contraddittorie. Non dovrebbero essere trasformati in regole definitive di implementazione prima della conferma dell'ASD.
+
+1. Contesto e obiettivi
+L'ASD Palle Girate gestisce diversi impianti sportivi. Attualmente le prenotazioni avvengono per telefono o tramite un bar del paese; poiché il bar e l'ASD non sono sempre aperti e la comunicazione tra i canali può essere incoerente, si verificano errori e sovrapposizioni nelle prenotazioni.
+
+Il sistema dovrà centralizzare la disponibilità degli impianti e le prenotazioni, permettendo ai soci di consultare da smartphone i campi occupati e di prenotare autonomamente. Gli amministratori dovranno poter gestire le operazioni da uno schermo di dimensioni maggiori e continuare ad assistere chi prenota di persona.
+
+1.1 Obiettivi principali
+Rendere consultabile la disponibilità dei campi online e da smartphone.
+Consentire ai soci con tessera valida di prenotare autonomamente.
+Ridurre doppie prenotazioni ed errori di comunicazione.
+Permettere agli amministratori di creare e gestire prenotazioni, rinnovi delle tessere, pagamenti e penalità.
+Rendere visibili le prenotazioni in una bacheca/calendario consultabile anche senza poter prenotare.
+Rendere il servizio almeno in italiano e inglese; valutare ulteriori lingue.
+2. Perimetro del sistema
+2.1 Incluso
+Bacheca/calendario della disponibilità e delle prenotazioni.
+Creazione, consultazione e cancellazione delle prenotazioni.
+Controlli sulla validità della tessera e sui limiti di prenotazione.
+Registrazione dei soci e associazione tra utente e tessera.
+Gestione amministrativa di tessere, prenotazioni, pagamenti, debiti e penalità.
+Notifiche agli utenti avviate manualmente dall'amministratore.
+Interfaccia multilingua, almeno italiano e inglese.
+2.2 Escluso o non previsto al momento
+Pagamenti online: i pagamenti avvengono in contanti.
+Gestione completa dei processi associativi che non riguardano prenotazioni e bacheca.
+Account amministrativi distinti e registri delle attività degli amministratori: le note indicano per ora un solo account amministratore condiviso e nessun log dedicato.
+Ruolo di super amministratore.
+3. Impianti sportivi e regole di prenotazione
+3.1 Impianti disponibili
+Impianto	Quantità	Durata standard di una prenotazione	Tariffa annotata
+Calcio	1	90 minuti	60 €*
+Tennis	2	60 minuti	18 €*
+Pallacanestro	1	60 minuti	25 €*
+Bocce	1	60 minuti	10 €*
+* [DA CONFERMARE] Le note indicano «costi per blocco di tempo», ma non specificano in modo definitivo se gli importi siano il costo dell'intera prenotazione standard o una tariffa oraria. Gli importi sono riportati come euro per interpretazione delle note.
+
+3.2 Orari e calendario
+REQ-TIME-01 — Il sistema deve consentire prenotazioni tutti i giorni, festivi inclusi.
+REQ-TIME-02 — La fascia di apertura indicata è dalle 08:00 alle 23:00.
+REQ-TIME-03 — Gli orari di inizio delle prenotazioni devono essere selezionabili a intervalli discreti di 15 minuti.
+REQ-TIME-04 — La durata standard deve essere di 90 minuti per il calcio e di 60 minuti per tennis, pallacanestro e bocce.
+REQ-TIME-05 — Il sistema deve impedire prenotazioni sovrapposte sul medesimo impianto.
+REQ-TIME-06 — Il sistema deve mostrare chiaramente gli intervalli occupati e quelli disponibili.
+[DA CONFERMARE] Occorre chiarire se le 23:00 rappresentino l'orario massimo di fine attività o anche l'ultimo orario di inizio prenotabile. Per esempio, una partita di calcio iniziata alle 22:00 terminerebbe alle 23:30.
+
+3.3 Finestra di prenotazione
+REQ-BOOK-01 — Un socio può prenotare con un anticipo massimo di 14 giorni; non deve poter prenotare una data oltre tale finestra.
+REQ-BOOK-02 — Il sistema deve impedire che lo stesso impianto venga assegnato a più prenotazioni incompatibili per data e ora.
+REQ-BOOK-03 — Prima di confermare la prenotazione, il sistema deve verificare che il socio sia abilitato a prenotare, che la tessera sia valida e che i limiti applicabili non siano superati.
+3.4 Limite di prenotazioni per socio
+Le note riportano sia un massimo di 3 prenotazioni attive contemporaneamente, sia un massimo di 3 prenotazioni nell'arco di due settimane. Un esempio aggiuntivo suggerisce che le prenotazioni passate smettano di occupare il limite quando il giorno è trascorso.
+
+REQ-BOOK-04 — interpretazione provvisoria: un socio può avere al massimo 3 prenotazioni future attive contemporaneamente nella finestra prenotabile di 14 giorni. Le prenotazioni concluse e quelle cancellate non devono più occupare uno dei tre posti.
+[DA CONFERMARE] Validare questa interpretazione prima dello sviluppo: le note non chiariscono del tutto se si intenda un limite di tre prenotazioni future attive, tre prenotazioni per ogni finestra mobile di 14 giorni o una combinazione di limiti.
+REQ-BOOK-05 — Le prenotazioni create dall'amministratore a proprio nome sono esenti dai limiti di prenotazione dei soci, compresi il limite numerico e la finestra di 14 giorni.
+4. Utenti, tessere e registrazione
+4.1 Dati dell'utente
+Le informazioni indicate per l'utente sono:
+
+Nome.
+Cognome.
+Indirizzo email.
+ID della tessera associativa.
+[DA CONFERMARE] Le note non specificano se servano altri dati (per esempio numero di telefono) né come debba essere effettuato l'accesso all'account.
+
+4.2 Tessera associativa
+REQ-MEM-01 — La tessera associativa è obbligatoria per effettuare prenotazioni.
+REQ-MEM-02 — Il costo di emissione/rinnovo indicato è di 5 € e viene pagato di persona al gabbiotto o nel punto incaricato.
+REQ-MEM-03 — La tessera deve avere una data di inizio validità e una data di fine validità.
+REQ-MEM-04 — Alla creazione di una tessera, l'amministratore deve poter creare o associare anche l'account dell'utente, includendo email, nome, cognome e ID tessera.
+REQ-MEM-05 — Il rinnovo della tessera viene effettuato di persona; l'amministratore registra poi il rinnovo nel sistema e aggiorna la validità.
+REQ-MEM-06 — Un utente con tessera scaduta può consultare la bacheca, ma non può effettuare prenotazioni.
+REQ-MEM-07 — Se l'utente prova a prenotare con una tessera scaduta, il sistema deve comunicare chiaramente «Tessera scaduta».
+REQ-MEM-08 — Il sistema non deve permettere a un socio di prenotare una sessione che ricada oltre la data di scadenza della sua tessera.
+REQ-MEM-09 — nice to have — Il sistema dovrebbe avvisare l'utente dell'avvicinarsi della scadenza della tessera.
+Le note menzionano che la tessera include l'assicurazione. Non sono descritti ulteriori processi assicurativi, che restano fuori dal perimetro finché non diversamente richiesto.
+
+5. Consultazione e interfacce
+REQ-UI-01 — La bacheca delle prenotazioni deve essere consultabile anche dagli utenti non autenticati o privi di tessera valida, senza consentire loro di prenotare.
+REQ-UI-02 — La consultazione deve essere comoda da smartphone.
+REQ-UI-03 — Le operazioni di gestione amministrativa devono essere utilizzabili da uno schermo di dimensioni maggiori, come quello presente presso l'impianto.
+REQ-UI-04 — L'interfaccia deve supportare almeno italiano e inglese.
+REQ-UI-05 — desiderabile — Aggiungere francese, tedesco e altre lingue utili ai visitatori stranieri.
+REQ-UI-06 — La bacheca deve indicare in modo comprensibile quali impianti sono prenotati e quali sono liberi.
+[DA CONFERMARE] È presente il sito ASDPalleGirate.it. Va deciso se il sistema sarà integrato nel sito esistente, lo sostituirà oppure sarà raggiungibile da un collegamento al suo interno.
+
+6. Creazione e gestione delle prenotazioni
+6.1 Prenotazione autonoma
+REQ-BOOK-06 — Un socio abilitato deve poter scegliere impianto, data e orario disponibile e inviare la prenotazione dal sito.
+REQ-BOOK-07 — Prima della conferma, il sistema deve mostrare i dettagli della prenotazione e il costo applicabile, una volta confermata la politica tariffaria.
+REQ-BOOK-08 — Una prenotazione deve essere associata all'utente che l'ha effettuata e all'impianto, alla data e all'ora selezionati.
+6.2 Prenotazioni inserite dall'amministratore
+REQ-BOOK-09 — L'amministratore deve poter inserire una prenotazione per conto di un socio che la richieda di persona al gabbiotto o tramite un altro canale gestito dall'ASD.
+REQ-BOOK-10 — Le prenotazioni ordinarie inserite dall'amministratore per conto di un socio devono risultare intestate al socio che ne usufruisce.
+REQ-BOOK-11 — L'amministratore deve poter creare una prenotazione intestata a sé stesso; tali prenotazioni non sono soggette ai limiti di prenotazione dei soci.
+REQ-BOOK-12 — caso eccezionale da definire — Le note ammettono che una prenotazione intestata all'amministratore possa essere ceduta a un socio senza modificarne il nome. Il sistema deve preservare l'intestatario amministratore; è da chiarire se sia necessario registrare separatamente il socio beneficiario o aggiungere una nota.
+6.3 Cancellazione da parte del socio
+REQ-CAN-01 — Un socio può cancellare una prenotazione senza dover pagare la sessione se la cancellazione avviene almeno 2 ore prima dell'inizio.
+REQ-CAN-02 — Se la cancellazione avviene a meno di 2 ore dall'inizio, il costo resta dovuto, ma la fascia oraria deve essere liberata e resa prenotabile da altri.
+REQ-CAN-03 — La cancellazione deve aggiornare tempestivamente la disponibilità mostrata nella bacheca.
+6.4 Mancata presentazione (no-show)
+REQ-NS-01 — Se il socio non si presenta a una prenotazione, il costo della sessione resta dovuto.
+REQ-NS-02 — La prenotazione e il socio devono essere identificabili in modo che l'amministratore possa registrare il mancato pagamento e recuperare successivamente il debito.
+REQ-NS-03 — Un altro utente non può utilizzare automaticamente un impianto solo perché il titolare della prenotazione non si è presentato.
+REQ-NS-04 — L'amministratore può liberare manualmente l'occupazione di una prenotazione soltanto quando la relativa sessione è in corso in quel momento, così da permettere eccezionalmente l'utilizzo del campo.
+[DA CONFERMARE] Le note non chiariscono in modo completo come una sessione venga marcata come «non presentata», chi possa farlo e in quale momento.
+6.5 Cancellazioni o spostamenti da parte dell'amministratore
+REQ-ADM-01 — In casi eccezionali, l'amministratore deve poter cancellare una prenotazione anche se effettuata da un socio, qualora l'impianto sia necessario per un'esigenza straordinaria.
+REQ-ADM-02 — In caso di cancellazione straordinaria, l'amministratore deve poter spostare la prenotazione a una data successiva, secondo le disponibilità e le regole definite dall'ASD.
+REQ-ADM-03 — nice to have — Quando l'amministratore cancella la prenotazione di un socio, dovrebbe poter inserire un motivo della cancellazione, consultabile e/o comunicabile al socio.
+[DA CONFERMARE] Definire se lo spostamento sia obbligatorio, proposto come alternativa o facoltativo, e se il socio debba accettare la nuova data.
+7. Pagamenti, debiti e penalità
+7.1 Modalità e stato del pagamento
+REQ-PAY-01 — Al momento non devono essere previsti pagamenti online.
+REQ-PAY-02 — I pagamenti vengono effettuati in contanti.
+REQ-PAY-03 — Il sistema deve registrare per ogni prenotazione se il relativo importo risulta pagato o non pagato.
+REQ-PAY-04 — L'amministratore deve poter modificare lo stato del pagamento quando necessario, per esempio dopo un pagamento tardivo o in presenza di una giustificazione eccezionale.
+REQ-PAY-05 — Un debito deve poter essere regolarizzato successivamente; l'amministratore deve poter aggiornare lo stato dei pagamenti arretrati.
+7.2 Penalità per mancato pagamento
+L'interpretazione prevalente delle note è che il sistema permetta di registrare un debito e impedisca nuove prenotazioni quando si raggiunge la soglia prevista, anziché impedire in assoluto ogni situazione di mancato pagamento.
+
+REQ-PAY-06 — regola provvisoria — Alla prima penalità per mancato pagamento, l'utente deve essere avvisato.
+REQ-PAY-07 — regola provvisoria — Alla seconda penalità per mancato pagamento, l'utente non può effettuare ulteriori prenotazioni.
+REQ-PAY-08 — L'amministratore deve poter annullare retroattivamente un debito o una penalità in casi eccezionali giustificati.
+REQ-PAY-09 — Se un utente viene bloccato quando ha già prenotazioni future, il sistema deve consentire all'amministratore di gestire la rimozione di tali prenotazioni; le note indicano che le prenotazioni future dell'utente bloccato devono essere eliminate.
+REQ-PAY-10 — caso limite da confermare — Una nota prevede che in una situazione eccezionale di più mancate presentazioni possa essere necessario bloccare l'utente dopo 3 mancati pagamenti anziché 2. La condizione esatta non è definita e deve essere confermata prima dell'implementazione.
+7.3 Notifiche sui pagamenti
+REQ-NOT-01 — Le notifiche relative ai pagamenti non devono partire automaticamente: l'amministratore deve poter avviare manualmente l'invio tramite un comando nell'interfaccia.
+REQ-NOT-02 — L'amministratore deve poter avvisare un utente in relazione a un pagamento non ancora effettuato e alla relativa penalità.
+[DA CONFERMARE] Va definito il canale delle notifiche (per esempio email o altro) e se il sistema debba conservare l'esito dell'invio.
+8. Ruolo amministratore
+REQ-ADMIN-01 — È previsto un solo ruolo amministrativo ordinario; non è previsto un super amministratore.
+REQ-ADMIN-02 — In questa fase è previsto un unico account amministratore condiviso, senza account separati per ciascun amministratore.
+REQ-ADMIN-03 — Gli amministratori devono poter gestire tessere, prenotazioni, rinnovi, stato dei pagamenti, penalità, cancellazioni e notifiche.
+REQ-ADMIN-04 — Gli amministratori non sono soggetti ai limiti numerici e temporali applicati alle prenotazioni dei soci quando la prenotazione è intestata a loro.
+REQ-ADMIN-05 — Non è richiesto al momento un registro delle azioni (audit log) né una cronologia delle operazioni effettuate dai singoli amministratori.
+9. Requisiti non funzionali e vincoli operativi
+REQ-NFR-01 — usabilità: le operazioni principali di consultazione e prenotazione devono essere comprensibili anche a utenti con poca familiarità con il sistema.
+REQ-NFR-02 — compatibilità: la consultazione deve funzionare su smartphone; l'interfaccia amministrativa deve essere utilizzabile su uno schermo più grande.
+REQ-NFR-03 — coerenza dei dati: la disponibilità mostrata e le prenotazioni confermate devono essere sincronizzate per prevenire doppie assegnazioni dello stesso impianto.
+REQ-NFR-04 — multilingua: almeno italiano e inglese devono essere disponibili; ulteriori lingue sono desiderabili.
+REQ-NFR-05 — periodo di punta: il sistema deve essere pensato per l'utilizzo nei periodi estivi, quando l'attività è intensa e le prenotazioni sono numerose. Le note menzionano fino a circa 20 persone che occupano gli impianti, ma non definiscono un obiettivo tecnico di carico o concorrenza.
+10. Regole di business riepilogative
+La tessera è obbligatoria per prenotare; una tessera scaduta permette la consultazione ma non la prenotazione.
+La tessera ha una data di inizio e una data di fine; non si prenota oltre la sua scadenza.
+La prenotazione può essere effettuata al massimo 14 giorni in anticipo.
+Le durate standard sono: calcio 90 minuti; tennis, pallacanestro e bocce 60 minuti.
+Gli inizi delle prenotazioni sono selezionabili a intervalli di 15 minuti.
+Una cancellazione effettuata almeno 2 ore prima non comporta il pagamento della sessione; una cancellazione più tardiva libera comunque il campo, ma il costo resta dovuto.
+Una mancata presentazione comporta il costo dovuto; il campo non viene liberato automaticamente senza intervento amministrativo durante la sessione.
+I pagamenti sono in contanti e lo stato pagato/non pagato è registrato nel sistema.
+Le notifiche sui pagamenti sono avviate manualmente dall'amministratore.
+La policy definitiva sul limite di tre prenotazioni e sul numero di penalità deve essere confermata.
+11. Questioni aperte da risolvere con l'ASD
+Le seguenti domande sono le più importanti da chiarire prima di definire il comportamento finale del sistema.
+
+Priorità alta — bloccanti per alcune regole di business
+Limite di tre prenotazioni: si intendono al massimo tre prenotazioni future attive contemporaneamente, oppure tre prenotazioni effettuate in qualsiasi finestra mobile di 14 giorni? Le prenotazioni di oggi smettono di contare quando la sessione finisce?
+Penalità: il blocco scatta sempre al secondo mancato pagamento oppure esiste un caso preciso in cui scatta al terzo? «Nessun utente non pagante» significa blocco immediato o si applica il sistema di avviso alla prima penalità e blocco alla seconda?
+Tariffe: gli importi 60/18/25/10 € sono per l'intera prenotazione standard o per ora? In particolare, il calcio dura 90 minuti.
+Orario finale: le 23:00 sono l'ora di chiusura (quindi ogni sessione deve terminare entro quell'ora) o l'ultimo orario d'inizio?
+No-show: chi conferma che l'utente non si è presentato e quando? Il campo resta occupato fino all'intervento dell'amministratore?
+Prenotazione intestata all'amministratore ma ceduta: si deve annotare il socio che userà effettivamente il campo senza cambiare l'intestatario amministratore?
+Priorità media — importanti per progettazione e interfaccia
+Accesso account: come riceve le credenziali il socio quando viene emessa la tessera? Sono previsti password, recupero account o altro metodo di accesso?
+Notifiche: vengono inviate via email? La stessa notifica deve poter essere inviata nuovamente?
+Sito esistente: il sistema deve integrarsi nel sito ASDPalleGirate.it, sostituirlo o essere collegato da esso?
+Cancellazione amministrativa: la prenotazione va sempre spostata a una data successiva oppure l'amministratore può soltanto cancellarla? Il socio deve essere informato e/o confermare lo spostamento?
+Dati visibili in bacheca: quali informazioni sulle prenotazioni possono vedere gli utenti non autenticati? Ad esempio, è opportuno mostrare soltanto impianto, orario e stato, senza nome e cognome?
+Validità tessera: qual è la durata usuale della tessera? Il sistema deve ricordare la scadenza via email o basta un avviso nella piattaforma?
+Priorità aggiuntiva — da definire prima della messa online
+Privacy e conservazione: informativa privacy, gestione dei dati personali, tempi di conservazione e procedure di cancellazione.
+Account amministratore condiviso: confermare come saranno gestite credenziali e accessi, considerato che non sono previsti account amministrativi separati o audit log.
+Lingue: italiano e inglese sono sufficienti per la prima versione? Francese e tedesco sono requisiti successivi o desiderabili senza una scadenza definita?
+Prezzo e riepilogo della prenotazione: quali importi e condizioni devono essere mostrati all'utente prima della conferma?
+12. Criteri minimi di verifica
+La prima versione potrà essere verificata almeno attraverso i seguenti casi:
+
+Un utente senza tessera valida riesce a vedere la bacheca ma non a prenotare.
+Un utente con tessera scaduta riceve il messaggio «Tessera scaduta» quando prova a prenotare.
+Un utente non può prenotare oltre i 14 giorni consentiti né oltre la scadenza della tessera.
+Due utenti non possono ottenere la stessa fascia incompatibile sul medesimo impianto.
+Le durate standard e gli orari d'inizio a intervalli di 15 minuti sono rispettati.
+Una cancellazione effettuata almeno 2 ore prima libera il posto e non genera un importo dovuto; una cancellazione più tardiva libera il posto ma lascia il costo dovuto.
+L'amministratore può inserire una prenotazione per conto di un socio, aggiornare una tessera, registrare un pagamento tardivo e correggere lo stato di un debito in un caso autorizzato.
+Il sistema applica la regola definitiva sulle prenotazioni massime e sulle penalità solo dopo la conferma delle questioni aperte.
+L'interfaccia è consultabile da smartphone e disponibile almeno in italiano e inglese.
+Prossimo passo consigliato: risolvere le sei questioni ad alta priorità nella sezione 11. Il resto del documento può già essere usato come base per confrontarsi con il team di sviluppo, mantenendo evidenti le decisioni ancora provvisorie.
