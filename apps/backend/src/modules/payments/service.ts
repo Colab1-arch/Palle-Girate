@@ -4,7 +4,7 @@ import { writeAudit } from '../../domain/audit.js';
 import { requireAdmin, requireStaff, type StaffActor } from '../../domain/authz.js';
 import type { Actor, ServiceContext } from '../../domain/context.js';
 import { DomainError } from '../../domain/errors.js';
-import { lockBooking, type Booking } from '../bookings/repository.js';
+import { lockBookingOnCourt, type Booking } from '../bookings/repository.js';
 import { lockCourtForBooking } from '../courts/repository.js';
 import { lockCustomerOrFail } from '../customers/repository.js';
 import { cancelFutureUnpaidOnBlock } from '../strikes/block.js';
@@ -85,7 +85,7 @@ export async function registerPayment(
     // potrebbe andare in deadlock (40P01) con un inserimento sovrapposto sullo stesso campo, quindi si serializza per campo.
     await lockCourtForBooking(trx, head.court_id);
     if (head.customer_id) await lockCustomerOrFail(trx, head.customer_id);
-    const booking = await lockBooking(trx, input.bookingId);
+    const booking = await lockBookingOnCourt(trx, input.bookingId, head.court_id);
     if (!booking) throw new DomainError('NOT_FOUND', 'Prenotazione inesistente');
     const { paymentId, wasFine } = await payBooking(trx, actor, booking, now, note === '' ? null : note);
     const strikesCleared = head.customer_id && wasFine ? await clearStrikesIfNoFines(trx, actor, head.customer_id, now, paymentId) : 0;
@@ -163,7 +163,7 @@ export async function voidPayment(ctx: ServiceContext, actor: Actor, input: { pa
     await lockCourtForBooking(trx, head.court_id);
     if (head.customer_id) await lockCustomerOrFail(trx, head.customer_id);
     const locked = await trx.selectFrom('payments').selectAll().where('id', '=', input.paymentId).forUpdate().executeTakeFirstOrThrow();
-    const booking = await lockBooking(trx, payment.booking_id);
+    const booking = await lockBookingOnCourt(trx, payment.booking_id, head.court_id);
     if (!booking || locked.kind !== 'payment' || locked.voided_at !== null || booking.payment_state !== 'paid') {
       throw new DomainError('INVALID_STATE', 'Il pagamento non può essere annullato');
     }

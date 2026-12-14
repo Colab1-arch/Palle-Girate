@@ -108,7 +108,8 @@ export async function refundClosedBooking(ctx: ServiceContext, actor: Actor, inp
     if (booking?.state !== 'closure_cancelled' || booking.payment_state !== 'paid') {
       throw new DomainError('INVALID_STATE', 'Nessun rimborso dovuto per questa prenotazione');
     }
-    const refundId = await recordRefund(trx, actor, booking, now, input.note ?? 'Rimborso per chiusura del campo');
+    const defaultNote = booking.cancel_reason === 'admin_cancelled' ? 'Rimborso per cancellazione straordinaria dell\'ASD' : 'Rimborso per chiusura del campo';
+    const refundId = await recordRefund(trx, actor, booking, now, input.note ?? defaultNote);
     await trx.updateTable('bookings').set({ payment_state: 'none' }).where('id', '=', booking.id).execute();
     return refundId;
   });

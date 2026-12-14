@@ -10,7 +10,7 @@ import { getSettings } from '../courts/settings.js';
 import { assertCardCoversSlot } from '../customers/eligibility.js';
 import { lockCustomerOrFail } from '../customers/repository.js';
 import { withBookingConstraints } from './constraints.js';
-import { hasOverlappingClosure, lockBooking, type Booking } from './repository.js';
+import { hasOverlappingClosure, lockBooking, lockBookingOnCourt, type Booking } from './repository.js';
 
 export interface AdminCancelInput {
   bookingId: string;
@@ -108,10 +108,8 @@ export async function adminMoveBooking(ctx: ServiceContext, actor: Actor, input:
       if (!court.active) throw new DomainError('COURT_INACTIVE');
 
       await lockCustomerOrFail(trx, customerId);
-      const booking = await lockBooking(trx, input.bookingId);
+      const booking = await lockBookingOnCourt(trx, input.bookingId, head.court_id);
       if (!booking) throw new DomainError('NOT_FOUND', 'Prenotazione inesistente');
-      // Spostata nel frattempo da un'altra richiesta: il campo di partenza bloccato non è più il suo.
-      if (booking.court_id !== head.court_id) throw new DomainError('INVALID_STATE', 'La prenotazione è cambiata, riprova');
       if (booking.state !== 'active') throw new DomainError('INVALID_STATE', 'La prenotazione non è attiva');
       if (now.getTime() >= booking.starts_at.getTime()) throw new DomainError('MODIFY_NOT_ALLOWED');
       if (booking.payment_state !== 'due' && booking.payment_state !== 'paid') throw new DomainError('INVALID_STATE');

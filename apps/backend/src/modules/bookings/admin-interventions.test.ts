@@ -4,7 +4,7 @@ import {
   courtByName, customerActor, expectDomainError, insertBookingRow, insertCustomer, insertStaff, makeCtx, rome,
   type CourtName,
 } from '../../../test/helpers/fixtures.js';
-import { listRefundsDue } from '../closures/service.js';
+import { listRefundsDue, refundClosedBooking } from '../closures/service.js';
 import { listCustomerBookings } from '../customers/queries.js';
 import { getOpenDebt, registerPayment } from '../payments/service.js';
 import { processEndedSlots } from '../strikes/end-of-slot.js';
@@ -74,6 +74,9 @@ describe('adminCancelBooking', () => {
     const booking = await adminCancelBooking(ctx, admin, { bookingId, reason: 'Campo allagato' });
     expect(booking).toMatchObject({ state: 'closure_cancelled', payment_state: 'paid', cancel_reason: 'admin_cancelled', cancel_note: 'Campo allagato' });
     expect((await listRefundsDue(t.appDb)).map((r) => r.bookingId)).toEqual([bookingId]);
+    const refundId = await refundClosedBooking(ctx, await insertStaff(t.ownerDb, 'reception'), { bookingId });
+    const refund = await t.ownerDb.selectFrom('payments').select(['kind', 'amount_cents', 'note']).where('id', '=', refundId).executeTakeFirstOrThrow();
+    expect(refund).toEqual({ kind: 'refund', amount_cents: 1800, note: 'Rimborso per cancellazione straordinaria dell\'ASD' });
   });
 
   it('dopo l\'inizio → CANCEL_NOT_ALLOWED', async () => {
