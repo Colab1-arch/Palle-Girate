@@ -1,7 +1,7 @@
 # Allineamento alle specifiche del cliente — design della parte di logica
 
 - **Data:** 2026-12-14
-- **Stato:** da approvare
+- **Stato:** approvato il 2026-12-14
 - **Fonti:** `specifiche_corrette.txt` (65 requisiti, uguale a `Requirements_ASD_Palle_Girate.md`), note Q&A del
   cliente (`docs/note-qa-cliente.md`), confronto requisito per requisito
   (`docs/superpowers/confronto-requisiti-2026-12-14.md`), brainstorming
