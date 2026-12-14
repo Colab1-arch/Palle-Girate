@@ -172,11 +172,13 @@ describe('area cliente: avviso di pagamento', () => {
       },
     });
     const { user } = renderApp('/area');
-    await user.click(await screen.findByRole('button', { name: 'Il mio stato' }));
     const box = await screen.findByText('Hai 72,00 € da pagare in reception:');
     const notice = box.closest('section');
     expect(notice).toHaveTextContent('Tennis 1, lunedì 19 ottobre, 10:00');
     expect(notice).toHaveTextContent('Con 2 strike non potrai più prenotare.');
+    await user.click(screen.getByRole('button', { name: 'Il mio stato' }));
+    await screen.findByText(/Da pagare in reception: 72,00/);
+    expect(screen.getAllByText('Hai 72,00 € da pagare in reception:')).toHaveLength(1);
   });
 
   it('senza avviso il riquadro non compare', async () => {

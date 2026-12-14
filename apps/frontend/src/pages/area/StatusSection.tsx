@@ -30,25 +30,12 @@ export function StatusSection() {
 
   if (status.isPending) return <Loading />;
   if (status.isError) return <Alert>{errorMessage(t, status.error)}</Alert>;
-  const { card, activeStrikes, openDebt, paymentReminder, eligibility } = status.data;
+  const { card, activeStrikes, openDebt, eligibility } = status.data;
   const cardState = cardKey(card);
 
   return (
     <div className="flex flex-col gap-4">
       <h2 className="text-2xl font-bold">{t('status.title')}</h2>
-      {paymentReminder ? (
-        <section role="status" className="flex flex-col gap-2 rounded-xl border-2 border-brand bg-free-bg p-4 text-free-fg">
-          <p className="text-lg font-bold">{t('status.reminder.title', { amount: format.price(paymentReminder.totalCents) })}</p>
-          <ul className="list-disc pl-6">
-            {paymentReminder.bookings.map((b) => (
-              <li key={b.id}>
-                {t('status.reminder.booking', { court: b.courtName, day: format.dayOfInstant(b.startsAt), time: format.time(b.startsAt) })}
-              </li>
-            ))}
-          </ul>
-          <p className="font-bold">{t('status.reminder.warning')}</p>
-        </section>
-      ) : null}
       <Block title={t('status.cardTitle')}>
         <p className="font-semibold">
           {cardState === 'expired' ? t('status.card.expired', { date: format.shortDate(card?.validUntil ?? '') }) : t(`status.card.${cardState}`)}

@@ -160,12 +160,21 @@ describe('gestionale: scheda cliente', () => {
     expect(calls.some((c) => c.method === 'POST' && c.path === `/api/staff/customers/${CUSTOMER_ID}/payment-reminder`)).toBe(true);
   });
 
-  it('la reception non vede «Avvisa»; con un avviso già dato l\'admin vede la data', async () => {
+  it('la reception non vede «Avvisa», nemmeno con un avviso già dato', async () => {
     const debt = { fineCents: 1200, lateCancellationCents: 0, totalCents: 1200, bookingIds: ['b9'] };
-    customerApi(staffCustomer({ openDebt: debt }));
+    const paymentReminder = { remindedAt: rome(TODAY, '08:15'), totalCents: 1200, bookings: [] };
+    customerApi(staffCustomer({ openDebt: debt, paymentReminder }));
     renderApp(CUSTOMER_URL);
     expect(await screen.findByRole('button', { name: 'Salda tutto' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Avvisa' })).not.toBeInTheDocument();
+  });
+
+  it('con un avviso già dato l\'admin vede la data dell\'ultimo avviso', async () => {
+    const debt = { fineCents: 1200, lateCancellationCents: 0, totalCents: 1200, bookingIds: ['b9'] };
+    const paymentReminder = { remindedAt: rome(TODAY, '08:15'), totalCents: 1200, bookings: [] };
+    customerApi(staffCustomer({ openDebt: debt, paymentReminder }), { 'GET /api/auth/me': meAs('admin') });
+    renderApp(CUSTOMER_URL);
+    expect(await screen.findByText('Avvisato il 19/10/2026 alle 08:15')).toBeInTheDocument();
   });
 
   it('senza debito non offre «Salda tutto»', async () => {

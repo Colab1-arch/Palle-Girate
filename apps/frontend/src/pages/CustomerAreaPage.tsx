@@ -4,6 +4,7 @@ import { useAreaTranslation } from '../auth/useAreaTranslation';
 import { Button, buttonClasses } from '../components/Button';
 import { BookingsSection } from './area/BookingsSection';
 import { DeletionPendingNotice } from './area/DeleteAccountSection';
+import { PaymentReminderNotice } from './area/PaymentReminderNotice';
 import { ProfileSection } from './area/ProfileSection';
 import { StatusSection } from './area/StatusSection';
 
@@ -37,6 +38,7 @@ export function CustomerAreaPage() {
         ) : null}
       </nav>
       <DeletionPendingNotice />
+      <PaymentReminderNotice />
       {section === 'bookings' ? <BookingsSection /> : null}
       {section === 'status' ? <StatusSection /> : null}
       {section === 'profile' ? <ProfileSection /> : null}
