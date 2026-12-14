@@ -111,6 +111,11 @@ export function AppLayout() {
         ) : null}
         <Outlet />
       </main>
+      <footer className={`mx-auto ${width} px-4 pb-6 print:hidden`}>
+        <NavLink to="/privacy" className={linkClass}>
+          {t('privacy.link')}
+        </NavLink>
+      </footer>
     </div>
   );
 }

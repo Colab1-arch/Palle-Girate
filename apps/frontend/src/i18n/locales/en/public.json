@@ -234,6 +234,10 @@
     "withdraw": "Cancel the deletion request",
     "deleted": "Your account has been deleted."
   },
+  "privacy": {
+    "link": "Privacy",
+    "read": "I have read it"
+  },
   "errors": {
     "NOT_FOUND": "We could not find what you are looking for.",
     "FORBIDDEN": "You are not allowed to do this.",
@@ -266,6 +270,7 @@
     "WEAK_PASSWORD_CONTAINS_LOGIN": "The password must not contain your username or your email.",
     "WEAK_PASSWORD_SAME_AS_CURRENT": "The new password must be different from the current one.",
     "PASSWORD_CHANGE_REQUIRED": "Before you continue you need to choose a new password.",
+    "PRIVACY_NOTICE_REQUIRED": "Before continuing, read the privacy notice in your area.",
     "CSRF_FAILED": "This page has expired. Reload it and try again.",
     "TOO_MANY_ATTEMPTS": "Too many attempts. Wait a few minutes and try again.",
     "TOO_MANY_REQUESTS": "Too many requests in a short time. Wait a moment and try again.",

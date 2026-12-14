@@ -234,6 +234,10 @@
     "withdraw": "Löschantrag zurückziehen",
     "deleted": "Ihr Konto wurde gelöscht."
   },
+  "privacy": {
+    "link": "Privacy",
+    "read": "I have read it"
+  },
   "errors": {
     "NOT_FOUND": "Wir haben nicht gefunden, was Sie suchen.",
     "FORBIDDEN": "Sie dürfen das nicht tun.",
@@ -266,6 +270,7 @@
     "WEAK_PASSWORD_CONTAINS_LOGIN": "Das Passwort darf Ihren Benutzernamen oder Ihre E-Mail nicht enthalten.",
     "WEAK_PASSWORD_SAME_AS_CURRENT": "Das neue Passwort muss sich vom aktuellen unterscheiden.",
     "PASSWORD_CHANGE_REQUIRED": "Bevor Sie weitermachen, müssen Sie ein neues Passwort wählen.",
+    "PRIVACY_NOTICE_REQUIRED": "Before continuing, read the privacy notice in your area.",
     "CSRF_FAILED": "Die Seite ist abgelaufen. Laden Sie sie neu und versuchen Sie es erneut.",
     "TOO_MANY_ATTEMPTS": "Zu viele Versuche. Warten Sie einige Minuten und versuchen Sie es erneut.",
     "TOO_MANY_REQUESTS": "Zu viele Anfragen in kurzer Zeit. Warten Sie einen Moment und versuchen Sie es erneut.",

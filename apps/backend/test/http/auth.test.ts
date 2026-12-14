@@ -34,7 +34,7 @@ describe('login', () => {
     expect(setCookie).toMatch(new RegExp(`^${COOKIE_NAME}=[A-Za-z0-9_-]{43};`));
     for (const flag of ['HttpOnly', 'Secure', 'SameSite=Lax', 'Path=/']) expect(setCookie).toContain(flag);
     const body: { user: unknown; csrfToken: string } = res.json();
-    expect(body.user).toEqual({ id: customerId, role: 'customer', mustChangePassword: false, locale: 'it' });
+    expect(body.user).toEqual({ id: customerId, role: 'customer', mustChangePassword: false, privacyPending: false, locale: 'it' });
     const me = await app.inject({ method: 'GET', url: '/api/auth/me', headers: { cookie: cookieFrom(res) } });
     expect(me.json()).toEqual({ user: body.user, csrfToken: body.csrfToken });
     const audit = await t.ownerDb.selectFrom('audit_log').select(['action', 'details']).where('action', '=', 'auth.login').execute();

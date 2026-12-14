@@ -234,6 +234,10 @@
     "withdraw": "Annulla la richiesta di cancellazione",
     "deleted": "Il tuo account è stato cancellato."
   },
+  "privacy": {
+    "link": "Privacy",
+    "read": "Ho letto"
+  },
   "errors": {
     "NOT_FOUND": "Non abbiamo trovato quello che cerchi.",
     "FORBIDDEN": "Non hai il permesso di fare questa operazione.",
@@ -266,6 +270,7 @@
     "WEAK_PASSWORD_CONTAINS_LOGIN": "La password non deve contenere il tuo nome utente o la tua email.",
     "WEAK_PASSWORD_SAME_AS_CURRENT": "La nuova password deve essere diversa da quella attuale.",
     "PASSWORD_CHANGE_REQUIRED": "Prima di continuare devi scegliere una nuova password.",
+    "PRIVACY_NOTICE_REQUIRED": "Prima di continuare leggi l'informativa privacy nella tua area.",
     "CSRF_FAILED": "La pagina è scaduta. Ricaricala e riprova.",
     "TOO_MANY_ATTEMPTS": "Troppi tentativi. Aspetta qualche minuto e riprova.",
     "TOO_MANY_REQUESTS": "Troppe richieste in poco tempo. Aspetta un attimo e riprova.",

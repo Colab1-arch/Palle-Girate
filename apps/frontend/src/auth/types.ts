@@ -6,6 +6,7 @@ export interface AuthUser {
   id: string;
   role: Role;
   mustChangePassword: boolean;
+  privacyPending: boolean;
   locale: (typeof LOCALES)[number];
 }
 

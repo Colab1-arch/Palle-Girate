@@ -40,6 +40,8 @@ declare module 'fastify' {
     feature?: FeatureName;
     /** Route raggiungibili anche con la password temporanea ancora da cambiare. */
     allowWhilePasswordChange?: boolean;
+    /** Route raggiungibili anche prima che il cliente abbia letto l'informativa privacy. */
+    allowWhilePrivacyPending?: boolean;
   }
   interface FastifyRequest {
     auth: AuthState;

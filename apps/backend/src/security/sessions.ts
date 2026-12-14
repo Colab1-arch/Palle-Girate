@@ -16,6 +16,8 @@ export interface SessionInfo {
   userId: string;
   role: UserRole;
   mustChangePassword: boolean;
+  /** Solo i clienti che non hanno ancora letto l'informativa privacy. */
+  privacyPending: boolean;
   locale: Locale;
   token: string;
   expiresAt: Date;
@@ -70,9 +72,10 @@ export async function resolveSession(db: Kysely<Database>, token: string, now: D
   const row = await db
     .selectFrom('sessions')
     .innerJoin('users', 'users.id', 'sessions.user_id')
+    .leftJoin('customers', 'customers.user_id', 'users.id')
     .select([
       'sessions.id as sessionId', 'sessions.last_seen_at', 'sessions.expires_at',
-      'users.id as userId', 'users.role', 'users.must_change_password', 'users.locale',
+      'users.id as userId', 'users.role', 'users.must_change_password', 'users.locale', 'customers.privacy_read_at',
     ])
     .where('sessions.token_hash', '=', hashToken(token))
     .where('sessions.revoked_at', 'is', null)
@@ -89,7 +92,7 @@ export async function resolveSession(db: Kysely<Database>, token: string, now: D
   }
   return {
     sessionId: row.sessionId, userId: row.userId, role: row.role, mustChangePassword: row.must_change_password,
-    locale: row.locale, token, expiresAt, touched,
+    privacyPending: row.role === 'customer' && row.privacy_read_at === null, locale: row.locale, token, expiresAt, touched,
   };
 }
 

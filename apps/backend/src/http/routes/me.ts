@@ -6,6 +6,7 @@ import { cancelBooking } from '../../modules/bookings/cancel.js';
 import { modifyBooking } from '../../modules/bookings/modify.js';
 import { createStandardBooking } from '../../modules/bookings/standard.js';
 import { getCustomerOverview, listCustomerBookings } from '../../modules/customers/queries.js';
+import { markPrivacyRead } from '../../modules/customers/privacy.js';
 import { updateCustomerProfile } from '../../modules/customers/service.js';
 import { bookingDto } from '../dto.js';
 import { clearSessionCookie } from '../hooks.js';
@@ -57,6 +58,12 @@ export function meRoutes(app: FastifyInstance): void {
   app.patch('/api/me/profile', access, async (request, reply) => {
     const actor = requireActor(request);
     await updateCustomerProfile(app.deps, actor, actor.id, parse(profilePatchRequestSchema, request.body));
+    return reply.code(204).send();
+  });
+
+  // Informativa privacy letta: raggiungibile anche prima di averla letta, altrimenti non si uscirebbe dal blocco.
+  app.post('/api/me/privacy/read', { config: { access: 'customer' as const, allowWhilePrivacyPending: true } }, async (request, reply) => {
+    await markPrivacyRead(app.deps, requireActor(request));
     return reply.code(204).send();
   });
 

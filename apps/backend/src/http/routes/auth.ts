@@ -47,17 +47,17 @@ export function authRoutes(app: FastifyInstance): void {
     return reply.code(204).send();
   });
 
-  app.get('/api/auth/me', { config: { access: 'authenticated', allowWhilePasswordChange: true } }, (request) => {
+  app.get('/api/auth/me', { config: { access: 'authenticated', allowWhilePasswordChange: true, allowWhilePrivacyPending: true } }, (request) => {
     const session = requireSession(request);
     return {
-      user: { id: session.userId, role: session.role, mustChangePassword: session.mustChangePassword, locale: session.locale },
+      user: { id: session.userId, role: session.role, mustChangePassword: session.mustChangePassword, privacyPending: session.privacyPending, locale: session.locale },
       csrfToken: csrfTokenFor(session.token),
     };
   });
 
   app.post(
     '/api/auth/change-password',
-    { config: { access: 'authenticated', allowWhilePasswordChange: true, rateLimit: { max: 10, timeWindow: '15 minutes' } } },
+    { config: { access: 'authenticated', allowWhilePasswordChange: true, allowWhilePrivacyPending: true, rateLimit: { max: 10, timeWindow: '15 minutes' } } },
     async (request, reply) => {
       const actor = requireActor(request);
       await changePassword(app.deps, actor, parse(changePasswordRequestSchema, request.body));

@@ -43,8 +43,8 @@ export function mockApi(routes: Record<string, Handler>): RecordedCall[] {
 
 export const ME_ANONYMOUS: Reply = { status: 401, body: { error: { code: 'UNAUTHENTICATED' } } };
 
-export function meAs(role: 'customer' | 'reception' | 'admin', mustChangePassword = false): Reply {
-  return { body: { user: { id: 'u1', role, mustChangePassword, locale: 'it' }, csrfToken: 'csrf-1' } };
+export function meAs(role: 'customer' | 'reception' | 'admin', mustChangePassword = false, privacyPending = false): Reply {
+  return { body: { user: { id: 'u1', role, mustChangePassword, privacyPending, locale: 'it' }, csrfToken: 'csrf-1' } };
 }
 
 /** Risposta di `GET /api/public/features` con le funzioni indicate accese. */

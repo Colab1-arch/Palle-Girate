@@ -50,6 +50,8 @@ function fixtureCardNumber(): string {
 export interface CustomerFixtureOptions {
   cardStatus?: 'pending' | 'active' | 'blocked';
   status?: 'active' | 'deletion_pending';
+  /** Informativa privacy già letta (predefinito: sì, così i test esistenti non cambiano). */
+  privacyRead?: boolean;
 }
 
 /** Inserisce direttamente un cliente con tessera (di default attivo e prenotabile). */
@@ -71,6 +73,7 @@ export async function insertCustomer(db: Kysely<Database>, options: CustomerFixt
       email,
       phone_enc: testCipher.encrypt('+390000000000', 'customers.phone_enc'),
       status: options.status ?? 'active',
+      privacy_read_at: options.privacyRead === false ? null : new Date(),
     })
     .execute();
   const cardStatus = options.cardStatus ?? 'active';

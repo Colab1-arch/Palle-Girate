@@ -15,6 +15,7 @@ export interface LoginUser {
   id: string;
   role: UserRole;
   mustChangePassword: boolean;
+  privacyPending: boolean;
   locale: Locale;
 }
 
@@ -39,8 +40,9 @@ function getDummyHash(): Promise<string> {
 export async function authenticate(db: Kysely<Database>, login: string, password: string): Promise<LoginUser | null> {
   const user = await db
     .selectFrom('users')
-    .select(['id', 'role', 'password_hash', 'status', 'must_change_password', 'locale'])
-    .where('login', '=', login.trim())
+    .leftJoin('customers', 'customers.user_id', 'users.id')
+    .select(['users.id', 'users.role', 'users.password_hash', 'users.status', 'users.must_change_password', 'users.locale', 'customers.privacy_read_at'])
+    .where('users.login', '=', login.trim())
     .executeTakeFirst();
   if (!user) {
     await verifyPassword(await getDummyHash(), password);
@@ -48,7 +50,8 @@ export async function authenticate(db: Kysely<Database>, login: string, password
   }
   const ok = await verifyPassword(user.password_hash, password);
   if (!ok || user.status !== 'active') return null;
-  return { id: user.id, role: user.role, mustChangePassword: user.must_change_password, locale: user.locale };
+  return { id: user.id, role: user.role, mustChangePassword: user.must_change_password,
+    privacyPending: user.role === 'customer' && user.privacy_read_at === null, locale: user.locale };
 }
 
 export async function changePassword(

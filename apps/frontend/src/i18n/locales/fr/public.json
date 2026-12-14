@@ -234,6 +234,10 @@
     "withdraw": "Annuler la demande de suppression",
     "deleted": "Votre compte a été supprimé."
   },
+  "privacy": {
+    "link": "Privacy",
+    "read": "I have read it"
+  },
   "errors": {
     "NOT_FOUND": "Nous n'avons pas trouvé ce que vous cherchez.",
     "FORBIDDEN": "Vous n'avez pas le droit de faire cette opération.",
@@ -266,6 +270,7 @@
     "WEAK_PASSWORD_CONTAINS_LOGIN": "Le mot de passe ne doit pas contenir votre nom d'utilisateur ou votre e-mail.",
     "WEAK_PASSWORD_SAME_AS_CURRENT": "Le nouveau mot de passe doit être différent de l'actuel.",
     "PASSWORD_CHANGE_REQUIRED": "Avant de continuer, vous devez choisir un nouveau mot de passe.",
+    "PRIVACY_NOTICE_REQUIRED": "Before continuing, read the privacy notice in your area.",
     "CSRF_FAILED": "La page a expiré. Rechargez-la et réessayez.",
     "TOO_MANY_ATTEMPTS": "Trop de tentatives. Attendez quelques minutes et réessayez.",
     "TOO_MANY_REQUESTS": "Trop de demandes en peu de temps. Attendez un instant et réessayez.",

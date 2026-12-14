@@ -1,4 +1,5 @@
 import { createBrowserRouter, createMemoryRouter, Navigate, type RouteObject } from 'react-router';
+import { PrivacyGate } from './auth/PrivacyGate';
 import { AuthGate, GuestOnly, RequireRole } from './auth/guards';
 import { STAFF_ROLES } from './auth/types';
 import { RequireFeature } from './features/FeaturesContext';
@@ -7,6 +8,7 @@ import { BoardPage } from './pages/BoardPage';
 import { ChangePasswordPage } from './pages/ChangePasswordPage';
 import { CustomerAreaPage } from './pages/CustomerAreaPage';
 import { LoginPage } from './pages/LoginPage';
+import { PrivacyPage } from './pages/PrivacyPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { SupportPage } from './pages/SupportPage';
 import { AccountsPage } from './pages/staff/admin/AccountsPage';
@@ -32,6 +34,7 @@ export const routes: RouteObject[] = [
         element: <AppLayout />,
         children: [
           { index: true, element: <BoardPage /> },
+          { path: 'privacy', element: <PrivacyPage /> },
           {
             element: <GuestOnly />,
             children: [
@@ -49,10 +52,15 @@ export const routes: RouteObject[] = [
           {
             element: <RequireRole roles={['customer']} />,
             children: [
-              { path: 'area', element: <CustomerAreaPage /> },
               {
-                element: <RequireFeature name="disputes" />,
-                children: [{ path: 'area/assistenza', element: <SupportPage /> }],
+                element: <PrivacyGate />,
+                children: [
+                  { path: 'area', element: <CustomerAreaPage /> },
+                  {
+                    element: <RequireFeature name="disputes" />,
+                    children: [{ path: 'area/assistenza', element: <SupportPage /> }],
+                  },
+                ],
               },
             ],
           },

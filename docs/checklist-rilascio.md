@@ -58,6 +58,7 @@ Fai confermare al cliente, per iscritto, queste regole (vedi `docs/superpowers/b
 
 ## 7. Ultimi controlli
 
+- [ ] Il testo in `apps/frontend/src/content/privacy.ts` è l'informativa fornita dall'ASD: nessun "TESTO PROVVISORIO". Senza, non si va online.
 - [ ] Creato l'amministratore (`docker compose exec backend npm run admin:create`) e cambiata la sua password temporanea.
 - [ ] Creati gli account della reception.
 - [ ] Prezzi e orari controllati in «Prezzi» e «Orari».

@@ -85,6 +85,7 @@ export function registerSecurityHooks(app: FastifyInstance): void {
     const session = request.auth.session;
     if (!session) return sendError(reply, 401, 'UNAUTHENTICATED');
     if (session.mustChangePassword && routeConfig.allowWhilePasswordChange !== true) return sendError(reply, 403, 'PASSWORD_CHANGE_REQUIRED');
+    if (session.privacyPending && routeConfig.allowWhilePrivacyPending !== true) return sendError(reply, 403, 'PRIVACY_NOTICE_REQUIRED');
     if (!roleAllowed(access, session.role)) return sendError(reply, 403, 'FORBIDDEN');
   });
 }
