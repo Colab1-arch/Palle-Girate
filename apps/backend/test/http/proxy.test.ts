@@ -10,7 +10,7 @@ const NOW = rome('2026-11-02T10:00');
 async function ipSeenBy(trustProxy: number, forwardedFor = '6.6.6.6, 1.2.3.4', remoteAddress?: string): Promise<string> {
   const app = await buildApp({
     db: db().appDb, cipher: testCipher, now: () => NOW,
-    config: { appOrigin: APP_ORIGIN, cookieSecure: true, trustProxy, logLevel: 'silent' },
+    config: { appOrigin: APP_ORIGIN, cookieSecure: true, trustProxy, logLevel: 'silent', features: new Set() },
   });
   // Sonda registrata solo qui, sull'istanza di prova: nessuna route di test nel codice di produzione.
   app.get('/api/test/ip', { config: { access: 'public' } }, (request) => ({ ip: request.ip }));

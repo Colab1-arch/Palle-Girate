@@ -14,7 +14,7 @@ export function authRoutes(app: FastifyInstance): void {
   const throttle = new LoginThrottle();
   const { db, config } = app.deps;
 
-  app.post('/api/auth/register', { config: { access: 'public', rateLimit: { max: 10, timeWindow: '1 hour' } } }, async (request, reply) => {
+  app.post('/api/auth/register', { config: { access: 'public', feature: 'registration', rateLimit: { max: 10, timeWindow: '1 hour' } } }, async (request, reply) => {
     const { password, ...profile } = parse(registerRequestSchema, request.body);
     assertPasswordPolicy(password, profile.email);
     const result = await registerCustomerOnline(app.deps, { ...profile, passwordHash: await hashPassword(password) });

@@ -1,4 +1,4 @@
-import { isoDateSchema, localDateOf } from '@palle/shared';
+import { FEATURES, isoDateSchema, localDateOf } from '@palle/shared';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { getAvailability, MAX_BOARD_DAYS } from '../../modules/board/service.js';
@@ -27,10 +27,12 @@ export function publicRoutes(app: FastifyInstance): void {
         bookingHorizonDays: rules.bookingHorizonDays,
         maxActiveBookings: rules.maxActiveBookings,
       },
-      facilityInfo,
+      facilityInfo: app.deps.config.features.has('facility_info') ? facilityInfo : null,
       courts: courts.map((c) => ({ courtId: c.courtId, name: c.name, sport: c.sport, slotMinutes: c.slotMinutes, active: c.active, priceCents: c.priceCents })),
     };
   });
+
+  app.get('/api/public/features', publicRead, () => ({ enabled: FEATURES.filter((f) => app.deps.config.features.has(f)) }));
 
   app.get('/api/public/availability', publicRead, async (request) => {
     const now = app.deps.now();

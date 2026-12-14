@@ -3,6 +3,7 @@ import {
   specialBookingRequestSchema, staffBookingRequestSchema,
 } from '@palle/shared';
 import type { FastifyInstance } from 'fastify';
+import { DomainError } from '../../domain/errors.js';
 import { cancelBooking } from '../../modules/bookings/cancel.js';
 import { modifyBooking } from '../../modules/bookings/modify.js';
 import { getBookingWithPayments, listAgenda, listUnpaid } from '../../modules/bookings/queries.js';
@@ -16,6 +17,8 @@ import { idParams, parse, requireActor } from '../validation.js';
 
 export function staffBookingRoutes(app: FastifyInstance): void {
   const access = { config: { access: 'staff' as const } };
+  const series = { config: { access: 'staff' as const, feature: 'series' as const } };
+  const closures = { config: { access: 'staff' as const, feature: 'closures' as const } };
   const { db } = app.deps;
 
   app.get('/api/staff/agenda', access, (request) => listAgenda(db, parse(agendaQuerySchema, request.query).date));
@@ -33,10 +36,14 @@ export function staffBookingRoutes(app: FastifyInstance): void {
 
   app.post('/api/staff/bookings/special', access, async (request, reply) => {
     const body = parse(specialBookingRequestSchema, request.body);
+    // Senza customer_special la prenotazione speciale ha solo l'etichetta: customerId è un campo sconosciuto.
+    if (body.customerId !== undefined && !app.deps.config.features.has('customer_special')) {
+      throw new DomainError('INVALID_INPUT', 'customerId non è ammesso', { fields: ['customerId'] });
+    }
     return reply.code(201).send(bookingDto(await createSpecialBooking(app.deps, requireActor(request), body)));
   });
 
-  app.post('/api/staff/series/preview', access, async (request) => {
+  app.post('/api/staff/series/preview', series, async (request) => {
     const result = await previewSeries(app.deps, requireActor(request), parse(seriesRequestSchema, request.body));
     return {
       occurrences: result.occurrences.map((o) => ({ date: o.date, startsAt: o.startsAt.toISOString(), endsAt: o.endsAt.toISOString() })),
@@ -44,7 +51,7 @@ export function staffBookingRoutes(app: FastifyInstance): void {
     };
   });
 
-  app.post('/api/staff/series', access, async (request, reply) =>
+  app.post('/api/staff/series', series, async (request, reply) =>
     reply.code(201).send(await createSeries(app.deps, requireActor(request), parse(seriesRequestSchema, request.body))));
 
   app.post('/api/staff/bookings/:id/cancel', access, async (request) => {
@@ -72,6 +79,6 @@ export function staffBookingRoutes(app: FastifyInstance): void {
     return reply.code(201).send({ refundId });
   });
 
-  app.post('/api/staff/closures', access, async (request, reply) =>
+  app.post('/api/staff/closures', closures, async (request, reply) =>
     reply.code(201).send(await createClosure(app.deps, requireActor(request), parse(closureRequestSchema, request.body))));
 }

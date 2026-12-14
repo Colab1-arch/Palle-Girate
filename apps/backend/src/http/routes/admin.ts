@@ -13,6 +13,8 @@ import { idParams, parse, requireActor } from '../validation.js';
 
 export function adminRoutes(app: FastifyInstance): void {
   const access = { config: { access: 'admin' as const } };
+  const staffAccounts = { config: { access: 'admin' as const, feature: 'reception' as const } };
+  const priceHours = { config: { access: 'admin' as const, feature: 'price_hours' as const } };
 
   app.post('/api/admin/payments/:id/void', access, async (request, reply) => {
     const { reason } = parse(reasonRequestSchema, request.body);
@@ -31,7 +33,7 @@ export function adminRoutes(app: FastifyInstance): void {
     return waiveBookingDebt(app.deps, requireActor(request), { bookingId: parse(idParams, request.params).id, note });
   });
 
-  app.put('/api/admin/courts/:id/price', access, async (request, reply) => {
+  app.put('/api/admin/courts/:id/price', priceHours, async (request, reply) => {
     const { priceCents } = parse(priceRequestSchema, request.body);
     await setCourtPrice(app.deps, requireActor(request), parse(idParams, request.params).id, priceCents);
     return reply.code(204).send();
@@ -39,22 +41,22 @@ export function adminRoutes(app: FastifyInstance): void {
 
   app.get('/api/admin/settings', access, () => getFullSettings(app.deps.db));
 
-  app.patch('/api/admin/settings', access, (request) =>
+  app.patch('/api/admin/settings', priceHours, (request) =>
     updateSettings(app.deps, requireActor(request), parse(settingsPatchRequestSchema, request.body)));
 
-  app.get('/api/admin/staff', access, () => listStaffAccounts(app.deps.db));
+  app.get('/api/admin/staff', staffAccounts, () => listStaffAccounts(app.deps.db));
 
-  app.post('/api/admin/staff', access, async (request, reply) =>
+  app.post('/api/admin/staff', staffAccounts, async (request, reply) =>
     reply.code(201).send(await createStaffAccount(app.deps, requireActor(request), parse(staffAccountRequestSchema, request.body))));
 
   for (const [action, status] of [['disable', 'disabled'], ['enable', 'active']] as const) {
-    app.post(`/api/admin/staff/:id/${action}`, access, async (request, reply) => {
+    app.post(`/api/admin/staff/:id/${action}`, staffAccounts, async (request, reply) => {
       await setStaffAccountStatus(app.deps, requireActor(request), parse(idParams, request.params).id, status);
       return reply.code(204).send();
     });
   }
 
-  app.post('/api/admin/staff/:id/temporary-password', access, async (request) =>
+  app.post('/api/admin/staff/:id/temporary-password', staffAccounts, async (request) =>
     ({ temporaryPassword: await setTemporaryPassword(app.deps, requireActor(request), parse(idParams, request.params).id) }));
 
   app.patch('/api/admin/customers/:id', access, async (request, reply) => {

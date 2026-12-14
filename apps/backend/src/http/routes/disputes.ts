@@ -4,12 +4,13 @@ import { listDisputes, listMyDisputes, resolveDispute, submitDispute } from '../
 import { idParams, parse, requireActor } from '../validation.js';
 
 export function disputeRoutes(app: FastifyInstance): void {
-  const customerAccess = { config: { access: 'customer' as const } };
-  const staffAccess = { config: { access: 'staff' as const } };
+  const customerAccess = { config: { access: 'customer' as const, feature: 'disputes' as const } };
+  const staffAccess = { config: { access: 'staff' as const, feature: 'disputes' as const } };
   // Invio: 10 all'ora per cliente. L'hook di sicurezza gira prima del limitatore, quindi `request.auth` è già valorizzato.
   const submitAccess = {
     config: {
       access: 'customer' as const,
+      feature: 'disputes' as const,
       rateLimit: { max: 10, timeWindow: '1 hour', keyGenerator: (request: FastifyRequest) => request.auth.actor?.id ?? request.ip },
     },
   };

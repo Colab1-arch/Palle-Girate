@@ -17,6 +17,8 @@ const cardNumberParams = z.object({ number: z.string().regex(/^[0-9A-Za-z]{10}$/
 
 export function staffCustomerRoutes(app: FastifyInstance): void {
   const access = { config: { access: 'staff' as const } };
+  const strikes = { config: { access: 'staff' as const, feature: 'manual_strikes' as const } };
+  const replaceCardAccess = { config: { access: 'staff' as const, feature: 'card_replacement' as const } };
   const { db, cipher } = app.deps;
 
   app.get('/api/staff/customers', access, (request) => searchCustomers(db, parse(customerSearchQuerySchema, request.query).q));
@@ -68,10 +70,10 @@ export function staffCustomerRoutes(app: FastifyInstance): void {
     return reply.code(204).send();
   });
 
-  app.post('/api/staff/customers/:id/replace-card', access, (request) =>
+  app.post('/api/staff/customers/:id/replace-card', replaceCardAccess, (request) =>
     replaceCard(app.deps, requireActor(request), parse(idParams, request.params).id));
 
-  app.post('/api/staff/customers/:id/strikes', access, async (request, reply) => {
+  app.post('/api/staff/customers/:id/strikes', strikes, async (request, reply) => {
     const body = parse(strikeRequestSchema, request.body);
     const result = await assignManualStrike(app.deps, requireActor(request), { customerId: parse(idParams, request.params).id, reason: body.reason });
     return reply.code(201).send(result);

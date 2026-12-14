@@ -20,7 +20,7 @@ describe('log', () => {
     });
     const app = await buildApp({
       db: t.appDb, cipher: testCipher, now: () => NOW,
-      config: { appOrigin: APP_ORIGIN, cookieSecure: true, trustProxy: 0, logLevel: 'info', logStream },
+      config: { appOrigin: APP_ORIGIN, cookieSecure: true, trustProxy: 0, logLevel: 'info', features: new Set(), logStream },
     });
     // Route sonda: registra gli header grezzi della richiesta, così la redazione configurata ha qualcosa da oscurare.
     app.get('/api/test/log-headers', { config: { access: 'public' } }, (request) => {
@@ -59,7 +59,7 @@ describe('log', () => {
     });
     const app = await buildApp({
       db: t.appDb, cipher: testCipher, now: () => NOW,
-      config: { appOrigin: APP_ORIGIN, cookieSecure: true, trustProxy: 0, logLevel: 'info', logStream },
+      config: { appOrigin: APP_ORIGIN, cookieSecure: true, trustProxy: 0, logLevel: 'info', features: new Set(), logStream },
     });
     app.get('/api/test/log-phone', { config: { access: 'public' } }, (request) => {
       request.log.info({ phone: '+39 333 1234567', customer: { phone: '+39 333 7654321' } }, 'probe-phone');

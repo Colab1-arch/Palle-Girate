@@ -1,3 +1,4 @@
+import { FEATURES, type FeatureName } from '@palle/shared';
 import { z } from 'zod';
 
 /**
@@ -59,6 +60,18 @@ const trustProxyHops = z.string().default('0').transform((value, ctx): number =>
   return hops;
 });
 
+/** Elenco di funzioni separate da virgole (spazi e voci vuote ignorati); un nome sconosciuto blocca l'avvio. */
+const featureSet = z.string().default('').transform((value, ctx): ReadonlySet<FeatureName> => {
+  const known: readonly string[] = FEATURES;
+  const names = value.split(',').map((n) => n.trim()).filter((n) => n !== '');
+  const unknown = names.filter((n) => !known.includes(n));
+  if (unknown.length > 0) {
+    ctx.issues.push({ code: 'custom', message: `FEATURES contiene nomi sconosciuti (${unknown.join(', ')}). Valori ammessi: ${FEATURES.join(', ')}.`, input: value });
+    return z.NEVER;
+  }
+  return new Set(names as FeatureName[]);
+});
+
 const serverEnvSchema = z.object({
   DATABASE_URL: postgresUrl('DATABASE_URL'),
   ENCRYPTION_KEYS: z.string().min(1),
@@ -69,6 +82,7 @@ const serverEnvSchema = z.object({
   HOST: z.string().min(1).default('127.0.0.1'),
   PORT: z.coerce.number().int().min(1).max(65_535).default(3000),
   JOBS_ENABLED: flag('true'),
+  FEATURES: featureSet,
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
 

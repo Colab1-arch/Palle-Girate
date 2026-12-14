@@ -13,6 +13,19 @@ describe('parseServerEnv', () => {
     expect(parseServerEnv(base)).toMatchObject({ COOKIE_SECURE: true, TRUST_PROXY: 0, HOST: '127.0.0.1', PORT: 3000, LOG_LEVEL: 'info', JOBS_ENABLED: true });
   });
 
+  it('FEATURES assente o vuota: nessuna funzione accesa', () => {
+    expect(parseServerEnv({ ...base }).FEATURES.size).toBe(0);
+    expect(parseServerEnv({ ...base, FEATURES: '' }).FEATURES.size).toBe(0);
+  });
+
+  it('FEATURES legge un elenco separato da virgole, spazi e voci vuote ignorati', () => {
+    expect([...parseServerEnv({ ...base, FEATURES: ' disputes, ,registration ' }).FEATURES].sort()).toEqual(['disputes', 'registration']);
+  });
+
+  it('FEATURES con un nome sconosciuto blocca l\'avvio e nomina il valore', () => {
+    expect(() => parseServerEnv({ ...base, FEATURES: 'disputes,chat' })).toThrow(/chat/);
+  });
+
   it('valori espliciti e conversioni', () => {
     expect(parseServerEnv({ ...base, COOKIE_SECURE: 'false', TRUST_PROXY: '2', PORT: '8081', HOST: '0.0.0.0', JOBS_ENABLED: 'false' }))
       .toMatchObject({ COOKIE_SECURE: false, TRUST_PROXY: 2, PORT: 8081, HOST: '0.0.0.0', JOBS_ENABLED: false });

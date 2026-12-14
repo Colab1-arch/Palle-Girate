@@ -17,7 +17,7 @@ const app = await buildApp({
   db,
   cipher,
   now,
-  config: { appOrigin: env.APP_ORIGIN, cookieSecure: env.COOKIE_SECURE, trustProxy: env.TRUST_PROXY, logLevel: env.LOG_LEVEL },
+  config: { appOrigin: env.APP_ORIGIN, cookieSecure: env.COOKIE_SECURE, trustProxy: env.TRUST_PROXY, logLevel: env.LOG_LEVEL, features: env.FEATURES },
 });
 
 const cookieWarning = cookieOriginWarning(env);

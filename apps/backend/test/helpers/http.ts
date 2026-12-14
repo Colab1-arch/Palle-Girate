@@ -1,3 +1,4 @@
+import { FEATURES, type FeatureName } from '@palle/shared';
 import type { FastifyInstance, LightMyRequestResponse } from 'fastify';
 import type { Kysely } from 'kysely';
 import { onTestFinished } from 'vitest';
@@ -20,14 +21,16 @@ export interface TestSession {
   csrf: string;
 }
 
-/** App con orologio controllabile; `setup` può registrare route di prova prima di ready(). */
-export async function makeApp(db: Kysely<Database>, now: Date, setup?: (app: FastifyInstance) => void): Promise<TestApp> {
+/** App con orologio controllabile; `setup` può registrare route di prova prima di ready(). Senza `options.features` tutte le funzioni sono accese. */
+export async function makeApp(
+  db: Kysely<Database>, now: Date, setup?: (app: FastifyInstance) => void, options: { features?: readonly FeatureName[] } = {},
+): Promise<TestApp> {
   let current = now;
   const app = await buildApp({
     db,
     cipher: testCipher,
     now: () => current,
-    config: { appOrigin: APP_ORIGIN, cookieSecure: true, trustProxy: 0, logLevel: 'silent' },
+    config: { appOrigin: APP_ORIGIN, cookieSecure: true, trustProxy: 0, logLevel: 'silent', features: new Set(options.features ?? FEATURES) },
   });
   setup?.(app);
   await app.ready();

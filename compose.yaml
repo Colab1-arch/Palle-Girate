@@ -80,6 +80,7 @@ services:
       PORT: "3000"
       JOBS_ENABLED: ${JOBS_ENABLED:-true}
       LOG_LEVEL: ${LOG_LEVEL:-info}
+      FEATURES: ${FEATURES:-}
     tmpfs:
       - /tmp
     healthcheck:

@@ -45,7 +45,8 @@ export function registerSecurityHooks(app: FastifyInstance): void {
     const access = route.config?.access;
     if (access === undefined) throw new Error(`La route ${String(route.method)} ${route.url} non dichiara config.access`);
     const methods = Array.isArray(route.method) ? route.method : [route.method];
-    for (const method of methods) app.routeTable.push({ method: String(method), url: route.url, access });
+    const feature = route.config?.feature;
+    for (const method of methods) app.routeTable.push({ method: String(method), url: route.url, access, ...(feature ? { feature } : {}) });
   });
 
   app.addHook('onRequest', async (request, reply) => {
@@ -61,6 +62,10 @@ export function registerSecurityHooks(app: FastifyInstance): void {
       }
     }
     if (request.is404) return;
+
+    // Funzione spenta: la route non esiste per nessuno, nemmeno per l'admin (prima del CSRF, per non rivelarla).
+    const feature = request.routeOptions.config.feature;
+    if (feature !== undefined && !config.features.has(feature)) return sendError(reply, 404, 'NOT_FOUND');
 
     if (UNSAFE_METHODS.has(request.method)) {
       if (originRejected(request, config)) return sendError(reply, 403, 'CSRF_FAILED');
