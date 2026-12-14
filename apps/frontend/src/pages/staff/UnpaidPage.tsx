@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { useAuth } from '../../auth/AuthContext';
 import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
 import { Loading } from '../../components/Loading';
@@ -9,11 +10,13 @@ import { useFormatters } from '../../lib/useFormatters';
 import { useStaffT } from '../../lib/useStaffT';
 import { BookingBadges } from './BookingBadges';
 import { paidNotice, PayDialog, type PayTarget } from './PayDialog';
+import { RemindButton } from './RemindButton';
 
 /** Prenotazioni da incassare: fasce finite ancora dovute, multe e cancellazioni tardive. */
 export function UnpaidPage() {
   const { t, errorText } = useStaffT();
   const format = useFormatters();
+  const isAdmin = useAuth().user?.role === 'admin';
   const unpaid = useUnpaid();
   const [pay, setPay] = useState<PayTarget | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -48,6 +51,10 @@ export function UnpaidPage() {
                 </p>
                 <BookingBadges state={entry.state} paymentState={entry.paymentState} />
               </div>
+              <div className="flex flex-wrap items-start gap-3">
+              {isAdmin && entry.customerId ? (
+                <RemindButton customerId={entry.customerId} remindedAt={entry.remindedAt} label={`${t('remind.button')}: ${summary}`} />
+              ) : null}
               {isPayable(entry) ? (
                 <Button
                   aria-label={`${t('agenda.collect')}: ${summary}`}
@@ -59,6 +66,7 @@ export function UnpaidPage() {
                   {t('agenda.collect')}
                 </Button>
               ) : null}
+              </div>
             </li>
           );
         })}

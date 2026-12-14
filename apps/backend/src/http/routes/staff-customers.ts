@@ -8,6 +8,7 @@ import { setTemporaryPassword } from '../../modules/accounts/service.js';
 import { activateCard, blockCard, renewCard, replaceCard, unblockCard } from '../../modules/cards/service.js';
 import { findCustomerByCardNumber, getCustomerOverview, listCustomerBookings, searchCustomers } from '../../modules/customers/queries.js';
 import { createCustomerInPresence } from '../../modules/customers/service.js';
+import { sendPaymentReminder } from '../../modules/payments/reminder.js';
 import { getOpenDebt, settleAllDebts } from '../../modules/payments/service.js';
 import { assignManualStrike } from '../../modules/strikes/service.js';
 import { generateTemporaryPassword, hashPassword } from '../../security/password.js';
@@ -89,4 +90,7 @@ export function staffCustomerRoutes(app: FastifyInstance): void {
 
   app.post('/api/staff/customers/:id/settle', access, (request) =>
     settleAllDebts(app.deps, requireActor(request), parse(idParams, request.params).id));
+
+  app.post('/api/staff/customers/:id/payment-reminder', adminAccess, (request) =>
+    sendPaymentReminder(app.deps, requireActor(request), parse(idParams, request.params).id));
 }

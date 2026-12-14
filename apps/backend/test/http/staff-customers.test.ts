@@ -92,6 +92,22 @@ describe('gestionale: clienti e tessere', () => {
     expect(renewed.json()).toEqual({ validFrom: '2020-01-01', validUntil: '2027-11-20' });
   });
 
+  it('POST /api/staff/customers/:id/payment-reminder → 200 { remindedAt }; la reception riceve 403', async () => {
+    const { t, app, call } = await setup();
+    const admin = await sessionFor(t.appDb, await insertStaff(t.ownerDb, 'admin'), NOW);
+    const id = await insertCustomer(t.ownerDb);
+    const url = `/api/staff/customers/${id}/payment-reminder`;
+    expect((await call('POST', url)).statusCode).toBe(403);
+    const asAdmin = () => app.inject({ method: 'POST', url, headers: authHeaders(admin) });
+    expect((await asAdmin()).json()).toEqual({ error: { code: 'PAYMENT_NOT_DUE' } });
+    await insertBookingRow(t.ownerDb, { customerId: id, startsAt: rome('2026-11-01T18:00'), paymentState: 'unpaid_strike' });
+    const res = await asAdmin();
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ remindedAt: NOW.toISOString() });
+    const detail = (await call('GET', `/api/staff/customers/${id}`)).json<{ paymentReminder: { totalCents: number } }>();
+    expect(detail.paymentReminder.totalCents).toBe(1800);
+  });
+
   it('GET /api/staff/customers/:id riporta validUntil, expired ed expiresSoon', async () => {
     const { t, call } = await setup();
     const card = async (cardValidUntil?: string) => {

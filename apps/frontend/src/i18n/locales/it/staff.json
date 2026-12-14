@@ -482,5 +482,9 @@
     "passwordFor": "Nuova password temporanea per {{login}}",
     "passwordText": "La password attuale di {{login}} smetterà di funzionare. Al prossimo accesso dovrà sceglierne una sua.",
     "back": "No, torna indietro"
+  },
+  "remind": {
+    "button": "Avvisa",
+    "done": "Avvisato il {{date}} alle {{time}}"
   }
 }

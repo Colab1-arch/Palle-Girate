@@ -179,7 +179,12 @@
     "noDebt": "Sie müssen nichts bezahlen.",
     "debt": "An der Rezeption zu zahlen: {{price}}",
     "debtUnpaid": "Nicht bezahlte Buchungen: {{price}}",
-    "debtLate": "Zu späte Stornierungen: {{price}}"
+    "debtLate": "Zu späte Stornierungen: {{price}}",
+    "reminder": {
+      "title": "You owe {{amount}}, to pay at reception:",
+      "booking": "{{court}}, {{day}}, {{time}}",
+      "warning": "With 2 strikes you won't be able to book."
+    }
   },
   "profile": {
     "title": "Ihre Daten",

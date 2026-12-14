@@ -31,6 +31,7 @@ export interface UnpaidEntry {
   customerId: string | null;
   customerName: string | null;
   label: string | null;
+  remindedAt: string | null;
 }
 
 export interface RefundDue {

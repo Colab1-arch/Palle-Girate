@@ -179,7 +179,12 @@
     "noDebt": "Vous ne devez rien.",
     "debt": "À payer à la réception : {{price}}",
     "debtUnpaid": "Réservations non payées : {{price}}",
-    "debtLate": "Annulations tardives : {{price}}"
+    "debtLate": "Annulations tardives : {{price}}",
+    "reminder": {
+      "title": "You owe {{amount}}, to pay at reception:",
+      "booking": "{{court}}, {{day}}, {{time}}",
+      "warning": "With 2 strikes you won't be able to book."
+    }
   },
   "profile": {
     "title": "Vos informations",

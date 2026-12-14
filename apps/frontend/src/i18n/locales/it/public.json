@@ -179,7 +179,12 @@
     "noDebt": "Non devi pagare nulla.",
     "debt": "Da pagare in reception: {{price}}",
     "debtUnpaid": "Prenotazioni non pagate: {{price}}",
-    "debtLate": "Cancellazioni tardive: {{price}}"
+    "debtLate": "Cancellazioni tardive: {{price}}",
+    "reminder": {
+      "title": "Hai {{amount}} da pagare in reception:",
+      "booking": "{{court}}, {{day}}, {{time}}",
+      "warning": "Con 2 strike non potrai più prenotare."
+    }
   },
   "profile": {
     "title": "I tuoi dati",

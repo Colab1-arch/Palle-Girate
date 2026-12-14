@@ -32,6 +32,7 @@ export interface CustomersTable {
   deletion_requested_at: Date | null;
   anonymized_at: Date | null;
   privacy_read_at: Date | null;
+  payment_reminder_at: Date | null;
   created_at: Generated<Date>;
 }
 

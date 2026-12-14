@@ -17,6 +17,7 @@ import { SettleDialog, type SettleResult } from './customer/SettleDialog';
 import { RemoveStrikeDialog, WaiveDebtDialog } from './customer/AdminDialogs';
 import { TemporaryPasswordDialog } from './customer/TemporaryPasswordDialog';
 import { paidNotice, PayDialog, type PayTarget } from './PayDialog';
+import { RemindButton } from './RemindButton';
 
 type Dialog =
   | { kind: 'activate' | 'block' | 'unblock' | 'renew' | 'settle' | 'password' | 'book' }
@@ -229,9 +230,12 @@ export function CustomerPage() {
                 {c.openDebt.fineCents > 0 ? <li>{t('settle.fines', { price: format.price(c.openDebt.fineCents) })}</li> : null}
                 {c.openDebt.lateCancellationCents > 0 ? <li>{t('settle.late', { price: format.price(c.openDebt.lateCancellationCents) })}</li> : null}
               </ul>
-              <Button className="self-start" onClick={() => { setNotice(null); setDialog({ kind: 'settle' }); }}>
-                {t('customer.settle')}
-              </Button>
+              <div className="flex flex-wrap items-start gap-3">
+                <Button className="self-start" onClick={() => { setNotice(null); setDialog({ kind: 'settle' }); }}>
+                  {t('customer.settle')}
+                </Button>
+                {isAdmin && !anonymized ? <RemindButton customerId={c.customerId} remindedAt={c.paymentReminder?.remindedAt ?? null} /> : null}
+              </div>
             </>
           )}
         </Block>

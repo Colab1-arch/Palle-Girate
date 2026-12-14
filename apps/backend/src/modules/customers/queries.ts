@@ -32,6 +32,12 @@ export interface CustomerOverview {
   activeStrikes: Array<{ id: string; kind: 'automatic' | 'manual'; reason: string | null; bookingId: string | null; createdAt: string }>;
   eligibility: Eligibility;
   openDebt: OpenDebt;
+  /** Avviso dell'admin: solo se c'è la data e il debito aperto è maggiore di zero. */
+  paymentReminder: {
+    remindedAt: string;
+    totalCents: number;
+    bookings: Array<{ id: string; courtName: string; startsAt: string; priceCents: number }>;
+  } | null;
   /** Solo con status deletion_pending: l'importo che blocca la cancellazione (debito aperto più prenotazioni già iniziate e non pagate). */
   deletionDebtCents: number | null;
 }
@@ -55,7 +61,7 @@ export async function getCustomerOverview(db: Kysely<Database>, cipher: FieldCip
   const c = await db
     .selectFrom('customers')
     .innerJoin('users', 'users.id', 'customers.user_id')
-    .select(['customers.user_id', 'customers.first_name', 'customers.last_name', 'customers.birth_date', 'customers.email', 'customers.phone_enc', 'customers.status', 'users.locale'])
+    .select(['customers.user_id', 'customers.first_name', 'customers.last_name', 'customers.birth_date', 'customers.email', 'customers.phone_enc', 'customers.status', 'customers.payment_reminder_at', 'users.locale'])
     .where('customers.user_id', '=', customerId)
     .executeTakeFirst();
   if (!c) throw new DomainError('NOT_FOUND', 'Cliente inesistente');
@@ -68,6 +74,20 @@ export async function getCustomerOverview(db: Kysely<Database>, cipher: FieldCip
     .orderBy('created_at')
     .execute();
   const { rules } = await getSettings(db);
+  const openDebt = await getOpenDebt(db, customerId);
+  const paymentReminder = c.payment_reminder_at && openDebt.totalCents > 0
+    ? {
+        remindedAt: c.payment_reminder_at.toISOString(),
+        totalCents: openDebt.totalCents,
+        bookings: (await db
+          .selectFrom('bookings')
+          .innerJoin('courts', 'courts.id', 'bookings.court_id')
+          .select(['bookings.id', 'courts.name as court_name', 'bookings.starts_at', 'bookings.price_cents'])
+          .where('bookings.id', 'in', openDebt.bookingIds)
+          .orderBy('bookings.starts_at')
+          .execute()).map((b) => ({ id: b.id, courtName: b.court_name, startsAt: b.starts_at.toISOString(), priceCents: b.price_cents })),
+      }
+    : null;
   const today = localDateOf(now);
   return {
     customerId: c.user_id,
@@ -92,7 +112,8 @@ export async function getCustomerOverview(db: Kysely<Database>, cipher: FieldCip
       : null,
     activeStrikes: strikes.map((s) => ({ id: s.id, kind: s.kind, reason: s.reason, bookingId: s.booking_id, createdAt: s.created_at.toISOString() })),
     eligibility: await checkEligibility(db, customerId, rules, now),
-    openDebt: await getOpenDebt(db, customerId),
+    openDebt,
+    paymentReminder,
     deletionDebtCents: c.status === 'deletion_pending' ? await deletionDebtCents(db, customerId, now) : null,
   };
 }

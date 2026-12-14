@@ -31,6 +31,8 @@ export interface UnpaidEntry {
   customerId: string | null;
   customerName: string | null;
   label: string | null;
+  /** Ultimo avviso di pagamento dell'admin al cliente; null senza avviso o per le prenotazioni con etichetta. */
+  remindedAt: string | null;
 }
 
 function baseQuery(db: Kysely<Database>) {
@@ -42,7 +44,7 @@ function baseQuery(db: Kysely<Database>) {
     .select([
       'bookings.id', 'bookings.court_id', 'courts.name as court_name', 'bookings.kind', 'bookings.starts_at', 'bookings.ends_at',
       'bookings.state', 'bookings.payment_state', 'bookings.price_cents', 'bookings.customer_id', 'bookings.label',
-      'customers.first_name', 'customers.last_name', 'cards.number as card_number',
+      'customers.first_name', 'customers.last_name', 'customers.payment_reminder_at', 'cards.number as card_number',
     ]);
 }
 
@@ -81,6 +83,7 @@ export async function listUnpaid(db: Kysely<Database>, now: Date): Promise<Unpai
   return rows.map((r) => ({
     bookingId: r.id, courtName: r.court_name, startsAt: r.starts_at.toISOString(), state: r.state, paymentState: r.payment_state,
     priceCents: r.price_cents, customerId: r.customer_id, customerName: fullName(r.first_name, r.last_name), label: r.label,
+    remindedAt: r.payment_reminder_at?.toISOString() ?? null,
   }));
 }
 

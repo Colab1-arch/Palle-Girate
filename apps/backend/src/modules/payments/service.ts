@@ -8,6 +8,7 @@ import { lockBooking, type Booking } from '../bookings/repository.js';
 import { lockCourtForBooking } from '../courts/repository.js';
 import { lockCustomerOrFail } from '../customers/repository.js';
 import { cancelFutureUnpaidOnBlock } from '../strikes/block.js';
+import { clearPaymentReminderIfSettled } from './reminder.js';
 
 export interface OpenDebt {
   fineCents: number;
@@ -88,6 +89,7 @@ export async function registerPayment(
     if (!booking) throw new DomainError('NOT_FOUND', 'Prenotazione inesistente');
     const { paymentId, wasFine } = await payBooking(trx, actor, booking, now, note === '' ? null : note);
     const strikesCleared = head.customer_id && wasFine ? await clearStrikesIfNoFines(trx, actor, head.customer_id, now, paymentId) : 0;
+    if (head.customer_id) await clearPaymentReminderIfSettled(trx, head.customer_id);
     return { paymentId, strikesCleared };
   });
 }
@@ -125,6 +127,7 @@ export async function settleAllDebts(
       if (wasFine) lastFinePaymentId = paymentId;
     }
     const strikesCleared = lastFinePaymentId ? await clearStrikesIfNoFines(trx, actor, customerId, now, lastFinePaymentId) : 0;
+    await clearPaymentReminderIfSettled(trx, customerId);
     return { paymentIds, totalCents, strikesCleared };
   });
 }

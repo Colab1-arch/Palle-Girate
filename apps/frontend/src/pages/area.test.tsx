@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { AVAILABILITY, bookingView, CARD_VALIDITY, INFO, rome, STATUS_OK, TENNIS_ID, TOMORROW } from '../test/fixtures';
+import { AVAILABILITY, bookingView, CARD_VALIDITY, INFO, rome, STATUS_OK, TENNIS_ID, TODAY, TOMORROW } from '../test/fixtures';
 import { meAs, mockApi, renderApp } from '../test/render';
 
 function areaApi(upcoming: unknown[], extra: Parameters<typeof mockApi>[0] = {}, status: unknown = STATUS_OK) {
@@ -157,6 +157,34 @@ describe('area cliente: stato', () => {
     expect(screen.getByText('Strike attivi: 1')).toBeInTheDocument();
     expect(screen.getByText(/Da pagare in reception: 72,00/)).toBeInTheDocument();
     expect(screen.queryByText('Puoi prenotare.')).not.toBeInTheDocument();
+  });
+});
+
+describe('area cliente: avviso di pagamento', () => {
+  it('con l\'avviso dell\'admin mostra in evidenza importo, prenotazioni e avvertenza; senza avviso non c\'è', async () => {
+    areaApi([], {}, {
+      ...STATUS_OK,
+      openDebt: { fineCents: 1200, lateCancellationCents: 6000, totalCents: 7200, bookingIds: ['b9'] },
+      paymentReminder: {
+        remindedAt: rome(TODAY, '09:00'),
+        totalCents: 7200,
+        bookings: [{ id: 'b9', courtName: 'Tennis 1', startsAt: rome(TODAY, '10:00'), priceCents: 1200 }],
+      },
+    });
+    const { user } = renderApp('/area');
+    await user.click(await screen.findByRole('button', { name: 'Il mio stato' }));
+    const box = await screen.findByText('Hai 72,00 € da pagare in reception:');
+    const notice = box.closest('section');
+    expect(notice).toHaveTextContent('Tennis 1, lunedì 19 ottobre, 10:00');
+    expect(notice).toHaveTextContent('Con 2 strike non potrai più prenotare.');
+  });
+
+  it('senza avviso il riquadro non compare', async () => {
+    areaApi([]);
+    const { user } = renderApp('/area');
+    await user.click(await screen.findByRole('button', { name: 'Il mio stato' }));
+    expect(await screen.findByText('Non devi pagare nulla.')).toBeInTheDocument();
+    expect(screen.queryByText(/da pagare in reception:/)).not.toBeInTheDocument();
   });
 });
 

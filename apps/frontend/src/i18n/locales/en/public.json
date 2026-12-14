@@ -179,7 +179,12 @@
     "noDebt": "You do not owe anything.",
     "debt": "To pay at reception: {{price}}",
     "debtUnpaid": "Unpaid bookings: {{price}}",
-    "debtLate": "Late cancellations: {{price}}"
+    "debtLate": "Late cancellations: {{price}}",
+    "reminder": {
+      "title": "You owe {{amount}}, to pay at reception:",
+      "booking": "{{court}}, {{day}}, {{time}}",
+      "warning": "With 2 strikes you won't be able to book."
+    }
   },
   "profile": {
     "title": "Your details",

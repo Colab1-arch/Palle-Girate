@@ -432,6 +432,26 @@ describe('gestionale: non pagate', () => {
     expect(calls.some((c) => c.method === 'POST' && c.path === '/api/staff/bookings/b7/payments')).toBe(true);
   });
 
+  it('«Avvisa» solo per l\'admin e solo sulle righe con un cliente; mostra la data dell\'ultimo avviso', async () => {
+    const entry = {
+      bookingId: 'b7', courtName: 'Tennis 1', startsAt: rome(TODAY, '10:00'), state: 'active', paymentState: 'unpaid_strike', priceCents: 1200,
+      customerId: CUSTOMER_ID, customerName: 'Mario Rossi', label: null, remindedAt: rome(TODAY, '08:15'),
+    };
+    const label = { ...entry, bookingId: 'b8', customerId: null, customerName: null, label: 'Torneo', remindedAt: null };
+    const calls = staffApi({
+      'GET /api/auth/me': meAs('admin'),
+      'GET /api/staff/unpaid': { body: [entry, label] },
+      [`POST /api/staff/customers/${CUSTOMER_ID}/payment-reminder`]: { body: { remindedAt: rome(TODAY, '09:45') } },
+    });
+    const { user } = renderApp('/gestionale/non-pagate');
+    const items = within(await screen.findByRole('list', { name: 'Prenotazioni non pagate' })).getAllByRole('listitem');
+    expect(items[0]).toHaveTextContent('Avvisato il 19/10/2026 alle 08:15');
+    expect(within(items[1] as HTMLElement).queryByRole('button', { name: /^Avvisa/ })).not.toBeInTheDocument();
+    await user.click(within(items[0] as HTMLElement).getByRole('button', { name: /^Avvisa/ }));
+    expect(await screen.findByText('Avvisato il 19/10/2026 alle 09:45')).toBeInTheDocument();
+    expect(calls.some((c) => c.method === 'POST' && c.path.endsWith('/payment-reminder'))).toBe(true);
+  });
+
   it('dice a parole quando non c\'è nulla da incassare', async () => {
     staffApi({ 'GET /api/staff/unpaid': { body: [] } });
     renderApp('/gestionale/non-pagate');

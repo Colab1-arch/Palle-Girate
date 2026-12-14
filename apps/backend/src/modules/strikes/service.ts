@@ -6,6 +6,7 @@ import { enqueueNotification, TEMPLATES } from '../../domain/outbox.js';
 import { lockBooking } from '../bookings/repository.js';
 import { getSettings } from '../courts/settings.js';
 import { countActiveStrikes, lockCustomerOrFail } from '../customers/repository.js';
+import { clearPaymentReminderIfSettled } from '../payments/reminder.js';
 import { cancelFutureUnpaidOnBlock } from './block.js';
 
 function requiredText(value: string, field: string): string {
@@ -115,6 +116,7 @@ export async function waiveBookingDebtInTrx(
   await writeAudit(trx, actor, now, {
     action: 'booking.debt_waived', entityType: 'booking', entityId: bookingId, reason: note, details: { strikesCleared: cleared.length },
   });
+  if (head.customer_id) await clearPaymentReminderIfSettled(trx, head.customer_id);
   return { strikesCleared: cleared.length };
 }
 

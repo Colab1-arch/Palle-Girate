@@ -75,6 +75,7 @@ export const STATUS_OK = {
   activeStrikes: [],
   eligibility: { eligible: true },
   openDebt: { fineCents: 0, lateCancellationCents: 0, totalCents: 0, bookingIds: [] },
+  paymentReminder: null,
   deletionDebtCents: null,
 };
 
