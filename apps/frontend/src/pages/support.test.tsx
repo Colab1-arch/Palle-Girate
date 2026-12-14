@@ -1,7 +1,8 @@
+import { FEATURES } from '@palle/shared';
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { bookingView, rome, STATUS_OK, TOMORROW } from '../test/fixtures';
-import { meAs, mockApi, renderApp } from '../test/render';
+import { meAs, featuresOn, mockApi, renderApp } from '../test/render';
 
 const BOOKING_ID = '0b1f3c5e-1111-4222-8333-444455556666';
 const PAST_ID = '0b1f3c5e-2222-4222-8333-444455556666';
@@ -23,6 +24,7 @@ function dispute(overrides: Record<string, unknown> = {}) {
 function supportApi(disputes: unknown[] = [], extra: Parameters<typeof mockApi>[0] = {}) {
   let current = disputes;
   return mockApi({
+    'GET /api/public/features': featuresOn(...FEATURES),
     'GET /api/auth/me': meAs('customer'),
     'GET /api/me/status': { body: STATUS_OK },
     'GET /api/me/bookings?scope=upcoming': { body: [bookingView({ id: BOOKING_ID })] },

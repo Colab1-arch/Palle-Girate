@@ -1,8 +1,9 @@
-import { LOCALES, profilePatchRequestSchema, type CustomerProfile } from '@palle/shared';
+import { profilePatchRequestSchema, type CustomerProfile } from '@palle/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState, type SyntheticEvent } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../../auth/AuthContext';
+import { effectiveLocale, offeredLocales, useFeature } from '../../features/FeaturesContext';
 import { useAreaTranslation } from '../../auth/useAreaTranslation';
 import { Alert } from '../../components/Alert';
 import { Button, buttonClasses } from '../../components/Button';
@@ -18,14 +19,14 @@ const FIELDS = ['firstName', 'lastName', 'birthDate', 'email', 'phone', 'locale'
 type Field = (typeof FIELDS)[number];
 type FormValues = Record<Field, string>;
 
-function valuesOf(status: CustomerStatus): FormValues {
+function valuesOf(status: CustomerStatus, extraLanguages: boolean): FormValues {
   return {
     firstName: status.firstName,
     lastName: status.lastName,
     birthDate: status.birthDate ?? '',
     email: status.email ?? '',
     phone: status.phone ?? '',
-    locale: status.locale,
+    locale: effectiveLocale(status.locale, extraLanguages),
   };
 }
 
@@ -33,7 +34,8 @@ function ProfileForm({ status }: { status: CustomerStatus }) {
   const { t, i18n } = useAreaTranslation();
   const { refresh } = useAuth();
   const queryClient = useQueryClient();
-  const original = valuesOf(status);
+  const extraLanguages = useFeature('extra_languages');
+  const original = valuesOf(status, extraLanguages);
   const [values, setValues] = useState<FormValues>(original);
   const [badFields, setBadFields] = useState<ReadonlySet<string>>(new Set());
   const [notice, setNotice] = useState<'saved' | 'unchanged' | null>(null);
@@ -90,7 +92,7 @@ function ProfileForm({ status }: { status: CustomerStatus }) {
       <TextField label={t('register.email')} type="email" autoComplete="email" autoCapitalize="none" hint={t('profile.emailHint')} {...bind('email')} />
       <TextField label={t('register.phone')} type="tel" autoComplete="tel" {...bind('phone')} />
       <SelectField label={t('register.locale')} {...bind('locale')}>
-        {LOCALES.map((lng) => (
+        {offeredLocales(extraLanguages).map((lng) => (
           <option key={lng} value={lng}>
             {t(`languages.${lng}`)}
           </option>

@@ -1,13 +1,15 @@
+import { FEATURES } from '@palle/shared';
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { AVAILABILITY, bookingView, INFO, rome, TODAY } from '../../test/fixtures';
-import { meAs, mockApi, renderApp } from '../../test/render';
+import { meAs, featuresOn, mockApi, renderApp } from '../../test/render';
 import { agendaEntry, CUSTOMER_ID, staffCustomer } from '../../test/staffFixtures';
 
 type Routes = Parameters<typeof mockApi>[0];
 
 function adminApi(extra: Routes = {}, role: 'admin' | 'reception' = 'admin') {
   return mockApi({
+    'GET /api/public/features': featuresOn(...FEATURES),
     'GET /api/auth/me': meAs(role),
     'GET /api/public/info': { body: INFO },
     'GET /api/public/availability?days=15': { body: AVAILABILITY },

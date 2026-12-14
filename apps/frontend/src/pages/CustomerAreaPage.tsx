@@ -1,4 +1,5 @@
 import { Link, useSearchParams } from 'react-router';
+import { useFeature } from '../features/FeaturesContext';
 import { useAreaTranslation } from '../auth/useAreaTranslation';
 import { Button, buttonClasses } from '../components/Button';
 import { BookingsSection } from './area/BookingsSection';
@@ -11,6 +12,7 @@ type Section = (typeof SECTIONS)[number];
 
 export function CustomerAreaPage() {
   const { t } = useAreaTranslation();
+  const disputes = useFeature('disputes');
   const [params, setParams] = useSearchParams();
   const section: Section = SECTIONS.find((s) => s === params.get('sezione')) ?? 'bookings';
 
@@ -28,9 +30,11 @@ export function CustomerAreaPage() {
             {t(`area.section.${name}`)}
           </Button>
         ))}
-        <Link to="/area/assistenza" className={buttonClasses('secondary')}>
-          {t('area.assistance')}
-        </Link>
+        {disputes ? (
+          <Link to="/area/assistenza" className={buttonClasses('secondary')}>
+            {t('area.assistance')}
+          </Link>
+        ) : null}
       </nav>
       <DeletionPendingNotice />
       {section === 'bookings' ? <BookingsSection /> : null}

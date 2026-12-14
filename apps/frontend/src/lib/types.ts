@@ -29,7 +29,8 @@ export interface AvailabilityResponse {
 export interface PublicInfo {
   hours: { open: string; close: string };
   rules: { cancellationWindowMinutes: number; bookingHorizonDays: number; maxActiveBookings: number };
-  facilityInfo: Record<string, unknown>;
+  /** `null` quando la funzione «informazioni della struttura» è spenta. */
+  facilityInfo: Record<string, unknown> | null;
   courts: Array<{ courtId: string; name: string; sport: string; slotMinutes: number; active: boolean; priceCents: number }>;
 }
 

@@ -1,11 +1,13 @@
+import { FEATURES } from '@palle/shared';
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { AVAILABILITY, rome, TODAY } from '../../test/fixtures';
-import { meAs, mockApi, renderApp } from '../../test/render';
+import { meAs, featuresOn, mockApi, renderApp } from '../../test/render';
 import { agendaEntry, CUSTOMER_ID } from '../../test/staffFixtures';
 
 function staffApi(agenda: unknown[], extra: Parameters<typeof mockApi>[0] = {}) {
   return mockApi({
+    'GET /api/public/features': featuresOn(...FEATURES),
     'GET /api/auth/me': meAs('reception'),
     [`GET /api/staff/agenda?date=${TODAY}`]: { body: agenda },
     'GET /api/public/availability?days=15': { body: AVAILABILITY },

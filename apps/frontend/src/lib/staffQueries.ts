@@ -32,8 +32,8 @@ export function useRefunds() {
 }
 
 /** Richieste dei clienti: le aperte (le più vecchie prima) o tutte. Si ricaricano come l'agenda. */
-export function useDisputes(scope: DisputeScope) {
-  return useQuery({ queryKey: staffKeys.disputes(scope), queryFn: () => api.get<StaffDisputeDto[]>(`/api/staff/disputes?status=${scope}`), ...LIVE_DATA });
+export function useDisputes(scope: DisputeScope, enabled = true) {
+  return useQuery({ queryKey: staffKeys.disputes(scope), queryFn: () => api.get<StaffDisputeDto[]>(`/api/staff/disputes?status=${scope}`), enabled, ...LIVE_DATA });
 }
 
 export function useStaffCustomer(id: string) {

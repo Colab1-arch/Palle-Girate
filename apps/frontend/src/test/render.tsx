@@ -3,7 +3,9 @@ import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { RouterProvider } from 'react-router';
 import { vi } from 'vitest';
+import type { FeatureName } from '@palle/shared';
 import { AuthProvider } from '../auth/AuthContext';
+import { FeaturesProvider } from '../features/FeaturesContext';
 import { createTestRouter } from '../router';
 
 interface Reply {
@@ -45,15 +47,22 @@ export function meAs(role: 'customer' | 'reception' | 'admin', mustChangePasswor
   return { body: { user: { id: 'u1', role, mustChangePassword, locale: 'it' }, csrfToken: 'csrf-1' } };
 }
 
+/** Risposta di `GET /api/public/features` con le funzioni indicate accese. */
+export function featuresOn(...names: FeatureName[]): Reply {
+  return { body: { enabled: names } };
+}
+
 export function renderApp(path: string) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const router = createTestRouter([path]);
   const user = userEvent.setup();
   render(
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <RouterProvider router={router} />
-      </AuthProvider>
+      <FeaturesProvider>
+        <AuthProvider>
+          <RouterProvider router={router} />
+        </AuthProvider>
+      </FeaturesProvider>
     </QueryClientProvider>,
   );
   return { user, router };

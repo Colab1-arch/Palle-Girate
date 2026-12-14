@@ -56,7 +56,7 @@
   },
   "login": {
     "title": "Accedi",
-    "login": "Email o nome utente",
+    "login": "Email",
     "password": "Password",
     "missingFields": "Inserisci email o nome utente e la password.",
     "submit": "Accedi",

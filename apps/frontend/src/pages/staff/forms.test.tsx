@@ -1,14 +1,16 @@
+import { FEATURES } from '@palle/shared';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { screen, within } from '@testing-library/react';
 import QRCode from 'qrcode';
 import { describe, expect, it } from 'vitest';
 import { AVAILABILITY, CALCIO_ID, INFO, rome, TENNIS_ID, TODAY, TOMORROW } from '../../test/fixtures';
-import { meAs, mockApi, renderApp } from '../../test/render';
+import { meAs, featuresOn, mockApi, renderApp } from '../../test/render';
 import { CUSTOMER_ID, staffCustomer } from '../../test/staffFixtures';
 
 function staffApi(extra: Parameters<typeof mockApi>[0] = {}) {
   return mockApi({
+    'GET /api/public/features': featuresOn(...FEATURES),
     'GET /api/auth/me': meAs('reception'),
     'GET /api/public/availability?days=15': { body: AVAILABILITY },
     'GET /api/public/info': { body: INFO },
@@ -497,7 +499,7 @@ describe('gestionale: rimborsi', () => {
 
 describe('gestionale: accesso', () => {
   it('la tessera stampabile resta riservata al personale', async () => {
-    mockApi({ 'GET /api/auth/me': meAs('customer'), 'GET /api/me/bookings?scope=upcoming': { body: [] }, 'GET /api/me/bookings?scope=past': { body: [] } });
+    mockApi({ 'GET /api/public/features': featuresOn(...FEATURES), 'GET /api/auth/me': meAs('customer'), 'GET /api/me/bookings?scope=upcoming': { body: [] }, 'GET /api/me/bookings?scope=past': { body: [] } });
     const { router } = renderApp(`/gestionale/tessera/${CUSTOMER_ID}`);
     await screen.findByRole('heading', { name: 'Le mie prenotazioni' });
     expect(router.state.location.pathname).toBe('/area');

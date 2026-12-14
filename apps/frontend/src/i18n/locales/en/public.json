@@ -56,7 +56,7 @@
   },
   "login": {
     "title": "Log in",
-    "login": "Email or username",
+    "login": "Email",
     "password": "Password",
     "missingFields": "Enter your email or username and your password.",
     "submit": "Log in",

@@ -1,8 +1,9 @@
+import { FEATURES } from '@palle/shared';
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import i18n from '../i18n';
 import { AVAILABILITY, CALCIO_ID, INFO, rome, TENNIS_ID, TOMORROW } from '../test/fixtures';
-import { ME_ANONYMOUS, meAs, mockApi, renderApp } from '../test/render';
+import { ME_ANONYMOUS, meAs, featuresOn, mockApi, renderApp } from '../test/render';
 
 const PUBLIC = {
   'GET /api/public/availability?days=15': { body: AVAILABILITY },
@@ -26,7 +27,7 @@ const BOOKED = {
 
 describe('bacheca', () => {
   it('mostra le fasce con testo e colore: libero, prenotato, chiuso, passato', async () => {
-    mockApi({ 'GET /api/auth/me': ME_ANONYMOUS, ...PUBLIC });
+    mockApi({ 'GET /api/public/features': featuresOn(...FEATURES), 'GET /api/auth/me': ME_ANONYMOUS, ...PUBLIC });
     renderApp('/');
     const table = await screen.findByRole('table');
 
@@ -52,7 +53,7 @@ describe('bacheca', () => {
   });
 
   it('cambia giorno con i pulsanti e mostra prezzi e orari della struttura', async () => {
-    mockApi({ 'GET /api/auth/me': ME_ANONYMOUS, ...PUBLIC });
+    mockApi({ 'GET /api/public/features': featuresOn(...FEATURES), 'GET /api/auth/me': ME_ANONYMOUS, ...PUBLIC });
     const { user } = renderApp('/');
     await screen.findByRole('table');
     expect(screen.getByRole('button', { name: /Oggi/ })).toHaveAttribute('aria-pressed', 'true');
@@ -74,6 +75,7 @@ describe('bacheca', () => {
 
   it('da anonimo, toccando una fascia libera porta all\'accesso e poi torna al giorno e alla fascia scelti', async () => {
     const calls = mockApi({
+      'GET /api/public/features': featuresOn(...FEATURES),
       'GET /api/auth/me': ME_ANONYMOUS,
       'POST /api/auth/login': meAs('customer'),
       ...PUBLIC,
@@ -86,7 +88,7 @@ describe('bacheca', () => {
     expect(await screen.findByRole('heading', { name: 'Accedi', level: 1 })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/accedi');
 
-    await user.type(screen.getByLabelText('Email o nome utente'), 'mario@example.com');
+    await user.type(screen.getByLabelText('Email'), 'mario@example.com');
     await user.type(screen.getByLabelText('Password'), 'una-password-lunga');
     await user.click(screen.getByRole('button', { name: 'Accedi' }));
 
@@ -100,6 +102,7 @@ describe('bacheca', () => {
 
   it('chiede conferma con campo, giorno, ora, prezzo e regola delle 2 ore, poi prenota con l\'istante in ISO', async () => {
     const calls = mockApi({
+      'GET /api/public/features': featuresOn(...FEATURES),
       'GET /api/auth/me': meAs('customer'),
       'POST /api/me/bookings': { status: 201, body: BOOKED },
       ...PUBLIC,
@@ -126,6 +129,7 @@ describe('bacheca', () => {
 
   it('con la tessera non attiva spiega cosa fare, senza codici tecnici', async () => {
     mockApi({
+      'GET /api/public/features': featuresOn(...FEATURES),
       'GET /api/auth/me': meAs('customer'),
       'POST /api/me/bookings': { status: 403, body: { error: { code: 'CARD_NOT_ACTIVE' } } },
       ...PUBLIC,
@@ -143,6 +147,7 @@ describe('bacheca', () => {
   it('se la fascia viene presa da altri mostra il motivo e non permette di riprovare', async () => {
     let taken = false;
     mockApi({
+      'GET /api/public/features': featuresOn(...FEATURES),
       'GET /api/auth/me': meAs('customer'),
       'POST /api/me/bookings': () => {
         taken = true;
@@ -172,7 +177,7 @@ describe('bacheca', () => {
 
   it('mostra stati, giorni e prezzi nella lingua scelta, sempre in orario di Roma', async () => {
     await i18n.changeLanguage('de');
-    mockApi({ 'GET /api/auth/me': ME_ANONYMOUS, ...PUBLIC });
+    mockApi({ 'GET /api/public/features': featuresOn(...FEATURES), 'GET /api/auth/me': ME_ANONYMOUS, ...PUBLIC });
     renderApp('/');
     const table = await screen.findByRole('table');
     expect(within(table).getAllByText('Vorbei').length).toBeGreaterThan(0);
@@ -185,7 +190,7 @@ describe('bacheca', () => {
   });
 
   it('al personale non offre la prenotazione: le fasce libere non sono pulsanti', async () => {
-    mockApi({ 'GET /api/auth/me': meAs('reception'), ...PUBLIC });
+    mockApi({ 'GET /api/public/features': featuresOn(...FEATURES), 'GET /api/auth/me': meAs('reception'), ...PUBLIC });
     renderApp('/');
     const table = await screen.findByRole('table');
     expect(within(table).getAllByText('Libero').length).toBeGreaterThan(0);

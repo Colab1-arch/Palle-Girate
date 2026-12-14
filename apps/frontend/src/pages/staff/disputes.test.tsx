@@ -1,7 +1,8 @@
+import { FEATURES } from '@palle/shared';
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { AVAILABILITY, rome, TODAY } from '../../test/fixtures';
-import { meAs, mockApi, renderApp } from '../../test/render';
+import { meAs, featuresOn, mockApi, renderApp } from '../../test/render';
 import { CUSTOMER_ID, staffCustomer, staffDispute } from '../../test/staffFixtures';
 
 type Routes = Parameters<typeof mockApi>[0];
@@ -12,6 +13,7 @@ const WARNING = 'La risposta la legge il cliente. Non scrivere dati personali di
 
 function disputesApi(role: 'admin' | 'reception', open: unknown[], extra: Routes = {}) {
   return mockApi({
+    'GET /api/public/features': featuresOn(...FEATURES),
     'GET /api/auth/me': meAs(role),
     'GET /api/staff/disputes?status=open': { body: open },
     'GET /api/public/availability?days=15': { body: AVAILABILITY },
@@ -198,6 +200,7 @@ describe('gestionale: scheda cliente con cancellazione', () => {
   const customerUrl = `/gestionale/clienti/${CUSTOMER_ID}`;
   function customerApi(customer: unknown) {
     return mockApi({
+      'GET /api/public/features': featuresOn(...FEATURES),
       'GET /api/auth/me': meAs('admin'),
       [`GET /api/staff/customers/${CUSTOMER_ID}`]: { body: customer },
       'GET /api/public/availability?days=15': { body: AVAILABILITY },

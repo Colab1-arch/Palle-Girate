@@ -5,12 +5,14 @@ import { useAuth } from '../auth/AuthContext';
 import { Alert } from '../components/Alert';
 import { Button } from '../components/Button';
 import { TextField } from '../components/fields';
+import { useFeature } from '../features/FeaturesContext';
 import { errorMessage } from '../lib/errors';
 import { useTranslation } from 'react-i18next';
 
 export function LoginPage() {
   const { t } = useTranslation('public');
   const { login } = useAuth();
+  const registration = useFeature('registration');
   const [loginName, setLoginName] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -60,12 +62,14 @@ export function LoginPage() {
         </Button>
       </form>
       <p>{t('login.forgotPassword')}</p>
-      <p>
-        {t('login.noAccount')}{' '}
-        <Link to="/registrati" className="inline-flex min-h-11 items-center font-semibold underline">
-          {t('login.registerLink')}
-        </Link>
-      </p>
+      {registration ? (
+        <p>
+          {t('login.noAccount')}{' '}
+          <Link to="/registrati" className="inline-flex min-h-11 items-center font-semibold underline">
+            {t('login.registerLink')}
+          </Link>
+        </p>
+      ) : null}
     </div>
   );
 }

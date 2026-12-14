@@ -1,10 +1,11 @@
-import { LOCALES } from '@palle/shared';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import { offeredLocales, useFeature } from '../features/FeaturesContext';
 
 export function LanguageSelect() {
   const { t, i18n } = useTranslation('public');
   const id = useId();
+  const extraLanguages = useFeature('extra_languages');
   return (
     <div className="flex items-center gap-2">
       <label htmlFor={id} className="font-semibold">
@@ -16,7 +17,7 @@ export function LanguageSelect() {
         onChange={(event) => void i18n.changeLanguage(event.target.value)}
         className="min-h-11 rounded-lg border-2 border-brand bg-white px-2 text-base text-brand"
       >
-        {LOCALES.map((lng) => (
+        {offeredLocales(extraLanguages).map((lng) => (
           <option key={lng} value={lng}>
             {t(`languages.${lng}`)}
           </option>

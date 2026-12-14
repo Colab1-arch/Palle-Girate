@@ -1,7 +1,8 @@
+import { FEATURES } from '@palle/shared';
 import { screen } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { ME_ANONYMOUS, mockApi, renderApp } from '../test/render';
+import { ME_ANONYMOUS, featuresOn, mockApi, renderApp } from '../test/render';
 
 async function fillForm(user: UserEvent, overrides: Partial<Record<'phone' | 'password', string>> = {}) {
   await user.type(await screen.findByLabelText('Nome'), 'Mario');
@@ -15,6 +16,7 @@ async function fillForm(user: UserEvent, overrides: Partial<Record<'phone' | 'pa
 describe('registrazione', () => {
   it('mostra il numero tessera e dice di passare in reception con un documento', async () => {
     const calls = mockApi({
+      'GET /api/public/features': featuresOn(...FEATURES),
       'GET /api/auth/me': ME_ANONYMOUS,
       'POST /api/auth/register': { status: 201, body: { customerId: 'c1', cardNumber: 'PG-000123' } },
     });
@@ -37,7 +39,7 @@ describe('registrazione', () => {
   });
 
   it('segnala il campo sbagliato senza chiamare il server', async () => {
-    const calls = mockApi({ 'GET /api/auth/me': ME_ANONYMOUS });
+    const calls = mockApi({ 'GET /api/public/features': featuresOn(...FEATURES), 'GET /api/auth/me': ME_ANONYMOUS });
     const { user } = renderApp('/registrati');
     await fillForm(user, { phone: 'abc' });
     await user.click(screen.getByRole('button', { name: 'Registrati' }));
@@ -48,6 +50,7 @@ describe('registrazione', () => {
 
   it('spiega in parole semplici che l\'email è già usata', async () => {
     mockApi({
+      'GET /api/public/features': featuresOn(...FEATURES),
       'GET /api/auth/me': ME_ANONYMOUS,
       'POST /api/auth/register': { status: 409, body: { error: { code: 'EMAIL_TAKEN' } } },
     });

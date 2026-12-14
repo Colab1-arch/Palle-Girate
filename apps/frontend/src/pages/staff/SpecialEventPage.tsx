@@ -1,5 +1,6 @@
 import { slotsForDay, specialBookingRequestSchema, type OpeningHours } from '@palle/shared';
 import { useState } from 'react';
+import { useFeature } from '../../features/FeaturesContext';
 import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
@@ -35,7 +36,10 @@ function SpecialEventForm({ courts, hours, onBooked }: { courts: readonly BoardC
   const [day, setDay] = useState(dates[0] ?? '');
   const [start, setStart] = useState('');
   const [slotCount, setSlotCount] = useState('1');
-  const [owner, setOwner] = useState<Owner>('customer');
+  const customerAllowed = useFeature('customer_special');
+  const [chosenOwner, setOwner] = useState<Owner>('customer');
+  // Senza la funzione «cliente» l'evento si intesta sempre a un'etichetta.
+  const owner: Owner = customerAllowed ? chosenOwner : 'label';
   const [customer, setCustomer] = useState<CustomerSearchHit | null>(null);
   const [label, setLabel] = useState('');
   const [customPrice, setCustomPrice] = useState(false);
@@ -157,10 +161,12 @@ function SpecialEventForm({ courts, hours, onBooked }: { courts: readonly BoardC
         <fieldset className="flex flex-col gap-3 rounded-xl border-2 border-sage p-4">
           <legend className="px-2 font-semibold">{t('special.forWhom')}</legend>
           <div className="flex flex-wrap gap-4">
-            <label className="inline-flex min-h-11 items-center gap-2">
-              <input type="radio" name="owner" className="size-5" checked={owner === 'customer'} onChange={() => { setOwner('customer'); }} />
-              {t('special.ownerCustomer')}
-            </label>
+            {customerAllowed ? (
+              <label className="inline-flex min-h-11 items-center gap-2">
+                <input type="radio" name="owner" className="size-5" checked={owner === 'customer'} onChange={() => { setOwner('customer'); }} />
+                {t('special.ownerCustomer')}
+              </label>
+            ) : null}
             <label className="inline-flex min-h-11 items-center gap-2">
               <input type="radio" name="owner" className="size-5" checked={owner === 'label'} onChange={() => { setOwner('label'); }} />
               {t('special.ownerLabel')}

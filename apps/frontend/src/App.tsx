@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState } from 'react';
 import { RouterProvider } from 'react-router';
 import { AuthProvider } from './auth/AuthContext';
+import { FeaturesProvider } from './features/FeaturesContext';
 import { createAppRouter } from './router';
 
 export function App() {
@@ -9,9 +10,11 @@ export function App() {
   const [router] = useState(createAppRouter);
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <RouterProvider router={router} />
-      </AuthProvider>
+      <FeaturesProvider>
+        <AuthProvider>
+          <RouterProvider router={router} />
+        </AuthProvider>
+      </FeaturesProvider>
     </QueryClientProvider>
   );
 }

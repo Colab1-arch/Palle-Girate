@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import i18n from '../i18n';
-import { ME_ANONYMOUS, mockApi, renderApp } from '../test/render';
+import { ME_ANONYMOUS, featuresOn, mockApi, renderApp } from '../test/render';
 
 function loginReply(role: 'customer' | 'reception' | 'admin', mustChangePassword = false) {
   return { body: { user: { id: 'u1', role, mustChangePassword, locale: 'it' }, csrfToken: 'csrf-login' } };
@@ -15,7 +15,7 @@ describe('accesso', () => {
   ] as const)('porta il ruolo %s su %s', async (role, path, heading) => {
     const calls = mockApi({ 'GET /api/auth/me': ME_ANONYMOUS, 'POST /api/auth/login': loginReply(role) });
     const { user, router } = renderApp('/accedi');
-    await user.type(await screen.findByLabelText('Email o nome utente'), 'mario@example.com');
+    await user.type(await screen.findByLabelText('Email'), 'mario@example.com');
     await user.type(screen.getByLabelText('Password'), 'una-password-lunga');
     await user.click(screen.getByRole('button', { name: 'Accedi' }));
 
@@ -41,7 +41,7 @@ describe('accesso', () => {
   it('con password temporanea porta al cambio password', async () => {
     mockApi({ 'GET /api/auth/me': ME_ANONYMOUS, 'POST /api/auth/login': loginReply('reception', true) });
     const { user, router } = renderApp('/accedi');
-    await user.type(await screen.findByLabelText('Email o nome utente'), 'reception1');
+    await user.type(await screen.findByLabelText('Email'), 'reception1');
     await user.type(screen.getByLabelText('Password'), 'temporanea');
     await user.click(screen.getByRole('button', { name: 'Accedi' }));
     expect(await screen.findByRole('heading', { name: 'Scegli una nuova password' })).toBeInTheDocument();
@@ -55,7 +55,7 @@ describe('accesso', () => {
       'POST /api/auth/logout': { status: 204 },
     });
     const { user } = renderApp('/accedi');
-    await user.type(await screen.findByLabelText('Email o nome utente'), 'mario@example.com');
+    await user.type(await screen.findByLabelText('Email'), 'mario@example.com');
     await user.type(screen.getByLabelText('Password'), 'una-password-lunga');
     await user.click(screen.getByRole('button', { name: 'Accedi' }));
     await screen.findByRole('heading', { name: 'Le mie prenotazioni', level: 1 });
@@ -74,7 +74,7 @@ describe('accesso', () => {
     });
     const { user } = renderApp('/accedi');
     const submitLogin = async () => {
-      await user.type(await screen.findByLabelText('Email o nome utente'), 'mario@example.com');
+      await user.type(await screen.findByLabelText('Email'), 'mario@example.com');
       await user.type(screen.getByLabelText('Password'), 'una-password-lunga');
       await user.click(screen.getByRole('button', { name: 'Accedi' }));
     };
@@ -105,7 +105,7 @@ describe('accesso', () => {
       'POST /api/auth/login': { status: 401, body: { error: { code: 'INVALID_CREDENTIALS' } } },
     });
     const { user } = renderApp('/accedi');
-    await user.type(await screen.findByLabelText('Email o nome utente'), 'mario@example.com');
+    await user.type(await screen.findByLabelText('Email'), 'mario@example.com');
     await user.type(screen.getByLabelText('Password'), 'sbagliata');
     await user.click(screen.getByRole('button', { name: 'Accedi' }));
     const alert = await screen.findByRole('alert');
@@ -119,9 +119,22 @@ describe('accesso', () => {
       'POST /api/auth/login': { status: 429, body: { error: { code: 'TOO_MANY_ATTEMPTS' } } },
     });
     const { user } = renderApp('/accedi');
-    await user.type(await screen.findByLabelText('Email o nome utente'), 'mario@example.com');
+    await user.type(await screen.findByLabelText('Email'), 'mario@example.com');
     await user.type(screen.getByLabelText('Password'), 'sbagliata');
     await user.click(screen.getByRole('button', { name: 'Accedi' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Troppi tentativi. Aspetta qualche minuto e riprova.');
+  });
+
+  it('la pagina di accesso senza registration non ha il link alla registrazione', async () => {
+    mockApi({ 'GET /api/auth/me': ME_ANONYMOUS, 'GET /api/public/features': featuresOn() });
+    renderApp('/accedi');
+    await screen.findByLabelText('Email');
+    expect(screen.queryByRole('link', { name: 'Registrati' })).not.toBeInTheDocument();
+  });
+
+  it('con registration il link alla registrazione c\'è', async () => {
+    mockApi({ 'GET /api/auth/me': ME_ANONYMOUS, 'GET /api/public/features': featuresOn('registration') });
+    renderApp('/accedi');
+    expect(await screen.findAllByRole('link', { name: 'Registrati' })).toHaveLength(2);
   });
 });

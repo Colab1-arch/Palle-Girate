@@ -1,8 +1,9 @@
-import { LOCALES, registerRequestSchema } from '@palle/shared';
+import { registerRequestSchema } from '@palle/shared';
 import { useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Alert } from '../components/Alert';
+import { offeredLocales, useFeature } from '../features/FeaturesContext';
 import { Button, buttonClasses } from '../components/Button';
 import { SelectField, TextField } from '../components/fields';
 import { api } from '../lib/api';
@@ -17,6 +18,7 @@ type FormValues = Record<'firstName' | 'lastName' | 'birthDate' | 'email' | 'pho
 
 export function RegisterPage() {
   const { t, i18n } = useTranslation('public');
+  const extraLanguages = useFeature('extra_languages');
   const [values, setValues] = useState<FormValues>({
     firstName: '',
     lastName: '',
@@ -93,7 +95,7 @@ export function RegisterPage() {
           {...bind('password')}
         />
         <SelectField label={t('register.locale')} {...bind('locale')}>
-          {LOCALES.map((lng) => (
+          {offeredLocales(extraLanguages).map((lng) => (
             <option key={lng} value={lng}>
               {t(`languages.${lng}`)}
             </option>

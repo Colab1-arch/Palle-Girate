@@ -1,6 +1,7 @@
 import { createBrowserRouter, createMemoryRouter, Navigate, type RouteObject } from 'react-router';
 import { AuthGate, GuestOnly, RequireRole } from './auth/guards';
 import { STAFF_ROLES } from './auth/types';
+import { RequireFeature } from './features/FeaturesContext';
 import { AppLayout } from './components/AppLayout';
 import { BoardPage } from './pages/BoardPage';
 import { ChangePasswordPage } from './pages/ChangePasswordPage';
@@ -35,7 +36,10 @@ export const routes: RouteObject[] = [
             element: <GuestOnly />,
             children: [
               { path: 'accedi', element: <LoginPage /> },
-              { path: 'registrati', element: <RegisterPage /> },
+              {
+                element: <RequireFeature name="registration" />,
+                children: [{ path: 'registrati', element: <RegisterPage /> }],
+              },
             ],
           },
           {
@@ -46,7 +50,10 @@ export const routes: RouteObject[] = [
             element: <RequireRole roles={['customer']} />,
             children: [
               { path: 'area', element: <CustomerAreaPage /> },
-              { path: 'area/assistenza', element: <SupportPage /> },
+              {
+                element: <RequireFeature name="disputes" />,
+                children: [{ path: 'area/assistenza', element: <SupportPage /> }],
+              },
             ],
           },
           {
@@ -62,16 +69,30 @@ export const routes: RouteObject[] = [
                   { path: 'nuovo-cliente', element: <NewCustomerPage /> },
                   { path: 'tessera/:customerId', element: <CardPrintPage /> },
                   { path: 'evento-speciale', element: <SpecialEventPage /> },
-                  { path: 'chiudi-campo', element: <ClosurePage /> },
+                  {
+                    element: <RequireFeature name="closures" />,
+                    children: [{ path: 'chiudi-campo', element: <ClosurePage /> }],
+                  },
                   { path: 'non-pagate', element: <UnpaidPage /> },
                   { path: 'rimborsi', element: <RefundsPage /> },
-                  { path: 'richieste', element: <DisputesPage /> },
+                  {
+                    element: <RequireFeature name="disputes" />,
+                    children: [{ path: 'richieste', element: <DisputesPage /> }],
+                  },
                   {
                     element: <RequireRole roles={['admin']} />,
                     children: [
-                      { path: 'prezzi', element: <PricesPage /> },
-                      { path: 'orari', element: <HoursPage /> },
-                      { path: 'account', element: <AccountsPage /> },
+                      {
+                        element: <RequireFeature name="price_hours" />,
+                        children: [
+                          { path: 'prezzi', element: <PricesPage /> },
+                          { path: 'orari', element: <HoursPage /> },
+                        ],
+                      },
+                      {
+                        element: <RequireFeature name="reception" />,
+                        children: [{ path: 'account', element: <AccountsPage /> }],
+                      },
                     ],
                   },
                 ],

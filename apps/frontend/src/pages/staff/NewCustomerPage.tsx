@@ -1,6 +1,7 @@
-import { LOCALES, staffCreateCustomerSchema } from '@palle/shared';
+import { staffCreateCustomerSchema } from '@palle/shared';
 import { useState, type SyntheticEvent } from 'react';
 import { Link } from 'react-router';
+import { offeredLocales, useFeature } from '../../features/FeaturesContext';
 import { Alert } from '../../components/Alert';
 import { Button, buttonClasses } from '../../components/Button';
 import { SelectField, TextField } from '../../components/fields';
@@ -23,6 +24,7 @@ interface Created {
 export function NewCustomerPage() {
   const { t, errorText } = useStaffT();
   const refresh = useRefreshStaff();
+  const extraLanguages = useFeature('extra_languages');
   const [values, setValues] = useState<FormValues>(EMPTY);
   const [badFields, setBadFields] = useState<ReadonlySet<string>>(new Set());
   const [error, setError] = useState<string | null>(null);
@@ -108,7 +110,7 @@ export function NewCustomerPage() {
         <TextField label={t('newCustomer.email')} type="email" autoComplete="off" autoCapitalize="none" {...bind('email')} />
         <TextField label={t('newCustomer.phone')} type="tel" autoComplete="off" {...bind('phone')} />
         <SelectField label={t('newCustomer.locale')} {...bind('locale')}>
-          {LOCALES.map((lng) => (
+          {offeredLocales(extraLanguages).map((lng) => (
             <option key={lng} value={lng}>
               {t(`locales.${lng}`)}
             </option>

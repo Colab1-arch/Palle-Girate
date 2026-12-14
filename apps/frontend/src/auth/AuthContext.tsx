@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from 'react';
 import { LOCALES } from '@palle/shared';
+import { effectiveLocale, useFeature, useFeaturesReady } from '../features/FeaturesContext';
 import i18n from '../i18n';
 import { ApiError, api, onUnauthorized, setCsrfToken } from '../lib/api';
 import type { AuthUser } from './types';
@@ -41,7 +42,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const me = useQuery({ queryKey: ME_KEY, queryFn: fetchMe, retry: false, staleTime: Infinity });
 
   // Il cliente vede il sito nella lingua del suo profilo (all'accesso e al ricaricamento); il personale resta in italiano.
-  const customerLocale = me.data?.role === 'customer' ? me.data.locale : null;
+  // Con le lingue in più spente il francese e il tedesco del profilo diventano inglese (effectiveLocale).
+  const featuresReady = useFeaturesReady();
+  const extraLanguages = useFeature('extra_languages');
+  const customerLocale = me.data?.role === 'customer' && featuresReady ? effectiveLocale(me.data.locale, extraLanguages) : null;
   useEffect(() => {
     if (customerLocale !== null && LOCALES.includes(customerLocale) && i18n.resolvedLanguage !== customerLocale) {
       void i18n.changeLanguage(customerLocale);

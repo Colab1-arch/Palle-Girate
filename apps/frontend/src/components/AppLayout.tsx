@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import { isStaff } from '../auth/types';
+import { useFeature } from '../features/FeaturesContext';
 import { useAreaTranslation } from '../auth/useAreaTranslation';
 import { errorMessage } from '../lib/errors';
 import { Alert } from './Alert';
@@ -21,6 +22,7 @@ export function AppLayout() {
   const state: unknown = location.state;
   const [logoutError, setLogoutError] = useState<string | null>(null);
   const staff = isStaff(user);
+  const registration = useFeature('registration');
   // Dopo un cambio password la pagina d'arrivo lo conferma (`state` lo passa la pagina del cambio).
   const passwordChanged = typeof state === 'object' && state !== null && 'passwordChanged' in state && state.passwordChanged === true;
   // Il gestionale è per PC e tablet: usa tutta la larghezza.
@@ -75,9 +77,11 @@ export function AppLayout() {
                 <NavLink to="/accedi" className={linkClass}>
                   {t('nav.login')}
                 </NavLink>
-                <NavLink to="/registrati" className={linkClass}>
-                  {t('nav.register')}
-                </NavLink>
+                {registration ? (
+                  <NavLink to="/registrati" className={linkClass}>
+                    {t('nav.register')}
+                  </NavLink>
+                ) : null}
               </>
             )}
             {user ? (
