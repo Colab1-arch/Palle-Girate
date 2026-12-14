@@ -146,7 +146,24 @@ export interface BookingsTable {
   cancelled_at: Date | null;
   cancelled_by: string | null;
   cancel_reason: string | null;
+  /** Motivo della cancellazione straordinaria dell'admin (1–500 caratteri). */
+  cancel_note: string | null;
   reminder_sent_at: Date | null;
+}
+
+/** Spostamenti straordinari dell'admin: la prenotazione cambia sul posto, qui resta la posizione di prima. */
+export interface BookingMovesTable {
+  id: Generated<string>;
+  booking_id: string;
+  from_court_id: string;
+  from_starts_at: Date;
+  from_ends_at: Date;
+  to_court_id: string;
+  to_starts_at: Date;
+  to_ends_at: Date;
+  reason: string;
+  moved_by: string;
+  moved_at: Generated<Date>;
 }
 
 export interface CourtClosuresTable {
@@ -228,6 +245,7 @@ export interface Database {
   notification_outbox: NotificationOutboxTable;
   booking_series: BookingSeriesTable;
   bookings: BookingsTable;
+  booking_moves: BookingMovesTable;
   court_closures: CourtClosuresTable;
   payments: PaymentsTable;
   strikes: StrikesTable;

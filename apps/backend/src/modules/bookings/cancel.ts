@@ -1,4 +1,3 @@
-import { classifyCancellation } from '@palle/shared';
 import type { BookingState, PaymentState } from '../../db/database.js';
 import { writeAudit } from '../../domain/audit.js';
 import { isStaff } from '../../domain/authz.js';
@@ -8,6 +7,7 @@ import { enqueueNotification, TEMPLATES } from '../../domain/outbox.js';
 import { getSettings } from '../courts/settings.js';
 import { lockCustomerOrFail } from '../customers/repository.js';
 import { recordRefund } from '../payments/service.js';
+import { cancellationKindFor, isMovedByAdmin } from './cancellation-kind.js';
 import { lockBooking, type Booking } from './repository.js';
 
 export interface CancelResult {
@@ -30,7 +30,7 @@ export async function cancelBooking(ctx: ServiceContext, actor: Actor, bookingId
     if (booking?.state !== 'active') throw new DomainError('INVALID_STATE', 'La prenotazione non è attiva');
 
     const { rules } = await getSettings(trx);
-    const kind = classifyCancellation(booking.starts_at, now, rules);
+    const kind = cancellationKindFor(booking, await isMovedByAdmin(trx, bookingId), now, rules);
     if (kind === 'not_allowed') throw new DomainError('CANCEL_NOT_ALLOWED');
 
     let next: { state: BookingState; paymentState: PaymentState };

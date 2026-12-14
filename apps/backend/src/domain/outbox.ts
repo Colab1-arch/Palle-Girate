@@ -7,6 +7,8 @@ export const TEMPLATES = {
   bookingCancelled: 'booking.cancelled',
   bookingLateCancelled: 'booking.late_cancelled',
   bookingClosureCancelled: 'booking.closure_cancelled',
+  bookingCancelledByAdmin: 'booking.cancelled_by_admin',
+  bookingMovedByAdmin: 'booking.moved_by_admin',
   bookingsCancelledOnBlock: 'bookings.cancelled_on_block',
   strikeAssigned: 'strike.assigned',
   strikeBlocked: 'strike.blocked',

@@ -10,8 +10,11 @@ const NOW = rome('2026-11-02T10:00');
 
 // Il logout è pubblico di proposito: con una sessione scaduta o revocata deve comunque cancellare il cookie.
 const PUBLIC_URLS = new Set(['/api/health', '/api/ready', '/api/auth/register', '/api/auth/login', '/api/auth/logout']);
-// Operazioni sulla scheda cliente del gestionale riservate all'admin (il rinnovo della tessera).
-const ADMIN_STAFF_URLS = new Set(['/api/staff/cards/:id/renew', '/api/staff/customers/:id/payment-reminder']);
+// Operazioni del gestionale riservate all'admin: rinnovo della tessera, avviso di pagamento, interventi straordinari.
+const ADMIN_STAFF_URLS = new Set([
+  '/api/staff/cards/:id/renew', '/api/staff/customers/:id/payment-reminder',
+  '/api/staff/bookings/:id/admin-cancel', '/api/staff/bookings/:id/admin-move',
+]);
 
 /** Il prefisso dell'URL determina il livello di accesso atteso: una route "staff" dichiarata pubblica è un errore. */
 function expectedAccess(url: string): Access {

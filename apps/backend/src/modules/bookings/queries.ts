@@ -98,16 +98,49 @@ export interface PaymentEntry {
   voidReason: string | null;
 }
 
-/** Dettaglio di una prenotazione con i suoi movimenti (anche annullati), per la scheda della reception. */
-export async function getBookingWithPayments(db: Kysely<Database>, bookingId: string): Promise<{ booking: Booking; payments: PaymentEntry[] }> {
+/** Spostamento straordinario dell'admin, con la posizione di prima e quella nuova. */
+export interface MoveEntry {
+  fromCourtName: string;
+  fromStartsAt: string;
+  toCourtName: string;
+  toStartsAt: string;
+  reason: string;
+  movedAt: string;
+}
+
+/**
+ * Dettaglio di una prenotazione con i suoi movimenti di cassa (anche annullati) e gli spostamenti straordinari,
+ * in ordine cronologico, per la scheda della reception.
+ */
+export async function getBookingWithPayments(
+  db: Kysely<Database>,
+  bookingId: string,
+): Promise<{ booking: Booking; payments: PaymentEntry[]; moves: MoveEntry[] }> {
   const booking = await db.selectFrom('bookings').selectAll().where('id', '=', bookingId).executeTakeFirst();
   if (!booking) throw new DomainError('NOT_FOUND');
   const rows = await db.selectFrom('payments').selectAll().where('booking_id', '=', bookingId).orderBy('received_at').orderBy('id').execute();
+  const moves = await db
+    .selectFrom('booking_moves')
+    .innerJoin('courts as from_court', 'from_court.id', 'booking_moves.from_court_id')
+    .innerJoin('courts as to_court', 'to_court.id', 'booking_moves.to_court_id')
+    .select([
+      'from_court.name as from_court_name', 'booking_moves.from_starts_at', 'to_court.name as to_court_name', 'booking_moves.to_starts_at',
+      'booking_moves.reason', 'booking_moves.moved_at',
+    ])
+    .where('booking_moves.booking_id', '=', bookingId)
+    .orderBy('booking_moves.moved_at')
+    .orderBy('booking_moves.id')
+    .execute();
   return {
     booking,
     payments: rows.map((p) => ({
       id: p.id, kind: p.kind, amountCents: p.amount_cents, receivedAt: p.received_at.toISOString(), receivedBy: p.received_by,
       note: p.note, voidedAt: p.voided_at?.toISOString() ?? null, voidReason: p.void_reason,
+    })),
+    moves: moves.map((m) => ({
+      fromCourtName: m.from_court_name, fromStartsAt: m.from_starts_at.toISOString(),
+      toCourtName: m.to_court_name, toStartsAt: m.to_starts_at.toISOString(),
+      reason: m.reason, movedAt: m.moved_at.toISOString(),
     })),
   };
 }

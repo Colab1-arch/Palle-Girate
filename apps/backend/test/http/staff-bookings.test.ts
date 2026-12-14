@@ -103,3 +103,49 @@ describe('gestionale: dettaglio prenotazione', () => {
     expect(detail.booking).toMatchObject({ state: 'cancelled', cancelReason: 'strike_blocked' });
   });
 });
+
+describe('gestionale: interventi straordinari dell\'admin', () => {
+  it('cancellazione straordinaria: 200 da admin, 403 dalla reception, 400 senza motivo; il dettaglio riporta il motivo', async () => {
+    const { t, app, call, tennis1 } = await setup();
+    const customerId = await insertCustomer(t.ownerDb);
+    const id = (await call('POST', '/api/staff/bookings', { customerId, courtId: tennis1.id, startsAt: '2026-11-03T17:00:00Z' })).json<{ id: string }>().id;
+    const admin = await sessionFor(t.appDb, await insertStaff(t.ownerDb, 'admin'), NOW);
+    const asAdmin = (payload?: object) =>
+      app.inject({ method: 'POST', url: `/api/staff/bookings/${id}/admin-cancel`, headers: authHeaders(admin), ...(payload ? { payload } : {}) });
+
+    expect((await call('POST', `/api/staff/bookings/${id}/admin-cancel`, { reason: 'Campo allagato' })).statusCode).toBe(403);
+    expect((await asAdmin({})).statusCode).toBe(400);
+    expect((await asAdmin({ reason: '  ' })).statusCode).toBe(400);
+    const cancelled = await asAdmin({ reason: 'Campo allagato' });
+    expect([cancelled.statusCode, cancelled.json()]).toEqual([200, expect.objectContaining({ id, state: 'cancelled', paymentState: 'none' }) as unknown]);
+
+    const detail = (await call('GET', `/api/staff/bookings/${id}`)).json<{ booking: object }>();
+    expect(detail.booking).toMatchObject({ cancelReason: 'admin_cancelled', cancelNote: 'Campo allagato', moves: [] });
+  });
+
+  it('spostamento straordinario: 200 da admin, 403 dalla reception, 400 senza motivo; il dettaglio riporta gli spostamenti', async () => {
+    const { t, app, call, tennis1, calcio } = await setup();
+    const customerId = await insertCustomer(t.ownerDb);
+    const id = (await call('POST', '/api/staff/bookings', { customerId, courtId: tennis1.id, startsAt: '2026-11-03T17:00:00Z' })).json<{ id: string }>().id;
+    const admin = await sessionFor(t.appDb, await insertStaff(t.ownerDb, 'admin'), NOW);
+    const target = { courtId: calcio.id, startsAt: '2026-11-25T17:30:00Z' };
+    const asAdmin = (payload: object) =>
+      app.inject({ method: 'POST', url: `/api/staff/bookings/${id}/admin-move`, headers: authHeaders(admin), payload });
+
+    expect((await call('POST', `/api/staff/bookings/${id}/admin-move`, { ...target, reason: 'Rete rotta' })).statusCode).toBe(403);
+    expect((await asAdmin(target)).statusCode).toBe(400);
+    const moved = await asAdmin({ ...target, reason: 'Rete rotta' });
+    expect([moved.statusCode, moved.json()]).toEqual([200, expect.objectContaining({
+      id, courtId: calcio.id, startsAt: '2026-11-25T17:30:00.000Z', endsAt: '2026-11-25T19:00:00.000Z', priceCents: 1800, state: 'active',
+    }) as unknown]);
+
+    const detail = (await call('GET', `/api/staff/bookings/${id}`)).json<{ booking: object }>();
+    expect(detail.booking).toMatchObject({
+      cancelNote: null,
+      moves: [{
+        fromCourtName: 'Tennis 1', fromStartsAt: '2026-11-03T17:00:00.000Z', toCourtName: 'Calcio', toStartsAt: '2026-11-25T17:30:00.000Z',
+        reason: 'Rete rotta', movedAt: NOW.toISOString(),
+      }],
+    });
+  });
+});

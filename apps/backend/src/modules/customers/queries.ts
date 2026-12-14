@@ -1,9 +1,10 @@
-import { cardExpiresSoon, classifyCancellation, isCardExpired, localDateOf, type CancellationKind } from '@palle/shared';
+import { cardExpiresSoon, isCardExpired, localDateOf, type CancellationKind } from '@palle/shared';
 import { sql, type Kysely } from 'kysely';
 import type { BookingKind, BookingState, CardStatus, CustomerStatus, Database, Locale, PaymentState } from '../../db/database.js';
 import { DomainError } from '../../domain/errors.js';
 import type { FieldCipher } from '../../security/field-cipher.js';
 import { deletionDebtCents } from '../account-deletion/service.js';
+import { cancellationKindFor } from '../bookings/cancellation-kind.js';
 import { getSettings } from '../courts/settings.js';
 import { getOpenDebt, type OpenDebt } from '../payments/service.js';
 import { checkEligibility, type Eligibility } from './eligibility.js';
@@ -55,6 +56,10 @@ export interface CustomerBookingView {
   cancellation: CancellationKind;
   /** Perché è stata cancellata (es. 'strike_blocked'); null se non lo è. */
   cancelReason: string | null;
+  /** Motivo della cancellazione straordinaria dell'admin; null se non c'è. */
+  adminNote: string | null;
+  /** Ultimo spostamento straordinario dell'admin, con la posizione di prima; null se non è mai stata spostata. */
+  adminMove: { reason: string; fromCourtName: string; fromStartsAt: string } | null;
 }
 
 export async function getCustomerOverview(db: Kysely<Database>, cipher: FieldCipher, customerId: string, now: Date): Promise<CustomerOverview> {
@@ -131,25 +136,42 @@ export async function listCustomerBookings(
     .innerJoin('courts', 'courts.id', 'bookings.court_id')
     .select([
       'bookings.id', 'bookings.court_id', 'courts.name as court_name', 'bookings.kind', 'bookings.starts_at', 'bookings.ends_at',
-      'bookings.state', 'bookings.payment_state', 'bookings.price_cents', 'bookings.cancel_reason',
+      'bookings.state', 'bookings.payment_state', 'bookings.price_cents', 'bookings.cancel_reason', 'bookings.cancel_note',
     ])
     .where('bookings.customer_id', '=', customerId);
   const rows = scope === 'upcoming'
     ? await base.where('bookings.ends_at', '>', now).orderBy('bookings.starts_at', 'asc').limit(limit).execute()
     : await base.where('bookings.ends_at', '<=', now).orderBy('bookings.starts_at', 'desc').limit(limit).execute();
-  return rows.map((b) => ({
-    id: b.id,
-    courtId: b.court_id,
-    courtName: b.court_name,
-    kind: b.kind,
-    startsAt: b.starts_at.toISOString(),
-    endsAt: b.ends_at.toISOString(),
-    state: b.state,
-    paymentState: b.payment_state,
-    priceCents: b.price_cents,
-    cancellation: b.state === 'active' ? classifyCancellation(b.starts_at, now, rules) : 'not_allowed',
-    cancelReason: b.cancel_reason,
-  }));
+  const moves = rows.length === 0
+    ? []
+    : await db
+        .selectFrom('booking_moves')
+        .innerJoin('courts', 'courts.id', 'booking_moves.from_court_id')
+        .select(['booking_moves.booking_id', 'booking_moves.reason', 'courts.name as from_court_name', 'booking_moves.from_starts_at'])
+        .where('booking_moves.booking_id', 'in', rows.map((b) => b.id))
+        .orderBy('booking_moves.moved_at')
+        .orderBy('booking_moves.id')
+        .execute();
+  // In ordine cronologico: per ogni prenotazione resta l'ultimo spostamento.
+  const lastMove = new Map(moves.map((m) => [m.booking_id, m]));
+  return rows.map((b) => {
+    const move = lastMove.get(b.id);
+    return {
+      id: b.id,
+      courtId: b.court_id,
+      courtName: b.court_name,
+      kind: b.kind,
+      startsAt: b.starts_at.toISOString(),
+      endsAt: b.ends_at.toISOString(),
+      state: b.state,
+      paymentState: b.payment_state,
+      priceCents: b.price_cents,
+      cancellation: b.state === 'active' ? cancellationKindFor(b, move !== undefined, now, rules) : 'not_allowed',
+      cancelReason: b.cancel_reason,
+      adminNote: b.cancel_note,
+      adminMove: move ? { reason: move.reason, fromCourtName: move.from_court_name, fromStartsAt: move.from_starts_at.toISOString() } : null,
+    };
+  });
 }
 
 export interface CustomerSearchHit {

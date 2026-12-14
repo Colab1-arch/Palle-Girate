@@ -1,9 +1,10 @@
 import {
-  agendaQuerySchema, bookingRequestSchema, closureRequestSchema, noteRequestSchema, seriesRequestSchema,
-  specialBookingRequestSchema, staffBookingRequestSchema,
+  adminMoveRequestSchema, agendaQuerySchema, bookingRequestSchema, closureRequestSchema, noteRequestSchema, reasonRequestSchema,
+  seriesRequestSchema, specialBookingRequestSchema, staffBookingRequestSchema,
 } from '@palle/shared';
 import type { FastifyInstance } from 'fastify';
 import { DomainError } from '../../domain/errors.js';
+import { adminCancelBooking, adminMoveBooking } from '../../modules/bookings/admin-interventions.js';
 import { cancelBooking } from '../../modules/bookings/cancel.js';
 import { modifyBooking } from '../../modules/bookings/modify.js';
 import { getBookingWithPayments, listAgenda, listUnpaid } from '../../modules/bookings/queries.js';
@@ -17,6 +18,7 @@ import { idParams, parse, requireActor } from '../validation.js';
 
 export function staffBookingRoutes(app: FastifyInstance): void {
   const access = { config: { access: 'staff' as const } };
+  const adminAccess = { config: { access: 'admin' as const } };
   const series = { config: { access: 'staff' as const, feature: 'series' as const } };
   const closures = { config: { access: 'staff' as const, feature: 'closures' as const } };
   const { db } = app.deps;
@@ -25,8 +27,8 @@ export function staffBookingRoutes(app: FastifyInstance): void {
   app.get('/api/staff/unpaid', access, () => listUnpaid(db, app.deps.now()));
 
   app.get('/api/staff/bookings/:id', access, async (request) => {
-    const { booking, payments } = await getBookingWithPayments(db, parse(idParams, request.params).id);
-    return { booking: { ...bookingDto(booking), cancelReason: booking.cancel_reason }, payments };
+    const { booking, payments, moves } = await getBookingWithPayments(db, parse(idParams, request.params).id);
+    return { booking: { ...bookingDto(booking), cancelReason: booking.cancel_reason, cancelNote: booking.cancel_note, moves }, payments };
   });
 
   app.post('/api/staff/bookings', access, async (request, reply) => {
@@ -62,6 +64,17 @@ export function staffBookingRoutes(app: FastifyInstance): void {
   app.post('/api/staff/bookings/:id/modify', access, async (request) => {
     const body = parse(bookingRequestSchema, request.body);
     return bookingDto(await modifyBooking(app.deps, requireActor(request), { bookingId: parse(idParams, request.params).id, ...body }));
+  });
+
+  // Interventi straordinari (spec §7.3): solo admin, con il motivo obbligatorio.
+  app.post('/api/staff/bookings/:id/admin-cancel', adminAccess, async (request) => {
+    const { reason } = parse(reasonRequestSchema, request.body);
+    return bookingDto(await adminCancelBooking(app.deps, requireActor(request), { bookingId: parse(idParams, request.params).id, reason }));
+  });
+
+  app.post('/api/staff/bookings/:id/admin-move', adminAccess, async (request) => {
+    const body = parse(adminMoveRequestSchema, request.body);
+    return bookingDto(await adminMoveBooking(app.deps, requireActor(request), { bookingId: parse(idParams, request.params).id, ...body }));
   });
 
   app.post('/api/staff/bookings/:id/payments', access, async (request, reply) => {
