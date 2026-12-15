@@ -1,7 +1,7 @@
 import { readFixtureData } from '../helpers/fixture-data.js';
 import { expect, test } from '../helpers/test.js';
 
-test('scenario 1: da anonimi la bacheca mostra campi e fasce senza dati personali', async ({ page }) => {
+test('scenario 1: da anonimi la bacheca mostra campi e fasce senza dati personali, con link Privacy e senza Registrati', async ({ page }) => {
   const { boardDay, strikeCustomer } = readFixtureData();
 
   // Il giorno in cui il cliente E2E ha una prenotazione futura (preparata dal global-setup).
@@ -14,6 +14,10 @@ test('scenario 1: da anonimi la bacheca mostra campi e fasce senza dati personal
   await expect(table.getByRole('rowheader').first()).toHaveText(/^\d{2}:\d{2}$/);
   // La fascia del cliente E2E c'è, ma solo come «Prenotato».
   await expect(table.getByText('Prenotato', { exact: true }).first()).toBeVisible();
+
+  // Il fondo della bacheca ha il link Privacy e, con la registrazione spenta, nessun link Registrati.
+  await expect(page.getByRole('link', { name: 'Privacy', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Registrati' })).toHaveCount(0);
 
   const text = await page.locator('body').innerText();
   const html = await page.content();

@@ -7,8 +7,6 @@ import { fileURLToPath } from 'node:url';
  */
 export const FIXTURE_DATA_PATH = fileURLToPath(new URL('../.auth/fixture-data.json', import.meta.url));
 
-export const RECEPTION_LOGIN = 'e2e-reception';
-
 export interface FixtureCustomer {
   firstName: string;
   lastName: string;
@@ -17,7 +15,8 @@ export interface FixtureCustomer {
 }
 
 export interface FixtureData {
-  receptionPassword: string;
+  /** Credenziali dell'amministratore (da E2E_ADMIN_EMAIL / E2E_ADMIN_PASSWORD): è l'unico account del gestionale. */
+  admin: { email: string; password: string };
   /** Cliente dello scenario 3: ha una prenotazione già finita e non pagata e una prenotazione futura. */
   strikeCustomer: FixtureCustomer & { unpaidPriceCents: number };
   /** Giorno (YYYY-MM-DD, ora di Roma) della prenotazione futura del cliente E2E, visibile sulla bacheca come «Prenotato». */

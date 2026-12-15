@@ -1,7 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { randomBytes } from 'node:crypto';
 import { DESKTOP } from '../helpers/devices.js';
-import { RECEPTION_LOGIN, readFixtureData } from '../helpers/fixture-data.js';
+import { readFixtureData } from '../helpers/fixture-data.js';
 import { expect, test } from '../helpers/test.js';
 import { logIn } from '../helpers/ui.js';
 
@@ -22,51 +22,55 @@ async function findFreeSlot(page: Page): Promise<Locator> {
   throw new Error('Nessuna fascia libera sulla bacheca nei giorni prenotabili.');
 }
 
-test('scenario 2: registrazione, attivazione in reception, prenotazione, pagamento', async ({ page, browser, baseURL, cspGuard }) => {
+test('scenario 2: cliente creato al gabbiotto, primo accesso, privacy, prenotazione, pagamento', async ({ page, browser, baseURL, cspGuard }) => {
   test.setTimeout(120_000);
   const suffix = randomBytes(4).toString('hex');
   const customer = {
     firstName: 'e2e-Giulia',
     lastName: `Percorso-${suffix}`,
     email: `e2e-percorso-${suffix}@example.test`,
-    password: `Pg-${randomBytes(12).toString('base64url')}`,
+    newPassword: `Pg-${randomBytes(12).toString('base64url')}`,
   };
   const fullName = `${customer.firstName} ${customer.lastName}`;
+  const { admin } = readFixtureData();
 
-  // Registrazione da mobile.
-  await page.goto('/registrati');
-  await page.getByLabel('Nome', { exact: true }).fill(customer.firstName);
-  await page.getByLabel('Cognome').fill(customer.lastName);
-  await page.getByLabel('Data di nascita').fill('1992-06-14');
-  await page.getByLabel('Email').fill(customer.email);
-  await page.getByLabel('Telefono').fill('+39 333 123 4567');
-  await page.getByLabel('Password', { exact: true }).fill(customer.password);
-  await page.getByRole('button', { name: 'Registrati', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Registrazione completata' })).toBeVisible();
-
-  // La reception, dal PC (altro contesto del browser), cerca il cliente e attiva la tessera.
-  const reception = await browser.newContext({ ...DESKTOP, baseURL, locale: 'it-IT', timezoneId: 'Europe/Rome' });
+  // L'admin, dal PC (contesto desktop), crea il cliente da «Nuovo cliente».
+  const adminContext = await browser.newContext({ ...DESKTOP, baseURL, locale: 'it-IT', timezoneId: 'Europe/Rome' });
   try {
-    const desk = await reception.newPage();
+    const desk = await adminContext.newPage();
     cspGuard.watch(desk);
-    await logIn(desk, RECEPTION_LOGIN, readFixtureData().receptionPassword);
+    await logIn(desk, admin.email, admin.password);
     await expect(desk).toHaveURL(/\/gestionale$/);
-    await desk.getByRole('navigation', { name: 'Menu del gestionale' }).getByRole('link', { name: 'Cerca cliente' }).click();
-    await desk.getByLabel('Nome, email o numero tessera').fill(customer.email);
-    await desk.getByRole('button', { name: 'Cerca', exact: true }).click();
-    const hit = desk.getByRole('list', { name: 'Risultati della ricerca' }).getByRole('listitem').filter({ hasText: fullName });
-    await expect(hit).toHaveCount(1);
-    await hit.getByRole('link', { name: 'Apri la scheda' }).click();
-    await expect(desk.getByRole('heading', { level: 2, name: fullName })).toBeVisible();
-    await expect(desk.getByText('In attesa di attivazione')).toBeVisible();
-    await desk.getByRole('button', { name: 'Attiva', exact: true }).click();
-    await desk.getByRole('dialog', { name: 'Vuoi attivare la tessera?' }).getByRole('button', { name: 'Sì, attiva' }).click();
-    await expect(desk.getByText('Tessera attivata.')).toBeVisible();
-    await expect(desk.getByText('Può prenotare.')).toBeVisible();
+    await desk.getByRole('navigation', { name: 'Menu del gestionale' }).getByRole('link', { name: 'Nuovo cliente' }).click();
+    await desk.getByLabel('Nome', { exact: true }).fill(customer.firstName);
+    await desk.getByLabel('Cognome').fill(customer.lastName);
+    await desk.getByLabel('Data di nascita').fill('1992-06-14');
+    await desk.getByLabel('Email').fill(customer.email);
+    await desk.getByLabel('Telefono').fill('+39 333 123 4567');
+    await desk.getByRole('button', { name: 'Crea il cliente', exact: true }).click();
+    await expect(desk.getByRole('heading', { level: 2, name: 'Cliente creato' })).toBeVisible();
 
-    // Il cliente prenota da mobile una fascia libera trovata sulla bacheca e la vede nella sua area.
-    await logIn(page, customer.email, customer.password);
+    // Password temporanea e scadenza della tessera, come le legge l'operatore per consegnarle al cliente.
+    const temporaryPassword = (await desk.locator('p.font-mono').innerText()).trim();
+    expect(temporaryPassword).not.toBe('');
+    const validity = (await desk.getByText(/^Tessera valida fino al /).innerText()).trim();
+    const validUntil = validity.replace(/^Tessera valida fino al /, '');
+
+    // Il cliente, da mobile: primo accesso con la password temporanea, scelta della nuova password, informativa privacy.
+    await logIn(page, customer.email, temporaryPassword);
+    await expect(page).toHaveURL(/\/cambia-password$/);
+    await page.getByLabel('Password attuale').fill(temporaryPassword);
+    await page.getByLabel('Nuova password').fill(customer.newPassword);
+    await page.getByRole('button', { name: 'Cambia password', exact: true }).click();
     await expect(page).toHaveURL(/\/area$/);
+    await page.getByRole('button', { name: 'Ho letto', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Ho letto', exact: true })).toBeHidden();
+
+    // La scadenza della tessera nella sua area è quella letta dall'operatore.
+    await page.getByRole('navigation', { name: 'Le mie sezioni' }).getByRole('button', { name: 'Il mio stato' }).click();
+    await expect(page.getByText(`Valida fino al ${validUntil}`, { exact: true })).toBeVisible();
+
+    // Il cliente prenota dalla bacheca una fascia libera e la vede nella sua area.
     await page.getByRole('navigation', { name: 'Menu principale' }).getByRole('link', { name: 'Campi liberi' }).click();
     const slot = await findFreeSlot(page);
     const slotLabel = (await slot.getAttribute('aria-label')) ?? '';
@@ -83,7 +87,9 @@ test('scenario 2: registrazione, attivazione in reception, prenotazione, pagamen
     await expect(booking).toHaveCount(1);
     await expect(booking).toContainText('Da pagare in reception');
 
-    // La reception registra il pagamento.
+    // L'admin apre la scheda del cliente (ancora sulla schermata «Cliente creato») e registra il pagamento.
+    await desk.getByRole('link', { name: 'Apri la scheda' }).click();
+    await expect(desk.getByRole('heading', { level: 2, name: fullName })).toBeVisible();
     await desk.reload();
     const row = desk.getByRole('listitem').filter({ hasText: court }).filter({ hasText: range });
     await row.getByRole('button', { name: /^Incassa: / }).click();
@@ -95,6 +101,6 @@ test('scenario 2: registrazione, attivazione in reception, prenotazione, pagamen
     await expect(booking).toContainText('Pagata');
     await expect(booking).not.toContainText('Da pagare in reception');
   } finally {
-    await reception.close();
+    await adminContext.close();
   }
 });

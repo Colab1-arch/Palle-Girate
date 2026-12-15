@@ -10,15 +10,16 @@ import process from 'node:process';
 import { loadRootDotEnv, parseMigrateEnv, parseServerEnv } from '../../apps/backend/src/config/env.js';
 import { createDb } from '../../apps/backend/src/db/connection.js';
 import type { ServiceContext, UserActor } from '../../apps/backend/src/domain/context.js';
-import { changePassword, createStaffAccount, setStaffAccountStatus, setTemporaryPassword } from '../../apps/backend/src/modules/accounts/service.js';
+import { changePassword } from '../../apps/backend/src/modules/accounts/service.js';
 import { getAvailability, MAX_BOARD_DAYS } from '../../apps/backend/src/modules/board/service.js';
 import { createStandardBooking } from '../../apps/backend/src/modules/bookings/standard.js';
 import { getCurrentPriceCents } from '../../apps/backend/src/modules/courts/pricing.js';
 import { getSettings } from '../../apps/backend/src/modules/courts/settings.js';
+import { markPrivacyRead } from '../../apps/backend/src/modules/customers/privacy.js';
 import { createCustomerInPresence } from '../../apps/backend/src/modules/customers/service.js';
 import { createFieldCipher, parseKeyRing } from '../../apps/backend/src/security/field-cipher.js';
 import { hashPassword } from '../../apps/backend/src/security/password.js';
-import { FIXTURE_DATA_PATH, RECEPTION_LOGIN, type FixtureCustomer, type FixtureData } from './fixture-data.js';
+import { FIXTURE_DATA_PATH, type FixtureCustomer, type FixtureData } from './fixture-data.js';
 
 const DAY_MS = 24 * 60 * 60_000;
 
@@ -35,34 +36,31 @@ const ctx: ServiceContext = {
   now: () => new Date(),
 };
 
-/** Account reception `e2e-reception` con una password nuova a ogni esecuzione, senza cambio obbligatorio al primo accesso. */
-async function prepareReception(): Promise<{ actor: UserActor; password: string }> {
+/**
+ * Amministratore esistente (unico account del gestionale: la reception è spenta). Il suo accesso deve essere
+ * E2E_ADMIN_EMAIL, altrimenti gli E2E non potrebbero entrare: lo si imposta con admin:set-email.
+ */
+async function prepareAdmin(): Promise<{ actor: UserActor; email: string; password: string }> {
+  const email = process.env.E2E_ADMIN_EMAIL?.trim();
+  const password = process.env.E2E_ADMIN_PASSWORD;
+  if (!email || !password) {
+    throw new Error('Mancano E2E_ADMIN_EMAIL e/o E2E_ADMIN_PASSWORD: sono l\'email e la password dell\'amministratore con cui girano gli E2E.');
+  }
   const admin = await db
-    .selectFrom('users').select('id').where('role', '=', 'admin').where('status', '=', 'active')
+    .selectFrom('users').select(['id', 'login']).where('role', '=', 'admin').where('status', '=', 'active')
     .orderBy('created_at').executeTakeFirst();
   if (!admin) throw new Error('Nessun amministratore attivo nel database: crealo con admin:create prima degli E2E.');
-  const adminActor: UserActor = { type: 'user', id: admin.id, role: 'admin' };
-
-  const existing = await db.selectFrom('users').select(['id', 'role', 'status']).where('login', '=', RECEPTION_LOGIN).executeTakeFirst();
-  let userId: string;
-  let temporaryPassword: string;
-  if (existing) {
-    if (existing.role !== 'reception') throw new Error(`L'account ${RECEPTION_LOGIN} esiste ma non è della reception.`);
-    if (existing.status === 'disabled') await setStaffAccountStatus(ctx, adminActor, existing.id, 'active');
-    userId = existing.id;
-    temporaryPassword = await setTemporaryPassword(ctx, adminActor, existing.id);
-  } else {
-    ({ userId, temporaryPassword } = await createStaffAccount(ctx, adminActor, { login: RECEPTION_LOGIN }));
+  if (admin.login !== email) {
+    throw new Error(
+      'L\'accesso dell\'amministratore non è E2E_ADMIN_EMAIL. Impostalo con `npm run admin:set-email -w @palle/backend` '
+      + '(oppure correggi E2E_ADMIN_EMAIL) e riprova.',
+    );
   }
-  const actor: UserActor = { type: 'user', id: userId, role: 'reception' };
-  const password = randomPassword();
-  // Il cambio password azzera anche l'obbligo di sceglierne una al primo accesso.
-  await changePassword(ctx, actor, { currentPassword: temporaryPassword, newPassword: password });
-  return { actor, password };
+  return { actor: { type: 'user', id: admin.id, role: 'admin' }, email, password };
 }
 
-/** Cliente creato in reception (tessera attiva), con la password già scelta dal cliente. */
-async function prepareCustomer(reception: UserActor): Promise<FixtureCustomer & { id: string }> {
+/** Cliente creato al gabbiotto (tessera attiva), con la password già scelta e l'informativa privacy già letta. */
+async function prepareCustomer(admin: UserActor): Promise<FixtureCustomer & { id: string }> {
   const suffix = randomBytes(4).toString('hex');
   const temporaryPassword = randomPassword();
   const customer = {
@@ -71,7 +69,7 @@ async function prepareCustomer(reception: UserActor): Promise<FixtureCustomer & 
     email: `e2e-strike-${suffix}@example.test`,
     password: randomPassword(),
   };
-  const { customerId } = await createCustomerInPresence(ctx, reception, {
+  const { customerId } = await createCustomerInPresence(ctx, admin, {
     firstName: customer.firstName,
     lastName: customer.lastName,
     email: customer.email,
@@ -80,12 +78,15 @@ async function prepareCustomer(reception: UserActor): Promise<FixtureCustomer & 
     locale: 'it',
     passwordHash: await hashPassword(temporaryPassword),
   });
-  await changePassword(ctx, { type: 'user', id: customerId, role: 'customer' }, { currentPassword: temporaryPassword, newPassword: customer.password });
+  const customerActor: UserActor = { type: 'user', id: customerId, role: 'customer' };
+  await changePassword(ctx, customerActor, { currentPassword: temporaryPassword, newPassword: customer.password });
+  // Senza questo l'area si aprirebbe sull'informativa privacy invece che sullo stato.
+  await markPrivacyRead(ctx, customerActor);
   return { ...customer, id: customerId };
 }
 
 /** Prenotazione futura in una fascia libera della bacheca: lo scenario 1 controlla che non mostri chi l'ha fatta. */
-async function bookFutureSlot(reception: UserActor, customerId: string): Promise<string> {
+async function bookFutureSlot(admin: UserActor, customerId: string): Promise<string> {
   const now = new Date();
   for (let day = 1; day < MAX_BOARD_DAYS; day++) {
     const date = localDateOf(new Date(now.getTime() + day * DAY_MS));
@@ -93,7 +94,7 @@ async function bookFutureSlot(reception: UserActor, customerId: string): Promise
     for (const court of courts) {
       const free = court.days[0]?.slots.find((slot) => slot.status === 'free');
       if (!free) continue;
-      await createStandardBooking(ctx, reception, { customerId, courtId: court.courtId, startsAt: new Date(free.startsAt) });
+      await createStandardBooking(ctx, admin, { customerId, courtId: court.courtId, startsAt: new Date(free.startsAt) });
       return date;
     }
   }
@@ -104,7 +105,7 @@ async function bookFutureSlot(reception: UserActor, customerId: string): Promise
  * Prenotazione già finita e non pagata (payment_state «due»): il job di fine fascia del container le assegnerà lo strike.
  * Si cerca, a partire da ieri, la prima fascia senza prenotazioni attive (il vincolo di non sovrapposizione decide).
  */
-async function insertEndedUnpaidBooking(reception: UserActor, customerId: string): Promise<number> {
+async function insertEndedUnpaidBooking(admin: UserActor, customerId: string): Promise<number> {
   const now = new Date();
   const { hours } = await getSettings(db);
   const courts = await db.selectFrom('courts').select(['id', 'slot_minutes']).where('active', '=', true).orderBy('sort_order').execute();
@@ -122,7 +123,7 @@ async function insertEndedUnpaidBooking(reception: UserActor, customerId: string
             starts_at: slot.startsAt,
             ends_at: slot.endsAt,
             price_cents: priceCents,
-            created_by: reception.id,
+            created_by: admin.id,
             created_at: new Date(slot.startsAt.getTime() - DAY_MS),
           })
           .onConflict((oc) => oc.doNothing())
@@ -136,12 +137,12 @@ async function insertEndedUnpaidBooking(reception: UserActor, customerId: string
 }
 
 try {
-  const reception = await prepareReception();
-  const customer = await prepareCustomer(reception.actor);
-  const boardDay = await bookFutureSlot(reception.actor, customer.id);
-  const unpaidPriceCents = await insertEndedUnpaidBooking(reception.actor, customer.id);
+  const admin = await prepareAdmin();
+  const customer = await prepareCustomer(admin.actor);
+  const boardDay = await bookFutureSlot(admin.actor, customer.id);
+  const unpaidPriceCents = await insertEndedUnpaidBooking(admin.actor, customer.id);
   const data: FixtureData = {
-    receptionPassword: reception.password,
+    admin: { email: admin.email, password: admin.password },
     strikeCustomer: {
       firstName: customer.firstName,
       lastName: customer.lastName,

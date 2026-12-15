@@ -28,8 +28,8 @@ export default defineConfig({
       use: { ...MOBILE },
     },
     {
-      // Il percorso completo gira solo su mobile (con la reception in un contesto desktop): registra un cliente nuovo
-      // a ogni esecuzione e il limite è di 10 registrazioni l'ora per IP.
+      // Il percorso completo gira solo su mobile (con l'admin in un contesto desktop): crea un cliente nuovo dal gestionale
+      // a ogni esecuzione. Il gestionale non ha limiti per IP (quelli di accesso valgono comunque, e qui gli accessi sono pochi).
       name: 'desktop',
       use: { ...DESKTOP },
       testIgnore: ['**/board-privacy.spec.ts', '**/full-journey.spec.ts'],
