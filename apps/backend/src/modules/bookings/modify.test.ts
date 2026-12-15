@@ -34,6 +34,14 @@ describe('modifyBooking', () => {
     expect(await stateOf(t, booking.id)).toEqual({ state: 'cancelled', payment_state: 'none', cancel_reason: 'rescheduled' });
   });
 
+  it('sposta a qualsiasi quarto d\'ora (18:15), non fuori dai quarti (18:10)', async () => {
+    const { t, ctx, actor, tennis2, booking } = await setup();
+    await expectDomainError(modifyBooking(ctx, actor, { bookingId: booking.id, courtId: tennis2.id, startsAt: rome('2026-11-04T18:10') }), 'SLOT_NOT_ON_GRID');
+    expect((await stateOf(t, booking.id)).state).toBe('active');
+    const moved = await modifyBooking(ctx, actor, { bookingId: booking.id, courtId: tennis2.id, startsAt: rome('2026-11-04T18:15') });
+    expect(moved).toMatchObject({ state: 'active', court_id: tennis2.id, starts_at: rome('2026-11-04T18:15'), ends_at: rome('2026-11-04T19:15') });
+  });
+
   it('se la nuova fascia è occupata resta la vecchia prenotazione', async () => {
     const { t, ctx, actor, tennis2, booking } = await setup();
     const other = await insertCustomer(t.ownerDb);

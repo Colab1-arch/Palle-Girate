@@ -243,6 +243,15 @@ describe('adminMoveBooking', () => {
     expect(await t.ownerDb.selectFrom('booking_moves').selectAll().execute()).toEqual([]);
   });
 
+  it('sposta a qualsiasi quarto d\'ora (18:15), non fuori dai quarti (18:10)', async () => {
+    const { t, ctx, admin, bookingId } = await setup();
+    const tennis2 = await courtByName(t.ownerDb, 'Tennis 2');
+    const move = (startsAt: Date) => adminMoveBooking(ctx, admin, { bookingId, courtId: tennis2.id, startsAt, reason: 'Rete rotta' });
+    await expectDomainError(move(rome('2026-11-04T18:10')), 'SLOT_NOT_ON_GRID');
+    const moved = await move(rome('2026-11-04T18:15'));
+    expect(moved).toMatchObject({ id: bookingId, court_id: tennis2.id, starts_at: rome('2026-11-04T18:15'), ends_at: rome('2026-11-04T19:15') });
+  });
+
   it('non sposta una prenotazione cancellata o con una multa', async () => {
     const t = db();
     const ctx = makeCtx(t.appDb, before(30));
