@@ -30,14 +30,18 @@ export const bookingPriceChangeRequestSchema = z
   .object({ priceCents: z.number().int().min(0).max(10_000_000), note: z.string().trim().min(1).max(500) })
   .strict();
 const ownerFields = { customerId: z.uuid().optional(), label: z.string().trim().min(1).max(120).optional() };
+/** M1: durata libera con `endsAt` (a un quarto d'ora); `slotCount` resta come scorciatoia per N durate standard. */
 export const specialBookingRequestSchema = z.object({
   courtId: z.uuid(),
   startsAt: isoInstantSchema,
-  slotCount: z.number().int().min(1).max(20),
+  endsAt: isoInstantSchema.optional(),
+  slotCount: z.number().int().min(1).max(20).optional(),
   priceCents: z.number().int().min(0).max(10_000_000).optional(),
   priceNote: z.string().trim().max(500).optional(),
   ...ownerFields,
-}).strict();
+}).strict().refine((b) => (b.endsAt === undefined) !== (b.slotCount === undefined), {
+  message: 'Serve la fine oppure il numero di durate standard',
+});
 export const seriesRequestSchema = z.object({
   courtId: z.uuid(),
   weekday: z.number().int().min(1).max(7),

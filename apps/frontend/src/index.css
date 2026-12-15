@@ -1,10 +1,31 @@
 @import 'tailwindcss';
+/* Caratteri inclusi nel progetto (DESIGN.md): nessuna richiesta a servizi esterni. */
+@import '@fontsource/saira-condensed/600.css';
+@import '@fontsource/saira-condensed/700.css';
+@import '@fontsource/saira-condensed/800.css';
+@import '@fontsource/atkinson-hyperlegible/400.css';
+@import '@fontsource/atkinson-hyperlegible/700.css';
 
 @theme {
   /* Token del design system (§9.1). Il verde brand è per testo e azioni; il salvia solo per superfici e accenti. */
   --color-brand: #043725;
   --color-cream: #fbf1d6;
   --color-sage: #93a670;
+
+  /* Fase 2 (DESIGN.md, «Il tabellone del circolo»). L'oro chiaro con il bordo oro è solo per le scelte e «la tua». */
+  --color-board: #0a4430;
+  --color-paper: #fffaf0;
+  --color-line: #e3d8b8;
+  --color-moss: #3d5a45;
+  --color-pin: #8f7f57;
+  --color-gold: #e2a93b;
+  --color-gold-light: #f6e2b0;
+  --color-gold-ink: #2b1d00;
+  --color-gold-dark: #7a5a12;
+  --color-brick-line: #c9776b;
+
+  --font-display: 'Saira Condensed', 'Arial Narrow', sans-serif;
+  --font-sans: 'Atkinson Hyperlegible', Verdana, sans-serif;
 
   /* Stati: sempre accompagnati da un testo, mai affidati al solo colore. Coppie verificate in tokens.test.ts (WCAG AA). */
   --color-free-bg: #d9efd0;
@@ -28,6 +49,7 @@
   body {
     background-color: var(--color-cream);
     color: var(--color-brand);
+    font-family: var(--font-sans);
   }
 
   :focus-visible {
@@ -52,5 +74,45 @@
   body {
     margin: 0;
     background-color: #fff;
+  }
+}
+
+/* Titoli del tabellone: Saira Condensed in maiuscolo. */
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+/* Etichetta sopra i campi e dei gruppi («MATTINA», «INIZIO»). */
+@utility kicker {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--color-moss);
+}
+
+/* Scelta selezionata (The One Gold Rule). */
+@utility chosen {
+  background-color: var(--color-gold-light);
+  border-color: var(--color-gold);
+  box-shadow: inset 0 0 0 1px var(--color-gold);
+}
+
+/* Il chiodino delle targhette (The Hung Not Lifted Rule). */
+@utility pinned {
+  position: relative;
+  &::before {
+    content: '';
+    position: absolute;
+    top: -3px;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    margin-left: -4px;
+    border-radius: 9999px;
+    background: var(--color-pin);
   }
 }

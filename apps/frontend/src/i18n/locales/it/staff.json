@@ -6,18 +6,21 @@
   },
   "menu": {
     "label": "Menu del gestionale",
-    "agenda": "Agenda",
-    "search": "Cerca cliente",
-    "newCustomer": "Nuovo cliente",
-    "special": "Evento speciale",
+    "today": "Oggi",
+    "board": "Tabellone",
+    "customers": "Clienti",
     "closure": "Chiudi campo",
     "unpaid": "Non pagate",
     "refunds": "Rimborsi",
-    "disputes": "Richieste dei clienti",
+    "disputes": "Richieste",
     "disputesOpen": "aperte",
     "prices": "Prezzi",
     "hours": "Orari",
-    "accounts": "Account reception"
+    "accounts": "Account reception",
+    "agenda": "Agenda",
+    "search": "Cerca cliente",
+    "newCustomer": "Nuovo cliente",
+    "special": "Evento speciale"
   },
   "common": {
     "wait": "Un momento…",
@@ -70,11 +73,19 @@
   "pay": {
     "title": "Vuoi incassare questa prenotazione?",
     "amount": "Da incassare: {{price}}",
-    "cash": "Si incassa in contanti l'intero importo.",
+    "cash": "In contanti",
     "confirm": "Sì, incassa",
     "cancel": "No, torna indietro",
     "done": "Incasso registrato.",
-    "doneWithStrikes": "Incasso registrato. Gli strike del cliente sono stati azzerati ({{count}})."
+    "doneWithStrikes": "Incasso registrato. Gli strike del cliente sono stati azzerati ({{count}}).",
+    "only": "Solo la partita di oggi",
+    "onlyText": "Il debito di {{debt}} resta da pagare.",
+    "all": "Partita e debito",
+    "allText": "{{price}} di questa partita + {{debt}} di debito.",
+    "strikeGone": "Lo strike si toglie.",
+    "method": "Pagamento",
+    "confirmAmount": "Incassato · {{price}}",
+    "partial": "Incassati {{price}} della partita; il debito di {{debt}} non è stato saldato: riprova dalla scheda del cliente."
   },
   "detail": {
     "title": "Dettaglio della prenotazione",
@@ -129,7 +140,11 @@
     "to": "Dopo",
     "confirm": "Sì, sposta",
     "another": "No, scelgo un'altra fascia",
-    "done": "Prenotazione spostata."
+    "done": "Prenotazione spostata.",
+    "paid": "Pagata",
+    "keepPrice": "resta il prezzo di prima",
+    "go": "Sposta",
+    "reasonHint": "obbligatorio, lo vede il cliente"
   },
   "search": {
     "title": "Cerca cliente",
@@ -229,7 +244,9 @@
     "collect": "Incassa",
     "cancel": "Cancella",
     "removeStrike": "Rimuovi strike",
-    "waive": "Condona"
+    "waive": "Condona",
+    "contacts": "Contatti",
+    "bookingsTitle": "Prenotazioni"
   },
   "settle": {
     "title": "Vuoi saldare tutti i debiti?",
@@ -259,7 +276,7 @@
     "court": "Campo",
     "when": "Quando",
     "price": "Prezzo",
-    "confirm": "Sì, prenota",
+    "confirm": "Prenota",
     "another": "Scegli un'altra fascia",
     "done": "Prenotazione fatta: {{court}}, {{day}}, {{time}}."
   },
@@ -292,7 +309,16 @@
     "password": "Password temporanea",
     "passwordOnlyOnce": "Questa password si vede una sola volta: consegnala ora al cliente.",
     "openCustomer": "Apri la scheda",
-    "another": "Nuovo cliente"
+    "another": "Nuovo cliente",
+    "back": "‹ Clienti",
+    "dataTitle": "Dati del cliente",
+    "nextTitle": "Cosa succede dopo",
+    "next1": "Tessera attiva subito",
+    "next1Text": "Valida un anno dalla creazione.",
+    "next2": "Password temporanea",
+    "next2Text": "La vedrai una volta sola: la consegni al cliente.",
+    "next3": "Stampa della tessera",
+    "next3Text": "Dalla stessa schermata, se il cliente la vuole subito."
   },
   "print": {
     "title": "Tessera da stampare",
@@ -300,7 +326,8 @@
     "button": "Stampa",
     "noCard": "Questo cliente non ha una tessera da stampare.",
     "cardLabel": "Tessera",
-    "brand": "Palle Girate"
+    "brand": "Palle Girate",
+    "back": "‹ Scheda del cliente"
   },
   "special": {
     "title": "Evento speciale",
@@ -363,7 +390,10 @@
   },
   "unpaid": {
     "title": "Prenotazioni non pagate",
-    "empty": "Non c'è nulla da incassare."
+    "empty": "Non c'è nulla da incassare.",
+    "total": "Da incassare",
+    "customers": "Clienti",
+    "rows": "Prenotazioni"
   },
   "refunds": {
     "title": "Rimborsi da fare",
@@ -379,7 +409,9 @@
     "confirmText": "Conferma solo dopo aver restituito l'importo al cliente.",
     "confirm": "Sì, rimborsato",
     "cancel": "No, torna indietro",
-    "recorded": "Rimborso registrato."
+    "recorded": "Rimborso registrato.",
+    "total": "Da restituire",
+    "count": "Rimborsi"
   },
   "disputes": {
     "title": "Richieste dei clienti",
@@ -525,5 +557,110 @@
   "remind": {
     "button": "Avvisa",
     "done": "Avvisato il {{date}} alle {{time}}"
+  },
+  "brandSub": "Gestionale",
+  "today": {
+    "title": "Oggi",
+    "when": "{{day}} · {{time}}",
+    "search": "Cerca",
+    "searchPlaceholder": "Nome, cognome o numero di tessera",
+    "searchLabel": "Cerca un cliente",
+    "newCustomer": "+ Nuovo cliente",
+    "event": "Prenotazione per un evento",
+    "bookFor": "+ Prenota per un cliente",
+    "live": "Adesso in campo",
+    "toBoard": "Tabellone della giornata →",
+    "free": "Libero",
+    "freeUntil": "fino alle {{time}}, poi {{who}}",
+    "freeToClose": "fino alla chiusura",
+    "closed": "Chiuso",
+    "toCollect": "Da incassare prima di giocare",
+    "toCollectWhen": "prossime 2 ore",
+    "noneToCollect": "Nessuno da incassare nelle prossime 2 ore.",
+    "noShows": "Non presentati oggi",
+    "noShowsWhen": "iniziate e non pagate",
+    "noNoShows": "Nessuno.",
+    "inProgress": "in corso",
+    "finished": "finita",
+    "debts": "Debiti aperti",
+    "debtsLine": "{{count}} prenotazioni · {{amount}}",
+    "debtsNone": "Nessun debito aperto.",
+    "debtsCustomers": "{{count}} clienti",
+    "toUnpaid": "Vai a Non pagate ›",
+    "release": "Libera il campo",
+    "collect": "Incassa",
+    "event_": "Evento"
+  },
+  "status": {
+    "paid": "Pagata",
+    "due": "Da pagare",
+    "noShow": "Non presentato",
+    "unpaid": "Non pagata",
+    "event": "Evento",
+    "released": "Liberato",
+    "inField": "In campo",
+    "waived": "Condonata",
+    "closed": "Chiuso",
+    "noShowShort": "Non pres."
+  },
+  "boardPage": {
+    "title": "Tabellone",
+    "today": "oggi, {{day}}",
+    "previous": "‹ Ieri",
+    "next": "Domani ›",
+    "pickDay": "Scegli giorno",
+    "legend": {
+      "paid": "Pagata",
+      "due": "Da pagare",
+      "noShow": "Non presentato",
+      "event": "Evento"
+    }
+  },
+  "release": {
+    "title": "Libera il campo",
+    "freeFrom": "Libero dalle {{time}}",
+    "freeFor": "Libero per altri",
+    "fromTime": "dalle {{time}}",
+    "courtKicker": "Il campo",
+    "courtText": "Si può prenotare da subito per chi subentra.",
+    "owes": "Deve comunque {{price}}",
+    "owesText": "Se non paga entro le {{time}} riceve uno strike.",
+    "paidText": "Ha già pagato: niente strike.",
+    "cancel": "Annulla",
+    "confirm": "Libera il campo",
+    "confirmAndBook": "Libera e prenota per chi subentra",
+    "done": "Campo liberato dalle {{time}}."
+  },
+  "event": {
+    "title": "Prenotazione per un evento",
+    "back": "‹ Oggi",
+    "step1": "Evento e giorno",
+    "step2": "Campo e orario",
+    "forWhom": "Per chi",
+    "ownerEvent": "Evento",
+    "ownerCustomer": "Cliente",
+    "name": "Nome dell'evento",
+    "nameOptional": "facoltativo",
+    "day": "Giorno",
+    "otherDay": "Altro giorno",
+    "pickCourt": "clicca sulla riga di un campo per sceglierlo",
+    "start": "Inizio",
+    "end": "Fine",
+    "duration": "Durata",
+    "earlier": "Un quarto d'ora prima",
+    "later": "Un quarto d'ora dopo",
+    "price": "Prezzo",
+    "proposed": "proposto {{price}}",
+    "priceNote": "Nota sul prezzo",
+    "priceNoteWhen": "obbligatoria se cambi il prezzo",
+    "priceNotePlaceholder": "Serve solo se cambi il prezzo",
+    "create": "Crea prenotazione",
+    "summary": "{{day}} · {{name}}",
+    "summaryRight": "{{court}} · {{time}} · {{price}}",
+    "missingName": "Scrivi il nome dell'evento.",
+    "missingCustomer": "Scegli il cliente.",
+    "missingNote": "Con un prezzo diverso da quello proposto la nota è obbligatoria.",
+    "badPrice": "Scrivi un prezzo valido in euro.",
+    "done": "Prenotazione creata: {{court}}, {{day}}, {{time}}."
   }
 }

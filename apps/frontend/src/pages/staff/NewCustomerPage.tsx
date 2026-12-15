@@ -3,6 +3,7 @@ import { useState, type SyntheticEvent } from 'react';
 import { Link } from 'react-router';
 import { offeredLocales, useFeature } from '../../features/FeaturesContext';
 import { Alert } from '../../components/Alert';
+import { PageTitle } from '../../components/PageTitle';
 import { Button, buttonClasses } from '../../components/Button';
 import { SelectField, TextField } from '../../components/fields';
 import { api } from '../../lib/api';
@@ -70,19 +71,21 @@ export function NewCustomerPage() {
   if (created) {
     return (
       <>
-        <h2 className="text-2xl font-bold">{t('newCustomer.doneTitle')}</h2>
-        <section className="flex flex-col gap-2">
-          <p>{t('newCustomer.cardNumber')}</p>
-          <p className="rounded-lg border-2 border-brand bg-white p-4 text-center text-3xl font-bold tracking-widest">{created.cardNumber}</p>
-          <p>{t('newCustomer.validUntil', { date: format.shortDate(created.cardValidUntil) })}</p>
-        </section>
-        <section className="flex flex-col gap-2">
-          <p>{t('newCustomer.password')}</p>
-          <p className="select-all rounded-lg border-2 border-brand bg-white p-4 text-center font-mono text-4xl font-bold tracking-widest">
-            {created.temporaryPassword}
-          </p>
-          <Alert tone="info">{t('newCustomer.passwordOnlyOnce')}</Alert>
-        </section>
+        <PageTitle size="md" title={t('newCustomer.doneTitle')} />
+        <div className="grid gap-6 lg:grid-cols-2">
+          <section className="flex flex-col gap-2 rounded-2xl bg-brand px-[22px] py-5 text-cream shadow-[inset_0_0_0_5px_var(--color-board)]">
+            <p className="kicker !text-cream/80">{t('newCustomer.cardNumber')}</p>
+            <p className="font-display text-[34px] font-extrabold tracking-widest">{created.cardNumber}</p>
+            <p className="font-bold">{t('newCustomer.validUntil', { date: format.shortDate(created.cardValidUntil) })}</p>
+          </section>
+          <section className="flex flex-col gap-2 rounded-2xl border-[3px] border-brand bg-paper px-[22px] py-[18px]">
+            <p className="kicker">{t('newCustomer.password')}</p>
+            <p className="select-all rounded-[10px] border-2 border-line bg-white px-[18px] py-3 text-center font-mono text-4xl font-bold tracking-widest">
+              {created.temporaryPassword}
+            </p>
+            <Alert tone="info">{t('newCustomer.passwordOnlyOnce')}</Alert>
+          </section>
+        </div>
         <div className="flex flex-wrap gap-2">
           <Link to={`/gestionale/tessera/${created.customerId}`} target="_blank" rel="noopener" className={buttonClasses()}>
             {t('customer.printCard')}
@@ -106,8 +109,12 @@ export function NewCustomerPage() {
 
   return (
     <>
-      <h2 className="text-2xl font-bold">{t('newCustomer.title')}</h2>
-      <form onSubmit={(event) => void handleSubmit(event)} className="flex max-w-xl flex-col gap-4" noValidate>
+      <Link to="/gestionale/cerca" className="text-[15px] font-bold text-moss">{t('newCustomer.back')}</Link>
+      <PageTitle size="md" title={t('newCustomer.title')} />
+      <div className="grid items-start gap-6 lg:grid-cols-[1fr_400px]">
+      <section className="rounded-2xl border-2 border-line bg-paper px-[22px] pb-5 pt-[18px]" aria-labelledby="new-customer-data">
+      <h2 id="new-customer-data" className="display mb-3.5 text-[22px]">{t('newCustomer.dataTitle')}</h2>
+      <form onSubmit={(event) => void handleSubmit(event)} className="grid gap-x-[18px] gap-y-3.5 sm:grid-cols-2" noValidate>
         <TextField label={t('newCustomer.firstName')} autoComplete="off" {...bind('firstName')} />
         <TextField label={t('newCustomer.lastName')} autoComplete="off" {...bind('lastName')} />
         <TextField label={t('newCustomer.birthDate')} type="date" autoComplete="off" {...bind('birthDate')} />
@@ -120,12 +127,29 @@ export function NewCustomerPage() {
             </option>
           ))}
         </SelectField>
-        {error ? <Alert>{error}</Alert> : null}
-        <p>{t('newCustomer.explain')}</p>
-        <Button type="submit" disabled={busy}>
-          {busy ? t('common.wait') : t('newCustomer.submit')}
-        </Button>
+        <div className="flex flex-col gap-3 sm:col-span-2">
+          {error ? <Alert>{error}</Alert> : null}
+          <p className="text-[15.5px] text-moss">{t('newCustomer.explain')}</p>
+          <div className="flex justify-end border-t border-line pt-4">
+            <Button type="submit" disabled={busy}>
+              {busy ? t('common.wait') : t('newCustomer.submit')}
+            </Button>
+          </div>
+        </div>
       </form>
+      </section>
+      <section className="rounded-2xl bg-brand px-[22px] py-5 text-cream shadow-[inset_0_0_0_5px_var(--color-board)]" aria-labelledby="new-customer-next">
+        <h2 id="new-customer-next" className="display text-[22px]">{t('newCustomer.nextTitle')}</h2>
+        <ol className="ml-5 mt-1.5 list-decimal">
+          {(['1', '2', '3'] as const).map((k) => (
+            <li key={k} className="mt-2 text-[16.5px]">
+              <b className="display block text-[19px]">{t(`newCustomer.next${k}`)}</b>
+              {t(`newCustomer.next${k}Text`)}
+            </li>
+          ))}
+        </ol>
+      </section>
+      </div>
     </>
   );
 }

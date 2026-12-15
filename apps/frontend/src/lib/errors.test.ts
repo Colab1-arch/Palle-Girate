@@ -21,13 +21,13 @@ describe('errorMessage', () => {
   it("OPEN_DEBT inserisce nel testo l'importo preso da details.openDebtCents", async () => {
     const t = await italianT();
     const error = new ApiError(409, 'OPEN_DEBT', { openDebtCents: 1800 });
-    expect(errorMessage(t, error)).toBe("Non puoi cancellare l'account: hai 18,00 € da pagare in reception.");
+    expect(errorMessage(t, error)).toBe("Non puoi cancellare l'account: hai 18,00 € da pagare al gabbiotto.");
   });
 
   it("OPEN_DEBT in inglese: l'importo e il simbolo dell'euro stanno nel testo", async () => {
     const t = await englishT();
     const error = new ApiError(409, 'OPEN_DEBT', { openDebtCents: 1800 });
-    expect(errorMessage(t, error)).toBe("You can't delete your account: you owe 18,00 €, to pay at reception.");
+    expect(errorMessage(t, error)).toBe("You can't delete your account: you owe 18,00 €, to pay at the desk.");
   });
 
   it('un codice senza testo ricade sul messaggio generico', async () => {

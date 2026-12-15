@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Gestionale: cliente creato</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>  :root { --g:#043725; --g2:#0a4430; --c:#FBF1D6; --s:#93A670; --o:#E2A93B; --o2:#F6E2B0; --paper:#fffaf0; --r:#7f1d12; --r2:#f6d5d0; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { width:1440px; height:900px; overflow:hidden; background:var(--c); color:var(--g); font:16px/1.35 'Atkinson Hyperlegible', sans-serif; }
+  header { height:64px; display:flex; align-items:center; gap:30px; padding:0 40px; background:var(--g); color:var(--c); }
+  .mark { font:800 28px/1 'Saira Condensed'; text-transform:uppercase; } .mark small { font:700 15px/1 'Atkinson Hyperlegible'; text-transform:none; opacity:.75; margin-left:8px; }
+  nav { display:flex; gap:4px; flex:1; } nav a { padding:9px 14px; font-weight:700; border-radius:10px; font-size:15.5px; } nav a.on { background:var(--c); color:var(--g); }
+  .who { font-weight:700; border:2px solid currentColor; border-radius:10px; padding:6px 14px; }
+
+  :root { --line:#e3d8b8; --mu:#3d5a45; }
+  main { padding:16px 40px 0; }
+  .back { font-weight:700; font-size:15px; color:var(--mu); }
+  .top { display:flex; align-items:flex-end; gap:16px; margin:4px 0 16px; }
+  h1 { font:800 38px/1 'Saira Condensed'; text-transform:uppercase; }
+  .chip { font:700 13.5px/1 'Atkinson Hyperlegible'; border-radius:6px; padding:5px 9px; margin-bottom:4px; }
+  .chip.ok { background:#d9efd0; color:#14532d; } .chip.bad { background:var(--r2); color:var(--r); }
+  .top .sp { margin-left:auto; display:flex; gap:10px; }
+  .btn { border:2px solid var(--g); border-radius:10px; padding:10px 18px; font-weight:700; background:var(--paper); white-space:nowrap; display:inline-block; }
+  .btn.go { background:var(--g); color:var(--c); } .btn.rd { border-color:var(--r); color:var(--r); background:#fff; }
+  .btn.sm { padding:5px 11px; font-size:14.5px; border-radius:8px; }
+  .grid { display:grid; grid-template-columns:1fr 400px; gap:22px; }
+  .pane { background:var(--paper); border:2px solid var(--line); border-radius:16px; padding:14px 18px 16px; margin-bottom:16px; }
+  h2 { font:800 21px/1 'Saira Condensed'; text-transform:uppercase; display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  h2 em { font:400 14.5px/1 'Atkinson Hyperlegible'; text-transform:none; font-style:normal; margin-left:auto; color:var(--mu); }
+  .bk { display:grid; grid-template-columns:120px 130px 1fr auto auto; gap:12px; align-items:center; background:#fff; border-radius:10px; padding:8px 10px 8px 14px; margin-top:7px; }
+  .bk b { font:800 19px/1 'Saira Condensed'; } .bk .t { font:800 19px/1 'Saira Condensed'; }
+  .tag { font:700 12.5px/1 'Atkinson Hyperlegible'; border-radius:5px; padding:4px 7px; white-space:nowrap; }
+  .tag.due { background:var(--o); color:#2b1d00; } .tag.paid { background:#d9efd0; color:#14532d; } .tag.no { background:var(--r); color:#fff; }
+  .acts { display:flex; gap:6px; justify-content:flex-end; }
+  .bk.old { background:transparent; border-top:1px solid var(--line); border-radius:0; margin:0; color:#57503e; }
+  .bk.old b, .bk.old .t { opacity:.8; }
+  .debt { background:var(--r2); border:3px solid #c9776b; color:var(--r); border-radius:16px; padding:14px 18px 16px; margin-bottom:16px; }
+  .debt .v { font:800 40px/1 'Saira Condensed'; margin:4px 0 4px; } .debt p { font-size:15.5px; color:var(--r); }
+  .debt .acts { justify-content:flex-start; margin-top:12px; gap:10px; }
+  .card { background:var(--g); color:var(--c); border-radius:16px; padding:14px 18px 16px; box-shadow:inset 0 0 0 5px var(--g2); margin-bottom:16px; }
+  .card .n { font:800 30px/1 'Saira Condensed'; margin:2px 0 4px; } .card p { font-size:15.5px; }
+  .card .acts { justify-content:flex-start; margin-top:12px; gap:8px; flex-wrap:wrap; }
+  .card .btn { background:transparent; color:var(--c); border-color:rgba(251,241,214,.55); }
+  .card .btn.gold { background:var(--c); color:var(--g); border-color:var(--c); }
+  .dots { display:flex; gap:8px; align-items:center; } .dots i { width:22px; height:22px; border-radius:50%; border:2px solid var(--g); } .dots i.on { background:var(--r); border-color:var(--r); }
+  .dots span { margin-left:8px; font-size:15.5px; }
+  dl { display:grid; grid-template-columns:120px 1fr; gap:6px 10px; font-size:16px; } dt { font:700 13px/1.6 'Atkinson Hyperlegible'; text-transform:uppercase; letter-spacing:.06em; color:var(--mu); } dd { font-weight:700; }
+  .row2 { display:flex; gap:8px; margin-top:12px; }
+
+  h1.pg { font:800 38px/1 'Saira Condensed'; text-transform:uppercase; }
+  .srch { display:grid; grid-template-columns:1fr auto; gap:12px; margin:16px 0 16px; }
+  .field { display:flex; align-items:center; gap:12px; background:#fff; border:3px solid var(--g); border-radius:12px; padding:0 16px; height:58px; font-size:19px; font-weight:700; }
+  .field b { font:800 22px/1 'Saira Condensed'; text-transform:uppercase; }
+  .field .cur { width:2px; height:26px; background:var(--g); margin-left:-10px; }
+  .field .x { margin-left:auto; font-size:24px; color:var(--mu); }
+  .act { display:flex; align-items:center; border:2px solid var(--g); border-radius:12px; padding:0 20px; font-weight:700; background:var(--paper); height:58px; }
+  .res { background:var(--paper); border:2px solid var(--line); border-radius:16px; padding:6px 8px; }
+  .rh, .rr { display:grid; grid-template-columns:1.4fr 120px 1.3fr 130px 1.4fr 30px; gap:14px; align-items:center; padding:10px 14px; }
+  .rh { font:700 12.5px/1 'Atkinson Hyperlegible'; text-transform:uppercase; letter-spacing:.07em; color:var(--mu); padding-bottom:6px; }
+  .rr { background:#fff; border-radius:10px; margin-bottom:6px; }
+  .rr.hov { box-shadow:inset 0 0 0 2px var(--g); }
+  .rr .nm { font:800 21px/1 'Saira Condensed'; text-transform:uppercase; } .rr .nm u { text-decoration:none; background:var(--o2); border-radius:3px; }
+  .rr .tn { font:800 19px/1 'Saira Condensed'; }
+  .rr .db { font:800 19px/1 'Saira Condensed'; color:var(--r); } .rr .db.z { color:#57503e; font:400 15.5px 'Atkinson Hyperlegible'; }
+  .rr .ar { font:800 22px/1 'Saira Condensed'; justify-self:end; }
+  .chip.exp { background:#e2e5e9; color:#374151; }
+  .cnt { font-size:15.5px; color:var(--mu); margin:4px 6px 10px; }
+  .field { overflow:hidden; } .field b { align-self:stretch; display:flex; align-items:center; margin-left:-16px; padding:0 18px; background:var(--g); color:var(--c) !important; letter-spacing:.04em; }
+
+  .k2 { display:block; font:700 13px/1 'Atkinson Hyperlegible'; text-transform:uppercase; letter-spacing:.07em; color:var(--mu); margin-bottom:7px; }
+  .k2 i { font-style:normal; text-transform:none; letter-spacing:0; font-weight:400; }
+  .in { background:#fff; border:2px solid var(--g); border-radius:12px; padding:9px 14px; font-weight:700; font-size:17px; }
+  .in.ph { font-weight:400; color:#7a7f70; }
+  .form { display:grid; grid-template-columns:1fr 1fr; gap:14px 18px; }
+  .seg { display:flex; gap:8px; } .seg span { flex:1; text-align:center; border:2px solid var(--g); border-radius:10px; padding:9px 0; font-weight:700; background:#fff; }
+  .seg span.on { background:var(--o2); border-color:var(--o); box-shadow:inset 0 0 0 1px var(--o); }
+  .two { display:grid; grid-template-columns:1fr 400px; gap:24px; margin-top:16px; align-items:start; }
+  .foot2 { display:flex; justify-content:flex-end; gap:12px; margin-top:18px; padding-top:16px; border-top:1px solid var(--line); }
+  .gcard { background:var(--g); color:var(--c); border-radius:16px; box-shadow:inset 0 0 0 5px var(--g2); padding:20px 22px; }
+  .gcard h2 { color:var(--c); } .gcard ol { margin:6px 0 0 20px; } .gcard li { margin-top:8px; font-size:16.5px; }
+  .gcard li b { font:800 19px/1 'Saira Condensed'; text-transform:uppercase; }
+  .summ { display:flex; gap:14px; margin:14px 0 16px; }
+  .sm2 { background:var(--paper); border:2px solid var(--line); border-radius:12px; padding:10px 16px; }
+  .sm2 .v { font:800 28px/1 'Saira Condensed'; } .sm2 .k2 { margin:0 0 4px; }
+  .sm2.r { background:var(--r2); border-color:#c9776b; color:var(--r); } .sm2.r .k2 { color:var(--r); }
+  .tbl { background:var(--paper); border:2px solid var(--line); border-radius:16px; padding:6px 8px; }
+  .th, .tr { display:grid; gap:14px; align-items:center; padding:9px 14px; }
+  .th { font:700 12.5px/1 'Atkinson Hyperlegible'; text-transform:uppercase; letter-spacing:.07em; color:var(--mu); padding-bottom:6px; }
+  .tr { background:#fff; border-radius:10px; margin-bottom:6px; }
+  .tr .nm { font:800 20px/1 'Saira Condensed'; text-transform:uppercase; }
+  .tr .nm small { display:block; font:400 14px 'Atkinson Hyperlegible'; text-transform:none; color:var(--mu); margin-top:3px; }
+  .tr .eur { font:800 22px/1 'Saira Condensed'; }
+  .acts { display:flex; gap:8px; justify-content:flex-end; align-items:center; }
+  .tag { font:700 12.5px/1 'Atkinson Hyperlegible'; border-radius:5px; padding:4px 7px; white-space:nowrap; justify-self:start; }
+  .tag.no { background:var(--r); color:#fff; } .tag.ev { background:var(--s); color:#0c2a1c; } .tag.gr { background:#e2e5e9; color:#374151; } .tag.lt { background:var(--paper); color:#57503e; border:1px solid #c9b98f; }
+  .done2 { font-size:14.5px; color:var(--mu); text-align:right; }
+  .help { font-size:16.5px; color:var(--mu); margin-top:4px; max-width:80ch; }
+</style>
+</head>
+<body>
+<header>
+  <div class="mark">Palle Girate<small>Gestionale</small></div>
+  <nav><a>Oggi</a><a>Tabellone</a><a class="on">Clienti</a><a>Non pagate</a><a>Rimborsi</a></nav>
+  <span class="who">Esci</span>
+</header><main>
+  <h1 class="pg" style="margin-top:10px">Cliente creato</h1>
+  <div class="two" style="grid-template-columns:1fr 1fr">
+    <section class="gcard"><span class="k2" style="color:var(--c);opacity:.8">Cliente</span><div style="font:800 36px/1 'Saira Condensed';text-transform:uppercase">Bassi Luca</div>
+      <div style="display:flex;gap:40px;margin-top:18px"><div><span class="k2" style="color:var(--c);opacity:.8">Tessera</span><div style="font:800 30px/1 'Saira Condensed'">N. 0412</div></div><div><span class="k2" style="color:var(--c);opacity:.8">Valida fino al</span><div style="font:800 30px/1 'Saira Condensed'">14/12/2027</div></div></div></section>
+    <section style="background:var(--paper);border:3px solid var(--g);border-radius:16px;padding:18px 22px"><span class="k2">Password temporanea</span>
+      <div style="font:800 52px/1 'Saira Condensed';letter-spacing:.08em;background:#fff;border:2px solid var(--line);border-radius:10px;padding:12px 18px;margin:6px 0 12px">K7M4 · Q2XP</div>
+      <p style="font-weight:700;font-size:17px">Si vede una sola volta: consegnala ora al cliente.</p><p style="font-size:15.5px;margin-top:4px">Al primo accesso il cliente ne sceglierà una sua.</p></section>
+  </div>
+  <div class="foot2" style="border:0;justify-content:flex-start"><span class="btn go">Stampa la tessera</span><span class="btn">Apri la scheda</span><span class="btn">+ Nuovo cliente</span></div>
+</main>
+</body>
+</html>

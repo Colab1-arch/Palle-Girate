@@ -14,7 +14,7 @@ async function fillForm(user: UserEvent, overrides: Partial<Record<'phone' | 'pa
 }
 
 describe('registrazione', () => {
-  it('mostra il numero tessera e dice di passare in reception', async () => {
+  it('mostra il numero tessera e dice di passare al gabbiotto', async () => {
     const calls = mockApi({
       'GET /api/public/features': featuresOn(...FEATURES),
       'GET /api/auth/me': ME_ANONYMOUS,
@@ -26,7 +26,7 @@ describe('registrazione', () => {
 
     expect(await screen.findByRole('heading', { name: 'Registrazione completata' })).toBeInTheDocument();
     expect(screen.getByText('PG-000123')).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('Passa in reception per attivare la tessera');
+    expect(screen.getByRole('status')).toHaveTextContent('Passa al gabbiotto per attivare la tessera');
     expect(calls.find((c) => c.path === '/api/auth/register')?.body).toEqual({
       firstName: 'Mario',
       lastName: 'Rossi',

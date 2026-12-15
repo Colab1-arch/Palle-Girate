@@ -67,6 +67,12 @@ Va lanciato **una volta**. Se l'email è già di un altro account, il comando si
 Finché non lo fai l'admin non può entrare con l'email. Gli account reception già esistenti restano nel database
 ma, con l'interruttore `reception` spento, non possono entrare.
 
+### Fase 2: inizi ogni 15 minuti e «Libera il campo»
+
+La migrazione `0013_court_release.sql` aggiunge solo la colonna `bookings.original_ends_at` (vuota per le prenotazioni
+esistenti) e un controllo che permette di accorciare una prenotazione una volta sola, con «Libera il campo». Non cambia
+nessun dato. Le prenotazioni esistenti sono già sui quarti d'ora, quindi non serve nessun passaggio a mano.
+
 ## Interruttori delle funzioni
 
 Le funzioni che non erano nelle richieste del cliente sono **spente**. Si accendono nella variabile `FEATURES` del `.env`,

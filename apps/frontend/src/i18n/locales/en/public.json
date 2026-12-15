@@ -8,7 +8,9 @@
     "login": "Log in",
     "register": "Sign up",
     "logout": "Log out",
-    "language": "Language"
+    "language": "Language",
+    "book": "Book",
+    "profile": "Profile"
   },
   "common": {
     "loading": "Loading…",
@@ -39,7 +41,28 @@
     "priceLine": "{{price}} for {{duration}}",
     "hours": "Open from {{open}} to {{close}}.",
     "horizon": "You can book up to {{time}} ahead.",
-    "infoPlaceholder": "Information about the facility will be available soon."
+    "infoPlaceholder": "Information about the facility will be available soon.",
+    "titleToday": "Free courts today",
+    "titleDay": "Free courts {{day}}",
+    "hint": "Click a free space to book",
+    "hintGuest": "Log in to book a free space",
+    "legend": {
+      "booked": "Booked",
+      "mine": "Yours",
+      "free": "Free: click to book",
+      "past": "Past",
+      "closed": "Closed"
+    },
+    "inProgress": "In progress",
+    "now": "Now",
+    "courtLine": "{{duration}} · {{price}}",
+    "gapLabel": "{{court}}: free from {{from}} to {{to}}",
+    "plateLabel": "{{court}}, {{time}}: {{status}}",
+    "earlier": "Start a quarter of an hour earlier",
+    "later": "Start a quarter of an hour later",
+    "book": "Book",
+    "loginToBook": "Log in to book",
+    "pickLabel": "Booking to confirm"
   },
   "area": {
     "title": "My bookings",
@@ -49,7 +72,9 @@
       "status": "My status",
       "profile": "Profile"
     },
-    "assistance": "Support"
+    "assistance": "Support",
+    "kicker": "Your matches and your card",
+    "activeCount": "{{count}} of {{max}} active bookings"
   },
   "fields": {
     "invalid": "Please check this field."
@@ -62,7 +87,11 @@
     "submit": "Log in",
     "noAccount": "Don't have an account yet?",
     "registerLink": "Sign up",
-    "forgotPassword": "Forgot your password? Ask at reception: we will give you a temporary password."
+    "forgotPassword": "Forgot your password? Ask at the desk: we will give you a temporary password.",
+    "kicker": "For members with a card",
+    "guestTitle": "Just want to see the free courts?",
+    "guestText": "The court board can be viewed without logging in. To book you need the club card.",
+    "guestCta": "See the free courts"
   },
   "register": {
     "title": "Create your account",
@@ -79,7 +108,7 @@
     "loginLink": "Log in",
     "successTitle": "You are registered",
     "cardNumber": "Your card number",
-    "successMessage": "Come to the reception desk to activate your card. Once it is active you can book.",
+    "successMessage": "Come to the desk to activate your card. Once it is active you can book.",
     "goToLogin": "Go to log in"
   },
   "changePassword": {
@@ -89,7 +118,12 @@
     "newPassword": "New password",
     "newPasswordHint": "At least 10 characters. Avoid passwords that are too simple.",
     "submit": "Change password",
-    "changed": "Password changed."
+    "changed": "Password changed.",
+    "firstAccess": "First access",
+    "stepPassword": "1 · Password",
+    "stepPrivacy": "2 · Privacy",
+    "whyTitle": "Why we ask",
+    "whyText": "The desk also knows the temporary password. Choose your own: then you can book."
   },
   "booking": {
     "title": "Do you want to book this court?",
@@ -98,13 +132,13 @@
     "time": "Time",
     "price": "Price",
     "freeCancel": "Free cancellation up to {{time}} before",
-    "payAtDesk": "You pay at the reception desk.",
+    "payAtDesk": "You pay in cash at the desk.",
     "confirm": "Yes, book it",
     "back": "Go back",
     "close": "Close",
     "unavailable": "This time is no longer free. Please choose another one.",
     "doneTitle": "Booking confirmed",
-    "doneText": "See you there: {{court}}, {{day}}, {{time}}. Remember to pay at the reception desk.",
+    "doneText": "See you there: {{court}}, {{day}}, {{time}}. Remember to pay at the desk.",
     "goToMine": "See my bookings"
   },
   "bookings": {
@@ -125,21 +159,29 @@
       "adminCancelled": "{{court}} on {{date}} at {{time}} cancelled by the club: {{reason}}"
     },
     "payment": {
-      "due": "To pay at reception",
-      "dueLate": "Amount to pay at reception",
+      "due": "To pay at the desk",
+      "dueLate": "Amount to pay at the desk",
       "paid": "Paid",
       "unpaid": "Not paid",
       "waived": "Waived"
-    }
+    },
+    "freeSlot": "You can book {{count}} more matches",
+    "freeSlotOne": "You can book one more match",
+    "locked": "Less than 2 hours to go",
+    "lockedText": "It can no longer be moved or cancelled for free.",
+    "paidLocked": "Already paid: ask at the desk to change it.",
+    "movedTitle": "Moved by the club",
+    "pastShort": "Past",
+    "todayPrefix": "Today"
   },
   "cancel": {
     "title": "Do you want to cancel this booking?",
     "free": "Cancellation is free: you do not pay anything.",
-    "late": "Less than {{time}} before the start: this is a late cancellation and the amount ({{price}}) is still due and is paid at the reception desk.",
+    "late": "Less than {{time}} before the start: this is a late cancellation and the amount ({{price}}) is still due and is paid at the desk.",
     "confirm": "Yes, cancel",
     "keep": "No, keep it",
     "doneFree": "Booking cancelled.",
-    "doneLate": "Booking cancelled. The amount of {{price}} is still due: you pay it at the reception desk."
+    "doneLate": "Booking cancelled. The amount of {{price}} is still due: you pay it at the desk."
   },
   "move": {
     "title": "Move the booking",
@@ -150,27 +192,32 @@
     "to": "To",
     "confirm": "Yes, move it",
     "another": "Choose another time",
-    "done": "Booking moved."
+    "done": "Booking moved.",
+    "now": "Now",
+    "becomes": "Becomes",
+    "before": "was {{price}}",
+    "go": "Move here",
+    "cancel": "Cancel"
   },
   "status": {
     "title": "My status",
     "cardTitle": "Card",
     "card": {
       "active": "Your card is active.",
-      "expired": "Card expired on {{date}}: renew it at reception to book.",
-      "pending": "Your card is not active yet: come to the reception desk.",
-      "blocked": "Your card is blocked: please ask at the reception desk.",
-      "none": "You do not have a valid card: please ask at the reception desk."
+      "expired": "Card expired on {{date}}: renew it at the desk to book.",
+      "pending": "Your card is not active yet: come to the desk.",
+      "blocked": "Your card is blocked: please ask at the desk.",
+      "none": "You do not have a valid card: please ask at the desk."
     },
     "cardNumber": "Card number: {{number}}",
     "validUntil": "Valid until {{date}}",
-    "expiresSoon": "Your card expires on {{date}}: renew it at reception.",
+    "expiresSoon": "Your card expires on {{date}}: renew it at the desk.",
     "canBook": "You can book.",
     "cannotBook": {
       "ACCOUNT_NOT_ACTIVE": "You cannot book right now: your account is not active.",
       "CARD_NOT_ACTIVE": "You cannot book yet: you need an active card.",
       "CARD_EXPIRED": "You cannot book: your card has expired.",
-      "STRIKE_BLOCKED": "You cannot book because you have too many strikes. Please ask at the reception desk."
+      "STRIKE_BLOCKED": "You cannot book because you have too many strikes. Please ask at the desk."
     },
     "strikesTitle": "Strikes",
     "noStrikes": "You have no strikes.",
@@ -179,11 +226,11 @@
     "strikesExplain": "You get a strike when a booking is not paid. With too many strikes you cannot book any more.",
     "debtTitle": "To pay",
     "noDebt": "You do not owe anything.",
-    "debt": "To pay at reception: {{price}}",
+    "debt": "To pay at the desk: {{price}}",
     "debtUnpaid": "Unpaid bookings: {{price}}",
     "debtLate": "Late cancellations: {{price}}",
     "reminder": {
-      "title": "You owe {{amount}}, to pay at reception:",
+      "title": "You owe {{amount}}, to pay at the desk:",
       "booking": "{{court}}, {{day}}, {{time}}",
       "warning": "With 2 strikes you won't be able to book."
     }
@@ -194,7 +241,18 @@
     "save": "Save changes",
     "saved": "Details saved.",
     "unchanged": "You have not changed anything.",
-    "changePassword": "Change password"
+    "changePassword": "Change password",
+    "kicker": "{{name}} · card {{number}}",
+    "pageTitle": "Profile",
+    "dataTitle": "Your details",
+    "dataHint": "the desk sees them too",
+    "cardField": "Card",
+    "cardRenew": "renew it at the desk",
+    "passwordTitle": "Password",
+    "passwordText": "To change it we ask for the current one.",
+    "privacyTitle": "Privacy",
+    "privacyText": "How we use your data and what rights you have.",
+    "privacyLink": "Read the notice"
   },
   "support": {
     "title": "Support",
@@ -248,7 +306,10 @@
   },
   "privacy": {
     "link": "Privacy",
-    "read": "I have read it"
+    "read": "I have read it",
+    "lastStep": "Last step",
+    "lastStepText": "Read how we use your data. You don't have to give any consent: we only ask you to confirm you have read it.",
+    "always": "You can always find it in your profile and at the bottom of the board."
   },
   "errors": {
     "NOT_FOUND": "We could not find what you are looking for.",
@@ -256,11 +317,11 @@
     "INVALID_INPUT": "Some details are not correct. Please check them and try again.",
     "INVALID_STATE": "This is no longer possible because things have changed. Please refresh the page.",
     "EMAIL_TAKEN": "An account with this email already exists. Try logging in.",
-    "ACCOUNT_NOT_ACTIVE": "Your account is not active. Please ask at the reception desk.",
-    "CARD_NOT_ACTIVE": "Your card is not active yet. Come to the reception desk.",
-    "CARD_EXPIRED": "Card expired: renew it at reception to book.",
+    "ACCOUNT_NOT_ACTIVE": "Your account is not active. Please ask at the desk.",
+    "CARD_NOT_ACTIVE": "Your card is not active yet. Come to the desk.",
+    "CARD_EXPIRED": "Card expired: renew it at the desk to book.",
     "CARD_EXPIRES_BEFORE_SLOT": "Your card expires on {{validUntil}}: you can't book a match after that date.",
-    "STRIKE_BLOCKED": "You cannot book because you have two or more strikes (unpaid bookings). Please ask at the reception desk.",
+    "STRIKE_BLOCKED": "You cannot book because you have two or more strikes (unpaid bookings). Please ask at the desk.",
     "COURT_INACTIVE": "This court is not available right now.",
     "COURT_CLOSED": "The court is closed at this time.",
     "SLOT_NOT_ON_GRID": "This time is not available.",
@@ -290,9 +351,54 @@
     "TOO_MANY_REQUESTS": "Too many requests in a short time. Wait a moment and try again.",
     "LOGIN_TAKEN": "This username is already in use.",
     "TOO_MANY_OPEN_REQUESTS": "You already have 5 open requests: wait for a reply before sending more.",
-    "OPEN_DEBT": "You can't delete your account: you owe {{amount}} €, to pay at reception.",
+    "OPEN_DEBT": "You can't delete your account: you owe {{amount}} €, to pay at the desk.",
     "INTERNAL": "Something went wrong on our side. Please try again shortly.",
     "NETWORK": "I cannot connect. Check your connection and try again.",
     "UNKNOWN": "Something went wrong. Please try again."
+  },
+  "dialog": {
+    "close": "Close"
+  },
+  "matches": {
+    "title": "Your matches",
+    "count": "{{count}} active bookings out of {{max}}: you can book {{left}} more.",
+    "full": "You have {{max}} active bookings out of {{max}}: cancel one to book another.",
+    "none": "No matches planned.",
+    "pay": "Pay at the desk before going in.",
+    "cta": "Book a court",
+    "today": "Today"
+  },
+  "picker": {
+    "court": "Court",
+    "day": "Day",
+    "time": "Start time",
+    "timeShort": "Time",
+    "next14": "next 14 days",
+    "morning": "Morning",
+    "afternoon": "Afternoon",
+    "evening": "Evening",
+    "full": "full",
+    "current": "Now",
+    "noTimes": "This court has no free times on this day: pick another day.",
+    "chooseCourt": "Pick the court first.",
+    "stripHint": "The bar shows the day from 8 to 23: the dark parts are already booked.",
+    "summary": "{{court}} · {{price}}"
+  },
+  "book": {
+    "kicker": "Three steps: court, day, start time",
+    "title": "Book a court",
+    "action": "Book",
+    "notEligible": "You can't book right now:"
+  },
+  "aside": {
+    "card": "Your card",
+    "number": "No. {{number}}",
+    "until": "Valid until {{date}}",
+    "canBook": "Active: you can book",
+    "due": "To pay",
+    "noDue": "Nothing to pay. Matches are paid in cash at the desk.",
+    "strikes": "Strikes",
+    "noStrikes": "No strikes. With 2 strikes the card is blocked.",
+    "someStrikes": "{{count}} strikes out of 2: at the second the card is blocked."
   }
 }

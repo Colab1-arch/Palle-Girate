@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../../auth/AuthContext';
 import { Alert } from '../../components/Alert';
+import { PageTitle } from '../../components/PageTitle';
 import { Button } from '../../components/Button';
 import { Loading } from '../../components/Loading';
 import { useUnpaid } from '../../lib/staffQueries';
@@ -30,14 +31,14 @@ export function UnpaidPage() {
     body = <p>{t('unpaid.empty')}</p>;
   } else {
     body = (
-      <ul aria-label={t('unpaid.title')} className="flex flex-col gap-2">
+      <ul aria-label={t('unpaid.title')} className="flex flex-col gap-1.5 rounded-2xl border-2 border-line bg-paper p-2">
         {unpaid.data.map((entry) => {
           const who = entry.customerName ?? entry.label ?? t('agenda.noName');
           const summary = `${who}, ${entry.courtName}, ${format.dayOfInstant(entry.startsAt)}, ${format.time(entry.startsAt)}`;
           return (
-            <li key={entry.bookingId} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-sage bg-white p-3">
+            <li key={entry.bookingId} className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] bg-white px-3.5 py-2.5">
               <div className="flex flex-col gap-1">
-                <p className="text-lg font-bold">
+                <p className="display text-xl">
                   {entry.customerId ? (
                     <Link to={`/gestionale/clienti/${entry.customerId}`} className="underline">
                       {who}
@@ -77,7 +78,23 @@ export function UnpaidPage() {
 
   return (
     <>
-      <h2 className="text-2xl font-bold">{t('unpaid.title')}</h2>
+      <PageTitle size="md" title={t('unpaid.title')} />
+      {unpaid.data && unpaid.data.length > 0 ? (
+        <div className="flex flex-wrap gap-3.5">
+          <p className="rounded-xl border-2 border-brick-line bg-busy-bg px-4 py-2.5 text-busy-fg">
+            <span className="kicker !text-busy-fg block">{t('unpaid.total')}</span>
+            <b className="display text-[28px]">{format.priceShort(unpaid.data.reduce((s, e) => s + e.priceCents, 0))}</b>
+          </p>
+          <p className="rounded-xl border-2 border-line bg-paper px-4 py-2.5">
+            <span className="kicker block">{t('unpaid.customers')}</span>
+            <b className="display text-[28px]">{new Set(unpaid.data.map((e) => e.customerId ?? e.label)).size}</b>
+          </p>
+          <p className="rounded-xl border-2 border-line bg-paper px-4 py-2.5">
+            <span className="kicker block">{t('unpaid.rows')}</span>
+            <b className="display text-[28px]">{unpaid.data.length}</b>
+          </p>
+        </div>
+      ) : null}
       {notice ? <Alert tone="info">{notice}</Alert> : null}
       {body}
       {pay ? (

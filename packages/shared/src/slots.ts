@@ -63,6 +63,50 @@ export function localDateTime(date: string, time: string): Date {
   return atMinute(localDay(date), minutesOfDay(time));
 }
 
+/** M1: gli inizi cadono sui quarti d'ora (spec §9). */
+export const QUARTER_MINUTES = 15;
+
+function minuteOfLocalDay(instant: Date): { date: string; minute: number } | null {
+  if (Number.isNaN(instant.getTime())) return null;
+  const local = DateTime.fromJSDate(instant, { zone: TIME_ZONE });
+  if (local.second !== 0 || local.millisecond !== 0) return null;
+  const date = local.toISODate();
+  return date === null ? null : { date, minute: local.hour * 60 + local.minute };
+}
+
+/** Tutti gli inizi a un quarto d'ora di una giornata, con la fine entro la chiusura (calcio: ultimo 21:30 con 08–23). */
+export function startsForDay(date: string, durationMinutes: number, hours: OpeningHours): Slot[] {
+  assertValidOpeningHours(hours);
+  if (!Number.isInteger(durationMinutes) || durationMinutes <= 0) {
+    throw new RangeError(`Durata non valida: ${durationMinutes}`);
+  }
+  const day = localDay(date);
+  const open = minutesOfDay(hours.open);
+  const close = minutesOfDay(hours.close);
+  const first = Math.ceil(open / QUARTER_MINUTES) * QUARTER_MINUTES;
+  const starts: Slot[] = [];
+  for (let start = first; start + durationMinutes <= close; start += QUARTER_MINUTES) {
+    starts.push({ startsAt: atMinute(day, start), endsAt: atMinute(day, start + durationMinutes) });
+  }
+  return starts;
+}
+
+/**
+ * Intervallo a durata libera (prenotazione con etichetta): inizio e fine sui quarti d'ora dello stesso giorno, almeno
+ * un quarto d'ora, dentro l'orario di apertura.
+ */
+export function quarterRange(startsAt: Date, endsAt: Date, hours: OpeningHours): Slot | null {
+  assertValidOpeningHours(hours);
+  const start = minuteOfLocalDay(startsAt);
+  const end = minuteOfLocalDay(endsAt);
+  if (!start || !end || start.date !== end.date) return null;
+  if (start.minute % QUARTER_MINUTES !== 0 || end.minute % QUARTER_MINUTES !== 0) return null;
+  if (start.minute < minutesOfDay(hours.open) || end.minute > minutesOfDay(hours.close)) return null;
+  if (end.minute - start.minute < QUARTER_MINUTES) return null;
+  return { startsAt, endsAt };
+}
+
+/** `count` durate standard di fila da un inizio a un quarto d'ora (serie ricorrenti). */
 export function consecutiveSlots(
   startsAt: Date,
   slotMinutes: number,
@@ -70,14 +114,18 @@ export function consecutiveSlots(
   count: number,
 ): Slot | null {
   if (Number.isNaN(startsAt.getTime()) || !Number.isInteger(count) || count < 1) return null;
-  const day = slotsForDay(localDateOf(startsAt), slotMinutes, hours);
-  const index = day.findIndex((s) => s.startsAt.getTime() === startsAt.getTime());
-  const first = day[index];
-  const last = day[index + count - 1];
-  if (index < 0 || !first || !last) return null;
-  return { startsAt: first.startsAt, endsAt: last.endsAt };
+  if (!Number.isInteger(slotMinutes) || slotMinutes <= 0) return null;
+  const endsAt = new Date(startsAt.getTime() + count * slotMinutes * 60_000);
+  return quarterRange(startsAt, endsAt, hours);
 }
 
+/** Una partita di durata standard che inizia a un quarto d'ora e finisce entro la chiusura (M1). */
 export function findSlot(startsAt: Date, slotMinutes: number, hours: OpeningHours): Slot | null {
   return consecutiveSlots(startsAt, slotMinutes, hours, 1);
+}
+
+/** Prezzo proposto in proporzione alla tariffa della durata standard, arrotondato al centesimo (tennis 3 h 30 = 63 €). */
+export function proportionalPriceCents(priceCents: number, slotMinutes: number, minutes: number): number {
+  if (slotMinutes <= 0 || minutes <= 0) return 0;
+  return Math.round((priceCents * minutes) / slotMinutes);
 }

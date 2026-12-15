@@ -1,19 +1,34 @@
-import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+
+type Size = 'md' | 'wide' | 'xl';
 
 interface ModalProps {
   title: string;
+  /** Riga accanto al titolo (per esempio il nome del cliente). */
+  subtitle?: string;
   /** Finestra larga, per tabelle e griglie. */
   wide?: boolean;
-  /** Con `false` Esc non chiude la finestra: si esce solo con un pulsante (per ciò che si vede una volta sola). */
+  /** Finestra molto larga, che si vede tutta (spostamento, «Libera il campo»). */
+  size?: Size;
+  /**
+   * Con `false` la finestra si chiude solo con un suo pulsante: niente X, niente clic sullo sfondo, niente Esc (per ciò
+   * che si vede una volta sola, come la password temporanea).
+   */
   dismissible?: boolean;
   onClose: () => void;
   children: ReactNode;
 }
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])';
+const WIDTHS: Record<Size, string> = { md: 'max-w-lg', wide: 'max-w-4xl', xl: 'max-w-6xl' };
 
-/** Finestra di conferma: il focus entra nella finestra, Esc la chiude (se non è bloccata), Tab resta dentro e il focus torna dove era. */
-export function Modal({ title, wide = false, dismissible = true, onClose, children }: ModalProps) {
+/**
+ * Finestra (punto 2 dell'interfaccia): si vede tutta, si chiude con la X, con un clic sullo sfondo e con Esc, tranne
+ * quando è bloccata. Il focus entra nella finestra, Tab resta dentro e il focus torna dove era.
+ */
+export function Modal({ title, subtitle, wide = false, size, dismissible = true, onClose, children }: ModalProps) {
+  const { t } = useTranslation('public');
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
 
@@ -49,8 +64,18 @@ export function Modal({ title, wide = false, dismissible = true, onClose, childr
     }
   }
 
+  // Solo un clic sullo sfondo stesso chiude: un trascinamento nato dentro la finestra non deve chiuderla.
+  function handleBackdrop(event: MouseEvent<HTMLDivElement>) {
+    if (dismissible && event.target === event.currentTarget) onClose();
+  }
+
+  const width = WIDTHS[size ?? (wide ? 'wide' : 'md')];
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-brand/60 p-4 sm:items-center">
+    <div
+      data-testid="modal-backdrop"
+      onMouseDown={handleBackdrop}
+      className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-brand/60 p-4 sm:items-center"
+    >
       <div
         ref={dialogRef}
         role="dialog"
@@ -58,11 +83,24 @@ export function Modal({ title, wide = false, dismissible = true, onClose, childr
         aria-labelledby={titleId}
         tabIndex={-1}
         onKeyDown={handleKeyDown}
-        className={`flex w-full ${wide ? 'max-w-4xl' : 'max-w-lg'} flex-col gap-4 rounded-xl border-2 border-brand bg-cream p-5 shadow-xl`}
+        className={`flex w-full ${width} flex-col gap-4 rounded-[18px] bg-cream p-5 shadow-[0_24px_60px_rgba(0,0,0,.45)] sm:px-7 sm:py-6`}
       >
-        <h2 id={titleId} className="text-2xl font-bold">
-          {title}
-        </h2>
+        <div className="flex items-start justify-between gap-4">
+          <h2 id={titleId} className="display text-3xl">
+            {title}
+            {subtitle ? <span className="ml-2 align-middle font-sans text-lg font-bold normal-case text-moss">· {subtitle}</span> : null}
+          </h2>
+          {dismissible ? (
+            <button
+              type="button"
+              aria-label={t('dialog.close')}
+              onClick={onClose}
+              className="flex size-11 shrink-0 items-center justify-center rounded-[10px] border-2 border-brand text-3xl leading-none hover:bg-paper"
+            >
+              <span aria-hidden="true">×</span>
+            </button>
+          ) : null}
+        </div>
         {children}
       </div>
     </div>

@@ -1,7 +1,7 @@
 import { FEATURES } from '@palle/shared';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { AVAILABILITY, CALCIO_ID, INFO, rome, TENNIS_ID, TODAY, TOMORROW } from '../../test/fixtures';
 import { meAs, featuresOn, mockApi, renderApp } from '../../test/render';
@@ -121,186 +121,90 @@ describe('gestionale: tessera stampabile', () => {
 
 const inactiveCalcio = { ...INFO, courts: INFO.courts.map((c) => (c.courtId === CALCIO_ID ? { ...c, active: false } : c)) };
 
-describe('gestionale: evento speciale', () => {
-  async function fillCommon(user: ReturnType<typeof renderApp>['user']) {
-    await screen.findByRole('heading', { name: 'Evento speciale', level: 2 });
-    await user.selectOptions(await screen.findByLabelText('Campo'), TENNIS_ID);
-    await user.click(screen.getByRole('button', { name: /20 ott/ }));
-    await user.selectOptions(screen.getByLabelText('Ora di inizio'), rome(TOMORROW, '09:00'));
+describe('gestionale: prenotazione per un evento (durata libera, M1)', () => {
+  const ROSSI = { customerId: CUSTOMER_ID, firstName: 'Mario', lastName: 'Rossi', email: 'm@example.com', cardNumber: 'ABCDEF1234', cardStatus: 'active', status: 'active' };
+
+  async function open(extra: Parameters<typeof mockApi>[0] = {}, features = featuresOn()) {
+    const calls = staffApi({ 'GET /api/public/features': features, ...extra });
+    const view = renderApp('/gestionale/evento-speciale');
+    await screen.findByRole('heading', { name: 'Prenotazione per un evento', level: 1 });
+    await view.user.click(await screen.findByRole('radio', { name: 'martedì 20 ottobre' }));
+    return { calls, ...view };
   }
 
-  it('prenota fasce consecutive con un\'etichetta, dopo la conferma', async () => {
-    const calls = staffApi({ 'POST /api/staff/bookings/special': { status: 201, body: { id: 'sp1' } } });
-    const { user } = renderApp('/gestionale/evento-speciale');
-    await fillCommon(user);
-    const count = screen.getByLabelText('Numero di fasce di fila');
-    await user.clear(count);
-    await user.type(count, '3');
-    expect(screen.getByText('Finisce alle 12:00.')).toBeInTheDocument();
-    await user.click(screen.getByRole('radio', { name: 'Un nome libero (torneo, scuola…)' }));
+  it('crea un evento su un campo con inizio e fine a un quarto d\'ora e il prezzo proposto in proporzione', async () => {
+    const { calls, user } = await open({ 'POST /api/staff/bookings/special': { status: 201, body: { id: 'sp1' } } });
+    expect(screen.getByRole('button', { name: /^Tennis 1/, pressed: true })).toBeInTheDocument();
+    // Si apre sull'apertura (09:00) con la durata standard; la fine si sposta di un quarto d'ora alla volta fino alle 12.
+    for (let i = 0; i < 8; i += 1) await user.click(screen.getByRole('button', { name: 'Fine: Un quarto d\'ora dopo' }));
+    expect(screen.getByText('3 ore')).toBeInTheDocument();
+    expect(screen.getByText(/proposto 36/)).toBeInTheDocument();
     await user.type(screen.getByLabelText('Nome dell\'evento'), 'Torneo di tennis');
-    await user.click(screen.getByRole('button', { name: 'Controlla e conferma' }));
-
-    const dialog = await screen.findByRole('dialog', { name: 'Confermi l\'evento speciale?' });
-    expect(dialog).toHaveTextContent('Tennis 1');
-    expect(dialog).toHaveTextContent('09:00–12:00');
-    expect(dialog).toHaveTextContent('3 fasce');
-    expect(dialog).toHaveTextContent('Torneo di tennis');
-    expect(dialog).toHaveTextContent(/Prezzo di listino: 36,00/);
     expect(calls.some((c) => c.method === 'POST')).toBe(false);
+    await user.click(screen.getByRole('button', { name: 'Crea prenotazione' }));
 
-    await user.click(within(dialog).getByRole('button', { name: 'Sì, prenota' }));
-    expect(await screen.findByText('Evento speciale prenotato.')).toBeInTheDocument();
+    expect(await screen.findByText('Prenotazione creata: Tennis 1, martedì 20 ottobre, 09:00–12:00.')).toBeInTheDocument();
     expect(calls.find((c) => c.method === 'POST')?.body).toEqual({
-      courtId: TENNIS_ID, startsAt: rome(TOMORROW, '09:00'), slotCount: 3, label: 'Torneo di tennis',
+      courtId: TENNIS_ID, startsAt: rome(TOMORROW, '09:00'), endsAt: rome(TOMORROW, '12:00'), label: 'Torneo di tennis',
     });
-    // Il modulo riparte pulito.
-    expect(screen.getByLabelText('Numero di fasce di fila')).toHaveValue(1);
   });
 
-  it('prenota per un cliente cercato, con prezzo diverso solo se c\'è una nota', async () => {
-    const calls = staffApi({
-      'GET /api/staff/customers?q=rossi': {
-        body: [{ customerId: CUSTOMER_ID, firstName: 'Mario', lastName: 'Rossi', email: 'm@example.com', cardNumber: 'ABCDEF1234', cardStatus: 'active', status: 'active' }],
-      },
-      'POST /api/staff/bookings/special': { status: 201, body: { id: 'sp1' } },
+  it('senza nome non crea nulla; un prezzo diverso da quello proposto vuole la nota', async () => {
+    const { calls, user } = await open({ 'POST /api/staff/bookings/special': { status: 201, body: { id: 'sp1' } } });
+    await user.click(screen.getByRole('button', { name: 'Crea prenotazione' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Scrivi il nome dell\'evento.');
+    await user.type(screen.getByLabelText('Nome dell\'evento'), 'Manutenzione');
+    const price = screen.getByLabelText('Prezzo');
+    await user.clear(price);
+    await user.type(price, '10,50');
+    await user.click(screen.getByRole('button', { name: 'Crea prenotazione' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Con un prezzo diverso da quello proposto la nota è obbligatoria.');
+    expect(calls.some((c) => c.method === 'POST')).toBe(false);
+    await user.type(screen.getByLabelText(/Nota sul prezzo/), 'Lavori interni');
+    await user.click(screen.getByRole('button', { name: 'Crea prenotazione' }));
+    await screen.findByText(/Prenotazione creata/);
+    expect(calls.find((c) => c.method === 'POST')?.body).toEqual({
+      courtId: TENNIS_ID, startsAt: rome(TOMORROW, '09:00'), endsAt: rome(TOMORROW, '10:00'), label: 'Manutenzione', priceCents: 1050, priceNote: 'Lavori interni',
     });
-    const { user } = renderApp('/gestionale/evento-speciale');
-    await fillCommon(user);
+  });
 
-    await user.click(screen.getByRole('button', { name: 'Controlla e conferma' }));
-    expect(await screen.findByText('Completa i campi segnati.')).toBeInTheDocument();
-    expect(screen.getByText('Scegli un cliente.')).toBeInTheDocument();
+  it('cambiando campo il prezzo proposto segue la sua tariffa', async () => {
+    const { user } = await open();
+    await user.click(screen.getByRole('button', { name: /^Calcio 1/ }));
+    expect(screen.getByText(/proposto 60/)).toBeInTheDocument();
+    expect(screen.getByText('90 minuti')).toBeInTheDocument();
+  });
 
+  it('con la funzione accesa si intesta a un cliente cercato, con il nome dell\'evento facoltativo', async () => {
+    const { calls, user } = await open(
+      { 'GET /api/staff/customers?q=rossi': { body: [ROSSI] }, 'POST /api/staff/bookings/special': { status: 201, body: { id: 'sp1' } } },
+      featuresOn(...FEATURES),
+    );
+    await user.click(screen.getByRole('radio', { name: 'Cliente' }));
+    await user.click(screen.getByRole('button', { name: 'Crea prenotazione' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Scegli il cliente.');
     await user.type(screen.getByLabelText('Nome, email o numero tessera'), 'rossi');
     await user.click(screen.getByRole('button', { name: 'Cerca' }));
     await user.click(await screen.findByRole('button', { name: 'Scegli: Mario Rossi' }));
-    expect(screen.getByText('Cliente scelto: Mario Rossi')).toBeInTheDocument();
-
-    await user.click(screen.getByRole('checkbox', { name: 'Voglio un prezzo diverso' }));
-    await user.type(screen.getByLabelText('Prezzo in euro'), '10,50');
-    await user.click(screen.getByRole('button', { name: 'Controlla e conferma' }));
-    expect(screen.getByLabelText('Perché questo prezzo?')).toHaveAttribute('aria-invalid', 'true');
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-
-    await user.type(screen.getByLabelText('Perché questo prezzo?'), 'Amico del gestore');
-    await user.click(screen.getByRole('button', { name: 'Controlla e conferma' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Confermi l\'evento speciale?' });
-    expect(dialog).toHaveTextContent('Mario Rossi');
-    expect(dialog).toHaveTextContent(/10,50.*Amico del gestore/);
-    await user.click(within(dialog).getByRole('button', { name: 'Sì, prenota' }));
-
-    await screen.findByText('Evento speciale prenotato.');
+    await user.click(screen.getByRole('button', { name: 'Crea prenotazione' }));
+    await screen.findByText(/Prenotazione creata/);
     expect(calls.find((c) => c.method === 'POST')?.body).toEqual({
-      courtId: TENNIS_ID, startsAt: rome(TOMORROW, '09:00'), slotCount: 1, customerId: CUSTOMER_ID, priceCents: 1050, priceNote: 'Amico del gestore',
+      courtId: TENNIS_ID, startsAt: rome(TOMORROW, '09:00'), endsAt: rome(TOMORROW, '10:00'), customerId: CUSTOMER_ID,
     });
   });
 
-  describe('oltre i giorni del calendario', () => {
-    const FAR_DAY = '2026-11-18';
-    /** A novembre Roma è UTC+1 (dal 25 ottobre). */
-    const farStart = (time: string) => new Date(`${FAR_DAY}T${time}:00+01:00`).toISOString();
-
-    it('permette di scegliere una data lontana (30 giorni) e propone le ore dell’orario di apertura', async () => {
-      const calls = staffApi({ 'POST /api/staff/bookings/special': { status: 201, body: { id: 'sp1' } } });
-      const { user } = renderApp('/gestionale/evento-speciale');
-      await user.selectOptions(await screen.findByLabelText('Campo'), TENNIS_ID);
-      const start = screen.getByLabelText('Ora di inizio');
-      expect(within(start).getAllByRole('option').map((o) => o.textContent)).toEqual(["Scegli l'ora", '12:00']);
-
-      const other = screen.getByLabelText('Un altro giorno');
-      await user.clear(other);
-      await user.type(other, FAR_DAY);
-      const options = within(start).getAllByRole('option');
-      expect(options.map((o) => o.textContent)).toEqual(["Scegli l'ora", ...Array.from({ length: 13 }, (_, i) => `${String(9 + i).padStart(2, '0')}:00`)]);
-
-      await user.selectOptions(start, farStart('09:00'));
-      await user.click(screen.getByRole('radio', { name: 'Un nome libero (torneo, scuola…)' }));
-      await user.type(screen.getByLabelText("Nome dell'evento"), 'Torneo di primavera');
-      await user.click(screen.getByRole('button', { name: 'Controlla e conferma' }));
-      const dialog = await screen.findByRole('dialog', { name: "Confermi l'evento speciale?" });
-      expect(dialog).toHaveTextContent('09:00–10:00');
-      await user.click(within(dialog).getByRole('button', { name: 'Sì, prenota' }));
-      await screen.findByText('Evento speciale prenotato.');
-      expect(calls.find((c) => c.method === 'POST')?.body).toEqual({
-        courtId: TENNIS_ID, startsAt: farStart('09:00'), slotCount: 1, label: 'Torneo di primavera',
-      });
-    });
-
-    it('usa la durata della fascia del campo scelto', async () => {
-      staffApi();
-      const { user } = renderApp('/gestionale/evento-speciale');
-      await user.selectOptions(await screen.findByLabelText('Campo'), CALCIO_ID);
-      const other = screen.getByLabelText('Un altro giorno');
-      await user.clear(other);
-      await user.type(other, FAR_DAY);
-      const labels = within(screen.getByLabelText('Ora di inizio')).getAllByRole('option').map((o) => o.textContent);
-      expect(labels.slice(0, 4)).toEqual(["Scegli l'ora", '09:00', '10:30', '12:00']);
-      expect(labels.at(-1)).toBe('19:30');
-    });
-
-    it('se il server rifiuta (campo già occupato) lo dice con parole semplici e non prenota', async () => {
-      staffApi({ 'POST /api/staff/bookings/special': { status: 409, body: { error: { code: 'SLOT_TAKEN' } } } });
-      const { user } = renderApp('/gestionale/evento-speciale');
-      await user.selectOptions(await screen.findByLabelText('Campo'), TENNIS_ID);
-      const other = screen.getByLabelText('Un altro giorno');
-      await user.clear(other);
-      await user.type(other, FAR_DAY);
-      await user.selectOptions(screen.getByLabelText('Ora di inizio'), farStart('10:00'));
-      await user.click(screen.getByRole('radio', { name: 'Un nome libero (torneo, scuola…)' }));
-      await user.type(screen.getByLabelText("Nome dell'evento"), 'Torneo');
-      await user.click(screen.getByRole('button', { name: 'Controlla e conferma' }));
-      const dialog = await screen.findByRole('dialog', { name: "Confermi l'evento speciale?" });
-      await user.click(within(dialog).getByRole('button', { name: 'Sì, prenota' }));
-      expect(await within(dialog).findByRole('alert')).toHaveTextContent('Questo orario è già occupato o non è più libero.');
-      expect(screen.queryByText('Evento speciale prenotato.')).not.toBeInTheDocument();
-    });
-
-    it('un giorno già passato non offre ore', async () => {
-      staffApi();
-      const { user } = renderApp('/gestionale/evento-speciale');
-      await user.selectOptions(await screen.findByLabelText('Campo'), TENNIS_ID);
-      const other = screen.getByLabelText('Un altro giorno');
-      await user.clear(other);
-      await user.type(other, '2026-10-01');
-      expect(within(screen.getByLabelText('Ora di inizio')).getAllByRole('option').map((o) => o.textContent)).toEqual(['Nessuna fascia libera in questo giorno']);
-    });
+  it('senza la funzione «cliente» non c\'è la scelta: solo il nome dell\'evento', async () => {
+    await open();
+    expect(screen.queryByRole('radio', { name: 'Cliente' })).not.toBeInTheDocument();
   });
 
-  it('cercare un cliente non invia il modulo: nessun errore di campi mancanti', async () => {
-    staffApi({
-      'GET /api/staff/customers?q=rossi': {
-        body: [{ customerId: CUSTOMER_ID, firstName: 'Mario', lastName: 'Rossi', email: 'm@example.com', cardNumber: 'ABCDEF1234', cardStatus: 'active', status: 'active' }],
-      },
-    });
-    const { user } = renderApp('/gestionale/evento-speciale');
-    await screen.findByRole('heading', { name: 'Evento speciale', level: 2 });
-    const field = await screen.findByLabelText('Nome, email o numero tessera');
-    await user.type(field, 'rossi');
-    await user.click(screen.getByRole('button', { name: 'Cerca' }));
-    expect(await screen.findByRole('button', { name: 'Scegli: Mario Rossi' })).toBeInTheDocument();
-    expect(screen.queryByText('Completa i campi segnati.')).not.toBeInTheDocument();
-
-    // Anche Invio nel campo di ricerca cerca soltanto.
-    await user.clear(field);
-    await user.type(field, 'rossi{Enter}');
-    expect(screen.queryByText('Completa i campi segnati.')).not.toBeInTheDocument();
-    expect(screen.getByRole('search')).toBeInTheDocument();
-  });
-
-  it("nell'elenco dei campi non compaiono quelli non attivi", async () => {
-    staffApi({ 'GET /api/public/info': { body: inactiveCalcio } });
-    renderApp('/gestionale/evento-speciale');
-    const select = await screen.findByLabelText('Campo');
-    expect(within(select).getAllByRole('option').map((o) => o.textContent)).toEqual(['Tennis 1']);
-  });
-
-  it('offre solo le ore libere del campo scelto', async () => {
-    staffApi();
-    const { user } = renderApp('/gestionale/evento-speciale');
-    await user.selectOptions(await screen.findByLabelText('Campo'), CALCIO_ID);
-    const start = screen.getByLabelText('Ora di inizio');
-    expect(within(start).getAllByRole('option').map((o) => o.textContent)).toEqual(['Scegli l\'ora', '10:30']);
+  it('accetta un giorno oltre il calendario e, se il server rifiuta, lo dice con parole semplici', async () => {
+    const { calls, user } = await open({ 'POST /api/staff/bookings/special': { status: 409, body: { error: { code: 'SLOT_TAKEN' } } } });
+    fireEvent.change(screen.getByLabelText('Altro giorno'), { target: { value: '2026-11-18' } });
+    await user.type(screen.getByLabelText('Nome dell\'evento'), 'Scuola');
+    await user.click(screen.getByRole('button', { name: 'Crea prenotazione' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Questo orario è già occupato o non è più libero.');
+    expect(calls.find((c) => c.method === 'POST')?.body).toMatchObject({ startsAt: new Date('2026-11-18T09:00:00+01:00').toISOString() });
   });
 });
 
@@ -427,7 +331,7 @@ describe('gestionale: non pagate', () => {
     await user.click(within(item).getByRole('button', { name: /^Incassa/ }));
     const dialog = await screen.findByRole('dialog', { name: 'Vuoi incassare questa prenotazione?' });
     expect(calls.some((c) => c.method === 'POST')).toBe(false);
-    await user.click(within(dialog).getByRole('button', { name: 'Sì, incassa' }));
+    await user.click(within(dialog).getByRole('button', { name: /^Incassato/ }));
     expect(await screen.findByText('Incasso registrato.')).toBeInTheDocument();
     expect(calls.some((c) => c.method === 'POST' && c.path === '/api/staff/bookings/b7/payments')).toBe(true);
   });
@@ -514,8 +418,8 @@ describe('gestionale: accesso', () => {
   it('la tessera stampabile resta riservata al personale', async () => {
     mockApi({ 'GET /api/public/features': featuresOn(...FEATURES), 'GET /api/auth/me': meAs('customer'), 'GET /api/me/bookings?scope=upcoming': { body: [] }, 'GET /api/me/bookings?scope=past': { body: [] } });
     const { router } = renderApp(`/gestionale/tessera/${CUSTOMER_ID}`);
-    await screen.findByRole('heading', { name: 'Le mie prenotazioni' });
-    expect(router.state.location.pathname).toBe('/area');
+    await screen.findByRole('heading', { name: 'Campi liberi oggi' });
+    expect(router.state.location.pathname).toBe('/');
   });
 });
 

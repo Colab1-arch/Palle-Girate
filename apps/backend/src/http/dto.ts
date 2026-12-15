@@ -9,6 +9,7 @@ export interface BookingDto {
   seriesId: string | null;
   startsAt: string;
   endsAt: string;
+  originalEndsAt: string | null;
   state: Booking['state'];
   paymentState: Booking['payment_state'];
   priceCents: number;
@@ -25,6 +26,7 @@ export function bookingDto(b: Booking): BookingDto {
     seriesId: b.series_id,
     startsAt: b.starts_at.toISOString(),
     endsAt: b.ends_at.toISOString(),
+    originalEndsAt: b.original_ends_at?.toISOString() ?? null,
     state: b.state,
     paymentState: b.payment_state,
     priceCents: b.price_cents,

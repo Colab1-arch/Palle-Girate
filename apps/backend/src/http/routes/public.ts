@@ -37,6 +37,6 @@ export function publicRoutes(app: FastifyInstance): void {
   app.get('/api/public/availability', publicRead, async (request) => {
     const now = app.deps.now();
     const query = parse(availabilityQuery, request.query);
-    return { courts: await getAvailability(db, { from: query.from ?? localDateOf(now), days: query.days }, now) };
+    return { now: now.toISOString(), courts: await getAvailability(db, { from: query.from ?? localDateOf(now), days: query.days }, now) };
   });
 }

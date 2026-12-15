@@ -9,9 +9,9 @@ function loginReply(role: 'customer' | 'reception' | 'admin', mustChangePassword
 
 describe('accesso', () => {
   it.each([
-    ['customer', '/area', 'Le mie prenotazioni'],
-    ['reception', '/gestionale', 'Gestionale'],
-    ['admin', '/gestionale', 'Gestionale'],
+    ['customer', '/', 'Campi liberi oggi'],
+    ['reception', '/gestionale', 'Oggi'],
+    ['admin', '/gestionale', 'Oggi'],
   ] as const)('porta il ruolo %s su %s', async (role, path, heading) => {
     const calls = mockApi({ 'GET /api/auth/me': ME_ANONYMOUS, 'POST /api/auth/login': loginReply(role) });
     const { user, router } = renderApp('/accedi');
@@ -27,8 +27,8 @@ describe('accesso', () => {
   });
 
   it.each([
-    ['it', 'Password dimenticata? Chiedila in reception: ti daremo una password temporanea.'],
-    ['en', 'Forgot your password? Ask at reception: we will give you a temporary password.'],
+    ['it', 'Password dimenticata? Chiedila al gabbiotto: ti daremo una password temporanea.'],
+    ['en', 'Forgot your password? Ask at the desk: we will give you a temporary password.'],
     ['de', 'Passwort vergessen? Fragen Sie an der Rezeption nach: Sie erhalten ein vorläufiges Passwort.'],
     ['fr', 'Mot de passe oublié ? Demandez-en un à la réception : nous vous donnerons un mot de passe temporaire.'],
   ] as const)('spiega come recuperare la password (%s)', async (lng, text) => {
@@ -58,9 +58,9 @@ describe('accesso', () => {
     await user.type(await screen.findByLabelText('Email'), 'mario@example.com');
     await user.type(screen.getByLabelText('Password'), 'una-password-lunga');
     await user.click(screen.getByRole('button', { name: 'Accedi' }));
-    await screen.findByRole('heading', { name: 'Le mie prenotazioni', level: 1 });
+    await screen.findByRole('heading', { name: 'Campi liberi oggi', level: 1 });
     await user.click(screen.getByRole('button', { name: 'Esci' }));
-    expect(await screen.findByRole('heading', { name: 'Campi liberi' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Campi liberi oggi' })).toBeInTheDocument();
     const logout = calls.find((c) => c.path === '/api/auth/logout');
     expect(logout?.headers.get('x-csrf-token')).toBe('csrf-login');
     expect(logout?.headers.has('content-type')).toBe(false);
@@ -79,12 +79,12 @@ describe('accesso', () => {
       await user.click(screen.getByRole('button', { name: 'Accedi' }));
     };
     await submitLogin();
-    await screen.findByRole('heading', { name: 'Le mie prenotazioni', level: 1 });
+    await screen.findByRole('heading', { name: 'Campi liberi oggi', level: 1 });
     await user.click(screen.getByRole('button', { name: 'Esci' }));
-    await screen.findByRole('heading', { name: 'Campi liberi' });
+    await screen.findByRole('heading', { name: 'Campi liberi oggi' });
     await user.click(screen.getByRole('link', { name: 'Accedi' }));
     await submitLogin();
-    await screen.findByRole('heading', { name: 'Le mie prenotazioni', level: 1 });
+    await screen.findByRole('heading', { name: 'Campi liberi oggi', level: 1 });
     const logins = calls.filter((c) => c.path === '/api/auth/login');
     expect(logins).toHaveLength(2);
     expect(logins[1]?.headers.has('x-csrf-token')).toBe(false);

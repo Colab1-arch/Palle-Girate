@@ -1,0 +1,484 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-15T01:34:59.630Z",
+  "title": "Design System: Palle Girate",
+  "extensions": {
+    "colorMeta": {
+      "verde-campo": {
+        "role": "primary",
+        "displayName": "Verde campo",
+        "canonical": "#043725",
+        "tonalRamp": [
+          "#010e09",
+          "#021911",
+          "#032418",
+          "#032f1f",
+          "#365f51",
+          "#759187",
+          "#b4c3be",
+          "#e1e7e5"
+        ]
+      },
+      "verde-tabellone": {
+        "role": "primary",
+        "displayName": "Verde tabellone",
+        "canonical": "#0a4430",
+        "tonalRamp": [
+          "#03110c",
+          "#051f16",
+          "#072c1f",
+          "#093a29",
+          "#3b6959",
+          "#78988d",
+          "#b6c7c1",
+          "#e2e9e6"
+        ]
+      },
+      "crema": {
+        "role": "neutral",
+        "displayName": "Crema",
+        "canonical": "#fbf1d6",
+        "tonalRamp": [
+          "#3f3c36",
+          "#716c60",
+          "#a39d8b",
+          "#d5cdb6",
+          "#fcf4de",
+          "#fdf7e8",
+          "#fefbf3",
+          "#fffdfa"
+        ]
+      },
+      "carta": {
+        "role": "neutral",
+        "displayName": "Carta",
+        "canonical": "#fffaf0",
+        "tonalRamp": [
+          "#403f3c",
+          "#73716c",
+          "#a6a39c",
+          "#d9d5cc",
+          "#fffbf3",
+          "#fffcf7",
+          "#fffefb",
+          "#fffefd"
+        ]
+      },
+      "filo-carta": {
+        "role": "neutral",
+        "displayName": "Filo carta",
+        "canonical": "#e3d8b8",
+        "tonalRamp": [
+          "#39362e",
+          "#666153",
+          "#948c78",
+          "#c1b89c",
+          "#e9e0c6",
+          "#f0ead8",
+          "#f7f3ea",
+          "#fcfaf6"
+        ]
+      },
+      "salvia": {
+        "role": "tertiary",
+        "displayName": "Salvia",
+        "canonical": "#93a670",
+        "tonalRamp": [
+          "#252a1c",
+          "#424b32",
+          "#606c49",
+          "#7d8d5f",
+          "#a9b88d",
+          "#c4ceb0",
+          "#dfe4d4",
+          "#f2f4ee"
+        ]
+      },
+      "oro-targa": {
+        "role": "secondary",
+        "displayName": "Oro targa",
+        "canonical": "#e2a93b",
+        "tonalRamp": [
+          "#392a0f",
+          "#664c1b",
+          "#936e26",
+          "#c09032",
+          "#e8ba62",
+          "#efd093",
+          "#f6e5c4",
+          "#fcf5e7"
+        ]
+      },
+      "oro-chiaro": {
+        "role": "secondary",
+        "displayName": "Oro chiaro",
+        "canonical": "#f6e2b0",
+        "tonalRamp": [
+          "#3e392c",
+          "#6f664f",
+          "#a09372",
+          "#d1c096",
+          "#f8e8c0",
+          "#faefd4",
+          "#fcf6e7",
+          "#fefcf6"
+        ]
+      },
+      "inchiostro-oro": {
+        "role": "secondary",
+        "displayName": "Inchiostro oro",
+        "canonical": "#2b1d00",
+        "tonalRamp": [
+          "#0b0700",
+          "#130d00",
+          "#1c1300",
+          "#251900",
+          "#554a33",
+          "#8a8373",
+          "#bfbbb3",
+          "#e6e4e0"
+        ]
+      },
+      "oro-scuro": {
+        "role": "secondary",
+        "displayName": "Oro scuro",
+        "canonical": "#7a5a12",
+        "tonalRamp": [
+          "#1f1705",
+          "#372808",
+          "#4f3b0c",
+          "#684d0f",
+          "#957b41",
+          "#b6a47d",
+          "#d7ceb8",
+          "#efebe3"
+        ]
+      },
+      "muschio": {
+        "role": "neutral",
+        "displayName": "Muschio",
+        "canonical": "#3d5a45",
+        "tonalRamp": [
+          "#0f1711",
+          "#1b281f",
+          "#283b2d",
+          "#344d3b",
+          "#647b6a",
+          "#94a499",
+          "#c5cec7",
+          "#e8ebe9"
+        ]
+      },
+      "chiodino": {
+        "role": "neutral",
+        "displayName": "Chiodino",
+        "canonical": "#8f7f57",
+        "tonalRamp": [
+          "#242016",
+          "#403927",
+          "#5d5339",
+          "#7a6c4a",
+          "#a59979",
+          "#c1b9a3",
+          "#ddd9cd",
+          "#f2f0eb"
+        ]
+      },
+      "mattone": {
+        "role": "tertiary",
+        "displayName": "Mattone",
+        "canonical": "#7f1d12",
+        "tonalRamp": [
+          "#200705",
+          "#390d08",
+          "#53130c",
+          "#6c190f",
+          "#994a41",
+          "#b9837d",
+          "#d9bbb8",
+          "#f0e4e3"
+        ]
+      },
+      "rosa-mattone": {
+        "role": "tertiary",
+        "displayName": "Rosa mattone",
+        "canonical": "#f6d5d0",
+        "tonalRamp": [
+          "#3e3534",
+          "#6f605e",
+          "#a08a87",
+          "#d1b5b1",
+          "#f8ddd9",
+          "#fae8e5",
+          "#fcf2f1",
+          "#fefaf9"
+        ]
+      },
+      "bordo-mattone": {
+        "role": "tertiary",
+        "displayName": "Bordo mattone",
+        "canonical": "#c9776b",
+        "tonalRamp": [
+          "#321e1b",
+          "#5a3630",
+          "#834d46",
+          "#ab655b",
+          "#d49289",
+          "#e1b4ae",
+          "#efd6d3",
+          "#f9efed"
+        ]
+      },
+      "pagata-bg": {
+        "role": "tertiary",
+        "displayName": "Pagata (fondo)",
+        "canonical": "#d9efd0",
+        "tonalRamp": [
+          "#363c34",
+          "#626c5e",
+          "#8d9b87",
+          "#b8cbb1",
+          "#e1f2d9",
+          "#eaf6e5",
+          "#f4faf1",
+          "#fafdf9"
+        ]
+      },
+      "pagata-fg": {
+        "role": "tertiary",
+        "displayName": "Pagata (testo)",
+        "canonical": "#14532d",
+        "tonalRamp": [
+          "#05150b",
+          "#092514",
+          "#0d361d",
+          "#114726",
+          "#437557",
+          "#7ea08c",
+          "#b9cbc0",
+          "#e3eae6"
+        ]
+      },
+      "chiuso-bg": {
+        "role": "neutral",
+        "displayName": "Chiuso (fondo)",
+        "canonical": "#e2e5e9",
+        "tonalRamp": [
+          "#39393a",
+          "#666769",
+          "#939597",
+          "#c0c3c6",
+          "#e8eaed",
+          "#eff1f3",
+          "#f6f7f8",
+          "#fcfcfc"
+        ]
+      },
+      "chiuso-fg": {
+        "role": "neutral",
+        "displayName": "Chiuso (testo)",
+        "canonical": "#374151",
+        "tonalRamp": [
+          "#0e1014",
+          "#191d24",
+          "#242a35",
+          "#2f3745",
+          "#5f6774",
+          "#91979f",
+          "#c3c6cb",
+          "#e7e8ea"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Titolo della pagina, maiuscolo."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Titoli dei riquadri e dei passi."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Nomi dei campi e dei clienti."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Orari e importi in evidenza."
+      },
+      "plate": {
+        "displayName": "Plate",
+        "purpose": "Testo delle targhette sul tabellone."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Testo normale."
+      },
+      "body-strong": {
+        "displayName": "Body strong",
+        "purpose": "Pulsanti, voci del menu."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Etichette sopra i campi e dei gruppi."
+      }
+    },
+    "shadows": [
+      {
+        "name": "finestra",
+        "value": "0 24px 60px rgba(0,0,0,.45)",
+        "purpose": "Finestra sopra la pagina scurita (rgba(4,55,37,.62))."
+      },
+      {
+        "name": "bordo-tabellone",
+        "value": "inset 0 0 0 5px #0a4430",
+        "purpose": "Bordo interno del pannello verde."
+      },
+      {
+        "name": "bordo-scelta",
+        "value": "inset 0 0 0 1px #e2a93b",
+        "purpose": "Rinforzo del bordo oro di 2 px sulle scelte."
+      },
+      {
+        "name": "bordo-tua",
+        "value": "inset 0 0 0 3px #e2a93b",
+        "purpose": "Targhetta «la tua»."
+      }
+    ],
+    "motion": [],
+    "breakpoints": [
+      {
+        "name": "pc",
+        "value": "1440px",
+        "purpose": "Larghezza delle bozze; il telefono si cura dopo."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Pulsante principale",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Azione principale di una schermata o finestra.",
+      "html": "<button class=\"ds-btn\">Sposta qui</button>",
+      "css": ".ds-btn{font-family:'Atkinson Hyperlegible',Verdana,sans-serif;font-weight:700;font-size:18px;background:#043725;color:#fbf1d6;border:2px solid #043725;border-radius:10px;padding:11px 22px;cursor:pointer}.ds-btn:hover{background:#0a4430}.ds-btn:focus-visible{outline:3px solid #043725;outline-offset:2px}"
+    },
+    {
+      "name": "Pulsante secondario",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Annulla e azioni secondarie.",
+      "html": "<button class=\"ds-btn2\">Annulla</button>",
+      "css": ".ds-btn2{font-family:'Atkinson Hyperlegible',Verdana,sans-serif;font-weight:700;font-size:18px;background:#fffaf0;color:#043725;border:2px solid #043725;border-radius:10px;padding:11px 22px;cursor:pointer}.ds-btn2:hover{background:#fbf1d6}.ds-btn2:focus-visible{outline:3px solid #043725;outline-offset:2px}"
+    },
+    {
+      "name": "Pulsante oro nel riepilogo",
+      "kind": "custom",
+      "refersTo": "button-gold",
+      "description": "Azione finale dentro la barra di riepilogo verde.",
+      "html": "<div class=\"ds-sum\"><span><b>Gio 17 · 19:00 – 20:00</b> Tennis 1 · 18 €</span><button class=\"ds-gold\">Prenota</button></div>",
+      "css": ".ds-sum{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#043725;color:#fbf1d6;border-radius:12px;padding:12px 14px 12px 18px;font-family:'Atkinson Hyperlegible',Verdana,sans-serif;font-weight:700;font-size:17px}.ds-sum b{font-family:'Saira Condensed','Arial Narrow',sans-serif;font-weight:800;font-size:26px;margin-right:10px}.ds-gold{font-family:'Atkinson Hyperlegible',Verdana,sans-serif;font-weight:700;font-size:18px;background:#e2a93b;color:#2b1d00;border:0;border-radius:9px;padding:10px 22px;cursor:pointer}.ds-gold:hover{background:#ebbb5c}.ds-gold:focus-visible{outline:3px solid #fbf1d6;outline-offset:2px}"
+    },
+    {
+      "name": "Pulsante di attenzione",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Azioni che toccano un problema, come «Libera il campo».",
+      "html": "<button class=\"ds-danger\">Libera il campo</button>",
+      "css": ".ds-danger{font-family:'Atkinson Hyperlegible',Verdana,sans-serif;font-weight:700;font-size:18px;background:#fff;color:#7f1d12;border:2px solid #7f1d12;border-radius:10px;padding:11px 20px;cursor:pointer}.ds-danger:hover{background:#f6d5d0}.ds-danger:focus-visible{outline:3px solid #7f1d12;outline-offset:2px}"
+    },
+    {
+      "name": "Scelta",
+      "kind": "chip",
+      "refersTo": "choice-selected",
+      "description": "Caselle di campo, giorno e orario; la selezionata in oro chiaro.",
+      "html": "<div class=\"ds-ch\"><span>18:30</span><span class=\"on\">18:45</span><span>19:00</span></div>",
+      "css": ".ds-ch{display:flex;gap:6px}.ds-ch span{font-family:'Saira Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:17px;border:2px solid #043725;border-radius:8px;padding:6px 14px;background:#fff;color:#043725;cursor:pointer}.ds-ch span:hover{background:#fffaf0}.ds-ch span.on{background:#f6e2b0;border-color:#e2a93b;box-shadow:inset 0 0 0 1px #e2a93b}"
+    },
+    {
+      "name": "Casella di testo",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Campo di testo con etichetta in maiuscolo sopra.",
+      "html": "<label class=\"ds-f\"><span>Nome dell'evento</span><input value=\"Riprese del TG\"></label>",
+      "css": ".ds-f{display:flex;flex-direction:column;gap:7px;color:#043725}.ds-f span{font-family:'Atkinson Hyperlegible',Verdana,sans-serif;font-weight:700;font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:#3d5a45}.ds-f input{font-family:'Atkinson Hyperlegible',Verdana,sans-serif;font-weight:700;font-size:17px;background:#fff;border:2px solid #043725;border-radius:12px;padding:8px 14px;color:#043725}.ds-f input:focus-visible{outline:3px solid #043725;outline-offset:2px}"
+    },
+    {
+      "name": "Intestazione",
+      "kind": "nav",
+      "refersTo": "header",
+      "description": "Intestazione verde con il menu in alto; voce attiva in crema.",
+      "html": "<nav class=\"ds-nav\"><b>Palle Girate</b><a>Campi liberi</a><a class=\"on\">Prenota</a><a>Le mie prenotazioni</a></nav>",
+      "css": ".ds-nav{display:flex;align-items:center;gap:6px;background:#043725;color:#fbf1d6;padding:14px 24px;font-family:'Atkinson Hyperlegible',Verdana,sans-serif;font-weight:700;font-size:17px}.ds-nav b{font-family:'Saira Condensed','Arial Narrow',sans-serif;font-weight:800;font-size:28px;text-transform:uppercase;margin-right:28px}.ds-nav a{padding:9px 15px;border-radius:10px;cursor:pointer}.ds-nav a:hover{background:#0a4430}.ds-nav a.on{background:#fbf1d6;color:#043725}"
+    },
+    {
+      "name": "Targhetta sul tabellone",
+      "kind": "custom",
+      "refersTo": "plate",
+      "description": "Partite appese al chiodino: prenotata, la tua, da pagare.",
+      "html": "<div class=\"ds-lane\"><div class=\"ds-p\" style=\"left:10px\">Prenotato<small>17:00–18:00</small></div><div class=\"ds-p mine\" style=\"left:110px\">La tua<small>19:00–20:00</small></div><div class=\"ds-p due\" style=\"left:210px\">Conti G.<small>21:00–22:00</small></div></div>",
+      "css": ".ds-lane{position:relative;height:74px;width:320px;border-radius:6px;background:repeating-linear-gradient(90deg,rgba(251,241,214,.42) 0 2px,transparent 2px 50px),#0a4430;box-shadow:0 0 0 8px #043725}.ds-p{position:absolute;top:9px;bottom:7px;width:90px;border-radius:6px;padding:9px 6px 3px;font-family:'Saira Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:14px;line-height:1.1;background:#fbf1d6;color:#043725}.ds-p small{display:block;font-weight:600;font-size:13px;opacity:.9}.ds-p::before{content:\"\";position:absolute;top:-3px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#8f7f57}.ds-p.mine{background:#f6e2b0;box-shadow:inset 0 0 0 3px #e2a93b}.ds-p.mine::before{background:#b07d16}.ds-p.due{box-shadow:inset 4px 0 0 #e2a93b}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Il tabellone del circolo",
+    "overview": "L'app è la bacheca verde appesa al gabbiotto: un pannello scuro con i campi in righe e le ore in colonne, e su di esso\nle partite come targhette crema appese a un chiodino. Chi guarda capisce in un colpo d'occhio cosa è libero, cosa è\nsuo e cosa è già andato. Tutto il resto dell'app (passi di «Prenota», finestre, liste del gestionale) è carta crema\nposata accanto al tabellone, con bordi netti e testo grande.\nLa densità è una via di mezzo: abbastanza ricca da vedere una giornata intera di cinque campi senza scorrere, abbastanza\ngrande da leggerla a ogni età. Il colore porta significato, non decorazione: il verde è il circolo e le azioni, l'oro\nchiaro è sempre la scelta di chi usa l'app, il rosso mattone è sempre un problema da risolvere. Nessuna sfumatura,\nnessuna immagine di repertorio, nessun effetto vetro: il carattere viene dalle targhette, dai chiodini e dai titoli\ncondensati in maiuscolo.\nGli stessi pezzi servono il socio (bacheca, «Prenota», «Sposta») e il gabbiotto («Oggi», «Tabellone», finestre di\nincasso e di «Libera il campo»): l'admin vede la giornata come i soci, con in più nomi, pagamenti e azioni.",
+    "keyCharacteristics": [
+      "Pannello verde del tabellone con targhette crema appese a un chiodino.",
+      "Titoli in Saira Condensed maiuscolo; testo e pulsanti in Atkinson Hyperlegible.",
+      "Oro chiaro con bordo oro per ogni scelta e per «la tua» partita, mai per altro.",
+      "Stato sempre scritto in parole sulla targhetta, mai affidato al solo colore.",
+      "Pulsanti, caselle e riquadri solidi e chiari: bordo di 2 px, testo in grassetto, angoli poco arrotondati."
+    ],
+    "rules": [
+      {
+        "name": "The One Gold Rule",
+        "body": "L'oro chiaro con il bordo oro significa una cosa sola: «è tuo» o «l'hai scelto tu». Ogni selezione (campo, giorno, orario, campo nella prenotazione per un evento) è oro chiaro; nessuna selezione è mai verde.",
+        "section": "colors"
+      },
+      {
+        "name": "The Word Beside Colour Rule",
+        "body": "Ogni stato ha la sua parola sulla targhetta («Prenotato», «Da pagare», «Non presentato», «Passato»): il colore la rafforza, non la sostituisce. Le coppie di colori restano verificate WCAG AA.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Font Per Phrase Rule",
+        "body": "Una frase che va letta insieme usa un solo carattere: «Bocce · 10 €» è tutto Atkinson grassetto, mai spezzato fra due caratteri.",
+        "section": "typography"
+      },
+      {
+        "name": "The No Small Print Rule",
+        "body": "Niente testo sotto i 13 px e niente regole in piccolo sotto i pulsanti: le regole le dice l'app con un messaggio quando servono.",
+        "section": "typography"
+      },
+      {
+        "name": "The Whole Day Rule",
+        "body": "Una giornata dei cinque campi si vede intera sul PC, senza scorrere in orizzontale.",
+        "section": "layout"
+      },
+      {
+        "name": "The Hung Not Lifted Rule",
+        "body": "Le targhette non hanno ombre: stanno sul tabellone grazie al chiodino (8 px, colore chiodino, metà sopra il bordo).",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** usare l'oro chiaro con il bordo oro per ogni scelta e per «la tua» partita.",
+      "**Do** scrivere lo stato in parole su ogni targhetta e su ogni casella non disponibile.",
+      "**Do** mostrare inizio e fine su ogni targhetta, tranne quelle passate (solo «Passato», centrato).",
+      "**Do** evidenziare per intero lo spazio libero cliccato, con il tratteggio oro, e aprire la finestrella attaccata all'orario.",
+      "**Do** tenere i chiodini pieni e visibili (8 px), mai tagliati dal bordo della targhetta.",
+      "**Do** mettere a confronto «Adesso» e «Diventa» quando si cambia qualcosa di esistente."
+    ],
+    "donts": [
+      "**Don't** usare il verde pieno per una selezione: il verde pieno è per le azioni e le barre di riepilogo.",
+      "**Don't** far seguire il mouse a riquadri o suggerimenti sul tabellone.",
+      "**Don't** aggiungere testo in piccolo sotto i pulsanti o nelle finestrelle.",
+      "**Don't** spezzare una frase come «Bocce · 10 €» fra due caratteri.",
+      "**Don't** deformare le targhette (centrate a due livelli, altezze diverse dalla corsia).",
+      "**Don't** mettere collegamenti sottolineati, pulsanti bordati o miniature vistose dentro il pannello verde.",
+      "**Don't** dare all'oro un significato nuovo: resta per la scelta e «la tua», la linea di «adesso» e il pulsante finale dentro la barra di riepilogo verde."
+    ]
+  }
+}

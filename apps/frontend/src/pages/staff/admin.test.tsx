@@ -28,11 +28,11 @@ function expectNotStored(secret: string) {
 describe('gestionale admin: menu e accesso', () => {
   it('l\'admin vede in più Prezzi, Orari e Account reception', async () => {
     adminApi();
-    renderApp(`/gestionale?giorno=${TODAY}`);
+    renderApp(`/gestionale/tabellone?giorno=${TODAY}`);
     const menu = await screen.findByRole('navigation', { name: 'Menu del gestionale' });
     const labels = within(menu).getAllByRole('link').map((link) => link.textContent);
     expect(labels).toEqual([
-      'Agenda', 'Cerca cliente', 'Nuovo cliente', 'Evento speciale', 'Chiudi campo', 'Non pagate', 'Rimborsi', 'Richieste dei clienti',
+      'Oggi', 'Tabellone', 'Clienti', 'Chiudi campo', 'Non pagate', 'Rimborsi', 'Richieste',
       'Prezzi', 'Orari', 'Account reception',
     ]);
   });
@@ -40,7 +40,7 @@ describe('gestionale admin: menu e accesso', () => {
   it('la reception non vede le voci admin e, se apre l\'indirizzo, torna all\'agenda', async () => {
     adminApi({}, 'reception');
     const { router } = renderApp('/gestionale/prezzi');
-    expect(await screen.findByRole('heading', { name: 'Agenda del giorno' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Oggi' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/gestionale');
     const menu = screen.getByRole('navigation', { name: 'Menu del gestionale' });
     for (const name of ['Prezzi', 'Orari', 'Account reception']) {
@@ -292,7 +292,7 @@ describe('gestionale admin: annullo di un pagamento', () => {
 
   it('la reception non vede «Annulla pagamento»', async () => {
     detailApi('reception');
-    const { user } = renderApp(`/gestionale?giorno=${TODAY}`);
+    const { user } = renderApp(`/gestionale/tabellone?giorno=${TODAY}`);
     await user.click(await screen.findByRole('button', { name: /^Dettaglio/ }));
     const dialog = await screen.findByRole('dialog', { name: 'Dettaglio della prenotazione' });
     await within(dialog).findByText(/Incasso 12,00/);
@@ -301,7 +301,7 @@ describe('gestionale admin: annullo di un pagamento', () => {
 
   it("anche l'admin non lo vede se la prenotazione non risulta pagata", async () => {
     detailApi('admin', { 'GET /api/staff/bookings/b1': { body: { ...DETAIL, booking: { ...DETAIL.booking, paymentState: 'due' } } } });
-    const { user } = renderApp(`/gestionale?giorno=${TODAY}`);
+    const { user } = renderApp(`/gestionale/tabellone?giorno=${TODAY}`);
     await user.click(await screen.findByRole('button', { name: /^Dettaglio/ }));
     const dialog = await screen.findByRole('dialog', { name: 'Dettaglio della prenotazione' });
     await within(dialog).findByText(/Incasso 12,00/);
@@ -310,7 +310,7 @@ describe('gestionale admin: annullo di un pagamento', () => {
 
   it('l\'admin lo vede solo sugli incassi non annullati; senza motivazione non si può confermare', async () => {
     const calls = detailApi('admin', { 'POST /api/admin/payments/p1/void': { status: 204 } });
-    const { user } = renderApp(`/gestionale?giorno=${TODAY}`);
+    const { user } = renderApp(`/gestionale/tabellone?giorno=${TODAY}`);
     await user.click(await screen.findByRole('button', { name: /^Dettaglio/ }));
     const detail = await screen.findByRole('dialog', { name: 'Dettaglio della prenotazione' });
     await within(detail).findByText(/Incasso 12,00/);
@@ -352,7 +352,7 @@ describe('gestionale admin: strike e condoni nella scheda cliente', () => {
   it('la reception non vede «Rimuovi strike» né «Condona»', async () => {
     customerApi('reception');
     renderApp(URL_PATH);
-    await screen.findByRole('heading', { name: 'Mario Rossi', level: 2 });
+    await screen.findByRole('heading', { name: 'Mario Rossi', level: 1 });
     expect(screen.queryByRole('button', { name: /Rimuovi strike/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Condona/ })).not.toBeInTheDocument();
   });

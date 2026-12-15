@@ -13,6 +13,7 @@ import { api } from '../../lib/api';
 import { errorMessage, invalidFields } from '../../lib/errors';
 import { keys, useCustomerStatus } from '../../lib/queries';
 import type { CustomerStatus } from '../../lib/types';
+import { useFormatters } from '../../lib/useFormatters';
 import { DeleteAccountSection } from './DeleteAccountSection';
 
 const FIELDS = ['firstName', 'lastName', 'birthDate', 'email', 'phone', 'locale'] as const;
@@ -30,8 +31,9 @@ function valuesOf(status: CustomerStatus, extraLanguages: boolean): FormValues {
   };
 }
 
-function ProfileForm({ status }: { status: CustomerStatus }) {
+export function ProfileForm({ status }: { status: CustomerStatus }) {
   const { t, i18n } = useAreaTranslation();
+  const format = useFormatters();
   const { refresh } = useAuth();
   const queryClient = useQueryClient();
   const extraLanguages = useFeature('extra_languages');
@@ -85,7 +87,7 @@ function ProfileForm({ status }: { status: CustomerStatus }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex max-w-md flex-col gap-4" noValidate>
+    <form onSubmit={handleSubmit} className="grid gap-x-[18px] gap-y-3.5 sm:grid-cols-2" noValidate>
       <TextField label={t('register.firstName')} autoComplete="given-name" {...bind('firstName')} />
       <TextField label={t('register.lastName')} autoComplete="family-name" {...bind('lastName')} />
       <TextField label={t('register.birthDate')} type="date" autoComplete="bday" {...bind('birthDate')} />
@@ -98,12 +100,27 @@ function ProfileForm({ status }: { status: CustomerStatus }) {
           </option>
         ))}
       </SelectField>
-      {save.error ? <Alert>{errorMessage(t, save.error)}</Alert> : null}
-      {notice === 'saved' ? <Alert tone="info">{t('profile.saved')}</Alert> : null}
-      {notice === 'unchanged' ? <Alert tone="info">{t('profile.unchanged')}</Alert> : null}
-      <Button type="submit" disabled={save.isPending}>
-        {save.isPending ? t('common.wait') : t('profile.save')}
-      </Button>
+      {status.card ? (
+        <div className="flex flex-col gap-1 sm:col-span-2">
+          <span className="font-semibold">
+            {t('profile.cardField')} <span className="font-normal text-moss">· {t('profile.cardRenew')}</span>
+          </span>
+          <p className="min-h-11 rounded-[12px] border-2 border-line px-3 py-2 font-bold text-past-fg">
+            {t('aside.number', { number: status.card.number })}
+            {status.card.validUntil ? ` · ${t('aside.until', { date: format.shortDate(status.card.validUntil) })}` : ''}
+          </p>
+        </div>
+      ) : null}
+      <div className="flex flex-col gap-3 sm:col-span-2">
+        {save.error ? <Alert>{errorMessage(t, save.error)}</Alert> : null}
+        {notice === 'saved' ? <Alert tone="info">{t('profile.saved')}</Alert> : null}
+        {notice === 'unchanged' ? <Alert tone="info">{t('profile.unchanged')}</Alert> : null}
+        <div className="flex justify-end gap-3 border-t border-line pt-4">
+          <Button type="submit" disabled={save.isPending}>
+            {save.isPending ? t('common.wait') : t('profile.save')}
+          </Button>
+        </div>
+      </div>
     </form>
   );
 }

@@ -14,7 +14,7 @@ const PUBLIC_URLS = new Set(['/api/health', '/api/ready', '/api/auth/register', 
 const ADMIN_STAFF_URLS = new Set([
   '/api/staff/cards/:id/renew', '/api/staff/customers/:id/payment-reminder',
   '/api/staff/bookings/:id/admin-cancel', '/api/staff/bookings/:id/admin-move',
-  '/api/staff/bookings/:id/price',
+  '/api/staff/bookings/:id/price', '/api/staff/bookings/:id/release',
 ]);
 
 /** Il prefisso dell'URL determina il livello di accesso atteso: una route "staff" dichiarata pubblica è un errore. */

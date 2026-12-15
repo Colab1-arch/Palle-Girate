@@ -22,13 +22,13 @@ describe('lingua del cliente', () => {
     await user.type(await screen.findByLabelText('Email'), 'mario@example.com');
     await user.type(screen.getByLabelText('Password'), 'una-password-lunga');
     await user.click(screen.getByRole('button', { name: 'Accedi' }));
-    expect(await screen.findByRole('heading', { name: 'Mes réservations', level: 1 })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Mes réservations' })).toBeInTheDocument();
   });
 
   it('il personale resta in italiano, qualunque sia la lingua del profilo', async () => {
     mockApi({ 'GET /api/public/features': featuresOn(...FEATURES), 'GET /api/auth/me': session('reception', 'en') });
     renderApp('/gestionale');
-    expect(await screen.findByRole('heading', { name: 'Gestionale', level: 1 })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Oggi', level: 1 })).toBeInTheDocument();
     expect(i18n.resolvedLanguage).toBe('it');
   });
 

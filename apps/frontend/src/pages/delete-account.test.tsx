@@ -24,17 +24,17 @@ function accountApi(initialStatus: Record<string, unknown>, extra: Parameters<ty
 
 const PENDING = { ...STATUS_OK, status: 'deletion_pending', deletionDebtCents: 7200 };
 const STAY_VALID = 'Le tue prenotazioni restano valide finché il conto non è saldato: se non puoi venire, cancellale.';
-const PENDING_TEXT = /Il tuo account sarà cancellato quando avrai saldato .*72,00.* in reception\./;
+const PENDING_TEXT = /Il tuo account sarà cancellato quando avrai saldato .*72,00.* al gabbiotto\./;
 
 describe("cancellazione dell'account", () => {
   it('spiega in parole semplici cosa succede e chiede una conferma esplicita', async () => {
     const { calls } = accountApi(STATUS_OK);
-    const { user } = renderApp('/area?sezione=profile');
+    const { user } = renderApp('/profilo');
     expect(await screen.findByRole('heading', { name: 'Cancella il mio account' })).toBeInTheDocument();
     expect(screen.getByText(/Se non devi pagare nulla, le tue prenotazioni future vengono annullate/)).toBeInTheDocument();
-    expect(screen.getByText(/già pagate si rimborsano in reception/)).toBeInTheDocument();
+    expect(screen.getByText(/già pagate si rimborsano al gabbiotto/)).toBeInTheDocument();
     // Con un debito aperto la cancellazione non è possibile.
-    expect(screen.getByText(/non puoi cancellare l'account/)).toHaveTextContent("prima salda l'importo in reception");
+    expect(screen.getByText(/non puoi cancellare l'account/)).toHaveTextContent("prima salda l'importo al gabbiotto");
 
     await user.click(screen.getByRole('button', { name: 'Cancella il mio account' }));
     const dialog = await screen.findByRole('dialog', { name: 'Vuoi davvero cancellare il tuo account?' });
@@ -49,7 +49,7 @@ describe("cancellazione dell'account", () => {
     const { calls } = accountApi(STATUS_OK, {
       'POST /api/me/account/delete': { body: { status: 'anonymized' } },
     });
-    const { user, router } = renderApp('/area?sezione=profile');
+    const { user, router } = renderApp('/profilo');
     await user.click(await screen.findByRole('button', { name: 'Cancella il mio account' }));
     await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Sì, cancella il mio account' }));
 
@@ -74,11 +74,11 @@ describe("cancellazione dell'account", () => {
     accountApi(STATUS_OK, {
       'POST /api/me/account/delete': { status: 409, body: { error: { code: 'OPEN_DEBT', details: { openDebtCents: 1800 } } } },
     });
-    const { user } = renderApp('/area?sezione=profile');
+    const { user } = renderApp('/profilo');
     await user.click(await screen.findByRole('button', { name: 'Cancella il mio account' }));
     const dialog = await screen.findByRole('dialog');
     await user.click(within(dialog).getByRole('button', { name: 'Sì, cancella il mio account' }));
-    expect(await within(dialog).findByRole('alert')).toHaveTextContent("Non puoi cancellare l'account: hai 18,00 € da pagare in reception.");
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent("Non puoi cancellare l'account: hai 18,00 € da pagare al gabbiotto.");
     expect(screen.queryByText(/Il tuo account sarà cancellato/)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Cancella il mio account' })).toBeInTheDocument();
   });
@@ -99,7 +99,7 @@ describe("cancellazione dell'account", () => {
     await user.click(button);
 
     expect(calls.some((c) => c.method === 'POST' && c.path === '/api/me/account/delete/withdraw')).toBe(true);
-    await screen.findByRole('button', { name: 'Prenotazioni' });
+    await screen.findByRole('heading', { name: 'Le mie prenotazioni', level: 1 });
     expect(screen.queryByText(/Il tuo account sarà cancellato/)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Annulla la richiesta di cancellazione' })).not.toBeInTheDocument();
   });
@@ -108,7 +108,7 @@ describe("cancellazione dell'account", () => {
     accountApi(STATUS_OK, {
       'POST /api/me/account/delete': { status: 409, body: { error: { code: 'INVALID_STATE' } } },
     });
-    const { user } = renderApp('/area?sezione=profile');
+    const { user } = renderApp('/profilo');
     await user.click(await screen.findByRole('button', { name: 'Cancella il mio account' }));
     const dialog = await screen.findByRole('dialog');
     await user.click(within(dialog).getByRole('button', { name: 'Sì, cancella il mio account' }));

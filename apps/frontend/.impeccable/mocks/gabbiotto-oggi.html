@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Gestionale: Oggi (prima schermata dell'admin)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --g:#043725; --g2:#0a4430; --c:#FBF1D6; --s:#93A670; --o:#E2A93B; --o2:#F6E2B0; --paper:#fffaf0; --r:#7f1d12; --r2:#f6d5d0; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { width:1440px; height:900px; overflow:hidden; background:var(--c); color:var(--g); font:16px/1.35 'Atkinson Hyperlegible', sans-serif; }
+  header { height:64px; display:flex; align-items:center; gap:30px; padding:0 40px; background:var(--g); color:var(--c); }
+  .mark { font:800 28px/1 'Saira Condensed'; text-transform:uppercase; } .mark small { font:700 15px/1 'Atkinson Hyperlegible'; text-transform:none; opacity:.75; margin-left:8px; }
+  nav { display:flex; gap:4px; flex:1; } nav a { padding:9px 14px; font-weight:700; border-radius:10px; font-size:15.5px; } nav a.on { background:var(--c); color:var(--g); }
+  .who { font-weight:700; border:2px solid currentColor; border-radius:10px; padding:6px 14px; }
+  main { padding:20px 40px 0; }
+  .top { display:flex; align-items:flex-end; justify-content:space-between; }
+  h1 { font:800 36px/1 'Saira Condensed'; text-transform:uppercase; } h1 small { font:700 17px/1 'Atkinson Hyperlegible'; text-transform:none; margin-left:10px; color:#3d5a45; }
+  .tolink { font-weight:700; border:2px solid var(--g); border-radius:10px; padding:8px 16px; background:var(--paper); }
+  .search { display:grid; grid-template-columns:1fr auto auto auto; gap:10px; margin:16px 0 18px; }
+  .field { display:flex; align-items:center; gap:12px; background:#fff; border:3px solid var(--g); border-radius:12px; padding:0 16px; height:56px; font-size:18px; color:#5b6b60; }
+  .field b { font:800 22px/1 'Saira Condensed'; color:var(--g); text-transform:uppercase; }
+  .act { display:flex; align-items:center; border:2px solid var(--g); border-radius:12px; padding:0 18px; font-weight:700; background:var(--paper); height:56px; }
+  .act.go { background:var(--g); color:var(--c); }
+  h2 { font:800 22px/1 'Saira Condensed'; text-transform:uppercase; display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  h2 em { font:400 14.5px/1 'Atkinson Hyperlegible'; text-transform:none; font-style:normal; margin-left:auto; }
+  h2 .n { font:800 17px/1 'Saira Condensed'; border-radius:20px; padding:3px 10px; }
+  .live { background:var(--g); color:var(--c); border-radius:16px; padding:14px 18px 16px; box-shadow:inset 0 0 0 5px var(--g2); }
+  .lh { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; } .lh h2 { margin:0; }
+  .tl { font:700 18px/1 'Saira Condensed'; text-transform:uppercase; letter-spacing:.03em; color:var(--c); cursor:pointer; }
+  .courts { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; }
+  .ct { position:relative; background:var(--c); color:var(--g); border-radius:10px; padding:12px 14px 12px; min-height:128px; }
+  .ct::before { content:""; position:absolute; top:-3px; left:50%; width:9px; height:9px; margin-left:-4.5px; border-radius:50%; background:#8f7f57; }
+  .ct .k { font:800 20px/1 'Saira Condensed'; text-transform:uppercase; }
+  .ct .st { font:800 24px/1.05 'Saira Condensed'; margin-top:8px; }
+  .ct p { font-size:14.5px; margin-top:2px; }
+  .ct i { display:inline-block; font:700 12px/1 'Atkinson Hyperlegible'; font-style:normal; border-radius:4px; padding:3px 6px; margin-top:6px; }
+  .ct.free { background:#123f2c; color:var(--c); box-shadow:inset 0 0 0 2px rgba(251,241,214,.35); } .ct.free::before { background:rgba(251,241,214,.4); }
+  .ct.free .st { color:#d9efd0; }
+  .ct.ok i { background:#d9efd0; color:#14532d; }
+  .ct.no { background:var(--r2); color:var(--r); box-shadow:inset 5px 0 0 var(--r); } .ct.no i { background:var(--r); color:#fff; }
+  .bt { display:inline-block; border:2px solid var(--g); border-radius:8px; padding:5px 11px; font-weight:700; font-size:14.5px; background:var(--paper); white-space:nowrap; margin-top:8px; }
+  .bt.go { background:var(--g); color:var(--c); } .bt.rd { border-color:var(--r); color:var(--r); background:#fff; }
+  .lists { display:grid; grid-template-columns:1fr 1.2fr 270px; gap:16px; margin-top:18px; }
+  .list { border-radius:14px; padding:12px 14px; }
+  .pay { background:var(--o2); box-shadow:inset 0 0 0 3px var(--o); } .pay .n { background:var(--o); color:#2b1d00; }
+  .ns { background:var(--r2); box-shadow:inset 0 0 0 3px #c9776b; color:var(--r); } .ns .n { background:var(--r); color:#fff; }
+  .it { display:grid; grid-template-columns:52px 1fr auto; align-items:center; gap:10px; background:#fff; border-radius:10px; padding:6px 8px 6px 12px; margin-top:6px; color:var(--g); }
+  .it .t { font:800 20px/1 'Saira Condensed'; } .it span { font-size:14.5px; }
+  .it .bt { margin-top:0; }
+  .acts { display:flex; gap:6px; }
+  .debt { background:var(--paper); border:2px solid #e3d8b8; border-radius:14px; padding:12px 16px; }
+  .debt .big { font:800 40px/1 'Saira Condensed'; margin-top:6px; } .debt p { font-size:15px; margin-top:4px; }
+  .field { overflow:hidden; } .field b { align-self:stretch; display:flex; align-items:center; margin-left:-16px; padding:0 18px; background:var(--g); color:var(--c) !important; letter-spacing:.04em; }
+</style>
+</head>
+<body>
+<header>
+  <div class="mark">Palle Girate<small>Gestionale</small></div>
+  <nav><a class="on">Oggi</a><a>Tabellone</a><a>Clienti</a><a>Non pagate</a><a>Rimborsi</a></nav>
+  <span class="who">Esci</span>
+</header>
+<main>
+  <div class="top"><h1>Oggi<small>martedì 15 dicembre · 16:40</small></h1></div>
+  <div class="search">
+    <div class="field"><b>Cerca</b>Nome, cognome o numero di tessera</div>
+    <span class="act">+ Nuovo cliente</span><span class="act">Prenotazione per un evento</span><span class="act go">+ Prenota per un cliente</span>
+  </div>
+  <section class="live">
+    <div class="lh"><h2>Adesso in campo</h2><span class="tl">Tabellone della giornata →</span></div>
+    <div class="courts">
+      <div class="ct free"><div class="k">Calcio</div><div class="st">Libero</div><p>fino alle 17:00, poi Conti G.</p></div>
+      <div class="ct free"><div class="k">Tennis 1</div><div class="st">Libero</div><p>fino alle 18:15, poi Bianchi G.</p></div>
+      <div class="ct free"><div class="k">Tennis 2</div><div class="st">Libero</div><p>fino alle 17:00, poi Lodi F.</p></div>
+      <div class="ct no"><div class="k">Pallacanestro</div><div class="st">Greco T.</div><p>16:15–17:15</p><i>Non presentato</i><br><span class="bt rd">Libera il campo</span></div>
+      <div class="ct ok"><div class="k">Bocce</div><div class="st">Rinaldi O.</div><p>16:00–17:00</p><i>Pagata · in campo</i></div>
+    </div>
+  </section>
+  <div class="lists">
+    <section class="list pay"><h2>Da incassare prima di giocare <span class="n">3</span><em>fino alle 18:00</em></h2>
+      <div class="it"><span class="t">17:00</span><div><b>Conti Giorgio</b> <span>· Calcio · 60 €</span></div><div class="acts"><span class="bt go">Incassa</span></div></div>
+      <div class="it"><span class="t">17:00</span><div><b>Lodi Francesca</b> <span>· Tennis 2 · 18 €</span></div><div class="acts"><span class="bt go">Incassa</span></div></div>
+      <div class="it"><span class="t">18:00</span><div><b>Sala Roberto</b> <span>· Tennis 2 · 18 €</span></div><div class="acts"><span class="bt go">Incassa</span></div></div>
+    </section>
+    <section class="list ns"><h2>Non presentati oggi <span class="n">2</span><em>iniziate e non pagate</em></h2>
+      <div class="it"><span class="t">16:15</span><div><b>Greco T.</b> <span>· Pallacanestro</span></div><div class="acts"><span class="bt">Incassa</span><span class="bt rd">Libera il campo</span></div></div>
+      <div class="it"><span class="t">8:00</span><div><b>Riva C.</b> <span>· Tennis 2 · finita</span></div><div class="acts"><span class="bt">Incassa</span></div></div>
+    </section>
+    <section class="debt"><h2>Debiti aperti</h2><div class="big">5 clienti · 136 €</div><p>2 bloccati (2 strike)</p><span class="bt">Vai a Non pagate ›</span></section>
+  </div>
+</main>
+</body>
+</html>

@@ -50,15 +50,15 @@ export function DeleteAccountSection() {
   if (status.isError || status.data.status !== 'active') return null;
 
   return (
-    <section className="flex flex-col gap-3 rounded-xl border-2 border-sage bg-white p-4">
-      <h2 className="text-2xl font-bold">{t('deleteAccount.title')}</h2>
+    <section className="flex flex-col gap-3 rounded-2xl border-2 border-brick-line bg-paper px-[22px] py-[18px]">
+      <h2 className="display text-[22px] text-busy-fg">{t('deleteAccount.title')}</h2>
       <p>{t('deleteAccount.intro')}</p>
       <ul className="list-disc pl-6">
         <li>{t('deleteAccount.futureBookings')}</li>
         <li>{t('deleteAccount.paidBookings')}</li>
         <li>{t('deleteAccount.debt')}</li>
       </ul>
-      <Button variant="secondary" className="self-start" onClick={() => { setOpen(true); }}>
+      <Button variant="danger" className="self-start" onClick={() => { setOpen(true); }}>
         {t('deleteAccount.open')}
       </Button>
       {open ? <ConfirmDeleteDialog onClose={() => { setOpen(false); }} /> : null}

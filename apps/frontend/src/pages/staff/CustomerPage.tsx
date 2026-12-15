@@ -1,8 +1,8 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { useAuth } from '../../auth/AuthContext';
 import { Alert } from '../../components/Alert';
-import { Button, buttonClasses } from '../../components/Button';
+import { Button } from '../../components/Button';
 import { Loading } from '../../components/Loading';
 import { useStaffCustomer } from '../../lib/staffQueries';
 import { customerLabel, isPayable, isWaivable } from '../../lib/staffTypes';
@@ -25,15 +25,6 @@ type Dialog =
   | { kind: 'strike'; strikeId: string; day: string }
   | null;
 
-function Block({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="flex flex-col gap-2 rounded-xl border-2 border-sage bg-white p-4">
-      <h3 className="text-xl font-bold">{title}</h3>
-      {children}
-    </section>
-  );
-}
-
 function canCancel(b: CustomerBooking): boolean {
   return b.state === 'active' && (b.paymentState === 'due' || b.paymentState === 'paid') && b.cancellation !== 'not_allowed';
 }
@@ -48,12 +39,12 @@ function BookingRow({ booking, onPay, onCancel, onWaive }: {
   const format = useFormatters();
   const label = `${booking.courtName}, ${format.dayOfInstant(booking.startsAt)}, ${format.range(booking.startsAt, booking.endsAt)}`;
   return (
-    <li className="flex flex-col gap-2 rounded-lg border-2 border-sage p-3">
+    <li className="mt-1.5 grid items-center gap-3 rounded-[10px] bg-white py-2 pl-3.5 pr-2.5 lg:grid-cols-[1fr_90px_auto_auto]">
       <p className="font-bold">{label}</p>
-      <p>{format.price(booking.priceCents)}</p>
+      <p className="font-display text-lg font-extrabold">{format.priceShort(booking.priceCents)}</p>
       <BookingBadges state={booking.state} paymentState={booking.paymentState} priceCents={booking.priceCents} cancelReason={booking.cancelReason} />
       {onPay || onCancel || onWaive ? (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap justify-end gap-1.5">
           {onPay ? (
             <Button aria-label={`${t('customer.collect')}: ${label}`} onClick={onPay}>
               {t('customer.collect')}
@@ -115,7 +106,7 @@ export function CustomerPage() {
 
   function bookings(list: CustomerBooking[], withActions: boolean) {
     return (
-      <ul className="flex flex-col gap-2">
+      <ul>
         {list.map((b) => (
           <BookingRow
             key={b.id}
@@ -129,88 +120,66 @@ export function CustomerPage() {
     );
   }
 
+  const bandLabel = 'kicker mb-1.5 block !text-cream/75';
+  const bandBtn = 'inline-flex min-h-9 items-center rounded-lg border-2 border-brand bg-paper px-3 text-[14.5px] font-bold hover:bg-cream';
   return (
     <>
-      <h2 className="text-2xl font-bold">{name}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link to="/gestionale/cerca" className="text-[15px] font-bold text-moss">‹ {t('menu.customers')}</Link>
+        {anonymized ? null : <Button onClick={() => { setNotice(null); setDialog({ kind: 'book' }); }}>{t('customer.bookFor')}</Button>}
+      </div>
       {c.status === 'active' ? null : <Alert>{t(`customer.status.${c.status}`)}</Alert>}
       {c.status === 'deletion_pending' && c.deletionDebtCents ? <p className="font-semibold">{t('customer.deletionDebt', { price: format.price(c.deletionDebtCents) })}</p> : null}
       {notice ? <Alert tone="info">{notice}</Alert> : null}
 
-      {anonymized ? null : (
-        <div className="flex flex-wrap gap-2">
-          <Button onClick={() => { setNotice(null); setDialog({ kind: 'book' }); }}>{t('customer.bookFor')}</Button>
-          <Button variant="secondary" onClick={() => { setNotice(null); setDialog({ kind: 'password' }); }}>
-            {t('customer.temporaryPassword')}
-          </Button>
-          {card ? (
-            <Link to={`/gestionale/tessera/${c.customerId}`} className={buttonClasses('secondary')}>
-              {t('customer.printCard')}
-            </Link>
-          ) : null}
+      <section aria-label={name} className="grid gap-y-4 rounded-2xl bg-brand px-[22px] py-[18px] text-cream shadow-[inset_0_0_0_5px_var(--color-board)] lg:grid-cols-[1.25fr_1fr_1fr_1.25fr]">
+        <div className="lg:pr-[18px]">
+          <span className={bandLabel}>{t('customer.dataTitle')}</span>
+          <h1 className="display text-[34px]">{name}</h1>
+          <p className="mt-2.5 flex flex-wrap gap-1.5">
+            <span className={`rounded-md px-2 py-1 text-[13.5px] font-bold ${c.eligibility.eligible ? 'bg-free-bg text-free-fg' : 'bg-busy-bg text-busy-fg'}`}>{eligibilityText(t, c.eligibility)}</span>
+          </p>
         </div>
-      )}
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Block title={t('customer.dataTitle')}>
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-            <dt className="font-semibold">{t('customer.email')}</dt>
-            <dd className="break-all">{c.email ?? '—'}</dd>
-            <dt className="font-semibold">{t('customer.phone')}</dt>
-            <dd>{c.phone ?? '—'}</dd>
-            <dt className="font-semibold">{t('customer.birthDate')}</dt>
-            <dd>{c.birthDate ? format.dayOfDate(c.birthDate) : '—'}</dd>
-          </dl>
-        </Block>
-
-        <Block title={t('customer.cardTitle')}>
+        <div className="border-cream/20 lg:border-l lg:px-[18px]">
+          <span className={bandLabel}>{t('customer.cardTitle')}</span>
           {card ? (
             <>
-              <p className="text-2xl font-bold tracking-widest">{card.number}</p>
-              <p className="font-semibold">{t(`card.status.${card.status}`)}</p>
+              <p className="font-display text-2xl font-extrabold tracking-wider">{card.number}</p>
+              <p className="font-bold">{t(`card.status.${card.status}`)}</p>
               {card.validUntil ? (
-                <p>{card.expired ? t('card.expiredOn', { date: format.shortDate(card.validUntil) }) : t('card.validUntil', { date: format.shortDate(card.validUntil) })}</p>
+                <p className="text-[15.5px]">{card.expired ? t('card.expiredOn', { date: format.shortDate(card.validUntil) }) : t('card.validUntil', { date: format.shortDate(card.validUntil) })}</p>
               ) : null}
-              {card.status === 'blocked' && card.blockReason ? <p>{t('card.blockedFor', { reason: t(`card.reason.${card.blockReason}`) })}</p> : null}
-              <div className="flex flex-wrap gap-2">
-                {card.status === 'pending' ? <Button onClick={() => { setNotice(null); setDialog({ kind: 'activate' }); }}>{t('card.activate')}</Button> : null}
-                {card.status === 'active' ? (
-                  <Button variant="secondary" onClick={() => { setNotice(null); setDialog({ kind: 'block' }); }}>
-                    {t('card.block')}
-                  </Button>
-                ) : null}
-                {isAdmin && card.status === 'active' && card.validFrom && card.validUntil ? (
-                  <Button onClick={() => { setNotice(null); setDialog({ kind: 'renew' }); }}>{t('card.renew')}</Button>
-                ) : null}
-                {card.status === 'blocked' ? <Button onClick={() => { setNotice(null); setDialog({ kind: 'unblock' }); }}>{t('card.unblock')}</Button> : null}
-              </div>
+              {card.status === 'blocked' && card.blockReason ? <p className="text-[15.5px]">{t('card.blockedFor', { reason: t(`card.reason.${card.blockReason}`) })}</p> : null}
             </>
           ) : (
             <p className="font-semibold">{t('customer.noCard')}</p>
           )}
-          <p>{eligibilityText(t, c.eligibility)}</p>
-        </Block>
-
-        <Block title={t('customer.strikesTitle')}>
+        </div>
+        <div className="border-cream/20 lg:border-l lg:px-[18px]">
+          <span className={bandLabel}>{t('customer.strikesTitle')}</span>
+          <div aria-hidden="true" className="flex gap-2">
+            {[0, 1].map((i) => <i key={i} className={`size-[22px] rounded-full border-2 ${i < c.activeStrikes.length ? 'border-busy-bg bg-busy-bg' : 'border-cream'}`} />)}
+          </div>
           {c.activeStrikes.length === 0 ? (
-            <p className="font-semibold">{t('customer.noStrikes')}</p>
+            <p className="mt-1 font-semibold">{t('customer.noStrikes')}</p>
           ) : (
             <>
-              <p className="font-semibold">{t('customer.strikes', { count: c.activeStrikes.length })}</p>
-              <ul className="list-disc pl-6">
+              <p className="mt-1 font-semibold">{t('customer.strikes', { count: c.activeStrikes.length })}</p>
+              <ul className="text-[15px]">
                 {c.activeStrikes.map((strike) => {
                   const day = format.dayOfInstant(strike.createdAt);
                   return (
-                    <li key={strike.id} className="py-1">
+                    <li key={strike.id} className="py-0.5">
                       {day}
                       {isAdmin ? (
-                        <Button
-                          variant="secondary"
-                          className="ml-3"
+                        <button
+                          type="button"
+                          className="ml-2 font-bold underline"
                           aria-label={`${t('customer.removeStrike')}: ${day}`}
                           onClick={() => { setNotice(null); setDialog({ kind: 'strike', strikeId: strike.id, day }); }}
                         >
                           {t('customer.removeStrike')}
-                        </Button>
+                        </button>
                       ) : null}
                     </li>
                   );
@@ -218,35 +187,67 @@ export function CustomerPage() {
               </ul>
             </>
           )}
-        </Block>
-
-        <Block title={t('customer.debtTitle')}>
-          {c.openDebt.totalCents === 0 ? (
-            <p className="font-semibold">{t('customer.noDebt')}</p>
-          ) : (
-            <>
-              <p className="text-xl font-bold">{t('customer.debt', { price: format.price(c.openDebt.totalCents) })}</p>
-              <ul className="list-disc pl-6">
-                {c.openDebt.fineCents > 0 ? <li>{t('settle.fines', { price: format.price(c.openDebt.fineCents) })}</li> : null}
-                {c.openDebt.lateCancellationCents > 0 ? <li>{t('settle.late', { price: format.price(c.openDebt.lateCancellationCents) })}</li> : null}
-              </ul>
-              <div className="flex flex-wrap items-start gap-3">
-                <Button className="self-start" onClick={() => { setNotice(null); setDialog({ kind: 'settle' }); }}>
-                  {t('customer.settle')}
-                </Button>
-                {isAdmin && !anonymized ? <RemindButton customerId={c.customerId} remindedAt={c.paymentReminder?.remindedAt ?? null} /> : null}
-              </div>
-            </>
-          )}
-        </Block>
-      </div>
-
-      <section className="flex flex-col gap-2">
-        <h3 className="text-xl font-bold">{t('customer.upcoming')}</h3>
-        {c.upcomingBookings.length === 0 ? <p>{t('customer.noUpcoming')}</p> : bookings(c.upcomingBookings, !anonymized)}
+        </div>
+        <div className="border-cream/20 lg:border-l lg:pl-[18px]">
+          <span className={bandLabel}>{t('customer.contacts')}</span>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-3 text-[15.5px]">
+            <dt className="sr-only">{t('customer.email')}</dt>
+            <dd className="col-span-2 break-all font-bold">{c.email ?? '—'}</dd>
+            <dt className="opacity-75">{t('customer.phone')}</dt>
+            <dd>{c.phone ?? '—'}</dd>
+            <dt className="opacity-75">{t('customer.birthDate')}</dt>
+            <dd>{c.birthDate ? format.dayOfDate(c.birthDate) : '—'}</dd>
+          </dl>
+        </div>
       </section>
-      <section className="flex flex-col gap-2">
-        <h3 className="text-xl font-bold">{t('customer.past')}</h3>
+
+      {anonymized ? null : (
+        <div className="flex flex-wrap gap-2">
+          {card?.status === 'pending' ? <button type="button" className={bandBtn} onClick={() => { setNotice(null); setDialog({ kind: 'activate' }); }}>{t('card.activate')}</button> : null}
+          {isAdmin && card?.status === 'active' && card.validFrom && card.validUntil ? (
+            <button type="button" className={bandBtn} onClick={() => { setNotice(null); setDialog({ kind: 'renew' }); }}>{t('card.renew')}</button>
+          ) : null}
+          {card ? (
+            <Link to={`/gestionale/tessera/${c.customerId}`} className={bandBtn}>
+              {t('customer.printCard')}
+            </Link>
+          ) : null}
+          {card?.status === 'active' ? <button type="button" className={bandBtn} onClick={() => { setNotice(null); setDialog({ kind: 'block' }); }}>{t('card.block')}</button> : null}
+          {card?.status === 'blocked' ? <button type="button" className={bandBtn} onClick={() => { setNotice(null); setDialog({ kind: 'unblock' }); }}>{t('card.unblock')}</button> : null}
+          <button type="button" className={bandBtn} onClick={() => { setNotice(null); setDialog({ kind: 'password' }); }}>
+            {t('customer.temporaryPassword')}
+          </button>
+        </div>
+      )}
+
+      {c.openDebt.totalCents === 0 ? (
+        <p className="rounded-[14px] border-2 border-line bg-paper px-[18px] py-3 font-semibold">
+          <span className="display mr-3 text-[21px]">{t('customer.debtTitle')}</span>
+          {t('customer.noDebt')}
+        </p>
+      ) : (
+        <section aria-label={t('customer.debtTitle')} className="flex flex-wrap items-center gap-x-[18px] gap-y-2 rounded-[14px] border-[3px] border-brick-line bg-busy-bg px-[18px] py-2.5 text-busy-fg">
+          <h2 className="display text-[21px]">{t('customer.debtTitle')}</h2>
+          <p className="display text-[30px]">{format.priceShort(c.openDebt.totalCents)}</p>
+          <p className="sr-only">{t('customer.debt', { price: format.price(c.openDebt.totalCents) })}</p>
+          <ul className="flex-1 text-[15.5px]">
+            {c.openDebt.fineCents > 0 ? <li>{t('settle.fines', { price: format.price(c.openDebt.fineCents) })}</li> : null}
+            {c.openDebt.lateCancellationCents > 0 ? <li>{t('settle.late', { price: format.price(c.openDebt.lateCancellationCents) })}</li> : null}
+          </ul>
+          <div className="flex flex-wrap items-start gap-3">
+            <Button onClick={() => { setNotice(null); setDialog({ kind: 'settle' }); }}>
+              {t('customer.settle')}
+            </Button>
+            {isAdmin && !anonymized ? <RemindButton customerId={c.customerId} remindedAt={c.paymentReminder?.remindedAt ?? null} /> : null}
+          </div>
+        </section>
+      )}
+
+      <section className="rounded-2xl border-2 border-line bg-paper px-[18px] pb-4 pt-3.5">
+        <h2 className="display mb-1 text-[21px]">{t('customer.bookingsTitle')}</h2>
+        <h3 className="kicker mb-1 mt-1">{t('customer.upcoming')}</h3>
+        {c.upcomingBookings.length === 0 ? <p>{t('customer.noUpcoming')}</p> : bookings(c.upcomingBookings, !anonymized)}
+        <h3 className="kicker mb-1 mt-4">{t('customer.past')}</h3>
         {c.pastBookings.length === 0 ? <p>{t('customer.noPast')}</p> : bookings(c.pastBookings, !anonymized)}
       </section>
 

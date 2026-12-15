@@ -99,9 +99,9 @@ async function bookFutureSlot(admin: UserActor, customerId: string): Promise<str
     const date = localDateOf(new Date(now.getTime() + day * DAY_MS));
     const courts = await getAvailability(db, { from: date, days: 1 }, now);
     for (const court of courts) {
-      const free = court.days[0]?.slots.find((slot) => slot.status === 'free');
+      const free = court.days[0]?.starts[0];
       if (!free) continue;
-      await createStandardBooking(ctx, admin, { customerId, courtId: court.courtId, startsAt: new Date(free.startsAt) });
+      await createStandardBooking(ctx, admin, { customerId, courtId: court.courtId, startsAt: new Date(free) });
       return date;
     }
   }

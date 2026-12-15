@@ -11,10 +11,15 @@ export function rome(date: string, time: string): string {
   return new Date(`${date}T${time}:00+02:00`).toISOString();
 }
 
-export type SlotStatus = 'free' | 'booked' | 'closed' | 'past';
+/** Gli inizi a un quarto d'ora tra due orari locali compresi (M1). */
+export function startsBetween(date: string, from: string, to: string): string[] {
+  const out: string[] = [];
+  for (let ms = new Date(rome(date, from)).getTime(); ms <= new Date(rome(date, to)).getTime(); ms += 15 * 60_000) out.push(new Date(ms).toISOString());
+  return out;
+}
 
-export function slot(date: string, time: string, minutes: number, status: SlotStatus) {
-  const startsAt = rome(date, time);
+export function busy(date: string, from: string, minutes: number, status: 'booked' | 'closed' = 'booked') {
+  const startsAt = rome(date, from);
   return { startsAt, endsAt: new Date(new Date(startsAt).getTime() + minutes * 60_000).toISOString(), status };
 }
 
@@ -28,8 +33,15 @@ export const INFO = {
   ],
 };
 
-/** Oggi: quattro stati diversi sul tennis. Domani: tutto libero. */
+/** Adesso sono le 09:40 di oggi a Roma. */
+export const NOW = rome(TODAY, '09:40');
+
+/**
+ * Oggi sul tennis: prenotato 10–11, chiuso 11–12, poi libero; sul calcio una partita già finita alle 9 e poi libero.
+ * Domani: tutto libero. Gli inizi liberi li calcola il server ogni 15 minuti (M1).
+ */
 export const AVAILABILITY = {
+  now: NOW,
   courts: [
     {
       courtId: TENNIS_ID,
@@ -38,11 +50,8 @@ export const AVAILABILITY = {
       slotMinutes: 60,
       priceCents: 1200,
       days: [
-        {
-          date: TODAY,
-          slots: [slot(TODAY, '09:00', 60, 'past'), slot(TODAY, '10:00', 60, 'booked'), slot(TODAY, '11:00', 60, 'closed'), slot(TODAY, '12:00', 60, 'free')],
-        },
-        { date: TOMORROW, slots: [slot(TOMORROW, '09:00', 60, 'free'), slot(TOMORROW, '10:00', 60, 'free')] },
+        { date: TODAY, busy: [busy(TODAY, '10:00', 60), busy(TODAY, '11:00', 60, 'closed')], starts: startsBetween(TODAY, '12:00', '21:00') },
+        { date: TOMORROW, busy: [], starts: startsBetween(TOMORROW, '09:00', '21:00') },
       ],
     },
     {
@@ -52,8 +61,8 @@ export const AVAILABILITY = {
       slotMinutes: 90,
       priceCents: 6000,
       days: [
-        { date: TODAY, slots: [slot(TODAY, '09:00', 90, 'past'), slot(TODAY, '10:30', 90, 'free')] },
-        { date: TOMORROW, slots: [slot(TOMORROW, '09:00', 90, 'free'), slot(TOMORROW, '10:30', 90, 'free')] },
+        { date: TODAY, busy: [busy(TODAY, '08:00', 90)], starts: startsBetween(TODAY, '10:30', '20:30') },
+        { date: TOMORROW, busy: [], starts: startsBetween(TOMORROW, '09:00', '20:30') },
       ],
     },
   ],

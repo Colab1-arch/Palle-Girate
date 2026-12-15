@@ -6,13 +6,15 @@ import { getAvailability } from './service.js';
 const db = useTestDatabase();
 const NOW = rome('2026-11-02T10:00');
 
-function statusesOf(courts: Awaited<ReturnType<typeof getAvailability>>, name: string) {
-  const court = courts.find((c) => c.name === name);
-  return court?.days[0]?.slots.map((s) => s.status) ?? [];
+function dayOf(courts: Awaited<ReturnType<typeof getAvailability>>, name: string) {
+  const day = courts.find((c) => c.name === name)?.days[0];
+  if (!day) throw new Error(`Nessun giorno per ${name}`);
+  return day;
 }
+const hhmm = (isoString: string) => new Date(isoString).toLocaleTimeString('it-IT', { timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit' });
 
 describe('getAvailability', () => {
-  it('passato, libero, prenotato (anche su più fasce) e chiuso', async () => {
+  it('M1: intervalli occupati (prenotato o chiuso) e inizi liberi ogni 15 minuti dopo adesso', async () => {
     const t = db();
     const customerId = await insertCustomer(t.ownerDb);
     await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-11-02T12:00') });
@@ -25,10 +27,20 @@ describe('getAvailability', () => {
     }).execute();
     const courts = await getAvailability(t.appDb, { from: '2026-11-02', days: 1 }, NOW);
     expect(courts.map((c) => c.name)).toEqual(['Calcio', 'Tennis 1', 'Tennis 2', 'Canestro', 'Bocce']);
-    expect(statusesOf(courts, 'Tennis 1')).toEqual([
-      'past', 'past', 'past', 'free', 'booked', 'free', 'free', 'booked', 'booked', 'booked', 'free', 'free', 'free', 'closed', 'closed',
+    const tennis = dayOf(courts, 'Tennis 1');
+    expect(tennis.busy.map((b) => [hhmm(b.startsAt), hhmm(b.endsAt), b.status])).toEqual([
+      ['12:00', '13:00', 'booked'], ['15:00', '18:00', 'booked'], ['21:00', '23:00', 'closed'],
     ]);
-    expect(statusesOf(courts, 'Tennis 2').filter((s) => s === 'free')).toHaveLength(12);
+    const starts = tennis.starts.map(hhmm);
+    expect(starts[0]).toBe('10:15'); // adesso sono le 10:00: il primo inizio libero è il quarto d'ora dopo
+    expect(starts).toContain('11:00'); // finisce alle 12:00, quando inizia la prenotazione
+    expect(starts).not.toContain('11:15'); // si sovrapporrebbe alla prenotazione delle 12
+    expect(starts).toContain('13:00');
+    expect(starts).toContain('14:00');
+    expect(starts).not.toContain('14:15');
+    expect(starts.at(-1)).toBe('20:00'); // poi c'è la chiusura delle 21
+    expect(dayOf(courts, 'Tennis 2').busy).toEqual([]);
+    expect(dayOf(courts, 'Tennis 2').starts).toHaveLength(48); // 10:15 … 22:00
     expect(courts.find((c) => c.name === 'Calcio')?.priceCents).toBe(6000);
   });
 
@@ -37,7 +49,7 @@ describe('getAvailability', () => {
     const bocce = await courtByName(t.ownerDb, 'Bocce');
     await t.ownerDb.updateTable('courts').set({ active: false }).where('id', '=', bocce.id).execute();
     const courts = await getAvailability(t.appDb, { from: '2026-11-03', days: 1 }, NOW);
-    expect(new Set(statusesOf(courts, 'Bocce'))).toEqual(new Set(['closed']));
+    expect(dayOf(courts, 'Bocce')).toMatchObject({ starts: [], busy: [{ status: 'closed' }] });
   });
 
   it('intervallo: da oggi a oggi+14; massimo 15 giorni', async () => {
@@ -49,8 +61,13 @@ describe('getAvailability', () => {
     await expectDomainError(getAvailability(t.appDb, { from: '2026-11-02', days: 16 }, NOW), 'INVALID_INPUT');
   });
 
-  it('giorno del cambio d\'ora: prima fascia alle 08:00 locali', async () => {
+  it('giorno del cambio d\'ora: primo inizio alle 08:00 locali', async () => {
     const courts = await getAvailability(db().appDb, { from: '2026-10-25', days: 1 }, rome('2026-10-24T10:00'));
-    expect(courts[1]?.days[0]?.slots[0]?.startsAt).toBe('2026-10-25T07:00:00.000Z');
+    expect(courts[1]?.days[0]?.starts[0]).toBe('2026-10-25T07:00:00.000Z');
+  });
+
+  it('il calcio ha l\'ultimo inizio alle 21:30', async () => {
+    const courts = await getAvailability(db().appDb, { from: '2026-11-03', days: 1 }, NOW);
+    expect(dayOf(courts, 'Calcio').starts.map(hhmm).at(-1)).toBe('21:30');
   });
 });

@@ -1,7 +1,7 @@
 import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 
 const control =
-  'min-h-11 w-full rounded-lg border-2 border-brand bg-white px-3 py-2 text-base text-brand aria-[invalid=true]:border-busy-fg';
+  'min-h-11 w-full rounded-[12px] border-2 border-brand bg-white px-3.5 py-2 text-base font-bold text-brand aria-[invalid=true]:border-busy-fg';
 
 interface FieldFrameProps {
   label: string;

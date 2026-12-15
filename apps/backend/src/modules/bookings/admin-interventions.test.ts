@@ -8,7 +8,7 @@ import { listRefundsDue, refundClosedBooking } from '../closures/service.js';
 import { listCustomerBookings } from '../customers/queries.js';
 import { getOpenDebt, registerPayment } from '../payments/service.js';
 import { processEndedSlots } from '../strikes/end-of-slot.js';
-import { adminCancelBooking, adminMoveBooking } from './admin-interventions.js';
+import { adminCancelBooking, adminMoveBooking, releaseCourt } from './admin-interventions.js';
 import { cancelBooking } from './cancel.js';
 import { getBookingWithPayments } from './queries.js';
 import { createStandardBooking } from './standard.js';
@@ -218,7 +218,7 @@ describe('adminMoveBooking', () => {
     await expectDomainError(move({ reason: '  ' }), 'INVALID_INPUT');
     await expectDomainError(move({ reason: 'x'.repeat(501) }), 'INVALID_INPUT');
     await expectDomainError(move({ courtId: tennis1.id, startsAt: START }), 'INVALID_INPUT');
-    await expectDomainError(move({ startsAt: rome('2026-11-04T18:30') }), 'SLOT_NOT_ON_GRID');
+    await expectDomainError(move({ startsAt: rome('2026-11-04T18:10') }), 'SLOT_NOT_ON_GRID');
     await expectDomainError(move({ startsAt: rome('2026-11-03T09:00') }), 'SLOT_IN_PAST');
     await expectDomainError(move({ courtId: crypto.randomUUID() }), 'NOT_FOUND');
     await t.ownerDb.updateTable('courts').set({ active: false }).where('id', '=', tennis2.id).execute();
@@ -320,5 +320,85 @@ describe('cancellazione del cliente dopo uno spostamento dell\'admin', () => {
         id: cancelled, state: 'cancelled', cancellation: 'not_allowed', cancelReason: 'admin_cancelled', adminNote: 'Campo allagato', adminMove: null,
       }),
     ]);
+  });
+});
+
+describe('releaseCourt («Libera il campo», M5)', () => {
+  const during = (minutes: number) => new Date(START.getTime() + minutes * 60_000);
+
+  it('a partita in corso il campo è libero dal quarto d\'ora successivo; resta dovuta con il suo prezzo', async () => {
+    const { t, ctx, admin, bookingId } = await setup({ now: during(25) }); // 18:25
+    const released = await releaseCourt(ctx, admin, { bookingId });
+    expect(released.ends_at.toISOString()).toBe(rome('2026-11-03T18:30').toISOString());
+    expect(released.original_ends_at?.toISOString()).toBe(rome('2026-11-03T19:00').toISOString());
+    expect(released).toMatchObject({ state: 'active', payment_state: 'due', price_cents: 1800 });
+    const audit = await t.ownerDb.selectFrom('audit_log').select('action').where('entity_id', '=', bookingId).execute();
+    expect(audit.map((a) => a.action)).toContain('booking.court_released');
+  });
+
+  it('esattamente su un quarto d\'ora libera dal quarto successivo', async () => {
+    const { ctx, admin, bookingId } = await setup({ now: during(15) }); // 18:15
+    const released = await releaseCourt(ctx, admin, { bookingId });
+    expect(released.ends_at.toISOString()).toBe(rome('2026-11-03T18:30').toISOString());
+  });
+
+  it('chi subentra prenota il tempo liberato come una prenotazione normale', async () => {
+    const { t, ctx, admin, bookingId } = await setup({ now: during(25) });
+    await releaseCourt(ctx, admin, { bookingId });
+    const tennis1 = await courtByName(t.ownerDb, 'Tennis 1');
+    const other = await insertCustomer(t.ownerDb);
+    const next = await createStandardBooking(ctx, customerActor(other), { customerId: other, courtId: tennis1.id, startsAt: rome('2026-11-03T18:30') });
+    expect(next.starts_at.toISOString()).toBe(rome('2026-11-03T18:30').toISOString());
+  });
+
+  it('non pagata: lo strike arriva alla nuova fine, come per ogni partita finita', async () => {
+    const { t, ctx, admin, customerId, bookingId } = await setup({ now: during(25) });
+    await releaseCourt(ctx, admin, { bookingId });
+    await processEndedSlots(makeCtx(t.appDb, rome('2026-11-03T18:31')));
+    expect((await rowOf(t, bookingId)).payment_state).toBe('unpaid_strike');
+    const strikes = await t.ownerDb.selectFrom('strikes').select('id').where('customer_id', '=', customerId).where('cleared_at', 'is', null).execute();
+    expect(strikes).toHaveLength(1);
+  });
+
+  it('pagata: resta pagata e non riceve strike', async () => {
+    const { t, ctx, admin, bookingId } = await setup({ now: during(25), paymentState: 'paid' });
+    await releaseCourt(ctx, admin, { bookingId });
+    await processEndedSlots(makeCtx(t.appDb, rome('2026-11-03T18:31')));
+    expect((await rowOf(t, bookingId)).payment_state).toBe('paid');
+  });
+
+  it('prima dell\'inizio non si libera (vale la cancellazione straordinaria)', async () => {
+    const { ctx, admin, bookingId } = await setup({ now: before(10) });
+    await expectDomainError(releaseCourt(ctx, admin, { bookingId }), 'INVALID_STATE');
+  });
+
+  it('a meno di un quarto d\'ora dalla fine non c\'è niente da liberare', async () => {
+    const { ctx, admin, bookingId } = await setup({ now: during(50) }); // 18:50: il quarto successivo è già la fine
+    await expectDomainError(releaseCourt(ctx, admin, { bookingId }), 'INVALID_STATE');
+  });
+
+  it('si libera una volta sola', async () => {
+    const { ctx, admin, bookingId } = await setup({ now: during(5) });
+    await releaseCourt(ctx, admin, { bookingId });
+    await expectDomainError(releaseCourt(ctx, admin, { bookingId }), 'INVALID_STATE');
+  });
+
+  it('solo l\'admin', async () => {
+    const { t, ctx, admin, customerId, bookingId } = await setup({ now: during(5) });
+    const staff = await insertStaff(t.ownerDb, 'reception');
+    await expectDomainError(releaseCourt(ctx, staff, { bookingId }), 'FORBIDDEN');
+    await expectDomainError(releaseCourt(ctx, customerActor(customerId), { bookingId }), 'FORBIDDEN');
+    await expectDomainError(releaseCourt(ctx, admin, { bookingId: crypto.randomUUID() }), 'NOT_FOUND');
+  });
+
+  it('il database accetta original_ends_at solo da «Libera il campo» e poi blocca la fine', async () => {
+    const { t, ctx, admin, bookingId } = await setup({ now: during(25) });
+    await expect(
+      t.appDb.updateTable('bookings').set({ original_ends_at: rome('2026-11-03T21:00') }).where('id', '=', bookingId).execute(),
+    ).rejects.toThrow(/non si può liberare/);
+    await releaseCourt(ctx, admin, { bookingId });
+    await expect(
+      t.appDb.updateTable('bookings').set({ ends_at: rome('2026-11-03T19:00') }).where('id', '=', bookingId).execute(),
+    ).rejects.toThrow(/già liberato/);
   });
 });

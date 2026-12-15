@@ -4,7 +4,7 @@ import {
 } from '@palle/shared';
 import type { FastifyInstance } from 'fastify';
 import { DomainError } from '../../domain/errors.js';
-import { adminCancelBooking, adminMoveBooking } from '../../modules/bookings/admin-interventions.js';
+import { adminCancelBooking, adminMoveBooking, releaseCourt } from '../../modules/bookings/admin-interventions.js';
 import { cancelBooking } from '../../modules/bookings/cancel.js';
 import { changeBookingPrice } from '../../modules/bookings/price-change.js';
 import { modifyBooking } from '../../modules/bookings/modify.js';
@@ -72,6 +72,9 @@ export function staffBookingRoutes(app: FastifyInstance): void {
     const { reason } = parse(reasonRequestSchema, request.body);
     return bookingDto(await adminCancelBooking(app.deps, requireActor(request), { bookingId: parse(idParams, request.params).id, reason }));
   });
+
+  app.post('/api/staff/bookings/:id/release', adminAccess, async (request) =>
+    bookingDto(await releaseCourt(app.deps, requireActor(request), { bookingId: parse(idParams, request.params).id })));
 
   app.post('/api/staff/bookings/:id/admin-move', adminAccess, async (request) => {
     const body = parse(adminMoveRequestSchema, request.body);

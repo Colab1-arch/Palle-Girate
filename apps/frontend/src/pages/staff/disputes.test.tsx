@@ -38,7 +38,7 @@ describe('gestionale: richieste dei clienti', () => {
     expect(support).toHaveTextContent('Non riesco a pagare.');
 
     const menu = screen.getByRole('navigation', { name: 'Menu del gestionale' });
-    await waitFor(() => { expect(within(menu).getByRole('link', { name: /Richieste dei clienti/ })).toHaveTextContent('2'); });
+    await waitFor(() => { expect(within(menu).getByRole('link', { name: /^Richieste/ })).toHaveTextContent('2'); });
   });
 
   it('senza richieste aperte lo dice e il menu non mostra numeri', async () => {
@@ -46,7 +46,7 @@ describe('gestionale: richieste dei clienti', () => {
     renderApp(URL);
     expect(await screen.findByText('Non ci sono richieste aperte.')).toBeInTheDocument();
     const menu = screen.getByRole('navigation', { name: 'Menu del gestionale' });
-    expect(within(menu).getByRole('link', { name: 'Richieste dei clienti' })).toBeInTheDocument();
+    expect(within(menu).getByRole('link', { name: 'Richieste' })).toBeInTheDocument();
   });
 
   it('«Tutte» mostra anche quelle risolte, con la risposta e senza azioni', async () => {
@@ -84,7 +84,7 @@ describe('gestionale: richieste dei clienti', () => {
     });
     const { user } = renderApp(URL);
     const menu = await screen.findByRole('navigation', { name: 'Menu del gestionale' });
-    await waitFor(() => { expect(within(menu).getByRole('link', { name: /Richieste dei clienti/ })).toHaveTextContent('1'); });
+    await waitFor(() => { expect(within(menu).getByRole('link', { name: /^Richieste/ })).toHaveTextContent('1'); });
 
     await user.click(await screen.findByRole('button', { name: /Segna come risolta/ }));
     const dialog = await screen.findByRole('dialog', { name: 'Vuoi segnare la richiesta come risolta?' });
@@ -95,7 +95,7 @@ describe('gestionale: richieste dei clienti', () => {
     expect(await screen.findByText('Richiesta risolta.')).toBeInTheDocument();
     expect(calls.find((c) => c.method === 'POST')?.body).toEqual({ outcome: 'closed', note: 'Ti abbiamo richiamato.' });
     expect(await screen.findByText('Non ci sono richieste aperte.')).toBeInTheDocument();
-    await waitFor(() => { expect(within(menu).getByRole('link', { name: 'Richieste dei clienti' })).toBeInTheDocument(); });
+    await waitFor(() => { expect(within(menu).getByRole('link', { name: 'Richieste' })).toBeInTheDocument(); });
   });
 
   it("la reception non può accogliere né respingere: legge che decide l'amministratore", async () => {
@@ -218,7 +218,7 @@ describe('gestionale: scheda cliente con cancellazione', () => {
     customerApi(staffCustomer({ status: 'anonymized', card: null, upcomingBookings: [], pastBookings: [] }));
     renderApp(customerUrl);
     expect(await screen.findByText('Account cancellato')).toBeInTheDocument();
-    const page = screen.getByRole('heading', { name: 'Mario Rossi', level: 2 }).parentElement as HTMLElement;
+    const page = screen.getByRole('heading', { name: 'Mario Rossi', level: 1 }).parentElement as HTMLElement;
     expect(within(page).queryByRole('button')).not.toBeInTheDocument();
     expect(within(page).queryByRole('link', { name: 'Stampa tessera' })).not.toBeInTheDocument();
   });

@@ -3,10 +3,11 @@
 C'è **un solo account amministratore**, condiviso da chi lavora al gabbiotto. L'admin fa tutto il lavoro del gestionale:
 clienti, tessere, prenotazioni, pagamenti, rimborsi e le eccezioni. I nomi tra grassetti sono quelli che vedi sullo schermo.
 
-Per entrare: apri il sito, premi **Accedi**, scrivi la **tua email** e la password, poi premi **Gestionale**.
+Per entrare: apri il sito, premi **Accedi** e scrivi la **tua email** e la password: si apre **Oggi**.
 Al primo accesso devi scegliere una password tua.
-A sinistra c'è il menu: **Agenda**, **Cerca cliente**, **Nuovo cliente**, **Evento speciale**, **Non pagate**, **Rimborsi**.
-Le voci delle funzioni in più (**Chiudi campo**, **Richieste dei clienti**, **Prezzi**, **Orari**, **Account reception**)
+Il menu è in alto, nella barra verde: **Oggi**, **Tabellone**, **Clienti**, **Non pagate**, **Rimborsi**.
+**Nuovo cliente**, **Prenotazione per un evento** e **Prenota per un cliente** sono pulsanti in cima a **Oggi**.
+Le voci delle funzioni in più (**Chiudi campo**, **Richieste**, **Prezzi**, **Orari**, **Account reception**)
 compaiono solo se la funzione è accesa: vedi «Interruttori delle funzioni» in [`operations.md`](operations.md).
 
 > **Attenzione: i clienti non ricevono avvisi automatici.** Non partono email né messaggi. Gli avvisi li dai tu,
@@ -16,10 +17,35 @@ compaiono solo se la funzione è accesa: vedi «Interruttori delle funzioni» in
 > in modo straordinario) restano scritte nel registro delle operazioni, con il motivo.
 > Scrivi motivi chiari e senza dati personali di altre persone. Il registro non dice *chi* ha agito: l'account è uno solo.
 
+## Oggi e Tabellone
+
+**Oggi** è la prima schermata: la casella **Cerca**, i pulsanti per creare e prenotare, **Adesso in campo** (chi gioca
+ora su ogni campo e fino a quando un campo è libero), **Da incassare prima di giocare** (chi entra in campo nelle prossime
+2 ore e non ha pagato), **Non presentati oggi** (partite iniziate e non pagate) e i **Debiti aperti**.
+
+**Tabellone** mostra la giornata intera, come la bacheca dei soci ma con i nomi: ogni partita è una targhetta con lo
+stato scritto (**Pagata**, **Da pagare**, **Non presentato**, **Evento**). Un clic su una targhetta apre il **Dettaglio**.
+Con **‹ Ieri**, **Domani ›** e il calendario cambi giorno.
+
+Le partite iniziano a **ogni quarto d'ora** (8:00, 8:15, 8:30…) e finiscono entro le 23:00: l'ultimo inizio è alle
+21:30 per il calcio e alle 22:00 per gli altri campi. Tra una partita e l'altra possono restare dei buchi.
+
+## Libera il campo
+
+Se un cliente non si presenta, a partita **già iniziata** puoi liberare il campo per chi arriva.
+
+1. In **Oggi**, sulla partita del non presentato, premi **Libera il campo**.
+2. La finestra mostra da quando il campo è libero: dal **quarto d'ora successivo** ad adesso.
+3. Premi **Libera il campo**, oppure **Libera e prenota per chi subentra** per passare subito alla prenotazione.
+
+La prenotazione liberata **resta da pagare** con il suo prezzo: se il cliente non paga entro la nuova fine riceve uno
+strike, come per ogni partita finita. Non si libera prima dell'inizio (vale la cancellazione straordinaria) né a meno di
+15 minuti dalla fine.
+
 ## Cercare un cliente
 
-1. Premi **Cerca cliente**.
-2. Scrivi nome, email o numero tessera. Premi **Cerca**.
+1. Premi **Clienti** (o scrivi direttamente nella casella **Cerca** di **Oggi**).
+2. Scrivi nome, email o numero tessera. Premi **Invio** o il blocco verde **Cerca**.
 3. Premi **Apri la scheda** sul cliente giusto.
 
 Scrivi almeno 2 caratteri.
@@ -77,13 +103,19 @@ inizia dopo la data di fine. Nei 30 giorni prima della scadenza il cliente vede 
 
 ## Prenotazioni con etichetta (tornei, scuole, manutenzione)
 
-1. Premi **Evento speciale**: scegli campo, giorno, ora, numero di fasce e scrivi l'**etichetta** (per esempio «Torneo» o «Manutenzione»).
-2. Il prezzo lo propone l'app. Puoi cambiarlo: se lo cambi, la **nota è obbligatoria**.
-3. Premi **Controlla e conferma**.
+1. Da **Oggi** premi **Prenotazione per un evento**: scrivi il **nome dell'evento** (per esempio «Torneo» o
+   «Manutenzione») e scegli il giorno (**Altro giorno** per le date più avanti).
+2. Clicca sulla riga del campo nel tabellone del giorno, poi regola **Inizio** e **Fine** con le frecce: si muovono di un
+   quarto d'ora. La durata è libera.
+3. Il prezzo lo propone l'app **in proporzione alla tariffa** (tennis 3 h 30 = 63 €). Puoi cambiarlo: se lo cambi, la
+   **nota è obbligatoria**.
+4. Premi **Crea prenotazione**.
+
+Un evento su più campi si fa con più prenotazioni, una per campo.
 
 Le prenotazioni con etichetta non hanno i limiti del socio. L'etichetta serve anche da promemoria se poi la cedi a un socio.
 
-**Cambiare il prezzo dopo la creazione:** finché la prenotazione **non è pagata**, apri il **Dettaglio** (dall'Agenda),
+**Cambiare il prezzo dopo la creazione:** finché la prenotazione **non è pagata**, apri il **Dettaglio** (dal **Tabellone**),
 cambia il prezzo e scrivi la **nota** (obbligatoria). Nel dettaglio resta la traccia di ogni cambio: prezzo vecchio e nuovo,
 data e ora, nota. Non c'è scritto chi l'ha fatto.
 
@@ -96,8 +128,11 @@ data e ora, nota. Non c'è scritto chi l'ha fatto.
 
 Si incassa sempre **in contanti, l'intero importo**.
 
-- Dall'**Agenda**: premi **Incassa** sulla prenotazione, poi **Sì, incassa**.
+- Da **Oggi**: premi **Incassa** sulla riga, poi **Incassato · …**.
 - Dalla scheda del cliente: premi **Incassa** vicino alla prenotazione.
+
+Se il cliente ha anche un **debito**, la finestra propone **Solo la partita di oggi** oppure **Partita e debito**:
+la seconda incassa la partita e poi salda tutto il debito («Salda tutto»), in un clic.
 
 Se il cliente aveva degli strike, l'incasso li azzera.
 
@@ -113,7 +148,7 @@ L'elenco **Non pagate** mostra tutte le prenotazioni ancora da incassare.
 
 Se hai incassato per sbaglio:
 
-1. Apri il **Dettaglio** della prenotazione (dall'Agenda).
+1. Apri il **Dettaglio** della prenotazione (dal **Tabellone**).
 2. Nei movimenti di cassa premi **Annulla pagamento**.
 3. Scrivi il motivo e premi **Sì, annulla il pagamento**.
 
@@ -140,7 +175,7 @@ Se il cliente ha già pagato e la cancellazione è gratuita, la finestra dice qu
 Per quando è l'ASD a dover annullare una partita (guasto, evento, errore). Solo l'admin, **prima dell'inizio** della partita,
 anche a meno di 2 ore.
 
-1. Apri la prenotazione (Agenda o scheda del cliente) e premi **Cancellazione straordinaria**.
+1. Apri la prenotazione (Tabellone o scheda del cliente) e premi **Cancellazione straordinaria**.
 2. Scrivi il **motivo** (obbligatorio): il cliente lo legge nella sua area, nella forma «[campo] del [data] alle [ora] cancellata dall'ASD: [motivo]».
 3. Conferma.
 
@@ -151,8 +186,9 @@ Il cliente **non paga niente**: nessun debito e nessuno strike. Se aveva già pa
 Per spostare una partita su un'altra data, ora o campo liberi. Solo l'admin.
 
 1. Apri la prenotazione e premi **Sposta (straordinario)**.
-2. Scegli il nuovo campo, giorno e fascia. In questa versione la finestra mostra oggi e i 14 giorni seguenti.
-3. Scrivi il **motivo** (obbligatorio): il cliente lo legge nella sua area. Conferma.
+2. La finestra mostra in alto **Adesso** e, appena scegli, **Diventa**. Scegli campo, giorno e orario d'inizio (ogni
+   quarto d'ora). La finestra mostra oggi e i 14 giorni seguenti.
+3. Scrivi il **motivo** (obbligatorio): il cliente lo legge nella sua area. Premi **Sposta**.
 
 - Ignora le regole del socio: le 2 ore, i 14 giorni e il limite di 3 prenotazioni.
 - **Rispetta** i campi già occupati, le altre prenotazioni del cliente che si sovrappongono e la **scadenza della tessera**.

@@ -27,7 +27,7 @@ describe('gestionale: cerca cliente', () => {
     const { user, router } = renderApp('/gestionale/cerca');
     await user.type(await screen.findByLabelText('Nome, email o numero tessera'), 'abcdef1234{Enter}');
 
-    expect(await screen.findByRole('heading', { name: 'Mario Rossi', level: 2 })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Mario Rossi', level: 1 })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe(CUSTOMER_URL);
     expect(calls.some((c) => c.path === '/api/staff/cards/by-number/ABCDEF1234')).toBe(true);
     expect(calls.some((c) => c.path.startsWith('/api/staff/customers?q='))).toBe(false);
@@ -47,7 +47,7 @@ describe('gestionale: cerca cliente', () => {
     expect(router.state.location.search).toBe('?q=ross');
 
     await user.click(within(item).getByRole('link', { name: 'Apri la scheda' }));
-    expect(await screen.findByRole('heading', { name: 'Mario Rossi', level: 2 })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Mario Rossi', level: 1 })).toBeInTheDocument();
   });
 
   it('dieci lettere che non sono una tessera si cercano come nome', async () => {
@@ -80,7 +80,7 @@ describe('gestionale: scheda cliente', () => {
       }),
     );
     renderApp(CUSTOMER_URL);
-    expect(await screen.findByRole('heading', { name: 'Mario Rossi', level: 2 })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Mario Rossi', level: 1 })).toBeInTheDocument();
     expect(screen.getByText('mario@example.com')).toBeInTheDocument();
     expect(screen.getByText('+393331234567')).toBeInTheDocument();
     expect(screen.getByText('ABCDEF1234')).toBeInTheDocument();
@@ -204,7 +204,7 @@ describe('gestionale: scheda cliente', () => {
     const { user } = renderApp(CUSTOMER_URL);
     await user.click(await screen.findByRole('button', { name: /^Incassa/ }));
     const dialog = await screen.findByRole('dialog', { name: 'Vuoi incassare questa prenotazione?' });
-    await user.click(within(dialog).getByRole('button', { name: 'Sì, incassa' }));
+    await user.click(within(dialog).getByRole('button', { name: /^Incassato/ }));
     expect(await screen.findByText(/Incasso registrato\. Gli strike del cliente sono stati azzerati \(1\)/)).toBeInTheDocument();
     expect(calls.some((c) => c.method === 'POST' && c.path === '/api/staff/bookings/b1/payments')).toBe(true);
   });
@@ -320,15 +320,12 @@ describe('gestionale: prenota per questo cliente', () => {
     await user.click(await screen.findByRole('button', { name: 'Prenota per questo cliente' }));
 
     const dialog = await screen.findByRole('dialog', { name: 'Prenota per Mario Rossi' });
-    await user.click(within(dialog).getByRole('button', { name: /Libero: Tennis 1, 12:00–13:00/ }));
-
-    const confirm = await screen.findByRole('dialog', { name: 'Confermi la prenotazione?' });
-    expect(confirm).toHaveTextContent('Mario Rossi');
-    expect(confirm).toHaveTextContent('Tennis 1');
-    expect(confirm).toHaveTextContent('12:00–13:00');
+    expect(within(dialog).getByRole('button', { name: 'Prenota' })).toBeDisabled();
+    await user.click(within(dialog).getByRole('radio', { name: /Tennis 1/ }));
+    await user.click(within(dialog).getByRole('radio', { name: '12:00' }));
     expect(calls.some((c) => c.method === 'POST')).toBe(false);
 
-    await user.click(within(confirm).getByRole('button', { name: 'Sì, prenota' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Prenota' }));
     expect(await screen.findByText(/Prenotazione fatta: Tennis 1/)).toBeInTheDocument();
     const post = calls.find((c) => c.method === 'POST');
     expect(post?.path).toBe('/api/staff/bookings');
@@ -342,8 +339,9 @@ describe('gestionale: prenota per questo cliente', () => {
     });
     const { user } = renderApp(CUSTOMER_URL);
     await user.click(await screen.findByRole('button', { name: 'Prenota per questo cliente' }));
-    await user.click(await screen.findByRole('button', { name: /Libero: Tennis 1, 12:00–13:00/ }));
-    await user.click(await screen.findByRole('button', { name: 'Sì, prenota' }));
+    await user.click(await screen.findByRole('radio', { name: /Tennis 1/ }));
+    await user.click(await screen.findByRole('radio', { name: '12:00' }));
+    await user.click(screen.getByRole('button', { name: 'Prenota' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('La tessera del cliente non è attiva: attivala prima di prenotare.');
   });
 });

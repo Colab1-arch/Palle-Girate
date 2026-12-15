@@ -12,6 +12,8 @@ export interface AgendaEntry {
   kind: BookingKind;
   startsAt: string;
   endsAt: string;
+  /** Fine prevista prima di «Libera il campo» (M5), se il campo è stato liberato. */
+  originalEndsAt: string | null;
   state: BookingState;
   paymentState: PaymentState;
   priceCents: number;
@@ -42,7 +44,7 @@ function baseQuery(db: Kysely<Database>) {
     .leftJoin('customers', 'customers.user_id', 'bookings.customer_id')
     .leftJoin('cards', (join) => join.onRef('cards.customer_id', '=', 'bookings.customer_id').on('cards.status', 'in', ['pending', 'active', 'blocked']))
     .select([
-      'bookings.id', 'bookings.court_id', 'courts.name as court_name', 'bookings.kind', 'bookings.starts_at', 'bookings.ends_at',
+      'bookings.id', 'bookings.court_id', 'courts.name as court_name', 'bookings.kind', 'bookings.starts_at', 'bookings.ends_at', 'bookings.original_ends_at',
       'bookings.state', 'bookings.payment_state', 'bookings.price_cents', 'bookings.customer_id', 'bookings.label',
       'customers.first_name', 'customers.last_name', 'customers.payment_reminder_at', 'cards.number as card_number',
     ]);
@@ -63,7 +65,8 @@ export async function listAgenda(db: Kysely<Database>, date: string): Promise<Ag
     .execute();
   return rows.map((r) => ({
     bookingId: r.id, courtId: r.court_id, courtName: r.court_name, kind: r.kind,
-    startsAt: r.starts_at.toISOString(), endsAt: r.ends_at.toISOString(), state: r.state, paymentState: r.payment_state,
+    startsAt: r.starts_at.toISOString(), endsAt: r.ends_at.toISOString(), originalEndsAt: r.original_ends_at?.toISOString() ?? null,
+    state: r.state, paymentState: r.payment_state,
     priceCents: r.price_cents, customerId: r.customer_id, customerName: fullName(r.first_name, r.last_name),
     cardNumber: r.card_number, label: r.label,
   }));

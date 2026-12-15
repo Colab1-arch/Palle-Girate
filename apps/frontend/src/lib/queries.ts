@@ -33,8 +33,8 @@ export function useCustomerStatus() {
   return useQuery({ queryKey: keys.status, queryFn: () => api.get<CustomerStatus>('/api/me/status') });
 }
 
-export function useCustomerBookings(scope: 'upcoming' | 'past') {
-  return useQuery({ queryKey: keys.bookings(scope), queryFn: () => api.get<CustomerBooking[]>(`/api/me/bookings?scope=${scope}`) });
+export function useCustomerBookings(scope: 'upcoming' | 'past', enabled = true) {
+  return useQuery({ queryKey: keys.bookings(scope), queryFn: () => api.get<CustomerBooking[]>(`/api/me/bookings?scope=${scope}`), enabled });
 }
 
 export function useMyDisputes() {

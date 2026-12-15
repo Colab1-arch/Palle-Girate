@@ -137,6 +137,8 @@ export interface BookingsTable {
   rescheduled_from: string | null;
   starts_at: Date;
   ends_at: Date;
+  /** Fine prevista prima di «Libera il campo» (M5); null se il campo non è stato liberato. */
+  original_ends_at: Generated<Date | null>;
   price_cents: number;
   price_note: string | null;
   state: Generated<BookingState>;

@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthContext';
 import { homePathFor } from '../auth/types';
 import { useAreaTranslation } from '../auth/useAreaTranslation';
 import { Alert } from '../components/Alert';
+import { PageTitle } from '../components/PageTitle';
 import { Button } from '../components/Button';
 import { TextField } from '../components/fields';
 import { api } from '../lib/api';
@@ -42,8 +43,16 @@ export function ChangePasswordPage() {
   if (changed && user && !user.mustChangePassword) return <Navigate to={homePathFor(user.role)} replace state={{ passwordChanged: true }} />;
 
   return (
-    <div className="mx-auto flex max-w-md flex-col gap-4">
-      <h1 className="text-3xl font-bold">{t('changePassword.title')}</h1>
+    <div className="flex flex-col gap-5">
+      <PageTitle title={t('changePassword.title')} kicker={user?.mustChangePassword ? t('changePassword.firstAccess') : undefined} />
+      <div className="grid items-start gap-7 lg:grid-cols-[520px_1fr]">
+      <section className="flex flex-col gap-4 rounded-2xl border-2 border-line bg-paper px-[22px] py-5">
+      {user?.mustChangePassword && user.role === 'customer' ? (
+        <p className="flex gap-2" aria-hidden="true">
+          <span className="rounded-full bg-brand px-3 py-1.5 text-[13px] font-bold uppercase tracking-[.07em] text-cream">{t('changePassword.stepPassword')}</span>
+          <span className="rounded-full border-2 border-line px-3 py-1 text-[13px] font-bold uppercase tracking-[.07em] text-moss">{t('changePassword.stepPrivacy')}</span>
+        </p>
+      ) : null}
       {user?.mustChangePassword ? <Alert tone="info">{t('changePassword.required')}</Alert> : null}
       <form onSubmit={(event) => void handleSubmit(event)} className="flex flex-col gap-4" noValidate>
         <TextField
@@ -72,6 +81,14 @@ export function ChangePasswordPage() {
           {busy ? t('common.wait') : t('changePassword.submit')}
         </Button>
       </form>
+      </section>
+      {user?.mustChangePassword ? (
+        <section className="chosen rounded-xl border-2 px-4 py-3">
+          <h2 className="display mb-1 text-xl">{t('changePassword.whyTitle')}</h2>
+          <p className="text-[16.5px]">{t('changePassword.whyText')}</p>
+        </section>
+      ) : null}
+      </div>
     </div>
   );
 }

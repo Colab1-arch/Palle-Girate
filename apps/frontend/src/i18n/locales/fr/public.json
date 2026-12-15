@@ -8,7 +8,9 @@
     "login": "Se connecter",
     "register": "S'inscrire",
     "logout": "Se déconnecter",
-    "language": "Langue"
+    "language": "Langue",
+    "book": "Book",
+    "profile": "Profile"
   },
   "common": {
     "loading": "Chargement…",
@@ -39,7 +41,28 @@
     "priceLine": "{{price}} pour {{duration}}",
     "hours": "Ouvert de {{open}} à {{close}}.",
     "horizon": "Vous pouvez réserver jusqu'à {{time}} à l'avance.",
-    "infoPlaceholder": "Les informations sur l'installation seront bientôt disponibles."
+    "infoPlaceholder": "Les informations sur l'installation seront bientôt disponibles.",
+    "titleToday": "Free courts today",
+    "titleDay": "Free courts {{day}}",
+    "hint": "Click a free space to book",
+    "hintGuest": "Log in to book a free space",
+    "legend": {
+      "booked": "Réservé",
+      "mine": "Yours",
+      "free": "Libre",
+      "past": "Passé",
+      "closed": "Fermé"
+    },
+    "inProgress": "In progress",
+    "now": "Now",
+    "courtLine": "{{duration}} · {{price}}",
+    "gapLabel": "{{court}}: free from {{from}} to {{to}}",
+    "plateLabel": "{{court}}, {{time}}: {{status}}",
+    "earlier": "Start a quarter of an hour earlier",
+    "later": "Start a quarter of an hour later",
+    "book": "Book",
+    "loginToBook": "Log in to book",
+    "pickLabel": "Booking to confirm"
   },
   "area": {
     "title": "Mes réservations",
@@ -49,7 +72,9 @@
       "status": "Ma situation",
       "profile": "Profil"
     },
-    "assistance": "Aide"
+    "assistance": "Aide",
+    "kicker": "Your matches and your card",
+    "activeCount": "{{count}} of {{max}} active bookings"
   },
   "fields": {
     "invalid": "Vérifiez ce champ."
@@ -62,7 +87,11 @@
     "submit": "Se connecter",
     "noAccount": "Vous n'avez pas encore de compte ?",
     "registerLink": "S'inscrire",
-    "forgotPassword": "Mot de passe oublié ? Demandez-en un à la réception : nous vous donnerons un mot de passe temporaire."
+    "forgotPassword": "Mot de passe oublié ? Demandez-en un à la réception : nous vous donnerons un mot de passe temporaire.",
+    "kicker": "For members with a card",
+    "guestTitle": "Just want to see the free courts?",
+    "guestText": "The court board can be viewed without logging in. To book you need the club card.",
+    "guestCta": "See the free courts"
   },
   "register": {
     "title": "Créer votre compte",
@@ -89,7 +118,12 @@
     "newPassword": "Nouveau mot de passe",
     "newPasswordHint": "Au moins 10 caractères. Évitez les mots de passe trop simples.",
     "submit": "Changer le mot de passe",
-    "changed": "Mot de passe modifié."
+    "changed": "Mot de passe modifié.",
+    "firstAccess": "First access",
+    "stepPassword": "1 · Password",
+    "stepPrivacy": "2 · Privacy",
+    "whyTitle": "Why we ask",
+    "whyText": "The desk also knows the temporary password. Choose your own: then you can book."
   },
   "booking": {
     "title": "Voulez-vous réserver ce terrain ?",
@@ -98,13 +132,13 @@
     "time": "Heure",
     "price": "Prix",
     "freeCancel": "Annulation gratuite jusqu'à {{time}} avant",
-    "payAtDesk": "Vous payez à la réception.",
+    "payAtDesk": "You pay in cash at the desk.",
     "confirm": "Oui, réserver",
     "back": "Retour",
     "close": "Fermer",
     "unavailable": "Cette heure n'est plus libre. Choisissez-en une autre.",
     "doneTitle": "Réservation confirmée",
-    "doneText": "À bientôt : {{court}}, {{day}}, {{time}}. N'oubliez pas de payer à la réception.",
+    "doneText": "See you there: {{court}}, {{day}}, {{time}}. Remember to pay at the desk.",
     "goToMine": "Voir mes réservations"
   },
   "bookings": {
@@ -130,7 +164,15 @@
       "paid": "Payée",
       "unpaid": "Non payée",
       "waived": "Remise accordée"
-    }
+    },
+    "freeSlot": "You can book {{count}} more matches",
+    "freeSlotOne": "You can book one more match",
+    "locked": "Less than 2 hours to go",
+    "lockedText": "It can no longer be moved or cancelled for free.",
+    "paidLocked": "Already paid: ask at the desk to change it.",
+    "movedTitle": "Moved by the club",
+    "pastShort": "Past",
+    "todayPrefix": "Today"
   },
   "cancel": {
     "title": "Voulez-vous annuler cette réservation ?",
@@ -150,7 +192,12 @@
     "to": "Après",
     "confirm": "Oui, déplacer",
     "another": "Choisir un autre créneau",
-    "done": "Réservation déplacée."
+    "done": "Réservation déplacée.",
+    "now": "Now",
+    "becomes": "Becomes",
+    "before": "was {{price}}",
+    "go": "Move here",
+    "cancel": "Cancel"
   },
   "status": {
     "title": "Ma situation",
@@ -194,7 +241,18 @@
     "save": "Enregistrer les modifications",
     "saved": "Informations enregistrées.",
     "unchanged": "Vous n'avez rien modifié.",
-    "changePassword": "Changer le mot de passe"
+    "changePassword": "Changer le mot de passe",
+    "kicker": "{{name}} · card {{number}}",
+    "pageTitle": "Profile",
+    "dataTitle": "Your details",
+    "dataHint": "the desk sees them too",
+    "cardField": "Card",
+    "cardRenew": "renew it at the desk",
+    "passwordTitle": "Password",
+    "passwordText": "To change it we ask for the current one.",
+    "privacyTitle": "Privacy",
+    "privacyText": "How we use your data and what rights you have.",
+    "privacyLink": "Read the notice"
   },
   "support": {
     "title": "Aide",
@@ -248,7 +306,10 @@
   },
   "privacy": {
     "link": "Privacy",
-    "read": "I have read it"
+    "read": "I have read it",
+    "lastStep": "Last step",
+    "lastStepText": "Read how we use your data. You don't have to give any consent: we only ask you to confirm you have read it.",
+    "always": "You can always find it in your profile and at the bottom of the board."
   },
   "errors": {
     "NOT_FOUND": "Nous n'avons pas trouvé ce que vous cherchez.",
@@ -294,5 +355,50 @@
     "INTERNAL": "Un problème est survenu de notre côté. Réessayez dans un instant.",
     "NETWORK": "Connexion impossible. Vérifiez votre connexion et réessayez.",
     "UNKNOWN": "Quelque chose s'est mal passé. Réessayez."
+  },
+  "dialog": {
+    "close": "Close"
+  },
+  "matches": {
+    "title": "Your matches",
+    "count": "{{count}} active bookings out of {{max}}: you can book {{left}} more.",
+    "full": "You have {{max}} active bookings out of {{max}}: cancel one to book another.",
+    "none": "No matches planned.",
+    "pay": "Pay at the desk before going in.",
+    "cta": "Book a court",
+    "today": "Today"
+  },
+  "picker": {
+    "court": "Court",
+    "day": "Day",
+    "time": "Start time",
+    "timeShort": "Time",
+    "next14": "next 14 days",
+    "morning": "Morning",
+    "afternoon": "Afternoon",
+    "evening": "Evening",
+    "full": "full",
+    "current": "Now",
+    "noTimes": "This court has no free times on this day: pick another day.",
+    "chooseCourt": "Pick the court first.",
+    "stripHint": "The bar shows the day from 8 to 23: the dark parts are already booked.",
+    "summary": "{{court}} · {{price}}"
+  },
+  "book": {
+    "kicker": "Three steps: court, day, start time",
+    "title": "Book a court",
+    "action": "Book",
+    "notEligible": "You can't book right now:"
+  },
+  "aside": {
+    "card": "Your card",
+    "number": "No. {{number}}",
+    "until": "Valid until {{date}}",
+    "canBook": "Active: you can book",
+    "due": "To pay",
+    "noDue": "Nothing to pay. Matches are paid in cash at the desk.",
+    "strikes": "Strikes",
+    "noStrikes": "No strikes. With 2 strikes the card is blocked.",
+    "someStrikes": "{{count}} strikes out of 2: at the second the card is blocked."
   }
 }

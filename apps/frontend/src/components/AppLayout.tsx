@@ -6,11 +6,28 @@ import { useFeature } from '../features/FeaturesContext';
 import { useAreaTranslation } from '../auth/useAreaTranslation';
 import { errorMessage } from '../lib/errors';
 import { Alert } from './Alert';
-import { Button } from './Button';
 import { LanguageSelect } from './LanguageSelect';
+import { StaffNav } from '../pages/staff/StaffLayout';
 
+// Intestazione verde (punto 5): la voce attiva è crema con il testo verde.
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `inline-flex min-h-11 items-center rounded-lg px-3 font-semibold text-brand underline-offset-4 hover:underline ${isActive ? 'underline' : ''}`;
+  `inline-flex min-h-11 items-center rounded-[10px] px-4 font-bold ${isActive ? 'bg-cream text-brand' : 'text-cream hover:bg-board'}`;
+const footerLink = 'inline-flex min-h-11 items-center font-bold underline underline-offset-4';
+
+/** Il marchio: tre palle (crema, salvia, verde) come nel logo, e il nome in Saira. */
+function Brand({ sub }: { sub?: string | undefined }) {
+  return (
+    <span className="inline-flex items-center gap-3">
+      <span aria-hidden="true" className="relative inline-block h-[34px] w-[38px]">
+        <i className="absolute left-[9px] top-0 size-[19px] rounded-full border-[3px] border-cream bg-cream" />
+        <i className="absolute left-0 top-[14px] size-[19px] rounded-full border-[3px] border-cream bg-sage" />
+        <i className="absolute left-[19px] top-[14px] size-[19px] rounded-full border-[3px] border-cream bg-brand" />
+      </span>
+      <span className="display text-3xl">{'Palle Girate'}</span>
+      {sub ? <span className="text-base font-bold opacity-75">{sub}</span> : null}
+    </span>
+  );
+}
 
 /** Intestazione e contenuto di ogni pagina. La lingua si sceglie solo fuori dal gestionale (D23). */
 export function AppLayout() {
@@ -38,7 +55,8 @@ export function AppLayout() {
     endSession();
     void navigate({ pathname, search }, { replace: true, state: null });
   }, [accountDeleted, endSession, navigate, pathname, search]);
-  const width = staff && pathname.startsWith('/gestionale') ? 'max-w-7xl' : 'max-w-5xl';
+  // Le bozze sono per il PC a 1440 px: la pagina usa fino a 1440 px meno i margini.
+  const width = 'max-w-[1440px]';
 
   async function handleLogout() {
     setLogoutError(null);
@@ -51,30 +69,43 @@ export function AppLayout() {
     }
   }
 
+  const inStaff = staff && pathname.startsWith('/gestionale');
   return (
     <div className="min-h-screen bg-cream text-brand print:bg-white">
-      <header className="border-b-2 border-sage bg-cream print:hidden">
-        <div className={`mx-auto flex ${width} flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3`}>
-          <NavLink to="/" className="inline-flex min-h-11 items-center text-2xl font-bold">
-            {t('brand')}
+      <header className="bg-brand text-cream print:hidden">
+        <div className={`mx-auto flex ${width} flex-wrap items-center gap-x-8 gap-y-2 px-4 py-3 sm:px-10`}>
+          <NavLink to={staff ? '/gestionale' : '/'} className="inline-flex min-h-11 items-center" aria-label={t('brand')}>
+            <Brand sub={staff ? t('nav.staffArea') : undefined} />
           </NavLink>
-          <nav aria-label={t('nav.main')} className="flex flex-wrap items-center gap-1">
-            <NavLink to="/" end className={linkClass}>
-              {t('nav.board')}
-            </NavLink>
-            {user?.role === 'customer' ? (
-              <NavLink to="/area" className={linkClass}>
-                {t('nav.myArea')}
-              </NavLink>
-            ) : null}
+          <div className="flex flex-1 flex-wrap items-center gap-1">
             {staff ? (
-              <NavLink to="/gestionale" className={linkClass}>
-                {t('nav.staffArea')}
-              </NavLink>
-            ) : null}
+              <StaffNav />
+            ) : (
+              <nav aria-label={t('nav.main')} className="flex flex-wrap items-center gap-1">
+                <NavLink to="/" end className={linkClass}>
+                  {t('nav.board')}
+                </NavLink>
+                {user?.role === 'customer' ? (
+                  <>
+                    <NavLink to="/prenota" className={linkClass}>
+                      {t('nav.book')}
+                    </NavLink>
+                    <NavLink to="/area" className={linkClass}>
+                      {t('nav.myArea')}
+                    </NavLink>
+                    <NavLink to="/profilo" className={linkClass}>
+                      {t('nav.profile')}
+                    </NavLink>
+                  </>
+                ) : null}
+              </nav>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-4">
+            {staff ? null : <LanguageSelect />}
             {user ? null : (
               <>
-                <NavLink to="/accedi" className={linkClass}>
+                <NavLink to="/accedi" className={({ isActive }) => `inline-flex min-h-11 items-center rounded-[10px] border-2 border-cream px-4 font-bold ${isActive ? 'bg-cream text-brand' : 'hover:bg-board'}`}>
                   {t('nav.login')}
                 </NavLink>
                 {registration ? (
@@ -85,20 +116,23 @@ export function AppLayout() {
               </>
             )}
             {user ? (
-              <Button variant="secondary" onClick={() => void handleLogout()}>
+              <button
+                type="button"
+                onClick={() => void handleLogout()}
+                className="inline-flex min-h-11 items-center rounded-[10px] border-2 border-cream px-4 font-bold hover:bg-board"
+              >
                 {t('nav.logout')}
-              </Button>
+              </button>
             ) : null}
-          </nav>
-          {staff ? null : <LanguageSelect />}
+          </div>
         </div>
         {logoutError ? (
-          <div className="mx-auto max-w-5xl px-4 pb-3">
+          <div className={`mx-auto ${width} px-4 pb-3 sm:px-10`}>
             <Alert>{logoutError}</Alert>
           </div>
         ) : null}
       </header>
-      <main className={`mx-auto ${width} px-4 py-6 print:p-0`}>
+      <main className={`mx-auto ${width} px-4 py-6 sm:px-10 print:p-0`}>
         {passwordChanged ? (
           <div className="mb-4">
             <Alert tone="info">{t('changePassword.changed')}</Alert>
@@ -111,11 +145,13 @@ export function AppLayout() {
         ) : null}
         <Outlet />
       </main>
-      <footer className={`mx-auto ${width} px-4 pb-6 print:hidden`}>
-        <NavLink to="/privacy" className={linkClass}>
-          {t('privacy.link')}
-        </NavLink>
-      </footer>
+      {inStaff ? null : (
+        <footer className={`mx-auto ${width} px-4 pb-6 sm:px-10 print:hidden`}>
+          <NavLink to="/privacy" className={footerLink}>
+            {t('privacy.link')}
+          </NavLink>
+        </footer>
+      )}
     </div>
   );
 }

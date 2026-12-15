@@ -24,9 +24,8 @@ describe('area cliente: prenotazioni', () => {
     expect(item).toHaveTextContent('Tennis 1');
     expect(item).toHaveTextContent(/martedì 20 ottobre/);
     expect(item).toHaveTextContent('10:00–11:00');
-    expect(item).toHaveTextContent(/12,00/);
-    expect(item).toHaveTextContent('Confermata');
-    expect(item).toHaveTextContent('Da pagare in reception');
+    expect(item).toHaveTextContent(/12 €/);
+    expect(item).toHaveTextContent('Da pagare al gabbiotto');
     expect(await screen.findByText('Non hai prenotazioni passate.')).toBeInTheDocument();
   });
 
@@ -86,11 +85,10 @@ describe('area cliente: prenotazioni', () => {
     expect(within(item).queryByRole('button', { name: /^Sposta/ })).not.toBeInTheDocument();
   });
 
-  it('una prenotazione da 0 € non dice «Da pagare in reception»', async () => {
+  it('una prenotazione da 0 € non dice «Da pagare al gabbiotto»', async () => {
     areaApi([bookingView({ priceCents: 0 })]);
     renderApp('/area');
     const item = within(await screen.findByRole('list', { name: 'Prossime prenotazioni' })).getByRole('listitem');
-    expect(item).toHaveTextContent('Confermata');
     expect(item).not.toHaveTextContent('Da pagare');
   });
 
@@ -123,7 +121,7 @@ describe('area cliente: prenotazioni', () => {
 
     const dialog = await screen.findByRole('dialog', { name: 'Vuoi cancellare questa prenotazione?' });
     expect(dialog).toHaveTextContent(/tardiva/);
-    expect(dialog).toHaveTextContent(/l'importo \(12,00.*\) è comunque dovuto e si paga in reception/);
+    expect(dialog).toHaveTextContent(/l'importo \(12,00.*\) è comunque dovuto e si paga al gabbiotto/);
     expect(dialog).not.toHaveTextContent('non devi pagare nulla');
     // La prenotazione tardiva non si può spostare.
     expect(screen.queryByRole('button', { name: /^Sposta/ })).not.toBeInTheDocument();
@@ -142,7 +140,7 @@ describe('area cliente: prenotazioni', () => {
     expect(calls.some((c) => c.method === 'POST')).toBe(false);
   });
 
-  it('sposta scegliendo un nuovo giorno e una nuova fascia, con conferma', async () => {
+  it('sposta nella finestra a passi: si apre su campo e giorno di adesso, mostra «Adesso» e «Diventa»', async () => {
     const calls = areaApi([bookingView()], {
       'POST /api/me/bookings/b1/modify': { body: { id: 'b2' } },
     });
@@ -150,18 +148,34 @@ describe('area cliente: prenotazioni', () => {
     await user.click(await screen.findByRole('button', { name: /^Sposta/ }));
 
     const dialog = await screen.findByRole('dialog', { name: 'Sposta la prenotazione' });
-    await user.click(within(dialog).getByRole('button', { name: /Oggi/ }));
-    expect(within(dialog).queryByRole('button', { name: /10:00–11:00/ })).not.toBeInTheDocument();
-    await user.click(within(dialog).getByRole('button', { name: /20 ott/ }));
-    await user.click(within(dialog).getByRole('button', { name: /Tennis 1.*09:00–10:00/ }));
-
-    expect(within(dialog).getByRole('heading', { name: 'Confermi lo spostamento?' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('radio', { name: /Tennis 1/ })).toHaveAttribute('aria-checked', 'true');
+    expect(within(dialog).getByRole('radio', { name: 'martedì 20 ottobre' })).toHaveAttribute('aria-checked', 'true');
+    expect(within(dialog).getByRole('button', { name: 'Sposta qui' })).toBeDisabled();
+    // Oggi alle 10 il tennis è occupato: quell'inizio non c'è.
+    await user.click(within(dialog).getByRole('radio', { name: 'lunedì 19 ottobre' }));
+    expect(within(dialog).queryByRole('radio', { name: '10:00' })).not.toBeInTheDocument();
+    await user.click(within(dialog).getByRole('radio', { name: 'martedì 20 ottobre' }));
+    await user.click(within(dialog).getByRole('radio', { name: '09:15' }));
+    expect(dialog).toHaveTextContent('Diventa');
+    expect(dialog).toHaveTextContent('09:15–10:15');
     expect(calls.some((c) => c.path.endsWith('/modify'))).toBe(false);
-    await user.click(within(dialog).getByRole('button', { name: 'Sì, sposta' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Sposta qui' }));
 
     expect(await screen.findByText('Prenotazione spostata.')).toBeInTheDocument();
     const post = calls.find((c) => c.path === '/api/me/bookings/b1/modify');
-    expect(post?.body).toEqual({ courtId: TENNIS_ID, startsAt: rome(TOMORROW, '09:00') });
+    expect(post?.body).toEqual({ courtId: TENNIS_ID, startsAt: rome(TOMORROW, '09:15') });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('la finestra di spostamento si chiude con la X e con un clic sullo sfondo', async () => {
+    areaApi([bookingView()]);
+    const { user } = renderApp('/area');
+    await user.click(await screen.findByRole('button', { name: /^Sposta/ }));
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Chiudi' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^Sposta/ }));
+    await screen.findByRole('dialog');
+    await user.click(screen.getByTestId('modal-backdrop'));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });
@@ -169,16 +183,14 @@ describe('area cliente: prenotazioni', () => {
 describe('area cliente: stato', () => {
   it('con tessera attiva, nessuno strike e nessun debito lo dice in parole semplici', async () => {
     areaApi([]);
-    const { user } = renderApp('/area');
-    await user.click(await screen.findByRole('button', { name: 'Il mio stato' }));
-    expect(await screen.findByText('La tua tessera è attiva.')).toBeInTheDocument();
-    expect(screen.getByText(/ABCDEF1234/)).toBeInTheDocument();
-    expect(screen.getByText('Puoi prenotare.')).toBeInTheDocument();
-    expect(screen.getByText('Non hai strike.')).toBeInTheDocument();
-    expect(screen.getByText('Non devi pagare nulla.')).toBeInTheDocument();
+    renderApp('/area');
+    expect(await screen.findByText('N. ABCDEF1234')).toBeInTheDocument();
+    expect(screen.getByText('Attiva: puoi prenotare')).toBeInTheDocument();
+    expect(screen.getByText('Nessuno strike. Con 2 strike la tessera si blocca.')).toBeInTheDocument();
+    expect(screen.getByText('Nessun debito. Le partite si pagano in contanti al gabbiotto.')).toBeInTheDocument();
   });
 
-  it('mostra tessera da attivare, strike attivi e debito da pagare in reception', async () => {
+  it('mostra tessera da attivare, strike attivi e debito da pagare al gabbiotto', async () => {
     areaApi([], {}, {
       ...STATUS_OK,
       card: { id: 'c1', number: 'ABCDEF1234', status: 'pending', blockReason: null },
@@ -186,12 +198,12 @@ describe('area cliente: stato', () => {
       eligibility: { eligible: false, reason: 'CARD_NOT_ACTIVE' },
       openDebt: { fineCents: 1200, lateCancellationCents: 6000, totalCents: 7200, bookingIds: ['b9', 'b8'] },
     });
-    const { user } = renderApp('/area');
-    await user.click(await screen.findByRole('button', { name: 'Il mio stato' }));
-    expect(await screen.findByText('La tua tessera non è ancora attiva: passa in reception.')).toBeInTheDocument();
-    expect(screen.getByText('Strike attivi: 1')).toBeInTheDocument();
-    expect(screen.getByText(/Da pagare in reception: 72,00/)).toBeInTheDocument();
-    expect(screen.queryByText('Puoi prenotare.')).not.toBeInTheDocument();
+    renderApp('/area');
+    expect(await screen.findByText('La tua tessera non è ancora attiva: passa al gabbiotto.')).toBeInTheDocument();
+    expect(screen.getByText('1 strike su 2: al secondo la tessera si blocca.')).toBeInTheDocument();
+    expect(screen.getByText('72 €')).toBeInTheDocument();
+    expect(screen.getByText(/Prenotazioni non pagate: 12,00/)).toBeInTheDocument();
+    expect(screen.queryByText('Attiva: puoi prenotare')).not.toBeInTheDocument();
   });
 });
 
@@ -206,30 +218,27 @@ describe('area cliente: avviso di pagamento', () => {
         bookings: [{ id: 'b9', courtName: 'Tennis 1', startsAt: rome(TODAY, '10:00'), priceCents: 1200 }],
       },
     });
-    const { user } = renderApp('/area');
-    const box = await screen.findByText('Hai 72,00 € da pagare in reception:');
+    renderApp('/area');
+    const box = await screen.findByText('Hai 72,00 € da pagare al gabbiotto:');
     const notice = box.closest('section');
     expect(notice).toHaveTextContent('Tennis 1, lunedì 19 ottobre, 10:00');
     expect(notice).toHaveTextContent('Con 2 strike non potrai più prenotare.');
-    await user.click(screen.getByRole('button', { name: 'Il mio stato' }));
-    await screen.findByText(/Da pagare in reception: 72,00/);
-    expect(screen.getAllByText('Hai 72,00 € da pagare in reception:')).toHaveLength(1);
+    await screen.findByText('72 €');
+    expect(screen.getAllByText('Hai 72,00 € da pagare al gabbiotto:')).toHaveLength(1);
   });
 
   it('senza avviso il riquadro non compare', async () => {
     areaApi([]);
-    const { user } = renderApp('/area');
-    await user.click(await screen.findByRole('button', { name: 'Il mio stato' }));
-    expect(await screen.findByText('Non devi pagare nulla.')).toBeInTheDocument();
-    expect(screen.queryByText(/da pagare in reception:/)).not.toBeInTheDocument();
+    renderApp('/area');
+    expect(await screen.findByText('Nessun debito. Le partite si pagano in contanti al gabbiotto.')).toBeInTheDocument();
+    expect(screen.queryByText(/da pagare al gabbiotto:/)).not.toBeInTheDocument();
   });
 });
 
 describe('area cliente: profilo', () => {
   it('modifica solo i dati cambiati e conferma il salvataggio', async () => {
     const calls = areaApi([], { 'PATCH /api/me/profile': { status: 204 } });
-    const { user } = renderApp('/area');
-    await user.click(await screen.findByRole('button', { name: 'Profilo' }));
+    const { user } = renderApp('/profilo');
     expect(await screen.findByLabelText('Nome')).toHaveValue('Mario');
     expect(screen.getByLabelText('Data di nascita')).toHaveValue('1990-05-17');
 
@@ -250,8 +259,7 @@ describe('area cliente: profilo', () => {
 
   it('segnala un dato non valido e offre il cambio password', async () => {
     const calls = areaApi([], { 'PATCH /api/me/profile': { status: 204 } });
-    const { user } = renderApp('/area');
-    await user.click(await screen.findByRole('button', { name: 'Profilo' }));
+    const { user } = renderApp('/profilo');
     await user.clear(await screen.findByLabelText('Email'));
     await user.type(screen.getByLabelText('Email'), 'non-un-indirizzo');
     await user.click(screen.getByRole('button', { name: 'Salva le modifiche' }));
@@ -268,25 +276,22 @@ describe('area cliente: scadenza della tessera', () => {
 
   it('mostra numero della tessera e «Valida fino al 13/12/2027»', async () => {
     areaApi([]);
-    const { user } = renderApp('/area');
-    await user.click(await screen.findByRole('button', { name: 'Il mio stato' }));
-    expect(await screen.findByText('Numero tessera: ABCDEF1234')).toBeInTheDocument();
+    renderApp('/area');
+    expect(await screen.findByText('N. ABCDEF1234')).toBeInTheDocument();
     expect(screen.getByText('Valida fino al 13/12/2027')).toBeInTheDocument();
     expect(screen.queryByText(/scade il/)).not.toBeInTheDocument();
   });
 
   it('a 30 giorni dalla scadenza mostra l\'avviso di rinnovo', async () => {
     areaApi([], {}, card({ expiresSoon: true }));
-    const { user } = renderApp('/area');
-    await user.click(await screen.findByRole('button', { name: 'Il mio stato' }));
-    expect(await screen.findByText('La tua tessera scade il 13/12/2027: rinnovala in reception.')).toBeInTheDocument();
+    renderApp('/area');
+    expect(await screen.findByText('La tua tessera scade il 13/12/2027: rinnovala al gabbiotto.')).toBeInTheDocument();
   });
 
   it('con tessera scaduta mostra il messaggio e non può prenotare', async () => {
     areaApi([], {}, { ...card({ expired: true }), eligibility: { eligible: false, reason: 'CARD_EXPIRED' } });
-    const { user } = renderApp('/area');
-    await user.click(await screen.findByRole('button', { name: 'Il mio stato' }));
-    expect(await screen.findByText('Tessera scaduta il 13/12/2027: rinnovala in reception per prenotare.')).toBeInTheDocument();
+    renderApp('/area');
+    expect(await screen.findByText('Tessera scaduta il 13/12/2027: rinnovala al gabbiotto per prenotare.')).toBeInTheDocument();
     expect(screen.getByText('Non puoi prenotare: la tessera è scaduta.')).toBeInTheDocument();
     expect(screen.queryByText('Valida fino al 13/12/2027')).not.toBeInTheDocument();
   });

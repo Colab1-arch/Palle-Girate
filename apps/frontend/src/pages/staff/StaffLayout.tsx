@@ -13,11 +13,11 @@ interface MenuItem {
   feature?: FeatureName;
 }
 
+// Punto 5: «Oggi» è la prima schermata; nuovo cliente ed evento si aprono da «Oggi» e da «Clienti».
 const ITEMS: readonly MenuItem[] = [
-  { to: '/gestionale', key: 'agenda', end: true },
-  { to: '/gestionale/cerca', key: 'search', end: false },
-  { to: '/gestionale/nuovo-cliente', key: 'newCustomer', end: false },
-  { to: '/gestionale/evento-speciale', key: 'special', end: false },
+  { to: '/gestionale', key: 'today', end: true },
+  { to: '/gestionale/tabellone', key: 'board', end: false },
+  { to: '/gestionale/cerca', key: 'customers', end: false },
   { to: '/gestionale/chiudi-campo', key: 'closure', end: false, feature: 'closures' },
   { to: '/gestionale/non-pagate', key: 'unpaid', end: false },
   { to: '/gestionale/rimborsi', key: 'refunds', end: false },
@@ -32,10 +32,10 @@ const ADMIN_ITEMS: readonly MenuItem[] = [
 ];
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `flex min-h-11 items-center rounded-lg border-2 px-3 text-lg font-semibold ${isActive ? 'border-brand bg-brand text-cream' : 'border-transparent hover:bg-sage/30'}`;
+  `inline-flex min-h-11 items-center rounded-[10px] px-3.5 font-bold ${isActive ? 'bg-cream text-brand' : 'text-cream hover:bg-board'}`;
 
-/** Gestionale per PC e tablet: menu laterale piatto (un solo livello) e, a destra, la schermata scelta. */
-export function StaffLayout() {
+/** Menu del gestionale nell'intestazione verde (punto 5): un solo livello, le voci delle funzioni spente non compaiono. */
+export function StaffNav() {
   const { t } = useStaffT();
   const { user } = useAuth();
   const closures = useFeature('closures');
@@ -46,29 +46,29 @@ export function StaffLayout() {
   // Stessa richiesta della pagina «Aperte»: il numero nel menu scende appena una richiesta viene risolta.
   const openDisputes = useDisputes('open', disputes).data?.length ?? 0;
   return (
-    <div className="flex flex-col gap-4 md:flex-row md:items-start">
-      <aside className="flex flex-col gap-2 md:sticky md:top-4 md:w-56 md:shrink-0 print:hidden">
-        <h1 className="text-3xl font-bold">{t('title')}</h1>
-        {user && user.role !== 'customer' ? <p>{t(`role.${user.role}`)}</p> : null}
-        <nav aria-label={t('menu.label')} className="flex flex-row flex-wrap gap-1 md:flex-col">
-          {(user?.role === 'admin' ? [...ITEMS, ...ADMIN_ITEMS] : ITEMS).filter((item) => item.feature === undefined || on[item.feature] === true).map((item) => (
-            <NavLink key={item.to} to={item.to} end={item.end} className={linkClass}>
-              {t(`menu.${item.key}`)}
-              {item.key === 'disputes' && openDisputes > 0 ? (
-                <>
-                  <span aria-hidden="true" className="ml-2 rounded-full bg-busy-bg px-2 text-busy-fg">
-                    {openDisputes}
-                  </span>
-                  <span className="sr-only"> ({openDisputes} {t('menu.disputesOpen')})</span>
-                </>
-              ) : null}
-            </NavLink>
-          ))}
-        </nav>
-      </aside>
-      <section className="flex min-w-0 flex-1 flex-col gap-4">
-        <Outlet />
-      </section>
-    </div>
+    <nav aria-label={t('menu.label')} className="flex flex-wrap items-center gap-1">
+      {(user?.role === 'admin' ? [...ITEMS, ...ADMIN_ITEMS] : ITEMS).filter((item) => item.feature === undefined || on[item.feature] === true).map((item) => (
+        <NavLink key={item.to} to={item.to} end={item.end} className={linkClass}>
+          {t(`menu.${item.key}`)}
+          {item.key === 'disputes' && openDisputes > 0 ? (
+            <>
+              <span aria-hidden="true" className="ml-2 rounded-full bg-busy-bg px-2 text-busy-fg">
+                {openDisputes}
+              </span>
+              <span className="sr-only"> ({openDisputes} {t('menu.disputesOpen')})</span>
+            </>
+          ) : null}
+        </NavLink>
+      ))}
+    </nav>
+  );
+}
+
+/** Gestionale per PC: il menu sta nell'intestazione (StaffNav), qui solo la schermata scelta. */
+export function StaffLayout() {
+  return (
+    <section className="flex min-w-0 flex-col gap-4">
+      <Outlet />
+    </section>
   );
 }

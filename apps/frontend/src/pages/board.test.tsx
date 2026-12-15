@@ -2,7 +2,7 @@ import { FEATURES } from '@palle/shared';
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import i18n from '../i18n';
-import { AVAILABILITY, CALCIO_ID, INFO, rome, TENNIS_ID, TOMORROW } from '../test/fixtures';
+import { AVAILABILITY, busy, CALCIO_ID, INFO, rome, TENNIS_ID, TOMORROW } from '../test/fixtures';
 import { ME_ANONYMOUS, meAs, featuresOn, mockApi, renderApp } from '../test/render';
 
 const PUBLIC = {
@@ -19,198 +19,216 @@ const BOOKED = {
   seriesId: null,
   startsAt: rome(TOMORROW, '09:00'),
   endsAt: rome(TOMORROW, '10:00'),
+  originalEndsAt: null,
   state: 'active',
   paymentState: 'due',
   priceCents: 1200,
   priceNote: null,
 };
 
-describe('bacheca', () => {
-  it('mostra le fasce con testo e colore: libero, prenotato, chiuso, passato', async () => {
+const board = () => screen.findByRole('region', { name: /Fasce orarie di/ });
+
+describe('bacheca a tabellone (M1)', () => {
+  it('mostra le partite come targhette in parole: prenotato, chiuso, passato; gli spazi liberi sono pulsanti', async () => {
     mockApi({ 'GET /api/public/features': featuresOn(...FEATURES), 'GET /api/auth/me': ME_ANONYMOUS, ...PUBLIC });
     renderApp('/');
-    const table = await screen.findByRole('table');
-
-    const tennis = within(table).getByRole('columnheader', { name: /Tennis 1/ });
-    expect(tennis).toBeInTheDocument();
-    expect(within(table).getByRole('columnheader', { name: /Calcio 1/ })).toBeInTheDocument();
-
-    const row = (time: string) => within(table).getByRole('rowheader', { name: time }).closest('tr');
-    const rowAt = (time: string) => {
-      const found = row(time);
-      if (!found) throw new Error(`riga ${time} non trovata`);
-      return within(found);
-    };
-    expect(rowAt('09:00').getAllByText('Passato')).toHaveLength(2);
-    expect(rowAt('10:00').getByText('Prenotato')).toBeInTheDocument();
-    expect(rowAt('11:00').getByText('Chiuso')).toBeInTheDocument();
-    expect(rowAt('12:00').getByText('Libero')).toBeInTheDocument();
-
-    // Solo le fasce libere si possono toccare.
-    expect(within(table).getAllByRole('button')).toHaveLength(2);
-    expect(within(table).getByRole('button', { name: /Libero.*Tennis 1.*12:00/ })).toBeInTheDocument();
-    expect(within(table).getByRole('button', { name: /Libero.*Calcio 1, 10:30/ })).toBeInTheDocument();
+    const table = await board();
+    expect(within(table).getByText('Tennis 1')).toBeInTheDocument();
+    expect(within(table).getByText('Calcio 1')).toBeInTheDocument();
+    expect(within(table).getByTitle('Prenotato 10:00–11:00')).toBeInTheDocument();
+    expect(within(table).getByTitle('Chiuso 11:00–12:00')).toBeInTheDocument();
+    expect(within(table).getByTitle('Passato 08:00–09:30')).toBeInTheDocument();
+    // Gli spazi liberi dopo adesso (09:40): sul tennis dalle 12, sul calcio da adesso.
+    expect(within(table).getByRole('button', { name: 'Tennis 1: libero dalle 12:00 alle 22:00' })).toBeInTheDocument();
+    expect(within(table).getByRole('button', { name: 'Calcio 1: libero dalle 09:40 alle 22:00' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Campi liberi oggi' })).toBeInTheDocument();
   });
 
-  it('cambia giorno con i pulsanti e mostra prezzi e orari della struttura', async () => {
+  it('cambia giorno con le caselle e mostra prezzi e orari della struttura', async () => {
     mockApi({ 'GET /api/public/features': featuresOn(...FEATURES), 'GET /api/auth/me': ME_ANONYMOUS, ...PUBLIC });
     const { user } = renderApp('/');
-    await screen.findByRole('table');
-    expect(screen.getByRole('button', { name: /Oggi/ })).toHaveAttribute('aria-pressed', 'true');
-    // Nessun testo sotto i 18 px: l'etichetta «Oggi» ha la stessa dimensione del resto.
-    expect(screen.getByText('Oggi')).not.toHaveClass('text-sm');
-
-    await user.click(screen.getByRole('button', { name: /20 ott/ }));
-    const table = screen.getByRole('table');
-    expect(within(table).queryByText('Passato')).not.toBeInTheDocument();
-    expect(within(table).getAllByRole('button')).toHaveLength(4);
+    await board();
+    expect(screen.getByRole('button', { name: 'lunedì 19 ottobre' })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(screen.getByRole('button', { name: 'martedì 20 ottobre' }));
+    const table = await board();
+    expect(within(table).queryByTitle(/^Passato/)).not.toBeInTheDocument();
+    expect(within(table).getByRole('button', { name: 'Tennis 1: libero dalle 09:00 alle 22:00' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Campi liberi martedì 20 ottobre' })).toBeInTheDocument();
 
     const info = screen.getByRole('region', { name: 'Prezzi e informazioni' });
     expect(info).toHaveTextContent(/Tennis 1/);
     expect(info).toHaveTextContent(/12,00/);
-    expect(info).toHaveTextContent(/60,00/);
     expect(info).toHaveTextContent(/09:00/);
-    expect(info).toHaveTextContent(/22:00/);
   });
 
-  it('da anonimo, toccando una fascia libera porta all\'accesso e poi torna al giorno e alla fascia scelti', async () => {
+  it('da anonimo la finestrella porta all\'accesso e poi torna al giorno e all\'orario scelti', async () => {
     const calls = mockApi({
       'GET /api/public/features': featuresOn(...FEATURES),
       'GET /api/auth/me': ME_ANONYMOUS,
       'POST /api/auth/login': meAs('customer'),
       ...PUBLIC,
     });
-    const { user, router } = renderApp('/');
-    await screen.findByRole('table');
-    await user.click(screen.getByRole('button', { name: /20 ott/ }));
-    await user.click(screen.getByRole('button', { name: /Libero.*Tennis 1, 10:00/ }));
+    const { user, router } = renderApp(`/?day=${TOMORROW}`);
+    await user.click(await screen.findByRole('button', { name: 'Tennis 1: libero dalle 09:00 alle 22:00' }));
+    const pop = screen.getByRole('dialog', { name: 'Prenotazione da confermare' });
+    expect(within(pop).getByText('09:00–10:00')).toBeInTheDocument();
+    await user.click(within(pop).getByRole('button', { name: 'Accedi per prenotare' }));
 
     expect(await screen.findByRole('heading', { name: 'Accedi', level: 1 })).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/accedi');
-
     await user.type(screen.getByLabelText('Email'), 'mario@example.com');
     await user.type(screen.getByLabelText('Password'), 'una-password-lunga');
     await user.click(screen.getByRole('button', { name: 'Accedi' }));
 
-    const dialog = await screen.findByRole('dialog', { name: 'Vuoi prenotare questo campo?' });
+    const back = await screen.findByRole('dialog', { name: 'Prenotazione da confermare' });
     expect(router.state.location.pathname).toBe('/');
     expect(router.state.location.search).toContain(`day=${TOMORROW}`);
-    expect(within(dialog).getByText('Tennis 1')).toBeInTheDocument();
-    expect(within(dialog).getByText('10:00–11:00')).toBeInTheDocument();
+    expect(within(back).getByText('09:00–10:00')).toBeInTheDocument();
     expect(calls.some((c) => c.method === 'POST' && c.path === '/api/me/bookings')).toBe(false);
   });
 
-  it('chiede conferma con campo, giorno, ora, prezzo e regola delle 2 ore, poi prenota con l\'istante in ISO', async () => {
+  it('la finestrella mostra orario, campo e prezzo; le frecce spostano di un quarto d\'ora; «Prenota» invia l\'istante in ISO', async () => {
     const calls = mockApi({
       'GET /api/public/features': featuresOn(...FEATURES),
       'GET /api/auth/me': meAs('customer'),
+      'GET /api/me/bookings?scope=upcoming': { body: [] },
       'POST /api/me/bookings': { status: 201, body: BOOKED },
       ...PUBLIC,
     });
     const { user } = renderApp(`/?day=${TOMORROW}`);
-    await user.click(await screen.findByRole('button', { name: /Libero.*Tennis 1.*09:00/ }));
-
-    const dialog = await screen.findByRole('dialog', { name: 'Vuoi prenotare questo campo?' });
-    expect(within(dialog).getByText('Tennis 1')).toBeInTheDocument();
-    expect(within(dialog).getByText(/martedì 20 ottobre/)).toBeInTheDocument();
-    expect(within(dialog).getByText('09:00–10:00')).toBeInTheDocument();
-    expect(within(dialog).getByText(/12,00/)).toBeInTheDocument();
-    expect(within(dialog).getByText('Cancellazione gratuita fino a 2 ore prima')).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: 'Tennis 1: libero dalle 09:00 alle 22:00' }));
+    const pop = screen.getByRole('dialog', { name: 'Prenotazione da confermare' });
+    expect(within(pop).getByText('09:00–10:00')).toBeInTheDocument();
+    expect(within(pop).getByText(/Tennis 1 · 12 €/)).toBeInTheDocument();
+    expect(within(pop).getByRole('button', { name: 'Inizio un quarto d\'ora prima' })).toBeDisabled();
+    await user.click(within(pop).getByRole('button', { name: 'Inizio un quarto d\'ora dopo' }));
+    expect(within(pop).getByText('09:15–10:15')).toBeInTheDocument();
+    await user.click(within(pop).getByRole('button', { name: 'Inizio un quarto d\'ora prima' }));
     expect(calls.some((c) => c.method === 'POST')).toBe(false);
 
-    await user.click(within(dialog).getByRole('button', { name: 'Sì, prenota' }));
-
+    await user.click(within(pop).getByRole('button', { name: 'Prenota' }));
     expect(await screen.findByRole('heading', { name: 'Prenotazione confermata' })).toBeInTheDocument();
+    expect(screen.getByText('Cancellazione gratuita fino a 2 ore prima')).toBeInTheDocument();
     const post = calls.find((c) => c.method === 'POST' && c.path === '/api/me/bookings');
     expect(post?.body).toEqual({ courtId: TENNIS_ID, startsAt: '2026-10-20T07:00:00.000Z' });
     expect(post?.headers.get('x-csrf-token')).toBe('csrf-1');
     expect(screen.getByRole('link', { name: 'Vedi le mie prenotazioni' })).toHaveAttribute('href', '/area');
   });
 
-  it('con la tessera non attiva spiega cosa fare, senza codici tecnici', async () => {
+  it('al telefono la finestrella è un foglio fisso in basso, sopra a tutto, e il tabellone scorre nel suo riquadro', async () => {
     mockApi({
       'GET /api/public/features': featuresOn(...FEATURES),
       'GET /api/auth/me': meAs('customer'),
+      'GET /api/me/bookings?scope=upcoming': { body: [] },
+      ...PUBLIC,
+    });
+    const { user, router } = renderApp(`/?day=${TOMORROW}`);
+    await user.click(await screen.findByRole('button', { name: 'Tennis 1: libero dalle 09:00 alle 22:00' }));
+    const pop = screen.getByRole('dialog', { name: 'Prenotazione da confermare' });
+    // Fisso in basso e largo quanto lo schermo; l'aggancio all'orario vale solo da PC (`lg:`), mai come stile in linea.
+    expect(pop).toHaveClass('fixed', 'bottom-0', 'left-0', 'right-0', 'z-50', 'lg:absolute');
+    expect(pop.style.left).toBe('');
+    expect(pop.style.right).toBe('');
+    expect(within(pop).getByRole('button', { name: 'Prenota' })).toHaveFocus();
+    // Il tabellone è largo e scorre di lato dentro il suo riquadro, senza allargare la pagina.
+    const table = await board();
+    expect(within(table).getByText('Tennis 1').closest('.overflow-x-auto')).not.toBeNull();
+
+    await user.click(within(pop).getByRole('button', { name: 'Chiudi' }));
+    expect(screen.queryByRole('dialog', { name: 'Prenotazione da confermare' })).not.toBeInTheDocument();
+    expect(router.state.location.search).toBe(`?day=${TOMORROW}`);
+  });
+
+  it('le partite del socio sono «La tua» sul tabellone e nella colonna «Le tue partite»', async () => {
+    const mine = { ...BOOKED, id: 'b1', courtName: 'Tennis 1', startsAt: rome(TOMORROW, '18:00'), endsAt: rome(TOMORROW, '19:00'), cancellation: 'free', cancelReason: null, adminNote: null, adminMove: null };
+    mockApi({
+      'GET /api/public/features': featuresOn(...FEATURES),
+      'GET /api/auth/me': meAs('customer'),
+      'GET /api/me/bookings?scope=upcoming': { body: [mine] },
+      'GET /api/public/availability?days=15': {
+        body: { ...AVAILABILITY, courts: AVAILABILITY.courts.map((c) => (c.courtId === TENNIS_ID ? { ...c, days: c.days.map((d) => (d.date === TOMORROW ? { ...d, busy: [busy(TOMORROW, '18:00', 60)] } : d)) } : c)) },
+      },
+      'GET /api/public/info': { body: INFO },
+    });
+    renderApp(`/?day=${TOMORROW}`);
+    const table = await board();
+    expect(await within(table).findByTitle('La tua 18:00–19:00')).toBeInTheDocument();
+    const aside = screen.getByRole('complementary', { name: 'Le tue partite' });
+    expect(aside).toHaveTextContent('1 prenotazioni attive su 3: puoi prenotarne ancora 2.');
+    expect(aside).toHaveTextContent('18:00–19:00');
+  });
+
+  it('con la tessera non attiva la finestrella spiega cosa fare, senza codici tecnici', async () => {
+    mockApi({
+      'GET /api/public/features': featuresOn(...FEATURES),
+      'GET /api/auth/me': meAs('customer'),
+      'GET /api/me/bookings?scope=upcoming': { body: [] },
       'POST /api/me/bookings': { status: 403, body: { error: { code: 'CARD_NOT_ACTIVE' } } },
       ...PUBLIC,
     });
     const { user } = renderApp(`/?day=${TOMORROW}`);
-    await user.click(await screen.findByRole('button', { name: /Libero.*Calcio 1, 10:30/ }));
-    const dialog = await screen.findByRole('dialog');
-    await user.click(within(dialog).getByRole('button', { name: 'Sì, prenota' }));
-
-    expect(await within(dialog).findByRole('alert')).toHaveTextContent('La tua tessera non è ancora attiva. Passa in reception.');
-    expect(dialog).not.toHaveTextContent('CARD_NOT_ACTIVE');
-    expect(within(dialog).getByRole('button', { name: 'Sì, prenota' })).toBeEnabled();
+    await user.click(await screen.findByRole('button', { name: 'Calcio 1: libero dalle 09:00 alle 22:00' }));
+    const pop = screen.getByRole('dialog', { name: 'Prenotazione da confermare' });
+    await user.click(within(pop).getByRole('button', { name: 'Prenota' }));
+    expect(await within(pop).findByRole('alert')).toHaveTextContent('La tua tessera non è ancora attiva. Passa al gabbiotto.');
+    expect(pop).not.toHaveTextContent('CARD_NOT_ACTIVE');
   });
 
   it('con CARD_EXPIRES_BEFORE_SLOT mostra la data di scadenza', async () => {
     mockApi({
       'GET /api/public/features': featuresOn(...FEATURES),
       'GET /api/auth/me': meAs('customer'),
+      'GET /api/me/bookings?scope=upcoming': { body: [] },
       'POST /api/me/bookings': { status: 422, body: { error: { code: 'CARD_EXPIRES_BEFORE_SLOT', details: { validUntil: '2027-12-13' } } } },
       ...PUBLIC,
     });
     const { user } = renderApp(`/?day=${TOMORROW}`);
-    await user.click(await screen.findByRole('button', { name: /Libero.*Calcio 1, 10:30/ }));
-    const dialog = await screen.findByRole('dialog');
-    await user.click(within(dialog).getByRole('button', { name: 'Sì, prenota' }));
-
-    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
-      'La tua tessera scade il 13/12/2027: non puoi prenotare una partita dopo quella data.',
-    );
+    await user.click(await screen.findByRole('button', { name: 'Calcio 1: libero dalle 09:00 alle 22:00' }));
+    const pop = screen.getByRole('dialog', { name: 'Prenotazione da confermare' });
+    await user.click(within(pop).getByRole('button', { name: 'Prenota' }));
+    expect(await within(pop).findByRole('alert')).toHaveTextContent('La tua tessera scade il 13/12/2027: non puoi prenotare una partita dopo quella data.');
   });
 
-  it('se la fascia viene presa da altri mostra il motivo e non permette di riprovare', async () => {
+  it('se l\'orario viene preso da altri lo dice e il tabellone si aggiorna', async () => {
     let taken = false;
     mockApi({
       'GET /api/public/features': featuresOn(...FEATURES),
       'GET /api/auth/me': meAs('customer'),
+      'GET /api/me/bookings?scope=upcoming': { body: [] },
       'POST /api/me/bookings': () => {
         taken = true;
         return { status: 409, body: { error: { code: 'SLOT_TAKEN' } } };
       },
       'GET /api/public/availability?days=15': () => ({
-        body: {
-          courts: AVAILABILITY.courts.map((court) => ({
-            ...court,
-            days: court.days.map((day) => ({
-              ...day,
-              slots: day.slots.map((s) => (taken && s.startsAt === rome(TOMORROW, '09:00') && court.courtId === CALCIO_ID ? { ...s, status: 'booked' } : s)),
-            })),
-          })),
-        },
+        body: taken
+          ? { ...AVAILABILITY, courts: AVAILABILITY.courts.map((c) => (c.courtId === CALCIO_ID ? { ...c, days: c.days.map((d) => (d.date === TOMORROW ? { ...d, busy: [busy(TOMORROW, '09:00', 90)], starts: d.starts.filter((s) => s >= rome(TOMORROW, '10:30')) } : d)) } : c)) }
+          : AVAILABILITY,
       }),
       'GET /api/public/info': { body: INFO },
     });
     const { user } = renderApp(`/?day=${TOMORROW}`);
-    await user.click(await screen.findByRole('button', { name: /Libero.*Calcio 1.*09:00/ }));
-    const dialog = await screen.findByRole('dialog');
-    await user.click(within(dialog).getByRole('button', { name: 'Sì, prenota' }));
-
-    expect(await within(dialog).findByText(/appena stato prenotato da qualcun altro/)).toBeInTheDocument();
-    await waitFor(() => { expect(within(dialog).getByRole('button', { name: 'Sì, prenota' })).toBeDisabled(); });
+    await user.click(await screen.findByRole('button', { name: 'Calcio 1: libero dalle 09:00 alle 22:00' }));
+    const pop = screen.getByRole('dialog', { name: 'Prenotazione da confermare' });
+    await user.click(within(pop).getByRole('button', { name: 'Prenota' }));
+    expect(await screen.findByText(/appena stato prenotato da qualcun altro/)).toBeInTheDocument();
+    await waitFor(() => { expect(screen.getByRole('button', { name: 'Calcio 1: libero dalle 10:30 alle 22:00' })).toBeInTheDocument(); });
   });
 
   it('mostra stati, giorni e prezzi nella lingua scelta, sempre in orario di Roma', async () => {
     await i18n.changeLanguage('de');
     mockApi({ 'GET /api/public/features': featuresOn(...FEATURES), 'GET /api/auth/me': ME_ANONYMOUS, ...PUBLIC });
     renderApp('/');
-    const table = await screen.findByRole('table');
+    const table = await screen.findByRole('region', { name: /Montag, 19\. Oktober/ });
     expect(within(table).getAllByText('Vorbei').length).toBeGreaterThan(0);
-    expect(within(table).getByText('Gebucht')).toBeInTheDocument();
+    expect(within(table).getAllByText('Gebucht').length).toBeGreaterThan(0);
     expect(within(table).getByText('Geschlossen')).toBeInTheDocument();
-    expect(within(table).getAllByText('Frei').length).toBeGreaterThan(0);
-    expect(within(table).getByRole('rowheader', { name: '12:00' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Heute/ })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Preise und Informationen' })).toHaveTextContent(/12,00/);
   });
 
-  it('al personale non offre la prenotazione: le fasce libere non sono pulsanti', async () => {
+  it('al personale non offre la prenotazione: gli spazi liberi non sono pulsanti', async () => {
     mockApi({ 'GET /api/public/features': featuresOn(...FEATURES), 'GET /api/auth/me': meAs('reception'), ...PUBLIC });
     renderApp('/');
-    const table = await screen.findByRole('table');
-    expect(within(table).getAllByText('Libero').length).toBeGreaterThan(0);
+    const table = await board();
+    expect(within(table).getByTitle('Prenotato 10:00–11:00')).toBeInTheDocument();
     expect(within(table).queryAllByRole('button')).toHaveLength(0);
   });
 });

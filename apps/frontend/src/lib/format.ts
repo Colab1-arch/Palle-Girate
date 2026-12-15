@@ -11,6 +11,10 @@ export interface Formatters {
   /** Giorno breve di una data locale `YYYY-MM-DD`, per i pulsanti: «mar 20 ott». */
   dayShort: (date: string) => string;
   price: (cents: number) => string;
+  /** Prezzo senza centesimi quando è intero («60 €»), per targhette e scelte. */
+  priceShort: (cents: number) => string;
+  /** Durata breve, per esempio «90 min». */
+  minutes: (minutes: number) => string;
   /** Data numerica di una data locale `YYYY-MM-DD`, per esempio «13/12/2027». */
   shortDate: (date: string) => string;
   /** Durata, per esempio «2 ore» o «90 minuti». */
@@ -33,6 +37,8 @@ export function createFormatters(lng: string): Formatters {
   const dayShort = new Intl.DateTimeFormat(lng, { weekday: 'short', day: 'numeric', month: 'short', timeZone: TIME_ZONE });
   const dayNumeric = new Intl.DateTimeFormat(lng, { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: TIME_ZONE });
   const euro = new Intl.NumberFormat(lng, { style: 'currency', currency: 'EUR' });
+  const euroWhole = new Intl.NumberFormat(lng, { style: 'currency', currency: 'EUR', minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  const shortMinutes = new Intl.NumberFormat(lng, { style: 'unit', unit: 'minute', unitDisplay: 'short' });
   const time = (instant: string) => timeFormat.format(new Date(instant));
   return {
     time,
@@ -42,6 +48,8 @@ export function createFormatters(lng: string): Formatters {
     dayShort: (date) => dayShort.format(noonOf(date)),
     shortDate: (date) => dayNumeric.format(noonOf(date)),
     price: (cents) => euro.format(cents / 100),
+    priceShort: (cents) => (cents % 100 === 0 ? euroWhole.format(cents / 100) : euro.format(cents / 100)),
+    minutes: (minutes) => shortMinutes.format(minutes),
     duration: (minutes) => (minutes % 60 === 0 ? unit(lng, 'hour', minutes / 60) : unit(lng, 'minute', minutes)),
     days: (count) => unit(lng, 'day', count),
   };

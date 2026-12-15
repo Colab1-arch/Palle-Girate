@@ -8,7 +8,9 @@
     "login": "Accedi",
     "register": "Registrati",
     "logout": "Esci",
-    "language": "Lingua"
+    "language": "Lingua",
+    "book": "Prenota",
+    "profile": "Profilo"
   },
   "common": {
     "loading": "Caricamento in corso…",
@@ -39,7 +41,28 @@
     "priceLine": "{{price}} per {{duration}}",
     "hours": "Aperto dalle {{open}} alle {{close}}.",
     "horizon": "Si può prenotare con un anticipo massimo di {{time}}.",
-    "infoPlaceholder": "Le informazioni sulla struttura saranno presto disponibili."
+    "infoPlaceholder": "Le informazioni sulla struttura saranno presto disponibili.",
+    "titleToday": "Campi liberi oggi",
+    "titleDay": "Campi liberi {{day}}",
+    "hint": "Clicca uno spazio libero per prenotare",
+    "hintGuest": "Accedi per prenotare uno spazio libero",
+    "legend": {
+      "booked": "Prenotato",
+      "mine": "La tua",
+      "free": "Libero: clicca per prenotare",
+      "past": "Passato",
+      "closed": "Chiuso"
+    },
+    "inProgress": "In corso",
+    "now": "Adesso",
+    "courtLine": "{{duration}} · {{price}}",
+    "gapLabel": "{{court}}: libero dalle {{from}} alle {{to}}",
+    "plateLabel": "{{court}}, {{time}}: {{status}}",
+    "earlier": "Inizio un quarto d'ora prima",
+    "later": "Inizio un quarto d'ora dopo",
+    "book": "Prenota",
+    "loginToBook": "Accedi per prenotare",
+    "pickLabel": "Prenotazione da confermare"
   },
   "area": {
     "title": "Le mie prenotazioni",
@@ -49,7 +72,9 @@
       "status": "Il mio stato",
       "profile": "Profilo"
     },
-    "assistance": "Assistenza"
+    "assistance": "Assistenza",
+    "kicker": "Le tue partite e la tua tessera",
+    "activeCount": "{{count}} di {{max}} prenotazioni attive"
   },
   "fields": {
     "invalid": "Controlla questo campo."
@@ -62,7 +87,11 @@
     "submit": "Accedi",
     "noAccount": "Non hai ancora un account?",
     "registerLink": "Registrati",
-    "forgotPassword": "Password dimenticata? Chiedila in reception: ti daremo una password temporanea."
+    "forgotPassword": "Password dimenticata? Chiedila al gabbiotto: ti daremo una password temporanea.",
+    "kicker": "Per i soci con la tessera",
+    "guestTitle": "Vuoi solo vedere i campi liberi?",
+    "guestText": "La bacheca dei campi si guarda anche senza accedere. Per prenotare serve la tessera del circolo.",
+    "guestCta": "Guarda i campi liberi"
   },
   "register": {
     "title": "Crea il tuo account",
@@ -79,7 +108,7 @@
     "loginLink": "Accedi",
     "successTitle": "Registrazione completata",
     "cardNumber": "Il numero della tua tessera",
-    "successMessage": "Passa in reception per attivare la tessera. Dopo l'attivazione potrai prenotare.",
+    "successMessage": "Passa al gabbiotto per attivare la tessera. Dopo l'attivazione potrai prenotare.",
     "goToLogin": "Vai all'accesso"
   },
   "changePassword": {
@@ -89,7 +118,12 @@
     "newPassword": "Nuova password",
     "newPasswordHint": "Almeno 10 caratteri. Evita password troppo semplici.",
     "submit": "Cambia password",
-    "changed": "Password cambiata."
+    "changed": "Password cambiata.",
+    "firstAccess": "Primo accesso",
+    "stepPassword": "1 · Password",
+    "stepPrivacy": "2 · Privacy",
+    "whyTitle": "Perché te lo chiediamo",
+    "whyText": "La password temporanea la conosce anche il gabbiotto. Scegline una tua: dopo potrai prenotare."
   },
   "booking": {
     "title": "Vuoi prenotare questo campo?",
@@ -98,13 +132,13 @@
     "time": "Ora",
     "price": "Prezzo",
     "freeCancel": "Cancellazione gratuita fino a {{time}} prima",
-    "payAtDesk": "Si paga in reception.",
+    "payAtDesk": "Si paga in contanti al gabbiotto.",
     "confirm": "Sì, prenota",
     "back": "Indietro",
     "close": "Chiudi",
     "unavailable": "Questo orario non è più libero. Scegline un altro.",
     "doneTitle": "Prenotazione confermata",
-    "doneText": "Ti aspettiamo: {{court}}, {{day}}, {{time}}. Ricorda di pagare in reception.",
+    "doneText": "Ti aspettiamo: {{court}}, {{day}}, {{time}}. Ricorda di pagare al gabbiotto.",
     "goToMine": "Vedi le mie prenotazioni"
   },
   "bookings": {
@@ -125,21 +159,29 @@
       "adminCancelled": "{{court}} del {{date}} alle {{time}} cancellata dall'ASD: {{reason}}"
     },
     "payment": {
-      "due": "Da pagare in reception",
-      "dueLate": "Importo da pagare in reception",
+      "due": "Da pagare al gabbiotto",
+      "dueLate": "Importo da pagare al gabbiotto",
       "paid": "Pagata",
       "unpaid": "Non pagata",
       "waived": "Condonata"
-    }
+    },
+    "freeSlot": "Puoi prenotare ancora {{count}} partite",
+    "freeSlotOne": "Puoi prenotare ancora una partita",
+    "locked": "Mancano meno di 2 ore",
+    "lockedText": "Non si può più spostare né cancellare gratis.",
+    "paidLocked": "Già pagata: per cambiarla chiedi al gabbiotto.",
+    "movedTitle": "Spostata dal circolo",
+    "pastShort": "Passate",
+    "todayPrefix": "Oggi"
   },
   "cancel": {
     "title": "Vuoi cancellare questa prenotazione?",
     "free": "La cancellazione è gratuita: non devi pagare nulla.",
-    "late": "Mancano meno di {{time}} all'inizio: la cancellazione è tardiva e l'importo ({{price}}) è comunque dovuto e si paga in reception.",
+    "late": "Mancano meno di {{time}} all'inizio: la cancellazione è tardiva e l'importo ({{price}}) è comunque dovuto e si paga al gabbiotto.",
     "confirm": "Sì, cancella",
     "keep": "No, tienila",
     "doneFree": "Prenotazione cancellata.",
-    "doneLate": "Prenotazione cancellata. L'importo di {{price}} è comunque dovuto: lo paghi in reception."
+    "doneLate": "Prenotazione cancellata. L'importo di {{price}} è comunque dovuto: lo paghi al gabbiotto."
   },
   "move": {
     "title": "Sposta la prenotazione",
@@ -150,27 +192,32 @@
     "to": "Dopo",
     "confirm": "Sì, sposta",
     "another": "Scegli un'altra fascia",
-    "done": "Prenotazione spostata."
+    "done": "Prenotazione spostata.",
+    "now": "Adesso",
+    "becomes": "Diventa",
+    "before": "prima {{price}}",
+    "go": "Sposta qui",
+    "cancel": "Annulla"
   },
   "status": {
     "title": "Il mio stato",
     "cardTitle": "Tessera",
     "card": {
       "active": "La tua tessera è attiva.",
-      "expired": "Tessera scaduta il {{date}}: rinnovala in reception per prenotare.",
-      "pending": "La tua tessera non è ancora attiva: passa in reception.",
-      "blocked": "La tua tessera è bloccata: rivolgiti alla reception.",
-      "none": "Non hai una tessera valida: rivolgiti alla reception."
+      "expired": "Tessera scaduta il {{date}}: rinnovala al gabbiotto per prenotare.",
+      "pending": "La tua tessera non è ancora attiva: passa al gabbiotto.",
+      "blocked": "La tua tessera è bloccata: rivolgiti al gabbiotto.",
+      "none": "Non hai una tessera valida: rivolgiti al gabbiotto."
     },
     "cardNumber": "Numero tessera: {{number}}",
     "validUntil": "Valida fino al {{date}}",
-    "expiresSoon": "La tua tessera scade il {{date}}: rinnovala in reception.",
+    "expiresSoon": "La tua tessera scade il {{date}}: rinnovala al gabbiotto.",
     "canBook": "Puoi prenotare.",
     "cannotBook": {
       "ACCOUNT_NOT_ACTIVE": "Al momento non puoi prenotare: il tuo account non è attivo.",
       "CARD_NOT_ACTIVE": "Non puoi ancora prenotare: serve una tessera attiva.",
       "CARD_EXPIRED": "Non puoi prenotare: la tessera è scaduta.",
-      "STRIKE_BLOCKED": "Non puoi prenotare perché hai troppi strike. Rivolgiti alla reception."
+      "STRIKE_BLOCKED": "Non puoi prenotare perché hai troppi strike. Rivolgiti al gabbiotto."
     },
     "strikesTitle": "Strike",
     "noStrikes": "Non hai strike.",
@@ -179,11 +226,11 @@
     "strikesExplain": "Uno strike arriva quando una prenotazione non viene pagata. Con troppi strike non si può più prenotare.",
     "debtTitle": "Da pagare",
     "noDebt": "Non devi pagare nulla.",
-    "debt": "Da pagare in reception: {{price}}",
+    "debt": "Da pagare al gabbiotto: {{price}}",
     "debtUnpaid": "Prenotazioni non pagate: {{price}}",
     "debtLate": "Cancellazioni tardive: {{price}}",
     "reminder": {
-      "title": "Hai {{amount}} da pagare in reception:",
+      "title": "Hai {{amount}} da pagare al gabbiotto:",
       "booking": "{{court}}, {{day}}, {{time}}",
       "warning": "Con 2 strike non potrai più prenotare."
     }
@@ -194,11 +241,22 @@
     "save": "Salva le modifiche",
     "saved": "Dati salvati.",
     "unchanged": "Non hai cambiato nulla.",
-    "changePassword": "Cambia password"
+    "changePassword": "Cambia password",
+    "kicker": "{{name}} · tessera {{number}}",
+    "pageTitle": "Profilo",
+    "dataTitle": "I tuoi dati",
+    "dataHint": "li vede anche il gabbiotto",
+    "cardField": "Tessera",
+    "cardRenew": "la rinnovi al gabbiotto",
+    "passwordTitle": "Password",
+    "passwordText": "Per cambiarla ti chiediamo quella attuale.",
+    "privacyTitle": "Privacy",
+    "privacyText": "Come usiamo i tuoi dati e quali diritti hai.",
+    "privacyLink": "Leggi l'informativa"
   },
   "support": {
     "title": "Assistenza",
-    "intro": "Scrivi alla reception: ti rispondiamo qui, nella tua area.",
+    "intro": "Scrivi al gabbiotto: ti rispondiamo qui, nella tua area.",
     "back": "Torna alle mie prenotazioni",
     "typeLegend": "Di cosa hai bisogno?",
     "type": {
@@ -212,10 +270,10 @@
     "message": {
       "label": "Il tuo messaggio",
       "counter": "{{current}} / {{max}} caratteri",
-      "required": "Scrivi un messaggio per la reception."
+      "required": "Scrivi un messaggio per il gabbiotto."
     },
     "submit": "Invia",
-    "sent": "Abbiamo ricevuto la tua richiesta. La reception ti risponderà qui.",
+    "sent": "Abbiamo ricevuto la tua richiesta. Il gabbiotto ti risponderà qui.",
     "listTitle": "Le tue richieste",
     "empty": "Non hai ancora inviato richieste.",
     "listType": {
@@ -230,25 +288,28 @@
       "closed": "Risolta"
     },
     "about": "Prenotazione: {{booking}}",
-    "reply": "Risposta della reception"
+    "reply": "Risposta del gabbiotto"
   },
   "deleteAccount": {
     "title": "Cancella il mio account",
     "intro": "Se cancelli il tuo account, perdi l'accesso, la tessera e i tuoi dati personali. Non si può tornare indietro.",
     "futureBookings": "Se non devi pagare nulla, le tue prenotazioni future vengono annullate.",
-    "paidBookings": "Quelle già pagate si rimborsano in reception.",
-    "debt": "Se devi ancora pagare qualcosa, non puoi cancellare l'account: prima salda l'importo in reception.",
+    "paidBookings": "Quelle già pagate si rimborsano al gabbiotto.",
+    "debt": "Se devi ancora pagare qualcosa, non puoi cancellare l'account: prima salda l'importo al gabbiotto.",
     "open": "Cancella il mio account",
     "confirmTitle": "Vuoi davvero cancellare il tuo account?",
     "confirm": "Sì, cancella il mio account",
     "keep": "No, tienilo",
-    "pending": "Il tuo account sarà cancellato quando avrai saldato {{importo}} in reception. Le tue prenotazioni restano valide finché il conto non è saldato: se non puoi venire, cancellale.",
+    "pending": "Il tuo account sarà cancellato quando avrai saldato {{importo}} al gabbiotto. Le tue prenotazioni restano valide finché il conto non è saldato: se non puoi venire, cancellale.",
     "withdraw": "Annulla la richiesta di cancellazione",
     "deleted": "Il tuo account è stato cancellato."
   },
   "privacy": {
     "link": "Privacy",
-    "read": "Ho letto"
+    "read": "Ho letto",
+    "lastStep": "Ultimo passo",
+    "lastStepText": "Leggi come usiamo i tuoi dati. Non devi dare nessun consenso: ti chiediamo solo di confermare che l'hai letta.",
+    "always": "La trovi sempre nel profilo e in fondo alla bacheca."
   },
   "errors": {
     "NOT_FOUND": "Non abbiamo trovato quello che cerchi.",
@@ -256,11 +317,11 @@
     "INVALID_INPUT": "Alcuni dati non sono corretti. Controllali e riprova.",
     "INVALID_STATE": "Questa operazione non è più possibile perché la situazione è cambiata. Aggiorna la pagina.",
     "EMAIL_TAKEN": "Esiste già un account con questa email. Prova ad accedere.",
-    "ACCOUNT_NOT_ACTIVE": "Il tuo account non è attivo. Rivolgiti alla reception.",
-    "CARD_NOT_ACTIVE": "La tua tessera non è ancora attiva. Passa in reception.",
-    "CARD_EXPIRED": "Tessera scaduta: rinnovala in reception per prenotare.",
+    "ACCOUNT_NOT_ACTIVE": "Il tuo account non è attivo. Rivolgiti al gabbiotto.",
+    "CARD_NOT_ACTIVE": "La tua tessera non è ancora attiva. Passa al gabbiotto.",
+    "CARD_EXPIRED": "Tessera scaduta: rinnovala al gabbiotto per prenotare.",
     "CARD_EXPIRES_BEFORE_SLOT": "La tua tessera scade il {{validUntil}}: non puoi prenotare una partita dopo quella data.",
-    "STRIKE_BLOCKED": "Non puoi prenotare perché hai due o più strike (prenotazioni non pagate). Rivolgiti alla reception.",
+    "STRIKE_BLOCKED": "Non puoi prenotare perché hai due o più strike (prenotazioni non pagate). Rivolgiti al gabbiotto.",
     "COURT_INACTIVE": "Questo campo al momento non è disponibile.",
     "COURT_CLOSED": "Il campo è chiuso in questo orario.",
     "SLOT_NOT_ON_GRID": "Questo orario non è disponibile.",
@@ -290,9 +351,54 @@
     "TOO_MANY_REQUESTS": "Troppe richieste in poco tempo. Aspetta un attimo e riprova.",
     "LOGIN_TAKEN": "Questo nome utente è già in uso.",
     "TOO_MANY_OPEN_REQUESTS": "Hai già 5 richieste aperte: aspetta una risposta prima di inviarne altre.",
-    "OPEN_DEBT": "Non puoi cancellare l'account: hai {{amount}} € da pagare in reception.",
+    "OPEN_DEBT": "Non puoi cancellare l'account: hai {{amount}} € da pagare al gabbiotto.",
     "INTERNAL": "C'è stato un problema da parte nostra. Riprova tra poco.",
     "NETWORK": "Non riesco a collegarmi. Controlla la connessione e riprova.",
     "UNKNOWN": "Qualcosa è andato storto. Riprova."
+  },
+  "dialog": {
+    "close": "Chiudi"
+  },
+  "matches": {
+    "title": "Le tue partite",
+    "count": "{{count}} prenotazioni attive su {{max}}: puoi prenotarne ancora {{left}}.",
+    "full": "Hai {{max}} prenotazioni attive su {{max}}: per prenotarne un'altra cancellane una.",
+    "none": "Nessuna partita in programma.",
+    "pay": "Paga al gabbiotto prima di entrare.",
+    "cta": "Prenota un campo",
+    "today": "Oggi"
+  },
+  "picker": {
+    "court": "Campo",
+    "day": "Giorno",
+    "time": "Orario d'inizio",
+    "timeShort": "Orario",
+    "next14": "prossimi 14 giorni",
+    "morning": "Mattina",
+    "afternoon": "Pomeriggio",
+    "evening": "Sera",
+    "full": "pieno",
+    "current": "Adesso",
+    "noTimes": "In questo giorno il campo non ha orari liberi: scegli un altro giorno.",
+    "chooseCourt": "Scegli prima il campo.",
+    "stripHint": "La barretta mostra la giornata dalle 8 alle 23: le parti scure sono già prenotate.",
+    "summary": "{{court}} · {{price}}"
+  },
+  "book": {
+    "kicker": "Tre passi: campo, giorno, orario d'inizio",
+    "title": "Prenota un campo",
+    "action": "Prenota",
+    "notEligible": "Per ora non puoi prenotare:"
+  },
+  "aside": {
+    "card": "La tua tessera",
+    "number": "N. {{number}}",
+    "until": "Valida fino al {{date}}",
+    "canBook": "Attiva: puoi prenotare",
+    "due": "Da pagare",
+    "noDue": "Nessun debito. Le partite si pagano in contanti al gabbiotto.",
+    "strikes": "Strike",
+    "noStrikes": "Nessuno strike. Con 2 strike la tessera si blocca.",
+    "someStrikes": "{{count}} strike su 2: al secondo la tessera si blocca."
   }
 }
