@@ -237,7 +237,7 @@
     "intro": "Wenn Sie Ihr Konto löschen, verlieren Sie den Zugang, Ihre Karte und Ihre persönlichen Daten. Das lässt sich nicht rückgängig machen.",
     "futureBookings": "Wenn Sie nichts zu bezahlen haben, werden Ihre künftigen Buchungen storniert.",
     "paidBookings": "Bereits bezahlte Buchungen werden an der Rezeption erstattet.",
-    "debt": "Wenn Sie noch etwas bezahlen müssen, wartet die Löschung: Ihr Konto wird gelöscht, sobald Sie den offenen Betrag an der Rezeption bezahlt haben. Ihre Buchungen bleiben gültig, bis die Rechnung bezahlt ist: Wenn Sie nicht kommen können, stornieren Sie sie bitte.",
+    "debt": "Wenn Sie noch etwas bezahlen müssen, können Sie Ihr Konto nicht löschen: Bezahlen Sie den Betrag zuerst an der Rezeption.",
     "open": "Mein Konto löschen",
     "confirmTitle": "Möchten Sie Ihr Konto wirklich löschen?",
     "confirm": "Ja, mein Konto löschen",
@@ -290,6 +290,7 @@
     "TOO_MANY_REQUESTS": "Zu viele Anfragen in kurzer Zeit. Warten Sie einen Moment und versuchen Sie es erneut.",
     "LOGIN_TAKEN": "Dieser Benutzername ist schon vergeben.",
     "TOO_MANY_OPEN_REQUESTS": "Sie haben schon 5 offene Anfragen: Warten Sie auf eine Antwort, bevor Sie weitere senden.",
+    "OPEN_DEBT": "You can't delete your account: you owe {{amount}} €, to pay at reception.",
     "INTERNAL": "Bei uns ist etwas schiefgelaufen. Bitte versuchen Sie es gleich noch einmal.",
     "NETWORK": "Keine Verbindung. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.",
     "UNKNOWN": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."

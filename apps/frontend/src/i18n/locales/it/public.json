@@ -237,7 +237,7 @@
     "intro": "Se cancelli il tuo account, perdi l'accesso, la tessera e i tuoi dati personali. Non si può tornare indietro.",
     "futureBookings": "Se non devi pagare nulla, le tue prenotazioni future vengono annullate.",
     "paidBookings": "Quelle già pagate si rimborsano in reception.",
-    "debt": "Se devi ancora pagare qualcosa, la cancellazione aspetta: il tuo account sarà cancellato quando avrai saldato l'importo in reception. Le tue prenotazioni restano valide finché il conto non è saldato: se non puoi venire, cancellale.",
+    "debt": "Se devi ancora pagare qualcosa, non puoi cancellare l'account: prima salda l'importo in reception.",
     "open": "Cancella il mio account",
     "confirmTitle": "Vuoi davvero cancellare il tuo account?",
     "confirm": "Sì, cancella il mio account",
@@ -290,6 +290,7 @@
     "TOO_MANY_REQUESTS": "Troppe richieste in poco tempo. Aspetta un attimo e riprova.",
     "LOGIN_TAKEN": "Questo nome utente è già in uso.",
     "TOO_MANY_OPEN_REQUESTS": "Hai già 5 richieste aperte: aspetta una risposta prima di inviarne altre.",
+    "OPEN_DEBT": "Non puoi cancellare l'account: hai {{amount}} € da pagare in reception.",
     "INTERNAL": "C'è stato un problema da parte nostra. Riprova tra poco.",
     "NETWORK": "Non riesco a collegarmi. Controlla la connessione e riprova.",
     "UNKNOWN": "Qualcosa è andato storto. Riprova."

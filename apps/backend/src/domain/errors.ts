@@ -31,7 +31,8 @@ export type DomainErrorCode =
   | 'CSRF_FAILED'
   | 'TOO_MANY_ATTEMPTS'
   | 'LOGIN_TAKEN'
-  | 'TOO_MANY_OPEN_REQUESTS';
+  | 'TOO_MANY_OPEN_REQUESTS'
+  | 'OPEN_DEBT';
 
 /** Errore di regola di business: l'API (piano 2) lo traduce in una risposta HTTP con messaggio tradotto. */
 export class DomainError extends Error {

@@ -126,33 +126,32 @@ describe("cancellazione dell'account", () => {
     }
   });
 
-  it("con debito: deletion_pending con l'importo, visibile in /api/me/status; il ritiro riporta active", async () => {
+  it("con debito: 409 OPEN_DEBT con l'importo e l'account resta active, anche con una partita in corso non pagata", async () => {
     const { t, customerId, call } = await setup();
     await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-10-30T18:00'), paymentState: 'unpaid_strike', priceCents: 2500 });
     const res = await call('POST', '/api/me/account/delete');
-    expect([res.statusCode, res.json()]).toEqual([200, { status: 'deletion_pending', openDebtCents: 2500 }]);
+    expect([res.statusCode, res.json()]).toEqual([409, { error: { code: 'OPEN_DEBT', details: { openDebtCents: 2500 } } }]);
     expect(res.headers['set-cookie']).toBeUndefined();
-    const status = (await call('GET', '/api/me/status')).json<{ status: string; openDebt: { totalCents: number }; deletionDebtCents: number | null; eligibility: object }>();
-    expect([status.status, status.openDebt.totalCents, status.deletionDebtCents, status.eligibility])
-      .toEqual(['deletion_pending', 2500, 2500, { eligible: false, reason: 'ACCOUNT_NOT_ACTIVE' }]);
+    expect((await call('GET', '/api/me/status')).json()).toMatchObject({ status: 'active', deletionDebtCents: null });
+
+    await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-11-02T09:30'), courtName: 'Calcio', priceCents: 4000 });
+    const again = await call('POST', '/api/me/account/delete');
+    expect([again.statusCode, again.json()]).toEqual([409, { error: { code: 'OPEN_DEBT', details: { openDebtCents: 6500 } } }]);
+  });
+
+  it('chi è già in deletion_pending vede lo stato, non può rifare la richiesta e può ritirarla', async () => {
+    const { t, customerId, call } = await setup();
+    await t.ownerDb.updateTable('customers').set({ status: 'deletion_pending' }).where('user_id', '=', customerId).execute();
+    await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-10-30T18:00'), paymentState: 'unpaid_strike', priceCents: 2500 });
+    const status = (await call('GET', '/api/me/status')).json<{ status: string; deletionDebtCents: number | null; eligibility: object }>();
+    expect([status.status, status.deletionDebtCents, status.eligibility]).toEqual(['deletion_pending', 2500, { eligible: false, reason: 'ACCOUNT_NOT_ACTIVE' }]);
     const again = await call('POST', '/api/me/account/delete');
     expect([again.statusCode, again.json()]).toEqual([409, { error: { code: 'INVALID_STATE' } }]);
 
-    const withdrawn = await call('POST', '/api/me/account/delete/withdraw');
-    expect(withdrawn.statusCode).toBe(204);
+    expect((await call('POST', '/api/me/account/delete/withdraw')).statusCode).toBe(204);
     expect((await call('GET', '/api/me/status')).json()).toMatchObject({ status: 'active', deletionDebtCents: null });
     const twice = await call('POST', '/api/me/account/delete/withdraw');
     expect([twice.statusCode, twice.json()]).toEqual([409, { error: { code: 'INVALID_STATE' } }]);
-  });
-
-  it("prenotazione in corso non pagata: lo stato espone l'importo che blocca la cancellazione, anche se il debito aperto è 0", async () => {
-    const { t, customerId, call } = await setup();
-    await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-11-02T09:30'), courtName: 'Calcio', priceCents: 4000 });
-    expect((await call('GET', '/api/me/status')).json()).toMatchObject({ status: 'active', deletionDebtCents: null });
-    expect((await call('POST', '/api/me/account/delete')).json()).toEqual({ status: 'deletion_pending', openDebtCents: 4000 });
-    expect((await call('GET', '/api/me/status')).json()).toMatchObject({
-      status: 'deletion_pending', openDebt: { totalCents: 0 }, deletionDebtCents: 4000,
-    });
   });
 
   it('permessi: staff → 403 FORBIDDEN, anonimo → 401, senza token CSRF → 403 e nulla cambia', async () => {

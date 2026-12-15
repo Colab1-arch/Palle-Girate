@@ -113,5 +113,5 @@ export interface StaffDisputeDto extends CustomerDisputeDto {
   waivable: boolean;
 }
 
-/** Esito della richiesta di cancellazione dell'account (D11): subito anonimizzato, oppure in attesa del saldo del debito. */
-export type DeletionOutcome = { status: 'anonymized' } | { status: 'deletion_pending'; openDebtCents: number };
+/** Esito della richiesta di cancellazione dell'account: subito anonimizzato (con un debito aperto la richiesta è rifiutata con OPEN_DEBT). */
+export type DeletionOutcome = { status: 'anonymized' };

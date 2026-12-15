@@ -15,16 +15,9 @@ import { useFormatters } from '../../lib/useFormatters';
 function ConfirmDeleteDialog({ onClose }: { onClose: () => void }) {
   const { t } = useAreaTranslation();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const remove = useMutation({
     mutationFn: () => api.post<DeletionOutcome>('/api/me/account/delete'),
-    onSuccess: async (outcome) => {
-      if (outcome.status === 'deletion_pending') {
-        // Resta nell'area: l'avviso fisso nasce dallo stato aggiornato.
-        await queryClient.invalidateQueries({ queryKey: ['me'] });
-        onClose();
-        return;
-      }
+    onSuccess: async () => {
       // Si torna alla bacheca con l'avviso; l'utente diventa anonimo solo quando la bacheca è sullo schermo (AppLayout),
       // altrimenti la guardia dell'area riservata rimanderebbe all'accesso.
       await navigate('/', { replace: true, state: { accountDeleted: true } });

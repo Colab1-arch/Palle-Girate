@@ -175,29 +175,56 @@ describe('richiesta di cancellazione senza debito: anonimizzazione immediata', (
   });
 });
 
-describe('richiesta di cancellazione con debito', () => {
-  it('va in deletion_pending; il job lo anonimizza solo dopo il pagamento in reception', async () => {
+describe('richiesta di cancellazione con debito: rifiutata', () => {
+  async function expectOpenDebt(t: T, customerId: string, openDebtCents: number) {
+    await expect(requestAccountDeletion(makeCtx(t.appDb, NOW), customerActor(customerId))).rejects.toMatchObject({
+      name: 'DomainError', code: 'OPEN_DEBT', details: { openDebtCents },
+    });
+    expect(await customerRow(t, customerId)).toMatchObject({ status: 'active', deletion_requested_at: null, anonymized_at: null, first_name: 'Mario' });
+    expect(await outbox(t, 'account.deleted')).toHaveLength(0);
+    expect(await audit(t, 'customer.deletion_requested')).toHaveLength(0);
+  }
+
+  it('con un debito aperto la richiesta è rifiutata con OPEN_DEBT e l\'importo; lo stato resta active', async () => {
     const t = db();
-    const ctx = makeCtx(t.appDb, NOW);
-    const reception = await insertStaff(t.ownerDb, 'reception');
     const customerId = await insertCustomer(t.ownerDb);
     const fine = await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-10-30T18:00'), paymentState: 'unpaid_strike', priceCents: 2500 });
     await insertStrikeRow(t.ownerDb, customerId, { bookingId: fine });
     const future = await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-11-03T18:00') });
-
-    expect(await requestAccountDeletion(ctx, customerActor(customerId))).toEqual({ status: 'deletion_pending', openDebtCents: 2500 });
-    expect(await customerRow(t, customerId)).toMatchObject({ status: 'deletion_pending', deletion_requested_at: NOW, anonymized_at: null, first_name: 'Mario' });
+    await expectOpenDebt(t, customerId, 2500);
     expect(await bookingRow(t, future)).toMatchObject({ state: 'active', payment_state: 'due' });
-    const pending = await outbox(t, 'account.deletion_pending');
-    expect(pending).toHaveLength(1);
-    expect(pending[0]).toMatchObject({ channel: 'customer', user_id: customerId, params: { openDebtCents: 2500 } });
-    expect(await audit(t, 'customer.deletion_requested')).toEqual([
-      expect.objectContaining({ actor_id: customerId, entity_type: 'customer', entity_id: customerId }),
-    ]);
+  });
+
+  it('cancellazione tardiva non pagata: è debito e il rifiuto la conta', async () => {
+    const t = db();
+    const customerId = await insertCustomer(t.ownerDb);
+    await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-11-02T11:00'), state: 'late_cancelled' });
+    await expectOpenDebt(t, customerId, 1800);
+  });
+
+  it('con una partita iniziata e non pagata il rifiuto conta anche quella', async () => {
+    const t = db();
+    const customerId = await insertCustomer(t.ownerDb);
+    const running = await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-11-02T09:30'), courtName: 'Calcio', priceCents: 4000 });
+    await expectOpenDebt(t, customerId, 4000);
+    expect(await bookingRow(t, running)).toMatchObject({ state: 'active', payment_state: 'due' });
+  });
+});
+
+describe('cliente già in deletion_pending', () => {
+  it('il job lo anonimizza solo dopo il pagamento in reception', async () => {
+    const t = db();
+    const ctx = makeCtx(t.appDb, NOW);
+    const reception = await insertStaff(t.ownerDb, 'reception');
+    const customerId = await insertCustomer(t.ownerDb, { status: 'deletion_pending' });
+    const fine = await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-10-30T18:00'), paymentState: 'unpaid_strike', priceCents: 2500 });
+    await insertStrikeRow(t.ownerDb, customerId, { bookingId: fine });
+    const future = await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-11-03T18:00') });
 
     // Senza pagamento il job non lo tocca.
     expect(await processPendingDeletions(ctx)).toEqual({ anonymized: 0, failures: [] });
     expect((await customerRow(t, customerId)).status).toBe('deletion_pending');
+    expect(await bookingRow(t, future)).toMatchObject({ state: 'active', payment_state: 'due' });
 
     await registerPayment(ctx, reception, { bookingId: fine });
     ctx.setNow(rome('2026-11-02T10:01'));
@@ -213,25 +240,25 @@ describe('richiesta di cancellazione con debito', () => {
     expect(await processPendingDeletions(ctx)).toEqual({ anonymized: 0, failures: [] });
   });
 
-  it('cancellazione tardiva non pagata: è debito', async () => {
-    const t = db();
-    const customerId = await insertCustomer(t.ownerDb);
-    await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-11-02T11:00'), state: 'late_cancelled' });
-    expect(await requestAccountDeletion(makeCtx(t.appDb, NOW), customerActor(customerId))).toEqual({ status: 'deletion_pending', openDebtCents: 1800 });
-  });
-
-  it('Review Focus 3: una prenotazione in corso non pagata (o finita e non ancora elaborata) tiene l\'account in attesa', async () => {
+  it("una partita in corso non pagata (o finita e non ancora elaborata) tiene l'account in attesa", async () => {
     const t = db();
     const ctx = makeCtx(t.appDb, NOW);
-    const customerId = await insertCustomer(t.ownerDb);
-    const running = await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-11-02T09:30'), courtName: 'Calcio', priceCents: 4000 });
-    expect(await requestAccountDeletion(ctx, customerActor(customerId))).toEqual({ status: 'deletion_pending', openDebtCents: 4000 });
-    expect(await bookingRow(t, running)).toMatchObject({ state: 'active', payment_state: 'due' });
-
+    const customerId = await insertCustomer(t.ownerDb, { status: 'deletion_pending' });
+    await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-11-02T09:30'), courtName: 'Calcio', priceCents: 4000 });
+    expect(await processPendingDeletions(ctx)).toEqual({ anonymized: 0, failures: [] });
     // Finita ma non ancora trasformata in multa dal job di fine fascia: il job delle cancellazioni aspetta.
     ctx.setNow(rome('2026-11-02T11:30'));
     expect(await processPendingDeletions(ctx)).toEqual({ anonymized: 0, failures: [] });
     expect((await customerRow(t, customerId)).status).toBe('deletion_pending');
+  });
+
+  it('può ritirare la richiesta e tornare active', async () => {
+    const t = db();
+    const ctx = makeCtx(t.appDb, NOW);
+    const customerId = await insertCustomer(t.ownerDb, { status: 'deletion_pending' });
+    await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-10-30T18:00'), paymentState: 'unpaid_strike' });
+    await withdrawAccountDeletion(ctx, customerActor(customerId));
+    expect(await customerRow(t, customerId)).toMatchObject({ status: 'active', deletion_requested_at: null });
   });
 
   it('una prenotazione in corso già pagata non è debito e resta com\'è', async () => {
@@ -244,15 +271,12 @@ describe('richiesta di cancellazione con debito', () => {
 });
 
 describe('ritiro della richiesta e permessi', () => {
-  it('da deletion_pending torna active; da active o anonymized → INVALID_STATE', async () => {
+  it('il ritiro registra lo storico; da active o anonymized → INVALID_STATE', async () => {
     const t = db();
     const ctx = makeCtx(t.appDb, NOW);
-    const customerId = await insertCustomer(t.ownerDb);
-    await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-10-30T18:00'), paymentState: 'unpaid_strike' });
-    await requestAccountDeletion(ctx, customerActor(customerId));
+    const customerId = await insertCustomer(t.ownerDb, { status: 'deletion_pending' });
 
     await withdrawAccountDeletion(ctx, customerActor(customerId));
-    expect(await customerRow(t, customerId)).toMatchObject({ status: 'active', deletion_requested_at: null });
     expect(await audit(t, 'customer.deletion_withdrawn')).toEqual([
       expect.objectContaining({ actor_id: customerId, entity_type: 'customer', entity_id: customerId }),
     ]);

@@ -158,7 +158,7 @@ async function customerStatus(trx: Trx, customerId: string) {
   return (await trx.selectFrom('customers').select('status').where('user_id', '=', customerId).executeTakeFirstOrThrow()).status;
 }
 
-/** Cliente per sé: senza debito anonimizza subito, altrimenti l'account va in deletion_pending. */
+/** Cliente per sé: senza debito anonimizza subito, con un debito aperto la richiesta è rifiutata (OPEN_DEBT) e lo stato non cambia. */
 export async function requestAccountDeletion(ctx: ServiceContext, actor: Actor): Promise<DeletionOutcome> {
   const customer = requireCustomer(actor);
   const now = ctx.now();
@@ -169,14 +169,7 @@ export async function requestAccountDeletion(ctx: ServiceContext, actor: Actor):
       await anonymize(trx, customer, customer.id, now);
       return { status: 'anonymized' };
     }
-    await trx.updateTable('customers').set({ status: 'deletion_pending', deletion_requested_at: now }).where('user_id', '=', customer.id).execute();
-    await enqueueNotification(trx, {
-      channel: 'customer', userId: customer.id, template: TEMPLATES.accountDeletionPending, params: { openDebtCents }, scheduledFor: now,
-    });
-    await writeAudit(trx, customer, now, {
-      action: 'customer.deletion_requested', entityType: 'customer', entityId: customer.id, details: { openDebtCents },
-    });
-    return { status: 'deletion_pending', openDebtCents };
+    throw new DomainError('OPEN_DEBT', 'Cancellazione rifiutata: c\'è un debito aperto', { openDebtCents });
   });
 }
 

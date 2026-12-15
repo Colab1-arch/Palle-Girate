@@ -237,7 +237,7 @@
     "intro": "If you delete your account, you lose access, your card and your personal details. This cannot be undone.",
     "futureBookings": "If you owe nothing, your future bookings are cancelled.",
     "paidBookings": "Bookings you have already paid for are refunded at the front desk.",
-    "debt": "If you still owe something, the deletion waits: your account will be deleted once you have paid the amount at the front desk. Your bookings stay valid until the bill is paid: if you cannot come, please cancel them.",
+    "debt": "If you still owe something, you cannot delete your account: pay the amount at the front desk first.",
     "open": "Delete my account",
     "confirmTitle": "Do you really want to delete your account?",
     "confirm": "Yes, delete my account",
@@ -290,6 +290,7 @@
     "TOO_MANY_REQUESTS": "Too many requests in a short time. Wait a moment and try again.",
     "LOGIN_TAKEN": "This username is already in use.",
     "TOO_MANY_OPEN_REQUESTS": "You already have 5 open requests: wait for a reply before sending more.",
+    "OPEN_DEBT": "You can't delete your account: you owe {{amount}} €, to pay at reception.",
     "INTERNAL": "Something went wrong on our side. Please try again shortly.",
     "NETWORK": "I cannot connect. Check your connection and try again.",
     "UNKNOWN": "Something went wrong. Please try again."

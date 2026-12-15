@@ -67,11 +67,11 @@ export function meRoutes(app: FastifyInstance): void {
     return reply.code(204).send();
   });
 
-  // Cancellazione dell'account (D11): se l'anonimizzazione è immediata le sessioni sono già revocate, quindi si cancella
-  // anche il cookie, come nel logout.
+  // Cancellazione dell'account (D11): con un debito aperto è rifiutata (OPEN_DEBT); altrimenti l'anonimizzazione è
+  // immediata e le sessioni sono già revocate, quindi si cancella anche il cookie, come nel logout.
   app.post('/api/me/account/delete', access, async (request, reply) => {
     const outcome = await requestAccountDeletion(app.deps, requireActor(request));
-    if (outcome.status === 'anonymized') clearSessionCookie(reply, app.deps.config);
+    clearSessionCookie(reply, app.deps.config);
     return outcome;
   });
 

@@ -18,6 +18,7 @@ export const HTTP_STATUS: Readonly<Record<DomainErrorCode, number>> = {
   EMAIL_TAKEN: 409,
   LOGIN_TAKEN: 409,
   INVALID_STATE: 409,
+  OPEN_DEBT: 409,
   SLOT_TAKEN: 409,
   CUSTOMER_OVERLAP: 409,
   SERIES_CONFLICT: 409,

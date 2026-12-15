@@ -22,7 +22,6 @@ export const TEMPLATES = {
   staffAdminEmergencyReset: 'staff.admin_emergency_reset',
   staffDisputeOpened: 'staff.dispute_opened',
   disputeResolved: 'dispute.resolved',
-  accountDeletionPending: 'account.deletion_pending',
   accountDeleted: 'account.deleted',
 } as const;
 

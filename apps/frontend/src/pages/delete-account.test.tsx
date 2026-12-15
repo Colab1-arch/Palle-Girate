@@ -33,8 +33,8 @@ describe("cancellazione dell'account", () => {
     expect(await screen.findByRole('heading', { name: 'Cancella il mio account' })).toBeInTheDocument();
     expect(screen.getByText(/Se non devi pagare nulla, le tue prenotazioni future vengono annullate/)).toBeInTheDocument();
     expect(screen.getByText(/già pagate si rimborsano in reception/)).toBeInTheDocument();
-    // Con un debito aperto le prenotazioni restano attive: il testo non deve far credere che siano già annullate.
-    expect(screen.getByText(/la cancellazione aspetta/)).toHaveTextContent(STAY_VALID);
+    // Con un debito aperto la cancellazione non è possibile.
+    expect(screen.getByText(/non puoi cancellare l'account/)).toHaveTextContent("prima salda l'importo in reception");
 
     await user.click(screen.getByRole('button', { name: 'Cancella il mio account' }));
     const dialog = await screen.findByRole('dialog', { name: 'Vuoi davvero cancellare il tuo account?' });
@@ -70,22 +70,17 @@ describe("cancellazione dell'account", () => {
     expect(screen.getByText('Il tuo account è stato cancellato.')).toBeInTheDocument();
   });
 
-  it("se la cancellazione va in attesa mostra l'importo e l'avviso resta in ogni sezione", async () => {
-    const { setStatus } = accountApi(STATUS_OK, {
-      'POST /api/me/account/delete': { body: { status: 'deletion_pending', openDebtCents: 7200 } },
+  it("con un debito aperto il rifiuto mostra l'importo, resta nella finestra e l'account resta attivo", async () => {
+    accountApi(STATUS_OK, {
+      'POST /api/me/account/delete': { status: 409, body: { error: { code: 'OPEN_DEBT', details: { openDebtCents: 1800 } } } },
     });
     const { user } = renderApp('/area?sezione=profile');
     await user.click(await screen.findByRole('button', { name: 'Cancella il mio account' }));
-    setStatus(PENDING);
-    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Sì, cancella il mio account' }));
-
-    expect(await screen.findByText(PENDING_TEXT)).toHaveTextContent(STAY_VALID);
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Annulla la richiesta di cancellazione' })).toBeInTheDocument();
-    // Non si può chiederla di nuovo.
-    expect(screen.queryByRole('button', { name: 'Cancella il mio account' })).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Prenotazioni' }));
-    expect(await screen.findByText(PENDING_TEXT)).toBeInTheDocument();
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Sì, cancella il mio account' }));
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent("Non puoi cancellare l'account: hai 18,00 € da pagare in reception.");
+    expect(screen.queryByText(/Il tuo account sarà cancellato/)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cancella il mio account' })).toBeInTheDocument();
   });
 
   it("con deletion_pending al caricamento mostra subito l'avviso con l'importo", async () => {
