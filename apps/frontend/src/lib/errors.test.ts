@@ -1,5 +1,6 @@
 import { createInstance } from 'i18next';
 import { describe, expect, it } from 'vitest';
+import enPublic from '../i18n/locales/en/public.json';
 import itPublic from '../i18n/locales/it/public.json';
 import { ApiError } from './api';
 import { errorMessage } from './errors';
@@ -10,11 +11,23 @@ async function italianT() {
   return instance.t;
 }
 
+async function englishT() {
+  const instance = createInstance();
+  await instance.init({ lng: 'en', resources: { en: { public: enPublic } }, defaultNS: 'public', interpolation: { escapeValue: false } });
+  return instance.t;
+}
+
 describe('errorMessage', () => {
   it("OPEN_DEBT inserisce nel testo l'importo preso da details.openDebtCents", async () => {
     const t = await italianT();
     const error = new ApiError(409, 'OPEN_DEBT', { openDebtCents: 1800 });
     expect(errorMessage(t, error)).toBe("Non puoi cancellare l'account: hai 18,00 € da pagare in reception.");
+  });
+
+  it("OPEN_DEBT in inglese: l'importo e il simbolo dell'euro stanno nel testo", async () => {
+    const t = await englishT();
+    const error = new ApiError(409, 'OPEN_DEBT', { openDebtCents: 1800 });
+    expect(errorMessage(t, error)).toBe("You can't delete your account: you owe 18,00 €, to pay at reception.");
   });
 
   it('un codice senza testo ricade sul messaggio generico', async () => {
