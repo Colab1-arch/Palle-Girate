@@ -17,14 +17,18 @@ const PAYMENT_CLASSES: Record<PaymentState, string> = {
 };
 
 /** Stato della prenotazione e del pagamento: sempre a parole, mai solo a colori. */
-export function BookingBadges({ state, paymentState }: { state: BookingState; paymentState: PaymentState }) {
+export function BookingBadges({ state, paymentState, priceCents }: { state: BookingState; paymentState: PaymentState; priceCents?: number }) {
   const { t } = useStaffT();
+  // A 0 € non c'è niente da incassare: niente «da incassare».
+  const nothingToCollect = paymentState === 'due' && priceCents === 0;
   return (
     <span className="flex flex-wrap gap-1">
       {state === 'active' ? null : (
         <span className={`rounded-lg px-2 py-0.5 text-base font-semibold ${STATE_CLASSES[state]}`}>{t(`booking.state.${state}`)}</span>
       )}
-      <span className={`rounded-lg px-2 py-0.5 text-base font-semibold ${PAYMENT_CLASSES[paymentState]}`}>{t(`booking.payment.${paymentState}`)}</span>
+      {nothingToCollect ? null : (
+        <span className={`rounded-lg px-2 py-0.5 text-base font-semibold ${PAYMENT_CLASSES[paymentState]}`}>{t(`booking.payment.${paymentState}`)}</span>
+      )}
     </span>
   );
 }

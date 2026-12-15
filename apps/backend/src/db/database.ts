@@ -166,6 +166,17 @@ export interface BookingMovesTable {
   moved_at: Generated<Date>;
 }
 
+/** Cambi di prezzo dell'admin su una prenotazione con etichetta non pagata. */
+export interface BookingPriceChangesTable {
+  id: Generated<string>;
+  booking_id: string;
+  old_price_cents: number;
+  new_price_cents: number;
+  note: string;
+  changed_by: string;
+  changed_at: Generated<Date>;
+}
+
 export interface CourtClosuresTable {
   id: Generated<string>;
   court_id: string;
@@ -246,6 +257,7 @@ export interface Database {
   booking_series: BookingSeriesTable;
   bookings: BookingsTable;
   booking_moves: BookingMovesTable;
+  booking_price_changes: BookingPriceChangesTable;
   court_closures: CourtClosuresTable;
   payments: PaymentsTable;
   strikes: StrikesTable;

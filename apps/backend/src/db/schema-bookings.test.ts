@@ -83,7 +83,7 @@ describe('vincoli delle prenotazioni', () => {
     );
   });
 
-  it('il ruolo applicativo non cancella prenotazioni e non altera gli importi pagati', async () => {
+  it('il ruolo applicativo non cancella prenotazioni e non altera gli importi pagati né il proprietario della prenotazione', async () => {
     const { ownerDb, appDb } = db();
     const a = await insertCustomer(ownerDb);
     const staff = await ownerDb.insertInto('users').values({ role: 'reception', login: 'rec', password_hash: 'x' }).returning('id').executeTakeFirstOrThrow();
@@ -95,7 +95,9 @@ describe('vincoli delle prenotazioni', () => {
       .executeTakeFirstOrThrow();
     await expectPgError(appDb.deleteFrom('bookings').where('id', '=', booking).execute(), '42501');
     await expectPgError(appDb.updateTable('payments').set({ amount_cents: 0 }).where('id', '=', payment.id).execute(), '42501');
-    await expectPgError(appDb.updateTable('bookings').set({ price_cents: 0 }).where('id', '=', booking).execute(), '42501');
+    await expectPgError(appDb.updateTable('bookings').set({ customer_id: null }).where('id', '=', booking).execute(), '42501');
+    // Il prezzo lo cambia l'admin con traccia (E7): il grant c'è, il vincolo è nel servizio.
+    await appDb.updateTable('bookings').set({ price_cents: 0 }).where('id', '=', booking).execute();
     await appDb
       .updateTable('payments')
       .set({ voided_at: new Date(), voided_by: staff.id, void_reason: 'errore' })

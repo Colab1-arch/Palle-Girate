@@ -60,6 +60,8 @@ export interface BookingDetail {
     cancelNote: string | null;
     /** Gli spostamenti straordinari fatti dall'admin, dal più vecchio. */
     moves: Array<{ fromCourtName: string; fromStartsAt: string; toCourtName: string; toStartsAt: string; reason: string; movedAt: string }>;
+    /** I cambi di prezzo dell'admin (prenotazioni con etichetta), dal più vecchio. */
+    priceChanges: Array<{ oldPriceCents: number; newPriceCents: number; note: string; changedAt: string }>;
   };
   payments: Array<{
     id: string;

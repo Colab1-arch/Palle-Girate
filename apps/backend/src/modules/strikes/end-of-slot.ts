@@ -47,6 +47,7 @@ async function alertUnpaidSpecials(ctx: ServiceContext, now: Date): Promise<numb
     .select('id')
     .where('ends_at', '<=', now)
     .where('payment_state', '=', 'due')
+    .where('price_cents', '>', 0)
     .where('state', 'in', ['active', 'late_cancelled'])
     .where('customer_id', 'is', null)
     .where(sql<boolean>`NOT EXISTS (

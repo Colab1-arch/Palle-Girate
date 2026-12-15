@@ -136,7 +136,7 @@ describe('gestionale: agenda', () => {
         body: {
           booking: {
             id: 'b1', courtId: 'c', customerId: CUSTOMER_ID, label: null, kind: 'standard', startsAt: rome(TODAY, '10:00'), endsAt: rome(TODAY, '11:00'),
-            state: 'active', paymentState: 'paid', priceCents: 1200, priceNote: null, cancelReason: null, cancelNote: null, moves: [],
+            state: 'active', paymentState: 'paid', priceCents: 1200, priceNote: null, cancelReason: null, cancelNote: null, moves: [], priceChanges: [],
           },
           payments: [
             { id: 'p1', kind: 'payment', amountCents: 1200, receivedAt: rome(TODAY, '09:30'), note: null, voidedAt: null, voidReason: null },
@@ -158,7 +158,7 @@ describe('gestionale: agenda', () => {
         body: {
           booking: {
             id: 'b1', courtId: 'c', customerId: CUSTOMER_ID, label: null, kind: 'standard', startsAt: rome(TODAY, '10:00'), endsAt: rome(TODAY, '11:00'),
-            state: 'cancelled', paymentState: 'none', priceCents: 1200, priceNote: null, cancelReason: 'strike_blocked', cancelNote: null, moves: [],
+            state: 'cancelled', paymentState: 'none', priceCents: 1200, priceNote: null, cancelReason: 'strike_blocked', cancelNote: null, moves: [], priceChanges: [],
           },
           payments: [],
         },
@@ -175,7 +175,7 @@ function detailBody(overrides: Record<string, unknown> = {}) {
   return {
     booking: {
       id: 'b1', courtId: 'c', customerId: CUSTOMER_ID, label: null, kind: 'standard', startsAt: rome(TOMORROW, '10:00'), endsAt: rome(TOMORROW, '11:00'),
-      state: 'active', paymentState: 'due', priceCents: 1200, priceNote: null, cancelReason: null, cancelNote: null, moves: [],
+      state: 'active', paymentState: 'due', priceCents: 1200, priceNote: null, cancelReason: null, cancelNote: null, moves: [], priceChanges: [],
       ...overrides,
     },
     payments: [],
@@ -244,6 +244,48 @@ describe('gestionale: interventi straordinari dell\'admin', () => {
     });
     expect(within(dialog).getByText("Cancellata dall'ASD: campo allagato")).toBeInTheDocument();
     expect(within(dialog).getByText(/Da Calcio 1, .* 09:00 a Tennis 1, .* 10:00: lavori/)).toBeInTheDocument();
+  });
+  it('«Cambia prezzo»: per le prenotazioni con etichetta non pagate, solo all\'admin', async () => {
+    const label = { customerId: null, label: 'Torneo scuola', kind: 'special' };
+    const admin = await openDetail('admin', label);
+    expect(within(admin.dialog).getByRole('button', { name: 'Cambia prezzo' })).toBeInTheDocument();
+    expect(within(admin.dialog).queryByRole('button', { name: /straordinari/ })).not.toBeInTheDocument();
+  });
+
+  it('non offre «Cambia prezzo» alla reception né alle prenotazioni con etichetta già pagate', async () => {
+    const label = { customerId: null, label: 'Torneo scuola', kind: 'special' };
+    const reception = await openDetail('reception', label);
+    expect(within(reception.dialog).queryByRole('button', { name: 'Cambia prezzo' })).not.toBeInTheDocument();
+  });
+
+  it('non offre «Cambia prezzo» per una prenotazione con etichetta già pagata', async () => {
+    const paid = await openDetail('admin', { customerId: null, label: 'Torneo scuola', kind: 'special', paymentState: 'paid' });
+    expect(within(paid.dialog).queryByRole('button', { name: 'Cambia prezzo' })).not.toBeInTheDocument();
+  });
+
+  it('«Cambia prezzo» chiede importo e nota obbligatoria e chiama PATCH price', async () => {
+    const label = { customerId: null, label: 'Torneo scuola', kind: 'special' };
+    const { calls, user, dialog } = await openDetail('admin', label, { 'PATCH /api/staff/bookings/b1/price': { body: { id: 'b1' } } });
+    await user.click(within(dialog).getByRole('button', { name: 'Cambia prezzo' }));
+    const confirm = await screen.findByRole('dialog', { name: 'Cambia prezzo' });
+    expect(within(confirm).getByRole('button', { name: 'Sì, cambia il prezzo' })).toBeDisabled();
+    const price = within(confirm).getByLabelText('Nuovo prezzo in euro');
+    await user.clear(price);
+    await user.type(price, '25,00');
+    expect(within(confirm).getByRole('button', { name: 'Sì, cambia il prezzo' })).toBeDisabled();
+    await user.type(within(confirm).getByLabelText('Nota'), 'accordo con la scuola');
+    await user.click(within(confirm).getByRole('button', { name: 'Sì, cambia il prezzo' }));
+    expect(await screen.findByText('Prezzo cambiato.')).toBeInTheDocument();
+    expect(calls.find((c) => c.path.endsWith('/price'))?.body).toEqual({ priceCents: 2500, note: 'accordo con la scuola' });
+  });
+
+  it('il dettaglio elenca i cambi di prezzo e a 0 € non mostra «Da incassare»', async () => {
+    const { dialog } = await openDetail('admin', {
+      customerId: null, label: 'Torneo scuola', kind: 'special', priceCents: 0,
+      priceChanges: [{ oldPriceCents: 1800, newPriceCents: 0, note: 'omaggio', changedAt: rome(TODAY, '10:30') }],
+    });
+    expect(within(dialog).getByText(/18,00.*→.*0,00.* alle 10:30: omaggio/)).toBeInTheDocument();
+    expect(within(dialog).queryByText('Da incassare')).not.toBeInTheDocument();
   });
 });
 

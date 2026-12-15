@@ -26,6 +26,9 @@ export const strikeRequestSchema = z.object({ reason: z.string().trim().min(1).m
 
 export const staffBookingRequestSchema = bookingRequestSchema.extend({ customerId: z.uuid() }).strict();
 export const adminMoveRequestSchema = bookingRequestSchema.extend({ reason: z.string().trim().min(1).max(500) }).strict();
+export const bookingPriceChangeRequestSchema = z
+  .object({ priceCents: z.number().int().min(0).max(10_000_000), note: z.string().trim().min(1).max(500) })
+  .strict();
 const ownerFields = { customerId: z.uuid().optional(), label: z.string().trim().min(1).max(120).optional() };
 export const specialBookingRequestSchema = z.object({
   courtId: z.uuid(),

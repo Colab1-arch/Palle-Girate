@@ -270,7 +270,7 @@ describe('gestionale admin: annullo di un pagamento', () => {
   const DETAIL = {
     booking: {
       id: 'b1', courtId: 'c', customerId: CUSTOMER_ID, label: null, kind: 'standard', startsAt: rome(TODAY, '10:00'), endsAt: rome(TODAY, '11:00'),
-      state: 'active', paymentState: 'paid', priceCents: 1200, priceNote: null, cancelReason: null, cancelNote: null, moves: [],
+      state: 'active', paymentState: 'paid', priceCents: 1200, priceNote: null, cancelReason: null, cancelNote: null, moves: [], priceChanges: [],
     },
     payments: [
       { id: 'p1', kind: 'payment', amountCents: 1200, receivedAt: rome(TODAY, '09:30'), note: null, voidedAt: null, voidReason: null },

@@ -69,9 +69,13 @@ export async function listAgenda(db: Kysely<Database>, date: string): Promise<Ag
   }));
 }
 
-/** Prenotazioni da incassare: fasce finite ancora dovute, multe, cancellazioni tardive non pagate. */
+/**
+ * Prenotazioni da incassare: fasce finite ancora dovute, multe, cancellazioni tardive non pagate. Una fascia a 0 €
+ * (prenotazione con etichetta portata a zero dall'admin) non c'è niente da incassare e non compare.
+ */
 export async function listUnpaid(db: Kysely<Database>, now: Date): Promise<UnpaidEntry[]> {
   const rows = await baseQuery(db)
+    .where('bookings.price_cents', '>', 0)
     .where((eb) => eb.or([
       eb('bookings.payment_state', '=', 'unpaid_strike'),
       eb.and([eb('bookings.state', '=', 'late_cancelled'), eb('bookings.payment_state', '=', 'due')]),
@@ -108,14 +112,22 @@ export interface MoveEntry {
   movedAt: string;
 }
 
+/** Cambio di prezzo dell'admin su una prenotazione con etichetta. */
+export interface PriceChangeEntry {
+  oldPriceCents: number;
+  newPriceCents: number;
+  note: string;
+  changedAt: string;
+}
+
 /**
- * Dettaglio di una prenotazione con i suoi movimenti di cassa (anche annullati) e gli spostamenti straordinari,
+ * Dettaglio di una prenotazione con i suoi movimenti di cassa (anche annullati), gli spostamenti straordinari e i cambi di prezzo,
  * in ordine cronologico, per la scheda della reception.
  */
 export async function getBookingWithPayments(
   db: Kysely<Database>,
   bookingId: string,
-): Promise<{ booking: Booking; payments: PaymentEntry[]; moves: MoveEntry[] }> {
+): Promise<{ booking: Booking; payments: PaymentEntry[]; moves: MoveEntry[]; priceChanges: PriceChangeEntry[] }> {
   const booking = await db.selectFrom('bookings').selectAll().where('id', '=', bookingId).executeTakeFirst();
   if (!booking) throw new DomainError('NOT_FOUND');
   const rows = await db.selectFrom('payments').selectAll().where('booking_id', '=', bookingId).orderBy('received_at').orderBy('id').execute();
@@ -131,6 +143,13 @@ export async function getBookingWithPayments(
     .orderBy('booking_moves.moved_at')
     .orderBy('booking_moves.id')
     .execute();
+  const priceChanges = await db
+    .selectFrom('booking_price_changes')
+    .select(['old_price_cents', 'new_price_cents', 'note', 'changed_at'])
+    .where('booking_id', '=', bookingId)
+    .orderBy('changed_at')
+    .orderBy('id')
+    .execute();
   return {
     booking,
     payments: rows.map((p) => ({
@@ -141,6 +160,9 @@ export async function getBookingWithPayments(
       fromCourtName: m.from_court_name, fromStartsAt: m.from_starts_at.toISOString(),
       toCourtName: m.to_court_name, toStartsAt: m.to_starts_at.toISOString(),
       reason: m.reason, movedAt: m.moved_at.toISOString(),
+    })),
+    priceChanges: priceChanges.map((c) => ({
+      oldPriceCents: c.old_price_cents, newPriceCents: c.new_price_cents, note: c.note, changedAt: c.changed_at.toISOString(),
     })),
   };
 }

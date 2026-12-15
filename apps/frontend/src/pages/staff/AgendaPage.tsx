@@ -51,7 +51,7 @@ function AgendaBooking({ entry, onPay, onDetail }: { entry: AgendaEntry; onPay: 
         {format.range(entry.startsAt, entry.endsAt)} · {format.price(entry.priceCents)}
       </p>
       {entry.cardNumber ? <p>{t('agenda.card', { number: entry.cardNumber })}</p> : null}
-      <BookingBadges state={entry.state} paymentState={entry.paymentState} />
+      <BookingBadges state={entry.state} paymentState={entry.paymentState} priceCents={entry.priceCents} />
       <div className="flex flex-wrap gap-1">
         {isPayable(entry) ? (
           <Button aria-label={`${t('agenda.collect')}: ${label}`} onClick={onPay}>

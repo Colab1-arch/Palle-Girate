@@ -1,11 +1,12 @@
 import {
-  adminMoveRequestSchema, agendaQuerySchema, bookingRequestSchema, closureRequestSchema, noteRequestSchema, reasonRequestSchema,
+  adminMoveRequestSchema, agendaQuerySchema, bookingPriceChangeRequestSchema, bookingRequestSchema, closureRequestSchema, noteRequestSchema, reasonRequestSchema,
   seriesRequestSchema, specialBookingRequestSchema, staffBookingRequestSchema,
 } from '@palle/shared';
 import type { FastifyInstance } from 'fastify';
 import { DomainError } from '../../domain/errors.js';
 import { adminCancelBooking, adminMoveBooking } from '../../modules/bookings/admin-interventions.js';
 import { cancelBooking } from '../../modules/bookings/cancel.js';
+import { changeBookingPrice } from '../../modules/bookings/price-change.js';
 import { modifyBooking } from '../../modules/bookings/modify.js';
 import { getBookingWithPayments, listAgenda, listUnpaid } from '../../modules/bookings/queries.js';
 import { createSeries, previewSeries } from '../../modules/bookings/series.js';
@@ -27,8 +28,8 @@ export function staffBookingRoutes(app: FastifyInstance): void {
   app.get('/api/staff/unpaid', access, () => listUnpaid(db, app.deps.now()));
 
   app.get('/api/staff/bookings/:id', access, async (request) => {
-    const { booking, payments, moves } = await getBookingWithPayments(db, parse(idParams, request.params).id);
-    return { booking: { ...bookingDto(booking), cancelReason: booking.cancel_reason, cancelNote: booking.cancel_note, moves }, payments };
+    const { booking, payments, moves, priceChanges } = await getBookingWithPayments(db, parse(idParams, request.params).id);
+    return { booking: { ...bookingDto(booking), cancelReason: booking.cancel_reason, cancelNote: booking.cancel_note, moves, priceChanges }, payments };
   });
 
   app.post('/api/staff/bookings', access, async (request, reply) => {
@@ -75,6 +76,12 @@ export function staffBookingRoutes(app: FastifyInstance): void {
   app.post('/api/staff/bookings/:id/admin-move', adminAccess, async (request) => {
     const body = parse(adminMoveRequestSchema, request.body);
     return bookingDto(await adminMoveBooking(app.deps, requireActor(request), { bookingId: parse(idParams, request.params).id, ...body }));
+  });
+
+  // Prezzo di una prenotazione con etichetta non pagata (E7): solo admin, con la nota obbligatoria.
+  app.patch('/api/staff/bookings/:id/price', adminAccess, async (request) => {
+    const body = parse(bookingPriceChangeRequestSchema, request.body);
+    return bookingDto(await changeBookingPrice(app.deps, requireActor(request), { bookingId: parse(idParams, request.params).id, ...body }));
   });
 
   app.post('/api/staff/bookings/:id/payments', access, async (request, reply) => {

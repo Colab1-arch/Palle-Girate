@@ -166,7 +166,7 @@ export async function listCustomerBookings(
       state: b.state,
       paymentState: b.payment_state,
       priceCents: b.price_cents,
-      cancellation: b.state === 'active' ? cancellationKindFor(b, move !== undefined, now, rules) : 'not_allowed',
+      cancellation: b.state === 'active' ? cancellationKindFor({ ...b, customer_id: customerId }, move !== undefined, now, rules) : 'not_allowed',
       cancelReason: b.cancel_reason,
       adminNote: b.cancel_note,
       adminMove: move ? { reason: move.reason, fromCourtName: move.from_court_name, fromStartsAt: move.from_starts_at.toISOString() } : null,

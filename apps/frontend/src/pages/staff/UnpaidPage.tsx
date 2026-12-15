@@ -49,7 +49,7 @@ export function UnpaidPage() {
                 <p>
                   {entry.courtName}, {format.dayOfInstant(entry.startsAt)}, {format.time(entry.startsAt)} · {format.price(entry.priceCents)}
                 </p>
-                <BookingBadges state={entry.state} paymentState={entry.paymentState} />
+                <BookingBadges state={entry.state} paymentState={entry.paymentState} priceCents={entry.priceCents} />
               </div>
               <div className="flex flex-wrap items-start gap-3">
               {isAdmin && entry.customerId ? (

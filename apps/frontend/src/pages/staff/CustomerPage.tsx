@@ -51,7 +51,7 @@ function BookingRow({ booking, onPay, onCancel, onWaive }: {
     <li className="flex flex-col gap-2 rounded-lg border-2 border-sage p-3">
       <p className="font-bold">{label}</p>
       <p>{format.price(booking.priceCents)}</p>
-      <BookingBadges state={booking.state} paymentState={booking.paymentState} />
+      <BookingBadges state={booking.state} paymentState={booking.paymentState} priceCents={booking.priceCents} />
       {onPay || onCancel || onWaive ? (
         <div className="flex flex-wrap gap-2">
           {onPay ? (

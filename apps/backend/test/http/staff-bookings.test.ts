@@ -148,4 +148,20 @@ describe('gestionale: interventi straordinari dell\'admin', () => {
       }],
     });
   });
+  it('PATCH /api/staff/bookings/:id/price → 200 da admin, 403 dalla reception, 400 senza nota; il dettaglio riporta priceChanges', async () => {
+    const { t, app, call, calcio } = await setup();
+    const id = (await call('POST', '/api/staff/bookings/special', { courtId: calcio.id, startsAt: '2026-11-07T07:00:00Z', slotCount: 1, label: 'Torneo scuola' })).json<{ id: string }>().id;
+    const admin = await sessionFor(t.appDb, await insertStaff(t.ownerDb, 'admin'), NOW);
+    const patch = (headers: Record<string, string>, payload: object) =>
+      app.inject({ method: 'PATCH', url: `/api/staff/bookings/${id}/price`, headers, payload });
+    const asAdmin = (payload: object) => patch(authHeaders(admin), payload);
+
+    expect((await patch(authHeaders(await sessionFor(t.appDb, await insertStaff(t.ownerDb, 'reception'), NOW)), { priceCents: 0, note: 'Omaggio' })).statusCode).toBe(403);
+    expect((await asAdmin({ priceCents: 0 })).statusCode).toBe(400);
+    const changed = await asAdmin({ priceCents: 0, note: 'Omaggio' });
+    expect([changed.statusCode, changed.json()]).toEqual([200, expect.objectContaining({ id, priceCents: 0, state: 'active' }) as unknown]);
+
+    const detail = (await call('GET', `/api/staff/bookings/${id}`)).json<{ booking: object }>();
+    expect(detail.booking).toMatchObject({ priceChanges: [{ newPriceCents: 0, note: 'Omaggio', changedAt: NOW.toISOString() }] });
+  });
 });

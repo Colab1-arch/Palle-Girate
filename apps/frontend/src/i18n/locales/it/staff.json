@@ -95,7 +95,21 @@
     "strikeBlocked": "Cancellata: con 2 strike il cliente non può prenotare",
     "adminCancelled": "Cancellata dall'ASD: {{reason}}",
     "moves": "Spostamenti straordinari",
-    "moveLine": "Da {{from}} a {{to}}: {{reason}}"
+    "moveLine": "Da {{from}} a {{to}}: {{reason}}",
+    "priceChanges": "Cambi di prezzo",
+    "priceChangeLine": "{{from}} → {{to}} il {{date}} alle {{time}}: {{note}}"
+  },
+  "priceChange": {
+    "button": "Cambia prezzo",
+    "title": "Cambia prezzo",
+    "intro": "Scrivi il nuovo importo e il motivo. A 0 € la prenotazione non risulta più da incassare.",
+    "priceLabel": "Nuovo prezzo in euro",
+    "priceInvalid": "Scrivi un importo valido, per esempio 25,00.",
+    "noteLabel": "Nota",
+    "missingNote": "Scrivi perché cambia il prezzo.",
+    "confirm": "Sì, cambia il prezzo",
+    "keep": "No, lascia com'è",
+    "done": "Prezzo cambiato."
   },
   "adminCancel": {
     "button": "Cancellazione straordinaria",

@@ -7,11 +7,13 @@ import { Loading } from '../../components/Loading';
 import { Modal } from '../../components/Modal';
 import { ReasonConfirmDialog } from '../../components/ReasonConfirmDialog';
 import { api } from '../../lib/api';
+import { romeDate } from '../../lib/format';
 import { useBookingDetail } from '../../lib/staffQueries';
 import { useFormatters } from '../../lib/useFormatters';
 import { useStaffT } from '../../lib/useStaffT';
 import { AdminMoveDialog } from './AdminMoveDialog';
 import { BookingBadges } from './BookingBadges';
+import { PriceChangeDialog } from './PriceChangeDialog';
 
 /** Dettaglio di una prenotazione con i movimenti di cassa (anche quelli annullati). */
 export function BookingDetailDialog({ bookingId, courtName, onClose }: { bookingId: string; courtName?: string; onClose: () => void }) {
@@ -21,7 +23,7 @@ export function BookingDetailDialog({ bookingId, courtName, onClose }: { booking
   const detail = useBookingDetail(bookingId);
   const [voiding, setVoiding] = useState<{ id: string; price: string } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [extra, setExtra] = useState<'cancel' | 'move' | null>(null);
+  const [extra, setExtra] = useState<'cancel' | 'move' | 'price' | null>(null);
 
   // Annullare un pagamento è riservato all'admin; la finestra della motivazione prende il posto del dettaglio e poi lo restituisce.
   if (voiding) {
@@ -77,6 +79,20 @@ export function BookingDetailDialog({ bookingId, courtName, onClose }: { booking
     );
   }
 
+  if (extra === 'price' && detail.data) {
+    return (
+      <PriceChangeDialog
+        bookingId={bookingId}
+        currentCents={detail.data.booking.priceCents}
+        onClose={() => { setExtra(null); }}
+        onChanged={() => {
+          setExtra(null);
+          setNotice(t('priceChange.done'));
+        }}
+      />
+    );
+  }
+
   let body;
   if (detail.isPending) {
     body = <Loading />;
@@ -86,6 +102,8 @@ export function BookingDetailDialog({ bookingId, courtName, onClose }: { booking
     const { booking, payments } = detail.data;
     // Solo l'admin, solo per le prenotazioni dei clienti ancora attive e non iniziate.
     const canIntervene = user?.role === 'admin' && booking.customerId !== null && booking.state === 'active' && new Date(booking.startsAt) > new Date();
+    // Solo l'admin, solo per le prenotazioni con etichetta attive e ancora da pagare.
+    const canChangePrice = user?.role === 'admin' && booking.customerId === null && booking.state === 'active' && booking.paymentState === 'due';
     body = (
       <>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
@@ -118,7 +136,7 @@ export function BookingDetailDialog({ bookingId, courtName, onClose }: { booking
           </dd>
           <dt className="font-semibold">{t('detail.status')}</dt>
           <dd>
-            <BookingBadges state={booking.state} paymentState={booking.paymentState} />
+            <BookingBadges state={booking.state} paymentState={booking.paymentState} priceCents={booking.priceCents} />
           </dd>
           {booking.cancelReason === 'admin_cancelled' ? (
             <>
@@ -149,6 +167,31 @@ export function BookingDetailDialog({ bookingId, courtName, onClose }: { booking
               ))}
             </ul>
           </>
+        ) : null}
+        {booking.priceChanges.length > 0 ? (
+          <>
+            <h3 className="text-xl font-bold">{t('detail.priceChanges')}</h3>
+            <ul className="flex flex-col gap-1">
+              {booking.priceChanges.map((change) => (
+                <li key={change.changedAt}>
+                  {t('detail.priceChangeLine', {
+                    from: format.price(change.oldPriceCents),
+                    to: format.price(change.newPriceCents),
+                    date: format.shortDate(romeDate(change.changedAt)),
+                    time: format.time(change.changedAt),
+                    note: change.note,
+                  })}
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : null}
+        {canChangePrice ? (
+          <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" onClick={() => { setNotice(null); setExtra('price'); }}>
+              {t('priceChange.button')}
+            </Button>
+          </div>
         ) : null}
         {canIntervene ? (
           <div className="flex flex-wrap gap-2">
