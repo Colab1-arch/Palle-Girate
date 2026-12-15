@@ -1,16 +1,15 @@
 import i18n, { type TFunction } from 'i18next';
 import { ApiError } from './api';
 import { createFormatters } from './format';
-import { centsToEuroText } from './money';
 
-/** Valori da inserire nel testo: `validUntil` come data nella lingua di `t`, `amount` come importo (da `openDebtCents`). */
+/** Valori da inserire nel testo, nella lingua di `t`: `validUntil` come data, `amount` come importo con il simbolo (da `openDebtCents`). */
 function detailValues(t: TFunction, error: unknown): Record<string, string> {
   if (!(error instanceof ApiError)) return {};
   const lng = (t as TFunction & { lng?: string }).lng ?? i18n.resolvedLanguage ?? 'it';
   const values: Record<string, string> = {};
   const { validUntil, openDebtCents } = error.details ?? {};
   if (typeof validUntil === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(validUntil)) values.validUntil = createFormatters(lng).shortDate(validUntil);
-  if (typeof openDebtCents === 'number') values.amount = centsToEuroText(openDebtCents);
+  if (typeof openDebtCents === 'number') values.amount = createFormatters(lng).price(openDebtCents);
   return values;
 }
 

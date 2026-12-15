@@ -351,7 +351,7 @@
     "TOO_MANY_REQUESTS": "Too many requests in a short time. Wait a moment and try again.",
     "LOGIN_TAKEN": "This username is already in use.",
     "TOO_MANY_OPEN_REQUESTS": "You already have 5 open requests: wait for a reply before sending more.",
-    "OPEN_DEBT": "You can't delete your account: you owe {{amount}} €, to pay at the desk.",
+    "OPEN_DEBT": "You can't delete your account: you owe {{amount}}, to pay at the desk.",
     "INTERNAL": "Something went wrong on our side. Please try again shortly.",
     "NETWORK": "I cannot connect. Check your connection and try again.",
     "UNKNOWN": "Something went wrong. Please try again."
