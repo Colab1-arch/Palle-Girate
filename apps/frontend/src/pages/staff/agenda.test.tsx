@@ -3,7 +3,7 @@ import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { AVAILABILITY, rome, TENNIS_ID, TODAY, TOMORROW } from '../../test/fixtures';
 import { meAs, featuresOn, mockApi, renderApp } from '../../test/render';
-import { agendaEntry, CUSTOMER_ID } from '../../test/staffFixtures';
+import { agendaEntry, CUSTOMER_ID, staffCustomer } from '../../test/staffFixtures';
 
 function staffApi(agenda: unknown[], extra: Parameters<typeof mockApi>[0] = {}) {
   return mockApi({
@@ -141,7 +141,7 @@ describe('gestionale: agenda', () => {
     const { user } = renderApp(AGENDA_URL);
     await user.click(await screen.findByRole('button', { name: /^Dettaglio/ }));
     const dialog = await screen.findByRole('dialog', { name: 'Dettaglio della prenotazione' });
-    expect(await within(dialog).findByText(/Incasso 12,00/)).toBeInTheDocument();
+    expect(await within(dialog).findByText('Incasso in contanti')).toBeInTheDocument();
     expect(dialog).toHaveTextContent('Tennis 1');
     expect(dialog).toHaveTextContent('Pagata');
   });
@@ -176,6 +176,74 @@ function detailBody(overrides: Record<string, unknown> = {}) {
   };
 }
 
+describe('gestionale: il dettaglio della prenotazione (bozza dettaglio.html)', () => {
+  const PAID = { id: 'p1', kind: 'payment', amountCents: 1200, receivedAt: rome(TODAY, '09:30'), note: null, voidedAt: null, voidReason: null };
+
+  async function openToday(role: 'admin' | 'reception', booking: Record<string, unknown>, payments: unknown[] = [], extra: Parameters<typeof mockApi>[0] = {}) {
+    const calls = staffApi([agendaEntry()], {
+      'GET /api/auth/me': meAs(role),
+      'GET /api/staff/bookings/b1': { body: { ...detailBody({ startsAt: rome(TODAY, '13:00'), endsAt: rome(TODAY, '14:00'), ...booking }), payments } },
+      ...extra,
+    });
+    const { user } = renderApp(AGENDA_URL);
+    await user.click(await screen.findByRole('button', { name: /^Dettaglio/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Dettaglio della prenotazione' });
+    await within(dialog).findByText('Cassa');
+    return { calls, user, dialog };
+  }
+
+  it('in alto dice campo, cliente (che apre la scheda), giorno, orario, prezzo e stato', async () => {
+    const { dialog } = await openToday('reception', { paymentState: 'paid' }, [PAID]);
+    expect(within(dialog).getByText('Tennis 1')).toBeInTheDocument();
+    expect(within(dialog).getByRole('link', { name: 'Mario Rossi' })).toHaveAttribute('href', `/gestionale/clienti/${CUSTOMER_ID}`);
+    expect(dialog).toHaveTextContent(/oggi · 13:00–14:00 · 12\s€/);
+    expect(within(dialog).getByText('Pagata')).toBeInTheDocument();
+    // Si chiude con la ×: niente più «Chiudi» a tutta larghezza.
+    expect(within(dialog).getAllByRole('button', { name: 'Chiudi' })).toHaveLength(1);
+  });
+
+  it('la cassa ha una riga per movimento; un pagamento annullato resta, con il motivo', async () => {
+    const voided = { ...PAID, id: 'p0', amountCents: 2000, receivedAt: rome(TODAY, '09:00'), voidedAt: rome(TODAY, '09:10'), voidReason: 'importo sbagliato' };
+    const { dialog } = await openToday('reception', { paymentState: 'paid' }, [voided, PAID]);
+    const rows = within(within(dialog).getByRole('list', { name: 'Cassa' })).getAllByRole('listitem');
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toHaveTextContent(/Incasso in contanti · annullato.*oggi, 09:00 · «importo sbagliato».*20\s€/);
+    expect(rows[1]).toHaveTextContent(/Incasso in contanti.*oggi, 09:30.*12\s€/);
+  });
+
+  it('una prenotazione da pagare si incassa dal dettaglio, con la finestra «Incassa»', async () => {
+    const { calls, user, dialog } = await openToday('reception', {}, [], {
+      'POST /api/staff/bookings/b1/payments': { status: 201, body: { paymentId: 'p1', strikesCleared: 0 } },
+      [`GET /api/staff/customers/${CUSTOMER_ID}`]: { body: staffCustomer() },
+    });
+    expect(within(dialog).getByText('Da pagare')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: /^Incassa · 12\s€$/ }));
+    const pay = await screen.findByRole('dialog', { name: 'Vuoi incassare questa prenotazione?' });
+    expect(pay).toHaveTextContent('Mario Rossi, Tennis 1, 13:00–14:00');
+    await user.click(within(pay).getByRole('button', { name: /^Incassato · 12/ }));
+    expect(await screen.findByText('Incasso registrato.')).toBeInTheDocument();
+    expect(calls.some((c) => c.method === 'POST' && c.path === '/api/staff/bookings/b1/payments')).toBe(true);
+    expect(screen.getByRole('dialog', { name: 'Dettaglio della prenotazione' })).toBeInTheDocument();
+  });
+
+  it('una partita finita senza pagamento dice che ha portato uno strike e si può ancora incassare', async () => {
+    const { dialog } = await openToday('reception', { paymentState: 'unpaid_strike' });
+    expect(within(dialog).getByText('Non pagata')).toBeInTheDocument();
+    expect(dialog).toHaveTextContent('finita senza pagamento: ha portato uno strike');
+    expect(within(dialog).getByRole('button', { name: /^Incassa · 12\s€$/ })).toBeInTheDocument();
+  });
+
+  it('una prenotazione già pagata non offre «Incassa»', async () => {
+    const { dialog } = await openToday('admin', { paymentState: 'paid' }, [PAID]);
+    expect(within(dialog).queryByRole('button', { name: /^Incassa/ })).not.toBeInTheDocument();
+  });
+
+  it('la cancellazione straordinaria ha lo stile delle azioni che tolgono qualcosa', async () => {
+    const { dialog } = await openToday('admin', {});
+    expect(within(dialog).getByRole('button', { name: 'Cancellazione straordinaria' })).toHaveClass('text-busy-fg');
+  });
+});
+
 describe('gestionale: interventi straordinari dell\'admin', () => {
   async function openDetail(role: 'admin' | 'reception', booking: Record<string, unknown>, extra: Parameters<typeof mockApi>[0] = {}) {
     const calls = staffApi([agendaEntry({ startsAt: rome(TOMORROW, '10:00'), endsAt: rome(TOMORROW, '11:00') })], {
@@ -186,7 +254,7 @@ describe('gestionale: interventi straordinari dell\'admin', () => {
     const { user } = renderApp(AGENDA_URL);
     await user.click(await screen.findByRole('button', { name: /^Dettaglio/ }));
     const dialog = await screen.findByRole('dialog', { name: 'Dettaglio della prenotazione' });
-    await within(dialog).findByText('Tipo');
+    await within(dialog).findByText('Cassa');
     return { calls, user, dialog };
   }
 

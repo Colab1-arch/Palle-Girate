@@ -90,26 +90,19 @@
   },
   "detail": {
     "title": "Dettaglio della prenotazione",
-    "court": "Campo",
-    "when": "Quando",
-    "kind": "Tipo",
-    "who": "Chi",
     "openCustomer": "Apri la scheda del cliente",
-    "price": "Prezzo",
-    "status": "Stato",
-    "movements": "Movimenti di cassa",
+    "cash": "Cassa",
     "noMovements": "Nessun movimento.",
     "movement": {
-      "payment": "Incasso",
-      "refund": "Rimborso"
+      "payment": "Incasso in contanti",
+      "refund": "Rimborso in contanti"
     },
+    "strikeNote": "finita senza pagamento: ha portato uno strike",
+    "pay": "Incassa · {{price}}",
     "voided": "annullato",
-    "cancelReason": "Motivo della cancellazione",
     "strikeBlocked": "Cancellata: con 2 strike il cliente non può prenotare",
     "adminCancelled": "Cancellata dall'ASD: {{reason}}",
-    "moves": "Spostamenti straordinari",
     "moveLine": "Da {{from}} a {{to}}: {{reason}}",
-    "priceChanges": "Cambi di prezzo",
     "priceChangeLine": "{{from}} → {{to}} il {{date}} alle {{time}}: {{note}}"
   },
   "priceChange": {

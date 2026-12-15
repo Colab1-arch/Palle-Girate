@@ -295,7 +295,7 @@ describe('gestionale admin: annullo di un pagamento', () => {
     const { user } = renderApp(`/gestionale/tabellone?giorno=${TODAY}`);
     await user.click(await screen.findByRole('button', { name: /^Dettaglio/ }));
     const dialog = await screen.findByRole('dialog', { name: 'Dettaglio della prenotazione' });
-    await within(dialog).findByText(/Incasso 12,00/);
+    await within(dialog).findByText('Incasso in contanti');
     expect(within(dialog).queryByRole('button', { name: /Annulla pagamento/ })).not.toBeInTheDocument();
   });
 
@@ -304,7 +304,7 @@ describe('gestionale admin: annullo di un pagamento', () => {
     const { user } = renderApp(`/gestionale/tabellone?giorno=${TODAY}`);
     await user.click(await screen.findByRole('button', { name: /^Dettaglio/ }));
     const dialog = await screen.findByRole('dialog', { name: 'Dettaglio della prenotazione' });
-    await within(dialog).findByText(/Incasso 12,00/);
+    await within(dialog).findByText('Incasso in contanti');
     expect(within(dialog).queryByRole('button', { name: /Annulla pagamento/ })).not.toBeInTheDocument();
   });
 
@@ -313,7 +313,7 @@ describe('gestionale admin: annullo di un pagamento', () => {
     const { user } = renderApp(`/gestionale/tabellone?giorno=${TODAY}`);
     await user.click(await screen.findByRole('button', { name: /^Dettaglio/ }));
     const detail = await screen.findByRole('dialog', { name: 'Dettaglio della prenotazione' });
-    await within(detail).findByText(/Incasso 12,00/);
+    await within(detail).findByText('Incasso in contanti');
     expect(within(detail).getAllByRole('button', { name: /Annulla pagamento/ })).toHaveLength(1);
 
     await user.click(within(detail).getByRole('button', { name: /Annulla pagamento/ }));

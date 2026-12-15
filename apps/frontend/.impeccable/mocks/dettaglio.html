@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Gestionale: dettaglio della prenotazione (bozza)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --g:#043725; --g2:#0a4430; --c:#FBF1D6; --o:#E2A93B; --o2:#F6E2B0; --paper:#fffaf0; --r:#7f1d12; --r2:#f6d5d0; --line:#e3d8b8; --mu:#3d5a45; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { width:1440px; background:#5d7766; color:var(--g); font:16px/1.35 'Atkinson Hyperlegible', sans-serif; padding:28px 40px 40px; }
+  .intro { color:var(--c); margin-bottom:22px; }
+  .intro h1 { font:800 34px/1 'Saira Condensed'; text-transform:uppercase; }
+  .intro p { font-size:16px; margin-top:6px; max-width:1100px; }
+  .grid { display:grid; grid-template-columns:840px; gap:34px; justify-content:center; }
+  .cap { color:var(--c); font-weight:700; font-size:15px; margin-bottom:8px; }
+  .cap b { font:800 19px/1 'Saira Condensed'; text-transform:uppercase; margin-right:6px; }
+
+  .modal { background:var(--c); border-radius:18px; padding:22px 26px 20px; box-shadow:0 24px 60px rgba(0,0,0,.4); }
+  .mh { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+  .mh h2 { font:800 30px/1 'Saira Condensed'; text-transform:uppercase; }
+  .x { flex:none; width:44px; height:44px; border:2px solid var(--g); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:28px; line-height:1; }
+  .bk { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 14px; margin:14px 0 4px; }
+  .bk b { font:800 26px/1 'Saira Condensed'; text-transform:uppercase; }
+  .bk span { font-weight:700; font-size:17px; }
+  .bk a { font-weight:700; font-size:17px; text-decoration:underline; }
+  .tag { font:700 12.5px/1 'Atkinson Hyperlegible'; border-radius:4px; padding:3px 6px; align-self:center; }
+  .tag.due { background:#fde7b0; color:#6b3a00; }
+  .tag.paid { background:#d9efd0; color:#14532d; }
+  .tag.fine { background:var(--r2); color:var(--r); }
+  .sub { font-size:15px; color:var(--mu); margin-bottom:14px; }
+
+  .box { border:2px solid var(--line); border-radius:12px; background:var(--paper); }
+  .box .k { font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:var(--mu); padding:10px 16px 4px; }
+  .mv { display:grid; grid-template-columns:1fr auto auto; align-items:center; gap:12px; padding:8px 16px 10px; }
+  .mv + .mv { border-top:1px solid var(--line); }
+  .mv b { font-weight:700; } .mv span { font-size:15px; color:var(--mu); }
+  .mv .p { font:800 22px/1 'Saira Condensed'; }
+  .mv.void { opacity:.6; } .mv.void .p { text-decoration:line-through; }
+  .none { padding:4px 16px 12px; color:var(--mu); }
+  .lnk { font-weight:700; font-size:14.5px; color:var(--r); text-decoration:underline; }
+  .hist { margin-top:12px; font-size:15px; } .hist li { margin:4px 0 0 18px; }
+
+  .foot { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:16px; padding-top:16px; border-top:1px solid #e3d6b3; }
+  .foot .sp { flex:1; }
+  .btn { border:2px solid var(--g); border-radius:10px; padding:10px 18px; font-weight:700; background:var(--paper); white-space:nowrap; }
+  .btn.go { background:var(--g); color:var(--c); }
+  .btn.rd { border-color:var(--r); color:var(--r); background:#fff; }
+  .note { margin-top:12px; color:var(--c); font-size:14.5px; }
+  .new { display:inline-block; background:var(--o); color:#2b1d00; font:700 11px/1 'Atkinson Hyperlegible'; border-radius:4px; padding:3px 5px; margin-left:6px; vertical-align:middle; text-transform:uppercase; letter-spacing:.05em; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Dettaglio della prenotazione · bozza</h1>
+  <p>Si apre dal Tabellone cliccando una prenotazione. Come le altre finestre: in alto il campo in grande, chi (il nome porta alla scheda), giorno, orario, prezzo e stato; sotto, il tipo e le note. Poi un riquadro «Cassa» con i movimenti, ognuno su una riga con l'importo. In fondo le azioni: a sinistra quelle straordinarie dell'admin, a destra quella di tutti i giorni. Niente più «Chiudi» a tutta larghezza: si chiude con la ×.</p>
+</div>
+<div class="grid">
+
+  <div>
+    <div class="cap"><b>A · Da pagare, domani</b> (admin)</div>
+    <div class="modal">
+      <div class="mh"><h2>Dettaglio della prenotazione</h2><span class="x">×</span></div>
+      <div class="bk"><b>Calcio</b><a>Conti Giorgio</a><span>· mercoledì 16 dicembre · 08:00–09:30 · 60 €</span><i class="tag due">Da pagare</i></div>
+      <div class="sub">Prenotazione normale</div>
+      <div class="box"><div class="k">Cassa</div><div class="none">Nessun movimento.</div></div>
+      <div class="foot"><span class="btn">Sposta (straordinario)</span><span class="btn rd">Cancellazione straordinaria</span><span class="sp"></span><span class="btn go">Incassa · 60 €<i class="new">nuovo</i></span></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="cap"><b>B · Pagata, oggi</b> (admin)</div>
+    <div class="modal">
+      <div class="mh"><h2>Dettaglio della prenotazione</h2><span class="x">×</span></div>
+      <div class="bk"><b>Tennis 1</b><a>Lodi Francesca</a><span>· oggi · 16:15–17:15 · 18 €</span><i class="tag paid">Pagata</i></div>
+      <div class="sub">Prenotazione normale</div>
+      <div class="box"><div class="k">Cassa</div>
+        <div class="mv"><div><b>Incasso in contanti</b><br><span>oggi, 15:53</span></div><span class="lnk">Annulla pagamento</span><div class="p">18 €</div></div>
+      </div>
+          </div>
+    <p class="note">Se la partita non è ancora iniziata, a sinistra ci sono anche le due azioni straordinarie, come in A.</p>
+  </div>
+
+  <div>
+    <div class="cap"><b>C · Non pagata, ieri</b> strike già dato</div>
+    <div class="modal">
+      <div class="mh"><h2>Dettaglio della prenotazione</h2><span class="x">×</span></div>
+      <div class="bk"><b>Calcio</b><a>Greco Tommaso</a><span>· lunedì 14 dicembre · 14:00–15:30 · 60 €</span><i class="tag fine">Non pagata</i></div>
+      <div class="sub">Prenotazione normale · finita senza pagamento: ha portato uno strike</div>
+      <div class="box"><div class="k">Cassa</div><div class="none">Nessun movimento.</div></div>
+      <div class="foot"><span class="sp"></span><span class="btn go">Incassa · 60 €<i class="new">nuovo</i></span></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="cap"><b>D · Con storia</b> pagamento annullato, spostamento dell'ASD</div>
+    <div class="modal">
+      <div class="mh"><h2>Dettaglio della prenotazione</h2><span class="x">×</span></div>
+      <div class="bk"><b>Tennis 2</b><a>Rinaldi Ornella</a><span>· venerdì 18 dicembre · 18:00–19:00 · 18 €</span><i class="tag paid">Pagata</i></div>
+      <div class="sub">Prenotazione normale</div>
+      <div class="box"><div class="k">Cassa</div>
+        <div class="mv void"><div><b>Incasso in contanti · annullato</b><br><span>lunedì 14 dicembre, 10:12 · «importo sbagliato»</span></div><span></span><div class="p">20 €</div></div>
+        <div class="mv"><div><b>Incasso in contanti</b><br><span>lunedì 14 dicembre, 10:15</span></div><span class="lnk">Annulla pagamento</span><div class="p">18 €</div></div>
+      </div>
+      <ul class="hist"><li>Spostata dall'ASD da Tennis 1, giovedì 17 dicembre, 18:00: «lavori sul campo».</li></ul>
+      <div class="foot"><span class="btn">Sposta (straordinario)</span><span class="btn rd">Cancellazione straordinaria</span><span class="sp"></span></div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
