@@ -13,6 +13,7 @@ import { isPayable, type PaymentState } from '../../lib/staffTypes';
 import { useFormatters } from '../../lib/useFormatters';
 import { useStaffT } from '../../lib/useStaffT';
 import { AdminMoveDialog } from './AdminMoveDialog';
+import { stateTextKey } from './BookingBadges';
 import { CancelSummary } from './customer/CancelSummary';
 import { paidNotice, PayDialog } from './PayDialog';
 import { PriceChangeDialog } from './PriceChangeDialog';
@@ -155,7 +156,7 @@ export function BookingDetailDialog({ bookingId, courtName, who, onClose }: { bo
     const canChangePrice = user?.role === 'admin' && booking.customerId === null && booking.state === 'active' && booking.paymentState === 'due';
     const canPay = isPayable(booking);
     const day = romeDate(booking.startsAt) === romeDate(new Date().toISOString()) ? t('cancel.today') : format.dayOfInstant(booking.startsAt);
-    const stateTag = booking.state === 'active' ? null : booking.cancelReason === 'admin_cancelled' ? t('booking.state.admin_cancelled') : t(`booking.state.${booking.state}`);
+    const stateTag = booking.state === 'active' ? null : t(stateTextKey(booking.state, booking.cancelReason));
     const payTag = booking.paymentState === 'none' || (booking.paymentState === 'due' && booking.priceCents === 0) ? null : PAY_TAG[booking.paymentState];
     const notes = [
       t(`booking.kind.${booking.kind}`),

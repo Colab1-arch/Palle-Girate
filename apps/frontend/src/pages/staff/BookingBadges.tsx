@@ -24,12 +24,22 @@ interface BookingBadgesProps {
   cancelReason?: string | null;
 }
 
+/**
+ * Chiave del testo dello stato. Alcune cancellazioni si riconoscono dal motivo, non dallo stato: la straordinaria
+ * dell'ASD e quella per la cancellazione dell'account sono salvate come closure_cancelled se erano già pagate.
+ */
+export function stateTextKey(state: BookingState, cancelReason?: string | null): string {
+  if (cancelReason === 'admin_cancelled') return 'booking.state.admin_cancelled';
+  if (cancelReason === 'account_deleted') return 'booking.state.account_deleted';
+  return `booking.state.${state}`;
+}
+
 /** Stato della prenotazione e del pagamento: sempre a parole, mai solo a colori. */
 export function BookingBadges({ state, paymentState, priceCents, cancelReason }: BookingBadgesProps) {
   const { t } = useStaffT();
   // A 0 € non c'è niente da incassare: niente «da incassare».
   const nothingToCollect = paymentState === 'due' && priceCents === 0;
-  const stateText = cancelReason === 'admin_cancelled' ? t('booking.state.admin_cancelled') : t(`booking.state.${state}`);
+  const stateText = t(stateTextKey(state, cancelReason));
   return (
     <span className="flex flex-wrap gap-1">
       {state === 'active' ? null : (

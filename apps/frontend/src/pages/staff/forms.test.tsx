@@ -450,6 +450,19 @@ describe('gestionale: rimborsi', () => {
     expect(calls.some((c) => c.method === 'POST' && c.path === '/api/staff/bookings/b5/refund')).toBe(true);
   });
 
+  it('un rimborso nato dalla cancellazione dell\'account lo dice, non «chiusura»', async () => {
+    staffApi({
+      'GET /api/staff/refunds': { body: [
+        { bookingId: 'b7', customerId: CUSTOMER_ID, priceCents: 1800, startsAt: rome(TODAY, '18:00'), cancelReason: 'account_deleted' },
+      ] },
+    });
+    renderApp('/gestionale/rimborsi');
+    const list = await screen.findByRole('list', { name: 'Rimborsi da fare' });
+    const [row] = within(list).getAllByRole('listitem');
+    expect(row).toHaveTextContent('Account cancellato dal cliente');
+    expect(row).not.toHaveTextContent('chiusura');
+  });
+
   it('senza rimborsi lo dice a parole', async () => {
     staffApi({ 'GET /api/staff/refunds': { body: [] } });
     renderApp('/gestionale/rimborsi');

@@ -248,6 +248,18 @@ describe('gestionale: scheda cliente', () => {
     expect(screen.getAllByText('Annullata per chiusura')).toHaveLength(1);
   });
 
+  it('una prenotazione annullata dalla cancellazione dell\'account non si legge «Annullata per chiusura»', async () => {
+    customerApi(staffCustomer({
+      upcomingBookings: [],
+      pastBookings: [
+        bookingView({ id: 'b9', state: 'closure_cancelled', paymentState: 'paid', cancellation: 'not_allowed', cancelReason: 'account_deleted' }),
+      ],
+    }));
+    renderApp(CUSTOMER_URL);
+    expect(await screen.findByText('Annullata: account cancellato')).toBeInTheDocument();
+    expect(screen.queryByText('Annullata per chiusura')).not.toBeInTheDocument();
+  });
+
   it('senza debito non offre «Salda tutto»', async () => {
     customerApi(staffCustomer());
     renderApp(CUSTOMER_URL);

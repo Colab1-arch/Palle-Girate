@@ -41,7 +41,8 @@
       "cancelled": "Cancellata",
       "late_cancelled": "Cancellata in ritardo",
       "closure_cancelled": "Annullata per chiusura",
-      "admin_cancelled": "Cancellata dall'ASD"
+      "admin_cancelled": "Cancellata dall'ASD",
+      "account_deleted": "Annullata: account cancellato"
     },
     "payment": {
       "due": "Da incassare",
@@ -416,9 +417,10 @@
   },
   "refunds": {
     "title": "Rimborsi da fare",
-    "help": "Prenotazioni già pagate e poi annullate dall'ASD: per la chiusura di un campo o con una cancellazione straordinaria.",
+    "help": "Prenotazioni già pagate e poi annullate: per la chiusura di un campo, con una cancellazione straordinaria dell'ASD o perché il cliente ha cancellato l'account.",
     "reasonClosure": "Annullata per chiusura",
     "reasonAdmin": "Cancellazione straordinaria dell'ASD",
+    "reasonAccount": "Account cancellato dal cliente",
     "empty": "Non ci sono rimborsi da fare.",
     "amount": "Da restituire: {{price}}",
     "booking": "Prenotazione del {{when}}",

@@ -41,7 +41,7 @@ export interface RefundDue {
   customerId: string | null;
   priceCents: number;
   startsAt: string;
-  /** 'closure' per la chiusura di un campo, 'admin_cancelled' per la cancellazione straordinaria dell'ASD. */
+  /** 'closure' per la chiusura di un campo, 'admin_cancelled' per la cancellazione straordinaria dell'ASD, 'account_deleted' se il cliente ha cancellato l'account. */
   cancelReason: string | null;
 }
 

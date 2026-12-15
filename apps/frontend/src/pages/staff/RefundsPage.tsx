@@ -11,7 +11,16 @@ import type { RefundDue } from '../../lib/staffTypes';
 import { useFormatters } from '../../lib/useFormatters';
 import { useStaffT } from '../../lib/useStaffT';
 
-/** Rimborsi da fare: prenotazioni già pagate e poi annullate per la chiusura di un campo o dall'admin (straordinaria). */
+/** Perché c'è il rimborso; senza un motivo noto è la chiusura di un campo. */
+const REASON: Record<string, string> = {
+  admin_cancelled: 'refunds.reasonAdmin',
+  account_deleted: 'refunds.reasonAccount',
+};
+
+/**
+ * Rimborsi da fare: prenotazioni già pagate e poi annullate per la chiusura di un campo, dall'admin (straordinaria) o
+ * perché il cliente ha cancellato l'account.
+ */
 export function RefundsPage() {
   const { t, errorText } = useStaffT();
   const format = useFormatters();
@@ -36,7 +45,7 @@ export function RefundsPage() {
               <div className="flex flex-col gap-1">
                 <p className="display text-xl">{t('refunds.amount', { price: format.price(refund.priceCents) })}</p>
                 <p>{t('refunds.booking', { when })}</p>
-                <p>{refund.cancelReason === 'admin_cancelled' ? t('refunds.reasonAdmin') : t('refunds.reasonClosure')}</p>
+                <p>{t(REASON[refund.cancelReason ?? ''] ?? 'refunds.reasonClosure')}</p>
                 {refund.customerId ? (
                   <Link to={`/gestionale/clienti/${refund.customerId}`} className="font-semibold underline">
                     {t('refunds.openCustomer')}
