@@ -207,7 +207,6 @@ export function TodayPage() {
       {release ? (
         <ReleaseDialog
           entry={release}
-          now={now}
           onClose={() => { setRelease(null); }}
           onReleased={(releasedAt, andBook) => {
             setRelease(null);

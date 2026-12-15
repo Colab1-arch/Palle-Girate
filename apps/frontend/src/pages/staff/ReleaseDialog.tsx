@@ -5,6 +5,7 @@ import { Modal } from '../../components/Modal';
 import { api } from '../../lib/api';
 import type { AgendaEntry } from '../../lib/staffTypes';
 import { useFormatters } from '../../lib/useFormatters';
+import { useServerNowOnOpen } from '../../lib/useServerNow';
 import { useStaffT } from '../../lib/useStaffT';
 
 const QUARTER = 15 * 60_000;
@@ -22,7 +23,6 @@ export function canRelease(entry: AgendaEntry, now: number): boolean {
 
 interface ReleaseDialogProps {
   entry: AgendaEntry;
-  now: number;
   onClose: () => void;
   onReleased: (releasedAt: string, andBook: boolean) => void;
 }
@@ -31,9 +31,11 @@ interface ReleaseDialogProps {
  * «Libera il campo» (M5, bozza `libera-campo.html`): la striscia del campo mostra dove finisce la partita e da dove il
  * campo è libero per altri; due riquadri dicono le conseguenze. La prenotazione resta dovuta.
  */
-export function ReleaseDialog({ entry, now, onClose, onReleased }: ReleaseDialogProps) {
+export function ReleaseDialog({ entry, onClose, onReleased }: ReleaseDialogProps) {
   const { t, errorText } = useStaffT();
   const format = useFormatters();
+  // L'anteprima «libero dalle …» deve coincidere con quella che calcolerà il server: l'ora della bacheca può essere vecchia di un minuto.
+  const now = useServerNowOnOpen();
   const release = useMutation({
     mutationFn: (andBook: boolean) => api.post<{ endsAt: string }>(`/api/staff/bookings/${entry.bookingId}/release`).then((r) => ({ r, andBook })),
     onSuccess: ({ r, andBook }) => { onReleased(r.endsAt, andBook); },
