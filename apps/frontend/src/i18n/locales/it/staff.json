@@ -153,6 +153,7 @@
     "hint": "Scrivi o passa il lettore sulla tessera, poi premi Invio.",
     "submit": "Cerca",
     "tooShort": "Scrivi almeno 2 caratteri.",
+    "handover": "Campo liberato dalle {{time}}. Cerca chi subentra: la prenotazione si aprirà già su quel campo e su quell'ora.",
     "results": "Risultati della ricerca",
     "noResults": "Nessun cliente trovato.",
     "noEmail": "Nessuna email",

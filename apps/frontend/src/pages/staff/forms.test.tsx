@@ -69,6 +69,27 @@ describe('gestionale: nuovo cliente', () => {
     expectNotStored('Tmp-Pass-4821');
   });
 
+  it('se subentra un cliente nuovo, campo e ora liberati arrivano dalla ricerca fino alla sua scheda', async () => {
+    staffApi({
+      'POST /api/staff/customers': {
+        status: 201,
+        body: { customerId: CUSTOMER_ID, cardNumber: 'ABCDEF1234', cardValidUntil: '2027-12-13', temporaryPassword: 'Tmp-Pass-4821' },
+      },
+    });
+    const handover = `?campo=${TENNIS_ID}&dalle=${encodeURIComponent(rome(TODAY, '12:00'))}`;
+    const { user } = renderApp(`/gestionale/cerca${handover}`);
+    await user.click(await screen.findByRole('link', { name: '+ Nuovo cliente' }));
+    await user.type(await screen.findByLabelText('Nome'), 'Anna');
+    await user.type(screen.getByLabelText('Cognome'), 'Verdi');
+    await user.type(screen.getByLabelText('Data di nascita'), '1985-03-02');
+    await user.type(screen.getByLabelText('Email'), 'anna@example.com');
+    await user.type(screen.getByLabelText('Telefono'), '3331234567');
+    await user.click(screen.getByRole('button', { name: 'Crea il cliente' }));
+
+    const link = await screen.findByRole('link', { name: 'Apri la scheda' });
+    expect(link).toHaveAttribute('href', `/gestionale/clienti/${CUSTOMER_ID}${handover}`);
+  });
+
   it('se l\'email esiste già lo dice con parole pensate per la reception', async () => {
     staffApi({ 'POST /api/staff/customers': { status: 409, body: { error: { code: 'EMAIL_TAKEN', details: { fields: ['email'] } } } } });
     const { user } = renderApp('/gestionale/nuovo-cliente');

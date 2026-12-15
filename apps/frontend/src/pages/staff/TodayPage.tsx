@@ -5,6 +5,7 @@ import { Alert } from '../../components/Alert';
 import { buttonClasses } from '../../components/Button';
 import { Loading } from '../../components/Loading';
 import { romeDate } from '../../lib/format';
+import { handoverSearch } from '../../lib/handover';
 import { useAvailability, usePublicInfo } from '../../lib/queries';
 import { useAgenda, useRefreshStaff, useUnpaid } from '../../lib/staffQueries';
 import { isPayable, type AgendaEntry } from '../../lib/staffTypes';
@@ -211,7 +212,7 @@ export function TodayPage() {
           onReleased={(releasedAt, andBook) => {
             setRelease(null);
             void refresh();
-            if (andBook) void navigate('/gestionale/cerca');
+            if (andBook) void navigate(`/gestionale/cerca${handoverSearch({ courtId: release.courtId, startsAt: releasedAt })}`);
             else setNotice(t('release.done', { time: format.time(releasedAt) }));
           }}
         />

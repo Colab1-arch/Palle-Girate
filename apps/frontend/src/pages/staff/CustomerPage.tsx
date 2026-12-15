@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useParams, useSearchParams } from 'react-router';
 import { useAuth } from '../../auth/AuthContext';
 import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
@@ -11,6 +11,7 @@ import { useFormatters } from '../../lib/useFormatters';
 import { useStaffT } from '../../lib/useStaffT';
 import { BookingBadges } from './BookingBadges';
 import { BookForCustomerDialog } from './customer/BookForCustomerDialog';
+import { readHandover } from '../../lib/handover';
 import { cancelNotice, CancelBookingDialog, type CancelResult } from './customer/CancelBookingDialog';
 import { ActivateCardDialog, BlockCardDialog, RenewCardDialog, UnblockCardDialog } from './customer/CardDialogs';
 import { SettleDialog, type SettleResult } from './customer/SettleDialog';
@@ -78,7 +79,10 @@ export function CustomerPage() {
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
   const customer = useStaffCustomer(id);
-  const [dialog, setDialog] = useState<Dialog>(null);
+  // Arrivati da «Libera e prenota per chi subentra»: la prenotazione si apre subito, già su campo e ora liberati.
+  const [params, setParams] = useSearchParams();
+  const handover = readHandover(params);
+  const [dialog, setDialog] = useState<Dialog>(() => (handover ? { kind: 'book' } : null));
   const [pay, setPay] = useState<PayTarget | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -90,9 +94,12 @@ export function CustomerPage() {
   const card = c.card;
   // Un account cancellato è anonimo e chiuso: si legge e basta.
   const anonymized = c.status === 'anonymized';
-  const closeDialog = () => { setDialog(null); };
-  const done = (message: string) => {
+  const closeDialog = () => {
     setDialog(null);
+    if (handover) setParams({}, { replace: true });
+  };
+  const done = (message: string) => {
+    closeDialog();
     setNotice(message);
   };
 
@@ -281,10 +288,11 @@ export function CustomerPage() {
       {dialog?.kind === 'password' ? (
         <TemporaryPasswordDialog endpoint={`/api/staff/customers/${c.customerId}/temporary-password`} text={t('password.text')} onClose={closeDialog} />
       ) : null}
-      {dialog?.kind === 'book' ? (
+      {dialog?.kind === 'book' && !anonymized ? (
         <BookForCustomerDialog
           customerId={c.customerId}
           customerName={name}
+          initial={handover ?? undefined}
           onClose={closeDialog}
           onBooked={(choice) => {
             done(t('book.done', { court: choice.court.name, day: format.dayOfInstant(choice.slot.startsAt), time: format.range(choice.slot.startsAt, choice.slot.endsAt) }));

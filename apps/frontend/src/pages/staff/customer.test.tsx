@@ -346,6 +346,67 @@ describe('gestionale: prenota per questo cliente', () => {
   });
 });
 
+describe('gestionale: prenota per chi subentra («Libera e prenota»)', () => {
+  const handover = (time: string) => `campo=${TENNIS_ID}&dalle=${encodeURIComponent(rome(TODAY, time))}`;
+
+  it('la ricerca dice che il campo è stato liberato e porta campo e ora alla scheda aperta dall\'elenco', async () => {
+    customerApi(staffCustomer(), { 'GET /api/staff/customers?q=ross': { body: [HIT] } });
+    const { user, router } = renderApp(`/gestionale/cerca?${handover('12:00')}`);
+    expect(await screen.findByText('Campo liberato dalle 12:00. Cerca chi subentra: la prenotazione si aprirà già su quel campo e su quell\'ora.')).toBeInTheDocument();
+    await user.type(screen.getByLabelText('Nome, email o numero tessera'), 'ross{Enter}');
+
+    const list = await screen.findByRole('list', { name: 'Risultati della ricerca' });
+    await user.click(within(list).getByRole('link', { name: 'Apri la scheda' }));
+    await screen.findByRole('heading', { name: 'Mario Rossi', level: 1 });
+    expect(router.state.location.pathname).toBe(CUSTOMER_URL);
+    expect(new URLSearchParams(router.state.location.search).get('dalle')).toBe(rome(TODAY, '12:00'));
+  });
+
+  it('anche il numero tessera porta campo e ora alla scheda', async () => {
+    customerApi(staffCustomer(), {
+      'GET /api/staff/cards/by-number/ABCDEF1234': { body: { customerId: CUSTOMER_ID, cardStatus: 'active' } },
+    });
+    const { user, router } = renderApp(`/gestionale/cerca?${handover('12:00')}`);
+    await user.type(await screen.findByLabelText('Nome, email o numero tessera'), 'abcdef1234{Enter}');
+    await screen.findByRole('heading', { name: 'Mario Rossi', level: 1 });
+    expect(new URLSearchParams(router.state.location.search).get('campo')).toBe(TENNIS_ID);
+  });
+
+  it('la scheda apre subito la prenotazione già su campo, giorno e ora liberati', async () => {
+    const calls = customerApi(staffCustomer(), { 'POST /api/staff/bookings': { status: 201, body: { id: 'new' } } });
+    const { user, router } = renderApp(`${CUSTOMER_URL}?${handover('12:00')}`);
+
+    const dialog = await screen.findByRole('dialog', { name: 'Prenota per Mario Rossi' });
+    expect(await within(dialog).findByRole('radio', { name: /Tennis 1/ })).toHaveAttribute('aria-checked', 'true');
+    expect(within(dialog).getByRole('radio', { name: '12:00' })).toHaveAttribute('aria-checked', 'true');
+    await user.click(within(dialog).getByRole('button', { name: 'Prenota' }));
+
+    expect(await screen.findByText(/Prenotazione fatta: Tennis 1/)).toBeInTheDocument();
+    expect(calls.find((c) => c.method === 'POST')?.body).toEqual({ courtId: TENNIS_ID, startsAt: rome(TODAY, '12:00'), customerId: CUSTOMER_ID });
+    // Fatto: un nuovo «Prenota per questo cliente» riparte da zero.
+    expect(router.state.location.search).toBe('');
+  });
+
+  it('se quell\'ora non è più libera sceglie solo campo e giorno, e non si può confermare', async () => {
+    customerApi(staffCustomer());
+    renderApp(`${CUSTOMER_URL}?${handover('10:00')}`);
+
+    const dialog = await screen.findByRole('dialog', { name: 'Prenota per Mario Rossi' });
+    expect(await within(dialog).findByRole('radio', { name: /Tennis 1/ })).toHaveAttribute('aria-checked', 'true');
+    expect(within(dialog).queryByRole('radio', { name: '10:00' })).not.toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Prenota' })).toBeDisabled();
+  });
+
+  it('chiudendo la finestra la scheda torna normale', async () => {
+    customerApi(staffCustomer());
+    const { user, router } = renderApp(`${CUSTOMER_URL}?${handover('12:00')}`);
+    const dialog = await screen.findByRole('dialog', { name: 'Prenota per Mario Rossi' });
+    await user.click(within(dialog).getByRole('button', { name: 'Annulla' }));
+    await waitFor(() => { expect(screen.queryByRole('dialog')).not.toBeInTheDocument(); });
+    expect(router.state.location.search).toBe('');
+  });
+});
+
 describe('gestionale: scadenza e rinnovo della tessera', () => {
   const card = (overrides: Record<string, unknown>) => ({ id: 'c1', number: 'ABCDEF1234', status: 'active', blockReason: null, ...CARD_VALIDITY, ...overrides });
 

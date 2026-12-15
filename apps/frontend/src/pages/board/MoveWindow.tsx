@@ -8,7 +8,7 @@ import { romeDate } from '../../lib/format';
 import { useAvailability, usePublicInfo } from '../../lib/queries';
 import type { BoardCourt } from '../../lib/types';
 import { useFormatters } from '../../lib/useFormatters';
-import { StartPicker, type PickerValue } from './StartPicker';
+import { freeStarts, StartPicker, type PickerValue } from './StartPicker';
 import { useServerNow } from '../../lib/useServerNow';
 
 export interface MoveChoice {
@@ -31,6 +31,8 @@ interface MoveWindowProps {
   subtitle?: string | undefined;
   /** La prenotazione da spostare; senza, è una prenotazione nuova (per un cliente). */
   source?: MoveSource | undefined;
+  /** Prenotazione nuova già indirizzata (chi subentra dopo «Libera il campo»): campo, giorno e ora, se ancora libera. */
+  initial?: { courtId: string; startsAt: string } | undefined;
   /** Spostamento dell'ASD: il prezzo resta quello originale. */
   keepPrice?: boolean;
   keepPriceText?: string;
@@ -51,7 +53,7 @@ const DEFAULT_HOURS = { open: '08:00', close: '23:00' };
  * La finestra di spostamento (bozze `sposta.html` e `sposta-admin.html`): in alto «Adesso» → «Diventa», sotto i tre
  * passi compatti, in fondo i pulsanti. Si apre già sul campo e sul giorno di adesso.
  */
-export function MoveWindow({ title, subtitle, source, keepPrice = false, keepPriceText, confirmLabel, pending, error, extra, canConfirm = true, onConfirm, onClose, onChange }: MoveWindowProps) {
+export function MoveWindow({ title, subtitle, source, initial, keepPrice = false, keepPriceText, confirmLabel, pending, error, extra, canConfirm = true, onConfirm, onClose, onChange }: MoveWindowProps) {
   const { t } = useAreaTranslation();
   const format = useFormatters();
   const availability = useAvailability();
@@ -61,18 +63,21 @@ export function MoveWindow({ title, subtitle, source, keepPrice = false, keepPri
   const dates = courts[0]?.days.map((d) => d.date) ?? [];
   const now = useServerNow();
   const sourceDate = source ? romeDate(source.startsAt) : null;
+  const startDate = sourceDate ?? (initial ? romeDate(initial.startsAt) : null);
   const [value, setValue] = useState<PickerValue>({
-    courtId: source?.courtId ?? null,
-    date: sourceDate && dates.includes(sourceDate) ? sourceDate : null,
-    startsAt: null,
+    courtId: source?.courtId ?? initial?.courtId ?? null,
+    date: startDate && dates.includes(startDate) ? startDate : null,
+    startsAt: initial?.startsAt ?? null,
   });
-  const date = value.date ?? (sourceDate && dates.includes(sourceDate) ? sourceDate : dates[0]) ?? null;
-  const picked = { ...value, date };
-  const court = courts.find((c) => c.courtId === picked.courtId);
+  const date = value.date ?? (startDate && dates.includes(startDate) ? startDate : dates[0]) ?? null;
+  const current = source && sourceDate ? { courtId: source.courtId, date: sourceDate, startsAt: source.startsAt, endsAt: source.endsAt } : undefined;
+  const court = courts.find((c) => c.courtId === value.courtId);
+  // Un'ora che non è (più) libera non vale come scelta: per esempio quella proposta, se nel frattempo è passata.
+  const free = court && date ? freeStarts(court, date, hours, now, current) : [];
+  const picked = { ...value, date, startsAt: value.startsAt && free.includes(value.startsAt) ? value.startsAt : null };
   const choice: MoveChoice | null = court && picked.startsAt
     ? { court, slot: { startsAt: picked.startsAt, endsAt: new Date(new Date(picked.startsAt).getTime() + court.slotMinutes * 60_000).toISOString() } }
     : null;
-  const current = source && sourceDate ? { courtId: source.courtId, date: sourceDate, startsAt: source.startsAt, endsAt: source.endsAt } : undefined;
   const newPrice = choice ? (keepPrice && source ? source.priceCents : choice.court.priceCents) : null;
 
   let body;

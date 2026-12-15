@@ -1,5 +1,5 @@
 import { FEATURES } from '@palle/shared';
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { AVAILABILITY, CALCIO_ID, INFO, rome, TODAY } from '../../test/fixtures';
 import { featuresOn, meAs, mockApi, renderApp } from '../../test/render';
@@ -92,6 +92,20 @@ describe('gestionale: «Libera il campo» (M5)', () => {
     const post = calls.find((c) => c.method === 'POST');
     expect(post?.path).toBe('/api/staff/bookings/b-play/release');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('«Libera e prenota per chi subentra» porta alla ricerca del cliente con il campo e l\'ora liberati', async () => {
+    todayApi('admin', [PLAYING], { 'POST /api/staff/bookings/b-play/release': { body: { endsAt: rome(TODAY, '10:00') } } });
+    const { user, router } = renderApp('/gestionale');
+    const noShows = await screen.findByRole('region', { name: /Non presentati oggi/ });
+    await user.click(await within(noShows).findByRole('button', { name: 'Libera il campo' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Libera il campo' });
+    await user.click(within(dialog).getByRole('button', { name: 'Libera e prenota per chi subentra' }));
+
+    await waitFor(() => { expect(router.state.location.pathname).toBe('/gestionale/cerca'); });
+    const params = new URLSearchParams(router.state.location.search);
+    expect(params.get('campo')).toBe(CALCIO_ID);
+    expect(params.get('dalle')).toBe(rome(TODAY, '10:00'));
   });
 
   it('l\'anteprima conta anche il tempo passato da quando è arrivata l\'ora del server', async () => {

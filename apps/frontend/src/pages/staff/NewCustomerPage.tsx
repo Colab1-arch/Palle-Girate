@@ -1,6 +1,6 @@
 import { staffCreateCustomerSchema } from '@palle/shared';
 import { useState, type SyntheticEvent } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { offeredLocales, useFeature } from '../../features/FeaturesContext';
 import { Alert } from '../../components/Alert';
 import { PageTitle } from '../../components/PageTitle';
@@ -8,6 +8,7 @@ import { Button, buttonClasses } from '../../components/Button';
 import { SelectField, TextField } from '../../components/fields';
 import { api } from '../../lib/api';
 import { invalidFields } from '../../lib/errors';
+import { handoverSearch, readHandover } from '../../lib/handover';
 import { useRefreshStaff } from '../../lib/staffQueries';
 import { useFormatters } from '../../lib/useFormatters';
 import { useStaffT } from '../../lib/useStaffT';
@@ -29,6 +30,9 @@ export function NewCustomerPage() {
   const format = useFormatters();
   const refresh = useRefreshStaff();
   const extraLanguages = useFeature('extra_languages');
+  // Se è chi subentra dopo «Libera il campo», campo e ora liberati passano alla sua scheda.
+  const [params] = useSearchParams();
+  const carry = handoverSearch(readHandover(params));
   const [values, setValues] = useState<FormValues>(EMPTY);
   const [badFields, setBadFields] = useState<ReadonlySet<string>>(new Set());
   const [error, setError] = useState<string | null>(null);
@@ -90,7 +94,7 @@ export function NewCustomerPage() {
           <Link to={`/gestionale/tessera/${created.customerId}`} target="_blank" rel="noopener" className={buttonClasses()}>
             {t('customer.printCard')}
           </Link>
-          <Link to={`/gestionale/clienti/${created.customerId}`} className={buttonClasses('secondary')}>
+          <Link to={`/gestionale/clienti/${created.customerId}${carry}`} className={buttonClasses('secondary')}>
             {t('newCustomer.openCustomer')}
           </Link>
           <Button
@@ -109,7 +113,7 @@ export function NewCustomerPage() {
 
   return (
     <>
-      <Link to="/gestionale/cerca" className="text-[15px] font-bold text-moss">{t('newCustomer.back')}</Link>
+      <Link to={`/gestionale/cerca${carry}`} className="text-[15px] font-bold text-moss">{t('newCustomer.back')}</Link>
       <PageTitle size="md" title={t('newCustomer.title')} />
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_400px]">
       <section className="rounded-2xl border-2 border-line bg-paper px-[22px] pb-5 pt-[18px]" aria-labelledby="new-customer-data">
