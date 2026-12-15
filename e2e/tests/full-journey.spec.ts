@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { DESKTOP } from '../helpers/devices.js';
 import { readFixtureData } from '../helpers/fixture-data.js';
 import { expect, test } from '../helpers/test.js';
-import { logIn } from '../helpers/ui.js';
+import { horizontalOverflow, logIn } from '../helpers/ui.js';
 
 /**
  * Primo spazio libero del tabellone, giorno per giorno a partire da domani: un orario di oggi potrebbe iniziare
@@ -76,8 +76,12 @@ test('scenario 2: cliente creato al gabbiotto, primo accesso, privacy, prenotazi
     const parsed = /^(.+): libero dalle /.exec(slotLabel);
     expect(parsed, `etichetta dello spazio libero: «${slotLabel}»`).not.toBeNull();
     const [, court = ''] = parsed ?? [];
+    // Al telefono la pagina non scorre di lato: il tabellone scorre nel suo riquadro, la finestrella è un foglio in basso.
+    expect.soft(await horizontalOverflow(page), 'tabellone al telefono').toEqual([]);
     await slot.click();
     const pick = page.getByRole('dialog', { name: 'Prenotazione da confermare' });
+    await expect(pick).toBeInViewport({ ratio: 1 });
+    expect.soft(await horizontalOverflow(page), 'tabellone con la finestrella aperta').toEqual([]);
     const range = (await pick.locator('b').first().innerText()).trim();
     expect(range).toMatch(/^\d{2}:\d{2}–\d{2}:\d{2}$/);
     await pick.getByRole('button', { name: 'Prenota', exact: true }).click();
@@ -88,6 +92,24 @@ test('scenario 2: cliente creato al gabbiotto, primo accesso, privacy, prenotazi
     const booking = page.getByRole('list', { name: 'Prossime prenotazioni' }).getByRole('listitem').filter({ hasText: court }).filter({ hasText: range });
     await expect(booking).toHaveCount(1);
     await expect(booking).toContainText('Da pagare al gabbiotto');
+
+    // Le altre schermate del socio al telefono: «Le mie prenotazioni», «Sposta», «Profilo» e «Prenota».
+    expect.soft(await horizontalOverflow(page), 'Le mie prenotazioni al telefono').toEqual([]);
+    await booking.getByRole('button', { name: /^Sposta: / }).click();
+    const move = page.getByRole('dialog', { name: 'Sposta la prenotazione' });
+    await expect(move.getByRole('radiogroup', { name: 'Giorno' })).toBeVisible();
+    expect.soft(await horizontalOverflow(page), 'Sposta al telefono').toEqual([]);
+    await move.getByRole('button', { name: 'Annulla', exact: true }).click();
+    await expect(move).toBeHidden();
+    const menu = page.getByRole('navigation', { name: 'Menu principale' });
+    await menu.getByRole('link', { name: 'Profilo' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Profilo' })).toBeVisible();
+    expect.soft(await horizontalOverflow(page), 'Profilo al telefono').toEqual([]);
+    await menu.getByRole('link', { name: 'Prenota', exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Prenota un campo' })).toBeVisible();
+    expect.soft(await horizontalOverflow(page), 'Prenota al telefono').toEqual([]);
+    await menu.getByRole('link', { name: 'Le mie prenotazioni' }).click();
+    await expect(booking).toHaveCount(1);
 
     // L'admin apre la scheda del cliente (ancora sulla schermata «Cliente creato») e registra il pagamento.
     await desk.getByRole('link', { name: 'Apri la scheda' }).click();
