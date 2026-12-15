@@ -242,7 +242,7 @@ function EventForm({ courts, hours, now, onBooked }: FormProps) {
             <span className="font-display text-base font-bold text-moss">{format.duration(minutes)}</span>
           </div>
         ) : null}
-        <div className="grid gap-3.5 sm:grid-cols-[220px_1fr]">
+        <div className="grid gap-3.5 sm:grid-cols-[280px_1fr]">
           <div className="rounded-[10px] border-2 border-line bg-white px-3 py-2">
             <label htmlFor={ids.price} className={kicker}>{t('event.price')}</label>
             <div className="flex items-baseline gap-1.5">
@@ -257,7 +257,7 @@ function EventForm({ courts, hours, now, onBooked }: FormProps) {
                 className="w-24 rounded-lg border-2 border-brand px-2 font-display text-2xl font-extrabold"
               />
               <span className="font-display text-2xl font-extrabold">€</span>
-              <em className="text-sm not-italic text-moss">{t('event.proposed', { price: format.priceShort(proposed) })}</em>
+              <em className="whitespace-nowrap text-sm not-italic text-moss">{t('event.proposed', { price: format.priceShort(proposed) })}</em>
             </div>
           </div>
           <div className="rounded-[10px] border-2 border-line bg-white px-3 py-2">

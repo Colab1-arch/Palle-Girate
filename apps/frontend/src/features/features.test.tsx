@@ -76,7 +76,7 @@ describe('interruttori delle funzioni', () => {
   it('la scheda cliente senza manual_strikes e card_replacement non ha «Assegna strike» né «Sostituisci tessera»', async () => {
     api(meAs('reception'), featuresOn(), { [`GET /api/staff/customers/${CUSTOMER_ID}`]: { body: staffCustomer() } });
     renderApp(`/gestionale/clienti/${CUSTOMER_ID}`);
-    expect(await screen.findByRole('heading', { name: 'Mario Rossi', level: 2 })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Mario Rossi', level: 1 })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Assegna strike' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Sostituisci tessera' })).not.toBeInTheDocument();
   });

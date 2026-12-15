@@ -1,7 +1,7 @@
 import { DEFAULT_RULES } from '@palle/shared';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import { useAreaTranslation } from '../auth/useAreaTranslation';
 import { Alert } from '../components/Alert';
@@ -93,6 +93,9 @@ export function BoardPage() {
     }
     book.mutate({ court, startsAt });
   }
+
+  // Primo accesso (spec §6.2): finché il socio non ha letto l'informativa resta sulla pagina che la mostra.
+  if (isCustomer && user.privacyPending) return <Navigate to="/area" replace />;
 
   let content;
   if (availability.isPending) {

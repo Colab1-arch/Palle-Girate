@@ -6,18 +6,18 @@ export function PrivacyNotice() {
   const { i18n } = useAreaTranslation();
   const notice = PRIVACY_NOTICE[i18n.resolvedLanguage === 'it' ? 'it' : 'en'];
   return (
-    <>
-      <h1 className="text-3xl font-bold">{notice.title}</h1>
+    <article className="flex max-w-[760px] flex-col gap-3 rounded-2xl border-2 border-line bg-paper px-[30px] py-[22px]">
+      <h1 className="display text-4xl">{notice.title}</h1>
       {notice.paragraphs.map((paragraph) => (
-        <p key={paragraph}>{paragraph}</p>
+        <p key={paragraph} className="max-w-[68ch] text-[17px]">{paragraph}</p>
       ))}
-    </>
+    </article>
   );
 }
 
 export function PrivacyPage() {
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-4">
+    <div className="flex flex-col gap-4">
       <PrivacyNotice />
     </div>
   );

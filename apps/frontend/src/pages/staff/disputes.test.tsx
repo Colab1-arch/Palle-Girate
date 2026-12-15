@@ -218,7 +218,7 @@ describe('gestionale: scheda cliente con cancellazione', () => {
     customerApi(staffCustomer({ status: 'anonymized', card: null, upcomingBookings: [], pastBookings: [] }));
     renderApp(customerUrl);
     expect(await screen.findByText('Account cancellato')).toBeInTheDocument();
-    const page = screen.getByRole('heading', { name: 'Mario Rossi', level: 2 }).parentElement as HTMLElement;
+    const page = screen.getByRole('heading', { name: 'Mario Rossi', level: 1 }).parentElement as HTMLElement;
     expect(within(page).queryByRole('button')).not.toBeInTheDocument();
     expect(within(page).queryByRole('link', { name: 'Stampa tessera' })).not.toBeInTheDocument();
   });

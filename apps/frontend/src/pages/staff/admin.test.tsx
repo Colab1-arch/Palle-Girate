@@ -352,7 +352,7 @@ describe('gestionale admin: strike e condoni nella scheda cliente', () => {
   it('la reception non vede «Rimuovi strike» né «Condona»', async () => {
     customerApi('reception');
     renderApp(URL_PATH);
-    await screen.findByRole('heading', { name: 'Mario Rossi', level: 2 });
+    await screen.findByRole('heading', { name: 'Mario Rossi', level: 1 });
     expect(screen.queryByRole('button', { name: /Rimuovi strike/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Condona/ })).not.toBeInTheDocument();
   });

@@ -244,7 +244,9 @@
     "collect": "Incassa",
     "cancel": "Cancella",
     "removeStrike": "Rimuovi strike",
-    "waive": "Condona"
+    "waive": "Condona",
+    "contacts": "Contatti",
+    "bookingsTitle": "Prenotazioni"
   },
   "settle": {
     "title": "Vuoi saldare tutti i debiti?",
@@ -307,7 +309,16 @@
     "password": "Password temporanea",
     "passwordOnlyOnce": "Questa password si vede una sola volta: consegnala ora al cliente.",
     "openCustomer": "Apri la scheda",
-    "another": "Nuovo cliente"
+    "another": "Nuovo cliente",
+    "back": "‹ Clienti",
+    "dataTitle": "Dati del cliente",
+    "nextTitle": "Cosa succede dopo",
+    "next1": "Tessera attiva subito",
+    "next1Text": "Valida un anno dalla creazione.",
+    "next2": "Password temporanea",
+    "next2Text": "La vedrai una volta sola: la consegni al cliente.",
+    "next3": "Stampa della tessera",
+    "next3Text": "Dalla stessa schermata, se il cliente la vuole subito."
   },
   "print": {
     "title": "Tessera da stampare",
@@ -315,7 +326,8 @@
     "button": "Stampa",
     "noCard": "Questo cliente non ha una tessera da stampare.",
     "cardLabel": "Tessera",
-    "brand": "Palle Girate"
+    "brand": "Palle Girate",
+    "back": "‹ Scheda del cliente"
   },
   "special": {
     "title": "Evento speciale",
@@ -378,7 +390,10 @@
   },
   "unpaid": {
     "title": "Prenotazioni non pagate",
-    "empty": "Non c'è nulla da incassare."
+    "empty": "Non c'è nulla da incassare.",
+    "total": "Da incassare",
+    "customers": "Clienti",
+    "rows": "Prenotazioni"
   },
   "refunds": {
     "title": "Rimborsi da fare",
@@ -394,7 +409,9 @@
     "confirmText": "Conferma solo dopo aver restituito l'importo al cliente.",
     "confirm": "Sì, rimborsato",
     "cancel": "No, torna indietro",
-    "recorded": "Rimborso registrato."
+    "recorded": "Rimborso registrato.",
+    "total": "Da restituire",
+    "count": "Rimborsi"
   },
   "disputes": {
     "title": "Richieste dei clienti",

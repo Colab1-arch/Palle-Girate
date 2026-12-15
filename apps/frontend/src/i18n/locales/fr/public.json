@@ -87,7 +87,11 @@
     "submit": "Se connecter",
     "noAccount": "Vous n'avez pas encore de compte ?",
     "registerLink": "S'inscrire",
-    "forgotPassword": "Mot de passe oublié ? Demandez-en un à la réception : nous vous donnerons un mot de passe temporaire."
+    "forgotPassword": "Mot de passe oublié ? Demandez-en un à la réception : nous vous donnerons un mot de passe temporaire.",
+    "kicker": "For members with a card",
+    "guestTitle": "Just want to see the free courts?",
+    "guestText": "The court board can be viewed without logging in. To book you need the club card.",
+    "guestCta": "See the free courts"
   },
   "register": {
     "title": "Créer votre compte",
@@ -114,7 +118,12 @@
     "newPassword": "Nouveau mot de passe",
     "newPasswordHint": "Au moins 10 caractères. Évitez les mots de passe trop simples.",
     "submit": "Changer le mot de passe",
-    "changed": "Mot de passe modifié."
+    "changed": "Mot de passe modifié.",
+    "firstAccess": "First access",
+    "stepPassword": "1 · Password",
+    "stepPrivacy": "2 · Privacy",
+    "whyTitle": "Why we ask",
+    "whyText": "The desk also knows the temporary password. Choose your own: then you can book."
   },
   "booking": {
     "title": "Voulez-vous réserver ce terrain ?",
@@ -297,7 +306,10 @@
   },
   "privacy": {
     "link": "Privacy",
-    "read": "I have read it"
+    "read": "I have read it",
+    "lastStep": "Last step",
+    "lastStepText": "Read how we use your data. You don't have to give any consent: we only ask you to confirm you have read it.",
+    "always": "You can always find it in your profile and at the bottom of the board."
   },
   "errors": {
     "NOT_FOUND": "Nous n'avons pas trouvé ce que vous cherchez.",

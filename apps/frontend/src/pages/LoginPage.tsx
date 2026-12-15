@@ -3,6 +3,7 @@ import { useState, type SyntheticEvent } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import { Alert } from '../components/Alert';
+import { PageTitle } from '../components/PageTitle';
 import { Button } from '../components/Button';
 import { TextField } from '../components/fields';
 import { useFeature } from '../features/FeaturesContext';
@@ -37,8 +38,10 @@ export function LoginPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-md flex-col gap-4">
-      <h1 className="text-3xl font-bold">{t('login.title')}</h1>
+    <div className="flex flex-col gap-5">
+      <PageTitle title={t('login.title')} kicker={t('login.kicker')} />
+      <div className="grid items-start gap-7 lg:grid-cols-[520px_1fr]">
+      <section className="flex flex-col gap-4 rounded-2xl border-2 border-line bg-paper px-[22px] py-5">
       <form onSubmit={(event) => void handleSubmit(event)} className="flex flex-col gap-4" noValidate>
         <TextField
           label={t('login.login')}
@@ -61,15 +64,24 @@ export function LoginPage() {
           {busy ? t('common.wait') : t('login.submit')}
         </Button>
       </form>
-      <p>{t('login.forgotPassword')}</p>
+      <p className="text-[15.5px] text-moss">{t('login.forgotPassword')}</p>
       {registration ? (
-        <p>
+        <p className="text-[15.5px]">
           {t('login.noAccount')}{' '}
           <Link to="/registrati" className="inline-flex min-h-11 items-center font-semibold underline">
             {t('login.registerLink')}
           </Link>
         </p>
       ) : null}
+      </section>
+      <section className="rounded-2xl bg-brand px-[26px] py-6 text-cream shadow-[inset_0_0_0_5px_var(--color-board)]">
+        <h2 className="display mb-2.5 text-[26px]">{t('login.guestTitle')}</h2>
+        <p className="mb-4 max-w-[52ch] text-[16.5px]">{t('login.guestText')}</p>
+        <Link to="/" className="inline-flex min-h-11 items-center rounded-[10px] bg-cream px-[22px] font-bold text-brand">
+          {t('login.guestCta')}
+        </Link>
+      </section>
+      </div>
     </div>
   );
 }

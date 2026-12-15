@@ -15,14 +15,12 @@ export function CustomerHits({ query, renderAction }: { query: string; renderAct
   if (search.isError) return <Alert>{errorText(search.error)}</Alert>;
   if (search.data.length === 0) return <p>{t('search.noResults')}</p>;
   return (
-    <ul aria-label={t('search.results')} className="flex flex-col gap-2">
+    <ul aria-label={t('search.results')} className="flex flex-col gap-1.5 rounded-2xl border-2 border-line bg-paper p-2">
       {search.data.map((hit) => (
-        <li key={hit.customerId} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-sage bg-white p-3">
-          <div>
-            <p className="text-lg font-bold">{customerLabel(hit)}</p>
-            <p>{hit.email ?? t('search.noEmail')}</p>
-            <p>{hit.cardNumber ? t('search.card', { number: hit.cardNumber, status: t(`card.status.${hit.cardStatus ?? 'none'}`) }) : t('search.noCard')}</p>
-          </div>
+        <li key={hit.customerId} className="grid items-center gap-3 rounded-[10px] bg-white px-3.5 py-2.5 lg:grid-cols-[1.3fr_1.4fr_1.4fr_auto]">
+          <p className="display text-[21px]">{customerLabel(hit)}</p>
+          <p className="break-all">{hit.email ?? t('search.noEmail')}</p>
+          <p className="font-bold">{hit.cardNumber ? t('search.card', { number: hit.cardNumber, status: t(`card.status.${hit.cardStatus ?? 'none'}`) }) : t('search.noCard')}</p>
           {renderAction(hit)}
         </li>
       ))}

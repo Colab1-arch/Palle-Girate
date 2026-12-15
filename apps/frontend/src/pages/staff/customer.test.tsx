@@ -27,7 +27,7 @@ describe('gestionale: cerca cliente', () => {
     const { user, router } = renderApp('/gestionale/cerca');
     await user.type(await screen.findByLabelText('Nome, email o numero tessera'), 'abcdef1234{Enter}');
 
-    expect(await screen.findByRole('heading', { name: 'Mario Rossi', level: 2 })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Mario Rossi', level: 1 })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe(CUSTOMER_URL);
     expect(calls.some((c) => c.path === '/api/staff/cards/by-number/ABCDEF1234')).toBe(true);
     expect(calls.some((c) => c.path.startsWith('/api/staff/customers?q='))).toBe(false);
@@ -47,7 +47,7 @@ describe('gestionale: cerca cliente', () => {
     expect(router.state.location.search).toBe('?q=ross');
 
     await user.click(within(item).getByRole('link', { name: 'Apri la scheda' }));
-    expect(await screen.findByRole('heading', { name: 'Mario Rossi', level: 2 })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Mario Rossi', level: 1 })).toBeInTheDocument();
   });
 
   it('dieci lettere che non sono una tessera si cercano come nome', async () => {
@@ -80,7 +80,7 @@ describe('gestionale: scheda cliente', () => {
       }),
     );
     renderApp(CUSTOMER_URL);
-    expect(await screen.findByRole('heading', { name: 'Mario Rossi', level: 2 })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Mario Rossi', level: 1 })).toBeInTheDocument();
     expect(screen.getByText('mario@example.com')).toBeInTheDocument();
     expect(screen.getByText('+393331234567')).toBeInTheDocument();
     expect(screen.getByText('ABCDEF1234')).toBeInTheDocument();

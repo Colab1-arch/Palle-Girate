@@ -1,8 +1,8 @@
 import { useState, type SyntheticEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { Alert } from '../../components/Alert';
-import { Button, buttonClasses } from '../../components/Button';
-import { TextField } from '../../components/fields';
+import { buttonClasses } from '../../components/Button';
+import { PageTitle } from '../../components/PageTitle';
 import { api, ApiError } from '../../lib/api';
 import { useStaffT } from '../../lib/useStaffT';
 import { CustomerHits } from './CustomerHits';
@@ -50,21 +50,29 @@ export function SearchPage() {
 
   return (
     <>
-      <h2 className="text-2xl font-bold">{t('search.title')}</h2>
-      <form onSubmit={(event) => void handleSubmit(event)} className="flex max-w-xl flex-col gap-3" noValidate>
-        <TextField
-          label={t('search.field')}
-          hint={t('search.hint')}
-          name="q"
-          autoComplete="off"
-          autoFocus
-          value={text}
-          onChange={(event) => { setText(event.target.value); }}
-        />
-        {error ? <Alert>{error}</Alert> : null}
-        <Button type="submit" disabled={busy}>
-          {busy ? t('common.wait') : t('search.submit')}
-        </Button>
+      <PageTitle size="md" title={t('menu.customers')} />
+      <form onSubmit={(event) => void handleSubmit(event)} role="search" className="grid gap-3 lg:grid-cols-[1fr_auto]" noValidate>
+        <div className="flex h-[58px] items-stretch overflow-hidden rounded-xl border-[3px] border-brand bg-white">
+          <button type="submit" disabled={busy} className="display flex items-center bg-brand px-[18px] text-[22px] tracking-[.04em] text-cream disabled:opacity-80">
+            {busy ? t('common.wait') : t('search.submit')}
+          </button>
+          <input
+            name="q"
+            aria-label={t('search.field')}
+            aria-describedby="search-hint"
+            placeholder={t('search.field')}
+            autoComplete="off"
+            autoFocus
+            value={text}
+            onChange={(event) => { setText(event.target.value); }}
+            className="min-w-0 flex-1 px-4 text-[19px] font-bold outline-none placeholder:font-normal placeholder:text-[#5b6b60]"
+          />
+        </div>
+        <Link to="/gestionale/nuovo-cliente" className={`${buttonClasses('secondary')} h-[58px] rounded-xl`}>
+          {t('today.newCustomer')}
+        </Link>
+        <p id="search-hint" className="text-[15.5px] text-moss lg:col-span-2">{t('search.hint')}</p>
+        {error ? <div className="lg:col-span-2"><Alert>{error}</Alert></div> : null}
       </form>
       <CustomerHits
         query={submitted}

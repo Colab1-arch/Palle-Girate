@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { Alert } from '../../components/Alert';
+import { PageTitle } from '../../components/PageTitle';
 import { Button } from '../../components/Button';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { Loading } from '../../components/Loading';
@@ -27,13 +28,13 @@ export function RefundsPage() {
     body = <p>{t('refunds.empty')}</p>;
   } else {
     body = (
-      <ul aria-label={t('refunds.title')} className="flex flex-col gap-2">
+      <ul aria-label={t('refunds.title')} className="flex flex-col gap-1.5 rounded-2xl border-2 border-line bg-paper p-2">
         {refunds.data.map((refund) => {
           const when = `${format.dayOfInstant(refund.startsAt)}, ${format.time(refund.startsAt)}`;
           return (
-            <li key={refund.bookingId} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-sage bg-white p-3">
+            <li key={refund.bookingId} className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] bg-white px-3.5 py-2.5">
               <div className="flex flex-col gap-1">
-                <p className="text-lg font-bold">{t('refunds.amount', { price: format.price(refund.priceCents) })}</p>
+                <p className="display text-xl">{t('refunds.amount', { price: format.price(refund.priceCents) })}</p>
                 <p>{t('refunds.booking', { when })}</p>
                 <p>{refund.cancelReason === 'admin_cancelled' ? t('refunds.reasonAdmin') : t('refunds.reasonClosure')}</p>
                 {refund.customerId ? (
@@ -60,8 +61,20 @@ export function RefundsPage() {
 
   return (
     <>
-      <h2 className="text-2xl font-bold">{t('refunds.title')}</h2>
-      <p>{t('refunds.help')}</p>
+      <PageTitle size="md" title={t('refunds.title')} />
+      <p className="max-w-[80ch] text-[16.5px] text-moss">{t('refunds.help')}</p>
+      {refunds.data && refunds.data.length > 0 ? (
+        <div className="flex flex-wrap gap-3.5">
+          <p className="rounded-xl border-2 border-line bg-paper px-4 py-2.5">
+            <span className="kicker block">{t('refunds.total')}</span>
+            <b className="display text-[28px]">{format.priceShort(refunds.data.reduce((s, e) => s + e.priceCents, 0))}</b>
+          </p>
+          <p className="rounded-xl border-2 border-line bg-paper px-4 py-2.5">
+            <span className="kicker block">{t('refunds.count')}</span>
+            <b className="display text-[28px]">{refunds.data.length}</b>
+          </p>
+        </div>
+      ) : null}
       {notice ? <Alert tone="info">{notice}</Alert> : null}
       {body}
       {target ? (

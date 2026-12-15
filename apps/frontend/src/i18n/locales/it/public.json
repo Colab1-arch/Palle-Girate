@@ -87,7 +87,11 @@
     "submit": "Accedi",
     "noAccount": "Non hai ancora un account?",
     "registerLink": "Registrati",
-    "forgotPassword": "Password dimenticata? Chiedila al gabbiotto: ti daremo una password temporanea."
+    "forgotPassword": "Password dimenticata? Chiedila al gabbiotto: ti daremo una password temporanea.",
+    "kicker": "Per i soci con la tessera",
+    "guestTitle": "Vuoi solo vedere i campi liberi?",
+    "guestText": "La bacheca dei campi si guarda anche senza accedere. Per prenotare serve la tessera del circolo.",
+    "guestCta": "Guarda i campi liberi"
   },
   "register": {
     "title": "Crea il tuo account",
@@ -114,7 +118,12 @@
     "newPassword": "Nuova password",
     "newPasswordHint": "Almeno 10 caratteri. Evita password troppo semplici.",
     "submit": "Cambia password",
-    "changed": "Password cambiata."
+    "changed": "Password cambiata.",
+    "firstAccess": "Primo accesso",
+    "stepPassword": "1 · Password",
+    "stepPrivacy": "2 · Privacy",
+    "whyTitle": "Perché te lo chiediamo",
+    "whyText": "La password temporanea la conosce anche il gabbiotto. Scegline una tua: dopo potrai prenotare."
   },
   "booking": {
     "title": "Vuoi prenotare questo campo?",
@@ -297,7 +306,10 @@
   },
   "privacy": {
     "link": "Privacy",
-    "read": "Ho letto"
+    "read": "Ho letto",
+    "lastStep": "Ultimo passo",
+    "lastStepText": "Leggi come usiamo i tuoi dati. Non devi dare nessun consenso: ti chiediamo solo di confermare che l'hai letta.",
+    "always": "La trovi sempre nel profilo e in fondo alla bacheca."
   },
   "errors": {
     "NOT_FOUND": "Non abbiamo trovato quello che cerchi.",

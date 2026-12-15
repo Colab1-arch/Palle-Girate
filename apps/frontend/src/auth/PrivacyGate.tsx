@@ -31,14 +31,23 @@ export function PrivacyGate() {
   }
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-4">
+    <div className="grid items-start gap-7 lg:grid-cols-[760px_1fr]">
       <PrivacyNotice />
-      {error ? <Alert>{error}</Alert> : null}
-      <div>
-        <Button disabled={busy} onClick={() => void handleRead()}>
-          {t('privacy.read')}
-        </Button>
-      </div>
+      <aside className="flex flex-col gap-3 lg:sticky lg:top-4">
+        <p className="flex gap-2" aria-hidden="true">
+          <span className="rounded-full border-2 border-line px-3 py-1 text-[13px] font-bold uppercase tracking-[.07em] text-moss">{t('changePassword.stepPassword')}</span>
+          <span className="rounded-full bg-brand px-3 py-1.5 text-[13px] font-bold uppercase tracking-[.07em] text-cream">{t('changePassword.stepPrivacy')}</span>
+        </p>
+        <section className="flex flex-col gap-3 rounded-2xl border-2 border-line bg-paper px-[22px] py-[18px]">
+          <h2 className="display text-[22px]">{t('privacy.lastStep')}</h2>
+          <p className="text-[16.5px]">{t('privacy.lastStepText')}</p>
+          {error ? <Alert>{error}</Alert> : null}
+          <Button disabled={busy} onClick={() => void handleRead()}>
+            {t('privacy.read')}
+          </Button>
+        </section>
+        <p className="text-[15.5px] text-moss">{t('privacy.always')}</p>
+      </aside>
     </div>
   );
 }
