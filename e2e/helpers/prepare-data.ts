@@ -38,7 +38,8 @@ const ctx: ServiceContext = {
 
 /**
  * Amministratore esistente (unico account del gestionale: la reception è spenta). Il suo accesso deve essere
- * E2E_ADMIN_EMAIL, altrimenti gli E2E non potrebbero entrare: lo si imposta con admin:set-email.
+ * E2E_ADMIN_EMAIL (maiuscole e minuscole non contano, come all'accesso), altrimenti gli E2E non potrebbero entrare: lo
+ * si imposta con admin:set-email. La password non deve essere da cambiare: gli E2E non completano il cambio obbligato.
  */
 async function prepareAdmin(): Promise<{ actor: UserActor; email: string; password: string }> {
   const email = process.env.E2E_ADMIN_EMAIL?.trim();
@@ -47,13 +48,19 @@ async function prepareAdmin(): Promise<{ actor: UserActor; email: string; passwo
     throw new Error('Mancano E2E_ADMIN_EMAIL e/o E2E_ADMIN_PASSWORD: sono l\'email e la password dell\'amministratore con cui girano gli E2E.');
   }
   const admin = await db
-    .selectFrom('users').select(['id', 'login']).where('role', '=', 'admin').where('status', '=', 'active')
+    .selectFrom('users').select(['id', 'login', 'must_change_password']).where('role', '=', 'admin').where('status', '=', 'active')
     .orderBy('created_at').executeTakeFirst();
   if (!admin) throw new Error('Nessun amministratore attivo nel database: crealo con admin:create prima degli E2E.');
-  if (admin.login !== email) {
+  if (admin.login.toLowerCase() !== email.toLowerCase()) {
     throw new Error(
       'L\'accesso dell\'amministratore non è E2E_ADMIN_EMAIL. Impostalo con `npm run admin:set-email -w @palle/backend` '
       + '(oppure correggi E2E_ADMIN_EMAIL) e riprova.',
+    );
+  }
+  if (admin.must_change_password) {
+    throw new Error(
+      'L\'amministratore deve ancora cambiare la password temporanea e gli E2E non possono farlo: accedi una volta al '
+      + 'gestionale, scegli la nuova password, mettila in E2E_ADMIN_PASSWORD e riprova.',
     );
   }
   return { actor: { type: 'user', id: admin.id, role: 'admin' }, email, password };

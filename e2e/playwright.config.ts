@@ -29,7 +29,8 @@ export default defineConfig({
     },
     {
       // Il percorso completo gira solo su mobile (con l'admin in un contesto desktop): crea un cliente nuovo dal gestionale
-      // a ogni esecuzione. Il gestionale non ha limiti per IP (quelli di accesso valgono comunque, e qui gli accessi sono pochi).
+      // a ogni esecuzione. Le rotte del gestionale non hanno limiti di frequenza; l'accesso sì (20 al minuto per IP, in
+      // routes/auth.ts) e un'esecuzione completa ne fa 4 (2 nel percorso completo, 1 per progetto in unpaid-strike).
       name: 'desktop',
       use: { ...DESKTOP },
       testIgnore: ['**/board-privacy.spec.ts', '**/full-journey.spec.ts'],
