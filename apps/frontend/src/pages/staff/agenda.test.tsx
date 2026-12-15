@@ -287,5 +287,12 @@ describe('gestionale: interventi straordinari dell\'admin', () => {
     expect(within(dialog).getByText(/18,00.*→.*0,00.* alle 10:30: omaggio/)).toBeInTheDocument();
     expect(within(dialog).queryByText('Da incassare')).not.toBeInTheDocument();
   });
+
+  it('una prenotazione a 0 € non offre «Incassa»', async () => {
+    staffApi([agendaEntry({ priceCents: 0, customerId: null, label: 'Torneo scuola' })]);
+    renderApp(AGENDA_URL);
+    await screen.findByRole('button', { name: /^Dettaglio/ });
+    expect(screen.queryByRole('button', { name: /^Incassa/ })).not.toBeInTheDocument();
+  });
 });
 

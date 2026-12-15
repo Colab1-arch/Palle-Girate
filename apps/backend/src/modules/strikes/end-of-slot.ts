@@ -23,7 +23,7 @@ async function strikeIfStillUnpaid(ctx: ServiceContext, bookingId: string, custo
   return ctx.db.transaction().execute(async (trx) => {
     await lockCustomerOrFail(trx, customerId);
     const b = await lockBooking(trx, bookingId);
-    const stillDue = b !== undefined && b.payment_state === 'due' &&
+    const stillDue = b !== undefined && b.payment_state === 'due' && b.price_cents > 0 &&
       (b.state === 'active' || b.state === 'late_cancelled') && b.ends_at.getTime() <= now.getTime();
     if (!stillDue) return false;
     await trx.updateTable('bookings').set({ payment_state: 'unpaid_strike' }).where('id', '=', bookingId).execute();
@@ -76,6 +76,7 @@ export async function processEndedSlots(ctx: ServiceContext): Promise<EndOfSlotR
       .select(['id', 'customer_id'])
       .where('ends_at', '<=', now)
       .where('payment_state', '=', 'due')
+      .where('price_cents', '>', 0)
       .where('state', 'in', ['active', 'late_cancelled'])
       .where('customer_id', 'is not', null);
     // Le prenotazioni già fallite in questa esecuzione restano "due": le escludo, altrimenti il ciclo le ripescherebbe.

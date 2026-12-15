@@ -90,9 +90,9 @@ export interface StaffCustomer extends CustomerStatus {
   pastBookings: CustomerBooking[];
 }
 
-/** Si può incassare una prenotazione attiva o cancellata in ritardo ancora dovuta, o una multa. */
-export function isPayable(b: { state: BookingState; paymentState: PaymentState }): boolean {
-  return (b.state === 'active' || b.state === 'late_cancelled') && (b.paymentState === 'due' || b.paymentState === 'unpaid_strike');
+/** Si può incassare una prenotazione attiva o cancellata in ritardo ancora dovuta, o una multa; a 0 € non c'è nulla da incassare. */
+export function isPayable(b: { state: BookingState; paymentState: PaymentState; priceCents: number }): boolean {
+  return b.priceCents > 0 && (b.state === 'active' || b.state === 'late_cancelled') && (b.paymentState === 'due' || b.paymentState === 'unpaid_strike');
 }
 
 /** L'admin può condonare una multa non pagata o una cancellazione tardiva ancora dovuta. */

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { useTestDatabase } from '../../../test/helpers/db.js';
 import { expectDomainError, insertBookingRow, insertCustomer, insertStaff, makeCtx, rome } from '../../../test/helpers/fixtures.js';
+import { registerPayment } from '../payments/service.js';
 import { processEndedSlots } from '../strikes/end-of-slot.js';
 import { cancelBooking } from './cancel.js';
 import { changeBookingPrice } from './price-change.js';
@@ -78,6 +79,14 @@ describe('changeBookingPrice', () => {
     const { t, ctx, bookingId } = await setup({ now: after(10) });
     expect((await listUnpaid(t.appDb, ctx.now())).map((e) => e.bookingId)).toEqual([bookingId]);
     expect((await processEndedSlots(ctx)).unpaidSpecialAlerts).toBe(1);
+  });
+});
+
+describe('incasso a 0 €', () => {
+  it('registerPayment su una prenotazione a 0 € → PAYMENT_NOT_DUE', async () => {
+    const { t, ctx, bookingId } = await setup({ priceCents: 0, now: after(10) });
+    const reception = await insertStaff(t.ownerDb, 'reception');
+    await expectDomainError(registerPayment(ctx, reception, { bookingId }), 'PAYMENT_NOT_DUE');
   });
 });
 

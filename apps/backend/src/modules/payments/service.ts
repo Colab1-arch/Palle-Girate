@@ -21,7 +21,8 @@ const PAYABLE_STATES = new Set(['active', 'late_cancelled']);
 const PAYABLE_PAYMENT_STATES = new Set(['due', 'unpaid_strike']);
 
 async function payBooking(trx: Kysely<Database>, actor: StaffActor, booking: Booking, now: Date, note: string | null) {
-  if (!PAYABLE_STATES.has(booking.state) || !PAYABLE_PAYMENT_STATES.has(booking.payment_state)) {
+  // A 0 € non c'è niente da incassare.
+  if (!PAYABLE_STATES.has(booking.state) || !PAYABLE_PAYMENT_STATES.has(booking.payment_state) || booking.price_cents === 0) {
     throw new DomainError('PAYMENT_NOT_DUE');
   }
   const { id } = await trx

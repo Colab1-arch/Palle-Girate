@@ -95,4 +95,14 @@ describe('processEndedSlots', () => {
     expect(rows.find((r) => r.id === normal)?.payment_state).toBe('unpaid_strike');
     expect(rows.find((r) => r.id === poison)?.payment_state).toBe('due');
   });
+
+  it('una prenotazione di un cliente a 0 € finita non genera strike e resta com\'è', async () => {
+    const t = db();
+    const customerId = await insertCustomer(t.ownerDb);
+    const booking = await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-11-03T18:00'), priceCents: 0 });
+    const result = await processEndedSlots(makeCtx(t.appDb, rome('2026-11-03T21:00')));
+    expect(result.strikesAssigned).toBe(0);
+    expect(await t.ownerDb.selectFrom('strikes').select('id').where('booking_id', '=', booking).execute()).toEqual([]);
+    expect((await t.ownerDb.selectFrom('bookings').select('payment_state').where('id', '=', booking).executeTakeFirstOrThrow()).payment_state).toBe('due');
+  });
 });
