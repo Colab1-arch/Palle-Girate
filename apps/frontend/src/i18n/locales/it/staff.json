@@ -127,7 +127,7 @@
   "adminCancel": {
     "button": "Cancellazione straordinaria",
     "title": "Cancellazione straordinaria",
-    "text": "La prenotazione viene cancellata senza costi per il cliente. Se era già pagata, finisce tra i rimborsi.",
+    "reasonNote": "Il cliente lo vede nella sua area.",
     "confirm": "Sì, cancella",
     "keep": "No, tieni la prenotazione",
     "done": "Prenotazione cancellata."
@@ -284,10 +284,27 @@
   },
   "cancel": {
     "title": "Vuoi cancellare questa prenotazione?",
-    "free": "La cancellazione è gratuita: il cliente non deve pagare nulla.",
-    "late": "La cancellazione è tardiva: l'importo ({{price}}) è comunque dovuto e va incassato.",
-    "freePaid": "La cancellazione è gratuita. Il cliente ha già pagato: restituiscigli {{price}} in contanti.",
-    "latePaid": "La cancellazione è tardiva: il cliente ha già pagato {{price}} e l'importo resta incassato.",
+    "today": "oggi",
+    "todo": "Da fare dopo la conferma",
+    "lateKicker": "{{who}} · cancellazione tardiva",
+    "freeDue": { "title": "Gratuita", "text": "Mancano più di {{window}} all'inizio: non deve niente." },
+    "freePaid": {
+      "title": "Restituisci {{price}} in contanti",
+      "text": "Mancano più di {{window}} all'inizio: la cancellazione è gratuita e aveva già pagato."
+    },
+    "lateDue": {
+      "title": "Deve comunque {{price}}",
+      "text": "Mancano meno di {{window}} all'inizio. Se non paga entro le {{time}} riceve uno strike."
+    },
+    "latePaid": { "title": "Nessun rimborso", "text": "Mancano meno di {{window}} all'inizio: i {{price}} già pagati restano incassati." },
+    "adminDue": {
+      "title": "Gratuita",
+      "text": "La cancella l'ASD: il cliente non paga niente e non riceve strike, anche a meno di {{window}}."
+    },
+    "adminPaid": {
+      "title": "Rimborso di {{price}}",
+      "text": "La cancella l'ASD: il cliente non paga niente, anche a meno di {{window}}. Il rimborso va in «Rimborsi»."
+    },
     "confirm": "Sì, cancella",
     "keep": "No, tienila",
     "doneFree": "Prenotazione cancellata.",

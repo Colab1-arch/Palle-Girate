@@ -95,7 +95,7 @@ describe('namespace staff', () => {
       ...prefixed('card.reason', ['lost', 'other']),
       ...prefixed('customer.status', ['active', 'deletion_pending', 'anonymized']),
       ...prefixed('customer.cannotBook', ['ACCOUNT_NOT_ACTIVE', 'CARD_NOT_ACTIVE', 'STRIKE_BLOCKED']),
-      ...prefixed('cancel', ['free', 'late', 'freePaid', 'latePaid']),
+      ...['free', 'late', 'admin'].flatMap((way) => ['Due', 'Paid'].flatMap((paid) => prefixed(`cancel.${way}${paid}`, ['title', 'text']))),
       ...prefixed('detail.movement', ['payment', 'refund']),
       ...prefixed('role', ['reception', 'admin']),
       ...prefixed('locales', LOCALES),

@@ -223,6 +223,26 @@ describe('gestionale: interventi straordinari dell\'admin', () => {
     expect(calls.find((c) => c.path.endsWith('/admin-cancel'))?.body).toEqual({ reason: 'campo allagato' });
   });
 
+  it('la cancellazione straordinaria dice quale prenotazione e che per il cliente è gratuita', async () => {
+    const { user, dialog } = await openDetail('admin', {});
+    await user.click(within(dialog).getByRole('button', { name: 'Cancellazione straordinaria' }));
+    const confirm = await screen.findByRole('dialog', { name: 'Cancellazione straordinaria' });
+    expect(within(confirm).getByText('Tennis 1')).toBeInTheDocument();
+    expect(confirm).toHaveTextContent(/Mario Rossi · martedì 20 ottobre · 10:00–11:00 · 12\s€/);
+    expect(within(confirm).getByText('Gratuita')).toBeInTheDocument();
+    expect(confirm).toHaveTextContent('il cliente non paga niente e non riceve strike');
+    expect(confirm).toHaveTextContent('Il cliente lo vede nella sua area.');
+    expect(within(confirm).getByRole('button', { name: 'Sì, cancella' })).toHaveClass('text-busy-fg');
+  });
+
+  it('la cancellazione straordinaria di una prenotazione già pagata annuncia il rimborso', async () => {
+    const { user, dialog } = await openDetail('admin', { paymentState: 'paid' });
+    await user.click(within(dialog).getByRole('button', { name: 'Cancellazione straordinaria' }));
+    const confirm = await screen.findByRole('dialog', { name: 'Cancellazione straordinaria' });
+    expect(within(confirm).getByText(/^Rimborso di 12\s€$/)).toBeInTheDocument();
+    expect(confirm).toHaveTextContent('Il rimborso va in «Rimborsi».');
+  });
+
   it('lo spostamento straordinario sceglie giorno, campo e fascia libera, chiede il motivo e chiama admin-move', async () => {
     const { calls, user, dialog } = await openDetail('admin', {}, { 'POST /api/staff/bookings/b1/admin-move': { body: { id: 'b1' } } });
     await user.click(within(dialog).getByRole('button', { name: 'Sposta (straordinario)' }));

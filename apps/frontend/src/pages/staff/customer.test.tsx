@@ -216,29 +216,56 @@ describe('gestionale: scheda cliente', () => {
     const { user } = renderApp(CUSTOMER_URL);
     await user.click(await screen.findByRole('button', { name: /^Cancella/ }));
     const dialog = await screen.findByRole('dialog', { name: 'Vuoi cancellare questa prenotazione?' });
-    expect(dialog).toHaveTextContent('La cancellazione è gratuita');
     await user.click(within(dialog).getByRole('button', { name: 'Sì, cancella' }));
     expect(await screen.findByText('Prenotazione cancellata.')).toBeInTheDocument();
     expect(calls.some((c) => c.method === 'POST' && c.path === '/api/staff/bookings/b1/cancel')).toBe(true);
   });
+});
 
-  it('una cancellazione tardiva avvisa che l\'importo resta dovuto; una già pagata ricorda il rimborso', async () => {
-    customerApi(
-      staffCustomer({
-        upcomingBookings: [
-          bookingView({ id: 'late', cancellation: 'late' }),
-          bookingView({ id: 'paid', paymentState: 'paid', cancellation: 'free', startsAt: rome('2026-10-21', '10:00'), endsAt: rome('2026-10-21', '11:00') }),
-        ],
-      }),
-    );
+describe('gestionale: la finestra di cancellazione (bozza cancella.html)', () => {
+  async function openCancel(booking: Record<string, unknown>) {
+    customerApi(staffCustomer({ upcomingBookings: [bookingView(booking)] }));
     const { user } = renderApp(CUSTOMER_URL);
-    const [first, second] = await screen.findAllByRole('button', { name: /^Cancella/ });
-    if (!first || !second) throw new Error('attese due prenotazioni cancellabili');
-    await user.click(first);
-    expect(await screen.findByRole('dialog')).toHaveTextContent(/tardiva.*comunque dovuto e va incassato/);
-    await user.click(screen.getByRole('button', { name: 'No, tienila' }));
-    await user.click(second);
-    expect(await screen.findByRole('dialog')).toHaveTextContent(/Il cliente ha già pagato: restituiscigli 12,00.* in contanti/);
+    await user.click(await screen.findByRole('button', { name: /^Cancella/ }));
+    return screen.findByRole('dialog', { name: 'Vuoi cancellare questa prenotazione?' });
+  }
+
+  it('in alto dice quale prenotazione: campo, cliente, giorno, orario, prezzo e se è pagata', async () => {
+    const dialog = await openCancel({});
+    expect(within(dialog).getByText('Tennis 1')).toBeInTheDocument();
+    expect(dialog).toHaveTextContent(/Mario Rossi · martedì 20 ottobre · 10:00–11:00 · 12\s€/);
+    expect(within(dialog).getByText('Da pagare')).toBeInTheDocument();
+  });
+
+  it('normale e da pagare: gratuita, non deve niente', async () => {
+    const dialog = await openCancel({});
+    expect(within(dialog).getByText('Gratuita')).toBeInTheDocument();
+    expect(dialog).toHaveTextContent('Mancano più di 2 ore all\'inizio: non deve niente.');
+  });
+
+  it('tardiva e da pagare: deve comunque l\'importo, e senza pagamento arriva uno strike a fine partita', async () => {
+    const dialog = await openCancel({ cancellation: 'late' });
+    expect(dialog).toHaveTextContent('cancellazione tardiva');
+    expect(within(dialog).getByText(/^Deve comunque 12\s€$/)).toBeInTheDocument();
+    expect(dialog).toHaveTextContent('Mancano meno di 2 ore all\'inizio. Se non paga entro le 11:00 riceve uno strike.');
+  });
+
+  it('normale e già pagata: i contanti da restituire sono la cosa da fare', async () => {
+    const dialog = await openCancel({ paymentState: 'paid' });
+    expect(within(dialog).getByText('Pagata')).toBeInTheDocument();
+    expect(dialog).toHaveTextContent('Da fare dopo la conferma');
+    expect(within(dialog).getByText(/^Restituisci 12\s€ in contanti$/)).toBeInTheDocument();
+  });
+
+  it('tardiva e già pagata: nessun rimborso, l\'importo resta incassato', async () => {
+    const dialog = await openCancel({ paymentState: 'paid', cancellation: 'late' });
+    expect(within(dialog).getByText('Nessun rimborso')).toBeInTheDocument();
+    expect(dialog).toHaveTextContent(/i 12\s€ già pagati restano incassati/);
+  });
+
+  it('«Sì, cancella» ha lo stile delle azioni che tolgono qualcosa', async () => {
+    const dialog = await openCancel({});
+    expect(within(dialog).getByRole('button', { name: 'Sì, cancella' })).toHaveClass('text-busy-fg');
   });
 });
 

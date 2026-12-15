@@ -87,7 +87,7 @@ export function AgendaPage() {
         </Link>
       </div>
       {body}
-      {detail ? <BookingDetailDialog bookingId={detail.bookingId} courtName={detail.courtName} onClose={() => { setDetail(null); }} /> : null}
+      {detail ? <BookingDetailDialog bookingId={detail.bookingId} courtName={detail.courtName} who={detail.customerName ?? detail.label ?? undefined} onClose={() => { setDetail(null); }} /> : null}
     </>
   );
 }

@@ -4,7 +4,7 @@ import { useRefreshStaff } from '../lib/staffQueries';
 import { useStaffT } from '../lib/useStaffT';
 import { Alert } from './Alert';
 import { Button } from './Button';
-import { Modal } from './Modal';
+import { Modal, type ModalSize } from './Modal';
 
 interface ConfirmDialogProps<R> {
   title: string;
@@ -17,10 +17,13 @@ interface ConfirmDialogProps<R> {
   onClose: () => void;
   /** Impedisce la conferma finché i dati richiesti non sono completi. */
   disabled?: boolean;
+  /** Conferma nello stile pericolo (mattone), per le azioni che tolgono qualcosa (cancellazioni). */
+  danger?: boolean;
+  size?: ModalSize;
 }
 
 /** Conferma esplicita prima di un'azione che costa, annulla o chiude: «Sì, …» in evidenza, «No, …» accanto. */
-export function ConfirmDialog<R>({ title, children, confirmLabel, cancelLabel, run, onDone, onClose, disabled = false }: ConfirmDialogProps<R>) {
+export function ConfirmDialog<R>({ title, children, confirmLabel, cancelLabel, run, onDone, onClose, disabled = false, danger = false, size }: ConfirmDialogProps<R>) {
   const { t, errorText } = useStaffT();
   const refresh = useRefreshStaff();
   const action = useMutation({
@@ -31,11 +34,11 @@ export function ConfirmDialog<R>({ title, children, confirmLabel, cancelLabel, r
     },
   });
   return (
-    <Modal title={title} onClose={onClose}>
+    <Modal title={title} size={size} onClose={onClose}>
       {children}
       {action.error ? <Alert>{errorText(action.error)}</Alert> : null}
       <div className="flex flex-col gap-2 sm:flex-row-reverse">
-        <Button disabled={action.isPending || disabled} onClick={() => { action.mutate(); }}>
+        <Button variant={danger ? 'danger' : 'primary'} disabled={action.isPending || disabled} onClick={() => { action.mutate(); }}>
           {action.isPending ? t('common.wait') : confirmLabel}
         </Button>
         <Button variant="secondary" onClick={onClose}>

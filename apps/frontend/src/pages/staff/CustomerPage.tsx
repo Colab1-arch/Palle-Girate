@@ -302,6 +302,7 @@ export function CustomerPage() {
       {dialog?.kind === 'cancel' ? (
         <CancelBookingDialog
           booking={dialog.booking}
+          customerName={name}
           onClose={closeDialog}
           onDone={(result: CancelResult) => {
             done(cancelNotice(t, result, dialog.booking, format.price(dialog.booking.priceCents)));

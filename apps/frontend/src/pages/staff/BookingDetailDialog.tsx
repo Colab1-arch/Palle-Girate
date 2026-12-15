@@ -13,10 +13,11 @@ import { useFormatters } from '../../lib/useFormatters';
 import { useStaffT } from '../../lib/useStaffT';
 import { AdminMoveDialog } from './AdminMoveDialog';
 import { BookingBadges } from './BookingBadges';
+import { CancelSummary } from './customer/CancelSummary';
 import { PriceChangeDialog } from './PriceChangeDialog';
 
-/** Dettaglio di una prenotazione con i movimenti di cassa (anche quelli annullati). */
-export function BookingDetailDialog({ bookingId, courtName, onClose }: { bookingId: string; courtName?: string; onClose: () => void }) {
+/** Dettaglio di una prenotazione con i movimenti di cassa (anche quelli annullati). `who`: il cliente o l'etichetta. */
+export function BookingDetailDialog({ bookingId, courtName, who, onClose }: { bookingId: string; courtName?: string; who?: string; onClose: () => void }) {
   const { t, errorText } = useStaffT();
   const format = useFormatters();
   const { user } = useAuth();
@@ -47,10 +48,14 @@ export function BookingDetailDialog({ bookingId, courtName, onClose }: { booking
   }
 
   // Interventi straordinari (M7): la finestra prende il posto del dettaglio e poi lo restituisce.
-  if (extra === 'cancel') {
+  if (extra === 'cancel' && detail.data) {
+    const { booking } = detail.data;
     return (
       <ReasonConfirmDialog
         title={t('adminCancel.title')}
+        size="lg"
+        danger
+        note={t('adminCancel.reasonNote')}
         fieldLabel={t('reason.reasonLabel')}
         missingHint={t('reason.missingReason')}
         confirmLabel={t('adminCancel.confirm')}
@@ -62,7 +67,15 @@ export function BookingDetailDialog({ bookingId, courtName, onClose }: { booking
         }}
         onClose={() => { setExtra(null); }}
       >
-        <p>{t('adminCancel.text')}</p>
+        <CancelSummary
+          way="admin"
+          courtName={courtName ?? ''}
+          who={who ?? ''}
+          startsAt={booking.startsAt}
+          endsAt={booking.endsAt}
+          priceCents={booking.priceCents}
+          paid={booking.paymentState === 'paid'}
+        />
       </ReasonConfirmDialog>
     );
   }

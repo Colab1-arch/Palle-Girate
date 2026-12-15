@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-type Size = 'md' | 'wide' | 'xl';
+export type ModalSize = 'md' | 'lg' | 'wide' | 'xl';
 
 interface ModalProps {
   title: string;
@@ -9,8 +9,8 @@ interface ModalProps {
   subtitle?: string;
   /** Finestra larga, per tabelle e griglie. */
   wide?: boolean;
-  /** Finestra molto larga, che si vede tutta (spostamento, «Libera il campo»). */
-  size?: Size;
+  /** `lg`: conferme con la prenotazione in alto (cancellazioni); `xl`: molto larga, si vede tutta (spostamento). */
+  size?: ModalSize;
   /**
    * Con `false` la finestra si chiude solo con un suo pulsante: niente X, niente clic sullo sfondo, niente Esc (per ciò
    * che si vede una volta sola, come la password temporanea).
@@ -21,7 +21,7 @@ interface ModalProps {
 }
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])';
-const WIDTHS: Record<Size, string> = { md: 'max-w-lg', wide: 'max-w-4xl', xl: 'max-w-6xl' };
+const WIDTHS: Record<ModalSize, string> = { md: 'max-w-lg', lg: 'max-w-2xl', wide: 'max-w-4xl', xl: 'max-w-6xl' };
 
 /**
  * Finestra (punto 2 dell'interfaccia): si vede tutta, si chiude con la X, con un clic sullo sfondo e con Esc, tranne
