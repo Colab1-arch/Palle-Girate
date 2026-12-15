@@ -114,6 +114,30 @@ describe('bacheca a tabellone (M1)', () => {
     expect(screen.getByRole('link', { name: 'Vedi le mie prenotazioni' })).toHaveAttribute('href', '/area');
   });
 
+  it('al telefono la finestrella è un foglio fisso in basso, sopra a tutto, e il tabellone scorre nel suo riquadro', async () => {
+    mockApi({
+      'GET /api/public/features': featuresOn(...FEATURES),
+      'GET /api/auth/me': meAs('customer'),
+      'GET /api/me/bookings?scope=upcoming': { body: [] },
+      ...PUBLIC,
+    });
+    const { user, router } = renderApp(`/?day=${TOMORROW}`);
+    await user.click(await screen.findByRole('button', { name: 'Tennis 1: libero dalle 09:00 alle 22:00' }));
+    const pop = screen.getByRole('dialog', { name: 'Prenotazione da confermare' });
+    // Fisso in basso e largo quanto lo schermo; l'aggancio all'orario vale solo da PC (`lg:`), mai come stile in linea.
+    expect(pop).toHaveClass('fixed', 'bottom-0', 'left-0', 'right-0', 'z-50', 'lg:absolute');
+    expect(pop.style.left).toBe('');
+    expect(pop.style.right).toBe('');
+    expect(within(pop).getByRole('button', { name: 'Prenota' })).toHaveFocus();
+    // Il tabellone è largo e scorre di lato dentro il suo riquadro, senza allargare la pagina.
+    const table = await board();
+    expect(within(table).getByText('Tennis 1').closest('.overflow-x-auto')).not.toBeNull();
+
+    await user.click(within(pop).getByRole('button', { name: 'Chiudi' }));
+    expect(screen.queryByRole('dialog', { name: 'Prenotazione da confermare' })).not.toBeInTheDocument();
+    expect(router.state.location.search).toBe(`?day=${TOMORROW}`);
+  });
+
   it('le partite del socio sono «La tua» sul tabellone e nella colonna «Le tue partite»', async () => {
     const mine = { ...BOOKED, id: 'b1', courtName: 'Tennis 1', startsAt: rome(TOMORROW, '18:00'), endsAt: rome(TOMORROW, '19:00'), cancellation: 'free', cancelReason: null, adminNote: null, adminMove: null };
     mockApi({

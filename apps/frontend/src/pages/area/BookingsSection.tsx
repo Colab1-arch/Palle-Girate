@@ -143,12 +143,12 @@ function PastRow({ booking }: { booking: CustomerBooking }) {
   const format = useFormatters();
   const payment = paymentKey(booking);
   return (
-    <li className="grid grid-cols-[150px_190px_1fr_80px_auto] items-center gap-2 border-t border-line px-4 py-2.5 text-past-fg first:border-t-0">
+    <li className="grid grid-cols-[1fr_auto] items-center gap-2 md:grid-cols-[150px_190px_1fr_80px_auto] border-t border-line px-4 py-2.5 text-past-fg first:border-t-0">
       <b className="font-display text-[19px] font-extrabold text-brand/75">{format.dayShort(romeDate(booking.startsAt))}</b>
       <span>{format.range(booking.startsAt, booking.endsAt)}</span>
       <span>{booking.courtName}</span>
       <span>{format.priceShort(booking.priceCents)}</span>
-      <span className="justify-self-end">
+      <span className="col-span-2 justify-self-end md:col-span-1">
         {booking.state === 'active' ? null : <span className="mr-2 text-sm">{t(`bookings.state.${stateKey(booking)}`, { court: booking.courtName, date: format.shortDate(romeDate(booking.startsAt)), time: format.time(booking.startsAt), reason: booking.adminNote ?? '' })}</span>}
         {payment ? (
           <span className={`rounded-[5px] px-2 py-1 text-[13px] font-bold ${payment === 'paid' || payment === 'waived' ? 'bg-free-bg text-free-fg' : 'bg-busy-bg text-busy-fg'}`}>

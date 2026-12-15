@@ -135,8 +135,10 @@ export function BoardPage() {
   const cancelWindow = info.data?.rules.cancellationWindowMinutes ?? DEFAULT_RULES.cancellationWindowMinutes;
   let hint = '';
   if (canBook) hint = user === null ? t('board.hintGuest') : t('board.hint');
+  // Al telefono la finestrella è un foglio fisso in basso: lo spazio in fondo lascia leggere anche la fine della pagina.
+  const sheetSpace = pickStillFree ? ' max-lg:pb-40' : '';
   return (
-    <div className={isCustomer ? 'grid items-start gap-7 xl:grid-cols-[1fr_250px]' : 'flex flex-col gap-4'}>
+    <div className={`${isCustomer ? 'grid items-start gap-7 xl:grid-cols-[1fr_250px]' : 'flex flex-col gap-4'}${sheetSpace}`}>
       <div className="flex min-w-0 flex-col gap-3">
         <PageTitle title={title} kicker={[day ? format.dayOfDate(day) : '', hint].filter(Boolean).join(' · ')} />
         {content}

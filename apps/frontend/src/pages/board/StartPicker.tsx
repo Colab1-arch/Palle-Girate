@@ -73,8 +73,8 @@ function Step({ n, title, extra, layout, children }: { n: number; title: string;
   );
   if (layout === 'rows') {
     return (
-      <section className="grid grid-cols-[150px_1fr] items-start gap-3.5 border-t border-line py-3">
-        <div className="pt-4">{heading}</div>
+      <section className="grid grid-cols-1 items-start gap-1 border-t border-line py-3 md:grid-cols-[150px_1fr] md:gap-3.5">
+        <div className="md:pt-4">{heading}</div>
         <div>{children}</div>
       </section>
     );
@@ -104,7 +104,7 @@ export function StartPicker({ courts, dates, hours, now, value, onChange, curren
   const rows = layout === 'rows';
 
   const courtList = (
-    <div role="radiogroup" aria-label={t('picker.court')} className={rows ? 'mt-3.5 grid grid-cols-5 gap-2' : 'flex flex-col gap-2'}>
+    <div role="radiogroup" aria-label={t('picker.court')} className={rows ? 'mt-3.5 grid grid-cols-2 gap-x-2 gap-y-6 sm:grid-cols-3 md:grid-cols-5 md:gap-2' : 'flex flex-col gap-2'}>
       {courts.map((c) => {
         const on = c.courtId === value.courtId;
         const isCurrent = current?.courtId === c.courtId;
@@ -128,7 +128,7 @@ export function StartPicker({ courts, dates, hours, now, value, onChange, curren
 
   const frameOf = (date: string) => dayFrame(date, hours);
   const dayList = (
-    <div role="radiogroup" aria-label={t('picker.day')} className={rows ? 'mt-3.5 grid grid-cols-[repeat(15,minmax(0,1fr))] gap-1.5' : 'grid grid-cols-4 gap-2'}>
+    <div role="radiogroup" aria-label={t('picker.day')} className={rows ? 'mt-3.5 grid grid-cols-5 gap-x-1.5 gap-y-6 md:grid-cols-[repeat(15,minmax(0,1fr))] md:gap-1.5' : 'grid grid-cols-4 gap-2'}>
       {dates.map((date, index) => {
         const on = date === value.date;
         const isCurrent = current?.date === date;
@@ -173,7 +173,7 @@ export function StartPicker({ courts, dates, hours, now, value, onChange, curren
       {groups.map((group) => (
         <div key={group.key}>
           <div className="kicker my-1.5">{t(`picker.${group.key}`)}</div>
-          <div className={`grid gap-1.5 ${rows ? 'grid-cols-11' : 'grid-cols-8'}`}>
+          <div className={`grid gap-1.5 ${rows ? 'grid-cols-4 sm:grid-cols-6 md:grid-cols-11' : 'grid-cols-4 sm:grid-cols-8'}`}>
             {group.items.map((s) => {
               const on = s === value.startsAt;
               return (

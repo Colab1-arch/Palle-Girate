@@ -99,7 +99,7 @@ export function MoveWindow({ title, subtitle, source, keepPrice = false, keepPri
   return (
     <Modal title={title} subtitle={subtitle} size="xl" onClose={onClose}>
       {source ? (
-        <div className="grid grid-cols-[1fr_56px_1fr] items-center">
+        <div className="grid grid-cols-1 items-center md:grid-cols-[1fr_56px_1fr]">
           <div className="rounded-xl border-2 border-dashed border-brand bg-paper px-4 py-3">
             <span className="rounded-md bg-brand px-1.5 py-0.5 text-[11.5px] font-bold uppercase tracking-[.07em] text-cream">{t('move.now')}</span>
             <b className="display mt-1.5 block text-2xl normal-case">
@@ -110,7 +110,7 @@ export function MoveWindow({ title, subtitle, source, keepPrice = false, keepPri
               {source.tag ? <span className="ml-2 rounded-[5px] bg-free-bg px-1.5 py-0.5 text-sm text-free-fg">{source.tag}</span> : null}
             </p>
           </div>
-          <div aria-hidden="true" className="text-center font-display text-4xl font-extrabold">→</div>
+          <div aria-hidden="true" className="rotate-90 text-center font-display text-4xl font-extrabold md:rotate-0">→</div>
           <div className={`rounded-xl px-4 py-3 ${choice ? 'chosen border-2' : 'border-2 border-line bg-paper'}`}>
             <div className="kicker !text-gold-dark">{t('move.becomes')}</div>
             {choice ? (

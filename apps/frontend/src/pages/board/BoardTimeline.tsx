@@ -69,6 +69,9 @@ export function BoardTimeline({ courts, date, now, hours, mine, canBook, guest, 
         {canBook ? <Legend swatch="border-2 border-dashed border-gold">{t('board.legend.free')}</Legend> : null}
         <Legend swatch="bg-black/25 shadow-[inset_0_0_0_1px_rgba(251,241,214,.3)]">{t('board.legend.past')}</Legend>
       </ul>
+      {/* Al telefono il tabellone scorre di lato nel suo riquadro, con i nomi dei campi fermi: la pagina resta larga quanto lo schermo. */}
+      <div className="overflow-x-auto pb-3 md:overflow-visible md:pb-0">
+      <div className="min-w-[860px] md:min-w-0">
       <div className={LABEL_COLUMN} aria-hidden="true">
         <i />
         <div className="relative h-6">
@@ -91,7 +94,7 @@ export function BoardTimeline({ courts, date, now, hours, mine, canBook, guest, 
         const pickedGap = picked ? gaps.find((g) => g.starts.includes(picked.startsAt)) : undefined;
         return (
           <div key={court.courtId} className={`${LABEL_COLUMN} mt-2.5 h-[74px]`}>
-            <div className="flex flex-col justify-center">
+            <div className="flex flex-col justify-center max-md:sticky max-md:left-0 max-md:z-[4] max-md:bg-brand">
               <b className="display text-[21px]">{court.name}</b>
               <small className="text-[13.5px] opacity-80">
                 {t('board.courtLine', { duration: format.minutes(court.slotMinutes), price: format.priceShort(court.priceCents) })}
@@ -142,6 +145,8 @@ export function BoardTimeline({ courts, date, now, hours, mine, canBook, guest, 
           </div>
         </div>
       ) : null}
+      </div>
+      </div>
     </section>
   );
 }
@@ -254,7 +259,9 @@ function Popover({ court, gap, startsAt, frame, guest, busy, error, onMove, onCl
   const width = percentOf(endsAt, frame) - left;
   const prev = gap.starts[index - 1];
   const next = gap.starts[index + 1];
-  // La finestrella non esce dal tabellone: vicino al bordo destro si apre verso sinistra.
+  // Dal PC la finestrella è attaccata all'orario e non esce dal tabellone: vicino al bordo destro si apre verso sinistra.
+  // Al telefono e sul tablet (sotto `lg`) è un foglio fisso in basso, largo quanto lo schermo e sopra a tutto il resto:
+  // attaccata all'orario uscirebbe dallo schermo. La posizione passa da una variabile CSS, così vale solo da `lg`.
   const anchorRight = left > 70;
 
   useEffect(() => {
@@ -284,9 +291,20 @@ function Popover({ court, gap, startsAt, frame, guest, busy, error, onMove, onCl
         role="dialog"
         aria-label={t('board.pickLabel')}
         onKeyDown={handleKeyDown}
-        className="absolute top-[calc(100%+8px)] z-20 w-[280px] rounded-xl bg-cream p-3 text-brand shadow-[0_14px_34px_rgba(0,0,0,.4)]"
-        style={anchorRight ? { right: `${100 - left - width}%` } : { left: `${left}%` }}
+        className={`fixed bottom-0 left-0 right-0 z-50 rounded-t-2xl bg-cream p-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-brand shadow-[0_-10px_30px_rgba(0,0,0,.35)] lg:absolute lg:bottom-auto lg:top-[calc(100%+8px)] lg:z-20 lg:w-[280px] lg:rounded-xl lg:p-3 lg:shadow-[0_14px_34px_rgba(0,0,0,.4)] ${anchorRight ? 'lg:left-auto lg:right-(--pop-x)' : 'lg:right-auto lg:left-(--pop-x)'}`}
+        style={{ ['--pop-x' as string]: `${anchorRight ? 100 - left - width : left}%` }}
       >
+        <div className="mb-2 flex items-center justify-between gap-2 lg:hidden">
+          <span className="kicker">{t('board.pickLabel')}</span>
+          <button
+            type="button"
+            aria-label={t('dialog.close')}
+            onClick={onClose}
+            className="flex size-11 shrink-0 items-center justify-center rounded-[10px] border-2 border-brand text-3xl leading-none hover:bg-paper"
+          >
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
         <div className="flex items-center justify-between gap-2">
           <button type="button" className={arrow} aria-label={t('board.earlier')} disabled={!prev || busy} onClick={() => { if (prev) onMove(prev); }}>
             ‹
