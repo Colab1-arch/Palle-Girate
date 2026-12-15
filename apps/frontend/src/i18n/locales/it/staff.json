@@ -37,7 +37,8 @@
       "active": "Confermata",
       "cancelled": "Cancellata",
       "late_cancelled": "Cancellata in ritardo",
-      "closure_cancelled": "Annullata per chiusura"
+      "closure_cancelled": "Annullata per chiusura",
+      "admin_cancelled": "Cancellata dall'ASD"
     },
     "payment": {
       "due": "Da incassare",
@@ -366,7 +367,9 @@
   },
   "refunds": {
     "title": "Rimborsi da fare",
-    "help": "Prenotazioni già pagate e poi annullate perché il campo è stato chiuso.",
+    "help": "Prenotazioni già pagate e poi annullate dall'ASD: per la chiusura di un campo o con una cancellazione straordinaria.",
+    "reasonClosure": "Annullata per chiusura",
+    "reasonAdmin": "Cancellazione straordinaria dell'ASD",
     "empty": "Non ci sono rimborsi da fare.",
     "amount": "Da restituire: {{price}}",
     "booking": "Prenotazione del {{when}}",

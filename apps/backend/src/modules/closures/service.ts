@@ -84,16 +84,21 @@ export async function createClosure(
   });
 }
 
-/** Prenotazioni annullate per chiusura e già pagate: il rimborso non è ancora stato registrato. */
+/**
+ * Prenotazioni già pagate e poi annullate (per chiusura o con una cancellazione straordinaria dell'ASD): il rimborso
+ * non è ancora stato registrato. `cancelReason` dice quale delle due.
+ */
 export async function listRefundsDue(db: Kysely<Database>) {
   const rows = await db
     .selectFrom('bookings')
-    .select(['id', 'customer_id', 'price_cents', 'starts_at'])
+    .select(['id', 'customer_id', 'price_cents', 'starts_at', 'cancel_reason'])
     .where('state', '=', 'closure_cancelled')
     .where('payment_state', '=', 'paid')
     .orderBy('starts_at')
     .execute();
-  return rows.map((r) => ({ bookingId: r.id, customerId: r.customer_id, priceCents: r.price_cents, startsAt: r.starts_at }));
+  return rows.map((r) => ({
+    bookingId: r.id, customerId: r.customer_id, priceCents: r.price_cents, startsAt: r.starts_at, cancelReason: r.cancel_reason,
+  }));
 }
 
 /** Registra il rimborso di una prenotazione annullata per chiusura. Ordine dei lock: cliente, poi prenotazione. */

@@ -138,7 +138,7 @@ export function BookingDetailDialog({ bookingId, courtName, onClose }: { booking
           </dd>
           <dt className="font-semibold">{t('detail.status')}</dt>
           <dd>
-            <BookingBadges state={booking.state} paymentState={booking.paymentState} priceCents={booking.priceCents} />
+            <BookingBadges state={booking.state} paymentState={booking.paymentState} priceCents={booking.priceCents} cancelReason={booking.cancelReason} />
           </dd>
           {booking.cancelReason === 'admin_cancelled' ? (
             <>

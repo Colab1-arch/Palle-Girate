@@ -462,14 +462,21 @@ describe('gestionale: non pagate', () => {
 describe('gestionale: rimborsi', () => {
   it('elenca i rimborsi da fare e registra «Rimborsato» dopo la conferma', async () => {
     const calls = staffApi({
-      'GET /api/staff/refunds': { body: [{ bookingId: 'b5', customerId: CUSTOMER_ID, priceCents: 1200, startsAt: rome(TODAY, '10:00') }] },
+      'GET /api/staff/refunds': { body: [
+        { bookingId: 'b5', customerId: CUSTOMER_ID, priceCents: 1200, startsAt: rome(TODAY, '10:00'), cancelReason: 'closure' },
+        { bookingId: 'b6', customerId: CUSTOMER_ID, priceCents: 1800, startsAt: rome(TODAY, '18:00'), cancelReason: 'admin_cancelled' },
+      ] },
       'POST /api/staff/bookings/b5/refund': { status: 201, body: { refundId: 'r1' } },
     });
     const { user } = renderApp('/gestionale/rimborsi');
     const list = await screen.findByRole('list', { name: 'Rimborsi da fare' });
-    expect(within(list).getByRole('listitem')).toHaveTextContent('Da restituire: 12,00');
+    const [closure, extraordinary] = within(list).getAllByRole('listitem');
+    expect(closure).toHaveTextContent('Da restituire: 12,00');
+    expect(closure).toHaveTextContent('Annullata per chiusura');
+    expect(extraordinary).toHaveTextContent('Cancellazione straordinaria dell\'ASD');
+    expect(extraordinary).not.toHaveTextContent('chiusura');
 
-    await user.click(within(list).getByRole('button', { name: /^Rimborsato/ }));
+    await user.click(within(closure!).getByRole('button', { name: /^Rimborsato/ }));
     const dialog = await screen.findByRole('dialog', { name: 'Hai restituito i contanti?' });
     expect(calls.some((c) => c.method === 'POST')).toBe(false);
     await user.click(within(dialog).getByRole('button', { name: 'Sì, rimborsato' }));

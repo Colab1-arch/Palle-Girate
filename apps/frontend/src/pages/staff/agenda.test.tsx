@@ -249,6 +249,9 @@ describe('gestionale: interventi straordinari dell\'admin', () => {
       moves: [{ fromCourtName: 'Calcio 1', fromStartsAt: rome(TOMORROW, '09:00'), toCourtName: 'Tennis 1', toStartsAt: rome(TOMORROW, '10:00'), reason: 'lavori', movedAt: rome(TODAY, '11:00') }],
     });
     expect(within(dialog).getByText("Cancellata dall'ASD: campo allagato")).toBeInTheDocument();
+    // Lo stato dice la cancellazione straordinaria, non la chiusura del campo.
+    expect(within(dialog).getByText('Cancellata dall\'ASD')).toBeInTheDocument();
+    expect(dialog).not.toHaveTextContent('Annullata per chiusura');
     expect(within(dialog).getByText(/Da Calcio 1, .* 09:00 a Tennis 1, .* 10:00: lavori/)).toBeInTheDocument();
   });
   it('«Cambia prezzo»: per le prenotazioni con etichetta non pagate, solo all\'admin', async () => {

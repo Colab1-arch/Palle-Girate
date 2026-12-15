@@ -10,7 +10,7 @@ import type { RefundDue } from '../../lib/staffTypes';
 import { useFormatters } from '../../lib/useFormatters';
 import { useStaffT } from '../../lib/useStaffT';
 
-/** Rimborsi da fare: prenotazioni già pagate e poi annullate per la chiusura di un campo. */
+/** Rimborsi da fare: prenotazioni già pagate e poi annullate per la chiusura di un campo o dall'admin (straordinaria). */
 export function RefundsPage() {
   const { t, errorText } = useStaffT();
   const format = useFormatters();
@@ -35,6 +35,7 @@ export function RefundsPage() {
               <div className="flex flex-col gap-1">
                 <p className="text-lg font-bold">{t('refunds.amount', { price: format.price(refund.priceCents) })}</p>
                 <p>{t('refunds.booking', { when })}</p>
+                <p>{refund.cancelReason === 'admin_cancelled' ? t('refunds.reasonAdmin') : t('refunds.reasonClosure')}</p>
                 {refund.customerId ? (
                   <Link to={`/gestionale/clienti/${refund.customerId}`} className="font-semibold underline">
                     {t('refunds.openCustomer')}

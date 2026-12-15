@@ -87,7 +87,9 @@ describe('rimborsi dopo una chiusura', () => {
     const { t, ctx, reception, tennis1, customerId } = await setup();
     const paid = await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-11-03T16:00'), paymentState: 'paid', priceCents: 1800 });
     await createClosure(ctx, reception, { courtId: tennis1.id, startsAt: rome('2026-11-03T08:00'), endsAt: rome('2026-11-03T23:00'), reason: 'Allagamento' });
-    expect(await listRefundsDue(t.appDb)).toEqual([{ bookingId: paid, customerId, priceCents: 1800, startsAt: rome('2026-11-03T16:00') }]);
+    expect(await listRefundsDue(t.appDb)).toEqual([
+      { bookingId: paid, customerId, priceCents: 1800, startsAt: rome('2026-11-03T16:00'), cancelReason: 'closure' },
+    ]);
     const refundId = await refundClosedBooking(ctx, reception, { bookingId: paid });
     const refund = await t.ownerDb.selectFrom('payments').selectAll().where('id', '=', refundId).executeTakeFirstOrThrow();
     expect(refund).toMatchObject({ kind: 'refund', amount_cents: 1800 });

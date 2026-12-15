@@ -177,6 +177,19 @@ describe('gestionale: scheda cliente', () => {
     expect(await screen.findByText('Avvisato il 19/10/2026 alle 08:15')).toBeInTheDocument();
   });
 
+  it('una prenotazione pagata e cancellata dall\'ASD non si legge «Annullata per chiusura»', async () => {
+    customerApi(staffCustomer({
+      upcomingBookings: [],
+      pastBookings: [
+        bookingView({ id: 'b7', state: 'closure_cancelled', paymentState: 'paid', cancellation: 'not_allowed', cancelReason: 'admin_cancelled', adminNote: 'campo allagato' }),
+        bookingView({ id: 'b8', state: 'closure_cancelled', paymentState: 'paid', cancellation: 'not_allowed', cancelReason: 'closure' }),
+      ],
+    }));
+    renderApp(CUSTOMER_URL);
+    expect(await screen.findByText('Cancellata dall\'ASD')).toBeInTheDocument();
+    expect(screen.getAllByText('Annullata per chiusura')).toHaveLength(1);
+  });
+
   it('senza debito non offre «Salda tutto»', async () => {
     customerApi(staffCustomer());
     renderApp(CUSTOMER_URL);

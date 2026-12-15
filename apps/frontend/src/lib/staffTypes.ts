@@ -39,6 +39,8 @@ export interface RefundDue {
   customerId: string | null;
   priceCents: number;
   startsAt: string;
+  /** 'closure' per la chiusura di un campo, 'admin_cancelled' per la cancellazione straordinaria dell'ASD. */
+  cancelReason: string | null;
 }
 
 export interface BookingDetail {

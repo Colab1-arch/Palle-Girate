@@ -16,15 +16,24 @@ const PAYMENT_CLASSES: Record<PaymentState, string> = {
   none: 'bg-past-bg text-past-fg',
 };
 
+interface BookingBadgesProps {
+  state: BookingState;
+  paymentState: PaymentState;
+  priceCents?: number;
+  /** Il motivo della cancellazione: quella straordinaria dell'ASD ha il suo testo anche se è salvata come closure_cancelled. */
+  cancelReason?: string | null;
+}
+
 /** Stato della prenotazione e del pagamento: sempre a parole, mai solo a colori. */
-export function BookingBadges({ state, paymentState, priceCents }: { state: BookingState; paymentState: PaymentState; priceCents?: number }) {
+export function BookingBadges({ state, paymentState, priceCents, cancelReason }: BookingBadgesProps) {
   const { t } = useStaffT();
   // A 0 € non c'è niente da incassare: niente «da incassare».
   const nothingToCollect = paymentState === 'due' && priceCents === 0;
+  const stateText = cancelReason === 'admin_cancelled' ? t('booking.state.admin_cancelled') : t(`booking.state.${state}`);
   return (
     <span className="flex flex-wrap gap-1">
       {state === 'active' ? null : (
-        <span className={`rounded-lg px-2 py-0.5 text-base font-semibold ${STATE_CLASSES[state]}`}>{t(`booking.state.${state}`)}</span>
+        <span className={`rounded-lg px-2 py-0.5 text-base font-semibold ${STATE_CLASSES[state]}`}>{stateText}</span>
       )}
       {nothingToCollect ? null : (
         <span className={`rounded-lg px-2 py-0.5 text-base font-semibold ${PAYMENT_CLASSES[paymentState]}`}>{t(`booking.payment.${paymentState}`)}</span>

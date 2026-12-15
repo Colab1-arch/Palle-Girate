@@ -73,7 +73,7 @@ describe('adminCancelBooking', () => {
     const { t, ctx, admin, bookingId } = await setup({ paymentState: 'paid' });
     const booking = await adminCancelBooking(ctx, admin, { bookingId, reason: 'Campo allagato' });
     expect(booking).toMatchObject({ state: 'closure_cancelled', payment_state: 'paid', cancel_reason: 'admin_cancelled', cancel_note: 'Campo allagato' });
-    expect((await listRefundsDue(t.appDb)).map((r) => r.bookingId)).toEqual([bookingId]);
+    expect((await listRefundsDue(t.appDb)).map((r) => [r.bookingId, r.cancelReason])).toEqual([[bookingId, 'admin_cancelled']]);
     const refundId = await refundClosedBooking(ctx, await insertStaff(t.ownerDb, 'reception'), { bookingId });
     const refund = await t.ownerDb.selectFrom('payments').select(['kind', 'amount_cents', 'note']).where('id', '=', refundId).executeTakeFirstOrThrow();
     expect(refund).toEqual({ kind: 'refund', amount_cents: 1800, note: 'Rimborso per cancellazione straordinaria dell\'ASD' });
