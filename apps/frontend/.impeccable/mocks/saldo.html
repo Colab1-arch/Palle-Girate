@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Gestionale: Salda tutto (bozza)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --g:#043725; --g2:#0a4430; --c:#FBF1D6; --s:#93A670; --o:#E2A93B; --o2:#F6E2B0; --paper:#fffaf0; --r:#7f1d12; --r2:#f6d5d0; --line:#e3d8b8; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { width:1440px; background:#5d7766; color:var(--g); font:16px/1.35 'Atkinson Hyperlegible', sans-serif; padding:28px 40px 40px; }
+  .intro { color:var(--c); margin-bottom:22px; }
+  .intro h1 { font:800 34px/1 'Saira Condensed'; text-transform:uppercase; }
+  .intro p { font-size:16px; margin-top:6px; max-width:1050px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:34px 40px; align-items:start; }
+  .cap { color:var(--c); font-weight:700; font-size:15px; margin-bottom:8px; }
+  .cap b { font:800 19px/1 'Saira Condensed'; text-transform:uppercase; margin-right:6px; }
+
+  .modal { background:var(--c); border-radius:18px; padding:22px 26px 20px; box-shadow:0 24px 60px rgba(0,0,0,.4); }
+  .mh { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+  .mh h2 { font:800 30px/1 'Saira Condensed'; text-transform:uppercase; }
+  .x { flex:none; width:44px; height:44px; border:2px solid var(--g); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:28px; line-height:1; }
+  .who3 { margin:12px 0 14px; font-size:17px; } .who3 b { font:800 26px/1 'Saira Condensed'; text-transform:uppercase; margin-right:10px; }
+
+  .rows { border:2px solid var(--line); border-radius:12px; background:var(--paper); overflow:hidden; }
+  .row { display:grid; grid-template-columns:1fr auto 70px; align-items:center; gap:12px; padding:10px 16px; border-top:1px solid var(--line); }
+  .row:first-child { border-top:0; }
+  .row b { font-weight:700; } .row span { font-size:15px; color:#3d5a45; }
+  .tag { font:700 12.5px/1 'Atkinson Hyperlegible'; border-radius:4px; padding:4px 7px; white-space:nowrap; }
+  .tag.fine { background:var(--r2); color:var(--r); }
+  .tag.late { background:#fde7b0; color:#6b3a00; }
+  .row .p { font:800 22px/1 'Saira Condensed'; text-align:right; }
+  .tot { display:flex; align-items:baseline; justify-content:space-between; padding:12px 16px; background:var(--o2); border-top:2px solid var(--o); }
+  .tot .k { font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:#5a3c00; }
+  .tot .v { font:800 44px/1 'Saira Condensed'; }
+
+  .fact { margin-top:14px; border-radius:12px; padding:12px 16px; background:#d9efd0; border:2px solid #9fcf95; color:#14532d; }
+  .fact .k { font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.07em; }
+  .fact b { display:block; font:800 24px/1.1 'Saira Condensed'; margin-top:3px; }
+  .fact p { font-size:15.5px; margin-top:2px; }
+
+  .cash { display:flex; align-items:center; gap:10px; margin:14px 0 4px; font-weight:700; }
+  .cash i { font-style:normal; background:#d9efd0; color:#14532d; border-radius:5px; padding:3px 8px; font-size:14px; }
+  .foot { display:flex; justify-content:flex-end; gap:12px; margin-top:14px; padding-top:16px; border-top:1px solid #e3d6b3; }
+  .btn { border:2px solid var(--g); border-radius:10px; padding:11px 20px; font-weight:700; background:var(--paper); }
+  .btn.go { background:var(--g); color:var(--c); }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Salda tutto · bozza</h1>
+  <p>Dalla scheda del cliente, riquadro «Da pagare» → «Salda tutto». Stesso stile di «Incassa»: il cliente in alto, poi una riga per ogni prenotazione da pagare (giorno, campo, perché è un debito, importo) e il totale in grande. Se nel debito ci sono partite non pagate, un riquadro dice che gli strike si tolgono. Il pulsante dice quanto si incassa, come in «Incassa».</p>
+</div>
+<div class="grid">
+
+  <div>
+    <div class="cap"><b>A · Partita non pagata e cancellazione tardiva</b> con uno strike attivo</div>
+    <div class="modal">
+      <div class="mh"><h2>Vuoi saldare tutti i debiti?</h2><span class="x">×</span></div>
+      <div class="who3"><b>Greco Tommaso</b>2 prenotazioni da pagare</div>
+      <div class="rows">
+        <div class="row"><div><b>lunedì 14 dicembre · 14:00–15:30</b><br><span>Calcio</span></div><i class="tag fine">Non pagata</i><div class="p">60 €</div></div>
+        <div class="row"><div><b>oggi · 18:15–19:15</b><br><span>Tennis 1</span></div><i class="tag late">Cancellata in ritardo</i><div class="p">18 €</div></div>
+        <div class="tot"><span class="k">Da incassare</span><span class="v">78 €</span></div>
+      </div>
+      <div class="fact"><div class="k">Strike</div><b>Lo strike si toglie</b><p>Pagate le partite non pagate, il cliente torna a zero strike.</p></div>
+      <div class="cash">Pagamento<i>In contanti</i></div>
+      <div class="foot"><span class="btn">No, torna indietro</span><span class="btn go">Incassato · 78 €</span></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="cap"><b>B · Solo cancellazioni tardive</b> niente strike da togliere</div>
+    <div class="modal">
+      <div class="mh"><h2>Vuoi saldare tutti i debiti?</h2><span class="x">×</span></div>
+      <div class="who3"><b>Conti Giorgio</b>1 prenotazione da pagare</div>
+      <div class="rows">
+        <div class="row"><div><b>sabato 12 dicembre · 10:00–11:30</b><br><span>Calcio</span></div><i class="tag late">Cancellata in ritardo</i><div class="p">60 €</div></div>
+        <div class="tot"><span class="k">Da incassare</span><span class="v">60 €</span></div>
+      </div>
+      <div class="cash">Pagamento<i>In contanti</i></div>
+      <div class="foot"><span class="btn">No, torna indietro</span><span class="btn go">Incassato · 60 €</span></div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

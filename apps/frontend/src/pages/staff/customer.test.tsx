@@ -15,6 +15,17 @@ function customerApi(customer: unknown, extra: Parameters<typeof mockApi>[0] = {
   });
 }
 
+/** Debito di 72 €: una partita non pagata (con il suo strike) e una cancellazione tardiva. */
+function settleCustomer(overrides: Record<string, unknown> = {}) {
+  return staffCustomer({
+    openDebt: { fineCents: 1200, lateCancellationCents: 6000, totalCents: 7200, bookingIds: ['fine', 'late'] },
+    activeStrikes: [{ id: 's1', kind: 'automatic', reason: null, bookingId: 'fine', createdAt: rome('2026-10-18', '10:00') }],
+    upcomingBookings: [bookingView({ id: 'late', state: 'late_cancelled', paymentState: 'due', cancellation: 'not_allowed', priceCents: 6000 })],
+    pastBookings: [bookingView({ id: 'fine', paymentState: 'unpaid_strike', cancellation: 'not_allowed', startsAt: rome('2026-10-18', '09:00'), endsAt: rome('2026-10-18', '10:00') })],
+    ...overrides,
+  });
+}
+
 const HIT = {
   customerId: CUSTOMER_ID, firstName: 'Mario', lastName: 'Rossi', email: 'mario@example.com', cardNumber: 'ABCDEF1234', cardStatus: 'active', status: 'active',
 };
@@ -133,18 +144,65 @@ describe('gestionale: scheda cliente', () => {
     expect(calls.some((c) => c.method === 'POST' && c.path === '/api/staff/cards/c1/unblock')).toBe(true);
   });
 
-  it('«Salda tutto» mostra l\'importo, chiede conferma e salda il debito', async () => {
-    const calls = customerApi(staffCustomer({ openDebt: { fineCents: 1200, lateCancellationCents: 6000, totalCents: 7200, bookingIds: ['b9', 'b8'] } }), {
+  it('«Salda tutto» chiede conferma con l\'importo sul pulsante e salda il debito', async () => {
+    const calls = customerApi(settleCustomer(), {
       [`POST /api/staff/customers/${CUSTOMER_ID}/settle`]: { body: { paymentIds: ['p1', 'p2'], totalCents: 7200, strikesCleared: 1 } },
     });
     const { user } = renderApp(CUSTOMER_URL);
     await user.click(await screen.findByRole('button', { name: 'Salda tutto' }));
     const dialog = await screen.findByRole('dialog', { name: 'Vuoi saldare tutti i debiti?' });
-    expect(dialog).toHaveTextContent(/Da incassare: 72,00/);
     expect(calls.some((c) => c.method === 'POST')).toBe(false);
-    await user.click(within(dialog).getByRole('button', { name: 'Sì, salda tutto' }));
+    await user.click(within(dialog).getByRole('button', { name: /^Incassato · 72\s€$/ }));
     expect(await screen.findByText(/Debiti saldati: incassati 72,00/)).toBeInTheDocument();
     expect(calls.some((c) => c.method === 'POST' && c.path === `/api/staff/customers/${CUSTOMER_ID}/settle`)).toBe(true);
+  });
+
+  it('«Salda tutto» dice di chi è il debito e mostra una riga per prenotazione, con il totale', async () => {
+    customerApi(settleCustomer());
+    const { user } = renderApp(CUSTOMER_URL);
+    await user.click(await screen.findByRole('button', { name: 'Salda tutto' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Vuoi saldare tutti i debiti?' });
+    expect(dialog).toHaveTextContent('Mario Rossi2 prenotazioni da pagare');
+    const rows = within(within(dialog).getByRole('list', { name: 'Prenotazioni da pagare' })).getAllByRole('listitem');
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toHaveTextContent(/domenica 18 ottobre · 09:00–10:00.*Tennis 1.*Non pagata.*12\s€/);
+    expect(rows[1]).toHaveTextContent(/martedì 20 ottobre · 10:00–11:00.*Tennis 1.*Cancellata in ritardo.*60\s€/);
+    expect(dialog).toHaveTextContent(/Da incassare\s*72\s€/);
+    expect(dialog).toHaveTextContent('PagamentoIn contanti');
+  });
+
+  it('con una partita non pagata dice che lo strike si toglie', async () => {
+    customerApi(settleCustomer());
+    const { user } = renderApp(CUSTOMER_URL);
+    await user.click(await screen.findByRole('button', { name: 'Salda tutto' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Vuoi saldare tutti i debiti?' });
+    expect(within(dialog).getByText('Lo strike si toglie')).toBeInTheDocument();
+    expect(dialog).toHaveTextContent('Pagate le partite non pagate, il cliente torna a zero strike.');
+  });
+
+  it('con sole cancellazioni tardive non promette di togliere gli strike', async () => {
+    customerApi(settleCustomer({
+      openDebt: { fineCents: 0, lateCancellationCents: 6000, totalCents: 6000, bookingIds: ['late'] },
+      pastBookings: [],
+    }));
+    const { user } = renderApp(CUSTOMER_URL);
+    await user.click(await screen.findByRole('button', { name: 'Salda tutto' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Vuoi saldare tutti i debiti?' });
+    expect(dialog).toHaveTextContent('1 prenotazione da pagare');
+    expect(dialog).not.toHaveTextContent(/strike/i);
+  });
+
+  it('un debito che non è tra le prenotazioni della scheda resta nel conto, in una riga a parte', async () => {
+    customerApi(settleCustomer({
+      openDebt: { fineCents: 3200, lateCancellationCents: 6000, totalCents: 9200, bookingIds: ['fine', 'late', 'old'] },
+    }));
+    const { user } = renderApp(CUSTOMER_URL);
+    await user.click(await screen.findByRole('button', { name: 'Salda tutto' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Vuoi saldare tutti i debiti?' });
+    const rows = within(within(dialog).getByRole('list', { name: 'Prenotazioni da pagare' })).getAllByRole('listitem');
+    expect(rows).toHaveLength(3);
+    expect(rows[2]).toHaveTextContent(/Altre prenotazioni da pagare.*20\s€/);
+    expect(dialog).toHaveTextContent(/Da incassare\s*92\s€/);
   });
 
   it('«Avvisa» (solo admin) chiama la rotta e mostra la data dell\'avviso', async () => {

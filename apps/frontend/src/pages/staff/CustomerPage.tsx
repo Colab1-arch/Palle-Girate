@@ -280,7 +280,10 @@ export function CustomerPage() {
       {dialog?.kind === 'settle' ? (
         <SettleDialog
           customerId={c.customerId}
+          customerName={name}
           debt={c.openDebt}
+          bookings={[...c.upcomingBookings, ...c.pastBookings]}
+          activeStrikes={c.activeStrikes.length}
           onClose={closeDialog}
           onDone={(result: SettleResult) => { done(t('settle.done', { price: format.price(result.totalCents) })); }}
         />
