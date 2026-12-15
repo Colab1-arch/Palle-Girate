@@ -95,7 +95,7 @@ describe('accesso', () => {
     const { user } = renderApp('/accedi');
     await user.click(await screen.findByRole('button', { name: 'Accedi' }));
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('Inserisci email o nome utente e la password.');
+    expect(alert).toHaveTextContent('Inserisci email e password.');
     expect(calls.some((c) => c.path === '/api/auth/login')).toBe(false);
   });
 
@@ -109,7 +109,7 @@ describe('accesso', () => {
     await user.type(screen.getByLabelText('Password'), 'sbagliata');
     await user.click(screen.getByRole('button', { name: 'Accedi' }));
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('Email, nome utente o password non corretti.');
+    expect(alert).toHaveTextContent('Email o password non corretti.');
     expect(alert).not.toHaveTextContent('INVALID_CREDENTIALS');
   });
 
