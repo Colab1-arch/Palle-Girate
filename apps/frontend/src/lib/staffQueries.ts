@@ -36,8 +36,8 @@ export function useDisputes(scope: DisputeScope, enabled = true) {
   return useQuery({ queryKey: staffKeys.disputes(scope), queryFn: () => api.get<StaffDisputeDto[]>(`/api/staff/disputes?status=${scope}`), enabled, ...LIVE_DATA });
 }
 
-export function useStaffCustomer(id: string) {
-  return useQuery({ queryKey: staffKeys.customer(id), queryFn: () => api.get<StaffCustomer>(`/api/staff/customers/${id}`) });
+export function useStaffCustomer(id: string, enabled = true) {
+  return useQuery({ queryKey: staffKeys.customer(id), queryFn: () => api.get<StaffCustomer>(`/api/staff/customers/${id}`), enabled });
 }
 
 /** `q` vuoto = nessuna ricerca. */

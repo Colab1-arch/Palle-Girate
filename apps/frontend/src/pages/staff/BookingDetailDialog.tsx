@@ -66,10 +66,12 @@ export function BookingDetailDialog({ bookingId, courtName, onClose }: { booking
       </ReasonConfirmDialog>
     );
   }
-  if (extra === 'move') {
+  if (extra === 'move' && detail.data) {
     return (
       <AdminMoveDialog
         bookingId={bookingId}
+        booking={detail.data.booking}
+        courtName={courtName ?? ''}
         onClose={() => { setExtra(null); }}
         onMoved={() => {
           setExtra(null);

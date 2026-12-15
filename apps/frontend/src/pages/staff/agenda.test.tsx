@@ -15,24 +15,25 @@ function staffApi(agenda: unknown[], extra: Parameters<typeof mockApi>[0] = {}) 
   });
 }
 
-const AGENDA_URL = `/gestionale?giorno=${TODAY}`;
+const AGENDA_URL = `/gestionale/tabellone?giorno=${TODAY}`;
+const TODAY_URL = '/gestionale';
 
 describe('gestionale: menu', () => {
-  it('ha un menu laterale piatto con le sole voci della reception', async () => {
+  it('ha un menu piatto nell\'intestazione, con «Oggi» e «Tabellone» per primi', async () => {
     staffApi([]);
     renderApp(AGENDA_URL);
     const menu = await screen.findByRole('navigation', { name: 'Menu del gestionale' });
     const labels = within(menu)
       .getAllByRole('link')
       .map((link) => link.textContent);
-    expect(labels).toEqual(['Agenda', 'Cerca cliente', 'Nuovo cliente', 'Evento speciale', 'Chiudi campo', 'Non pagate', 'Rimborsi', 'Richieste dei clienti']);
+    expect(labels).toEqual(['Oggi', 'Tabellone', 'Clienti', 'Chiudi campo', 'Non pagate', 'Rimborsi', 'Richieste']);
     expect(within(menu).queryByRole('list')).not.toBeInTheDocument();
   });
 
   it('non mostra le funzioni nascoste (D22): serie, strike manuali, sostituzione tessera, fotocamera', async () => {
     staffApi([]);
     renderApp(AGENDA_URL);
-    await screen.findByRole('heading', { name: 'Agenda del giorno' });
+    await screen.findByRole('heading', { name: 'Tabellone' });
     expect(screen.queryByText(/serie|ricorrent|strike manual|sostitu|fotocamera|scansion/i)).not.toBeInTheDocument();
   });
 });
@@ -55,21 +56,14 @@ describe('gestionale: agenda', () => {
     ]);
     renderApp(AGENDA_URL);
 
-    const table = await screen.findByRole('table', { name: /Prenotazioni di lunedì 19 ottobre/ });
-    expect(within(table).getByRole('columnheader', { name: 'Tennis 1' })).toBeInTheDocument();
-    expect(within(table).getByRole('columnheader', { name: 'Calcio 1' })).toBeInTheDocument();
-    expect(within(table).getByRole('rowheader', { name: '10:00' })).toBeInTheDocument();
-
-    const mario = within(table).getByRole('link', { name: 'Mario Rossi' });
-    expect(mario).toHaveAttribute('href', `/gestionale/clienti/${CUSTOMER_ID}`);
-    const marioCell = mario.closest('td');
-    expect(marioCell).toHaveTextContent('Tessera ABCDEF1234');
-    expect(marioCell).toHaveTextContent('Da incassare');
-
-    const event = within(table).getByText('Torneo di tennis').closest('td');
-    expect(event).toHaveTextContent('Pagata');
-    // Un evento già pagato non si incassa di nuovo.
-    expect(within(event as HTMLElement).queryByRole('button', { name: /^Incassa/ })).not.toBeInTheDocument();
+    const board = await screen.findByRole('region', { name: 'Tabellone' });
+    expect(within(board).getByText('Tennis 1')).toBeInTheDocument();
+    expect(within(board).getByText('Calcio 1')).toBeInTheDocument();
+    // Mario gioca alle 10 e non ha ancora pagato; il torneo delle 9 è un evento.
+    const mario = within(board).getByRole('button', { name: /^Dettaglio: Mario Rossi, Tennis 1, 10:00–11:00 \(Da pagare\)/ });
+    expect(mario).toHaveTextContent('Rossi M.');
+    expect(within(board).getByRole('button', { name: /^Dettaglio: Torneo di tennis, Tennis 1, 09:00–10:00 \(Evento\)/ })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Tabellone' })).toBeInTheDocument();
   });
 
   it('dice a parole quando la giornata è vuota', async () => {
@@ -82,7 +76,7 @@ describe('gestionale: agenda', () => {
     const calls = staffApi([], { 'GET /api/staff/agenda?date=2026-10-20': { body: [] } });
     const { user, router } = renderApp(AGENDA_URL);
     await screen.findByText('Non ci sono prenotazioni in questo giorno.');
-    await user.click(screen.getByRole('button', { name: 'Giorno dopo' }));
+    await user.click(screen.getByRole('button', { name: 'Domani ›' }));
     expect(await screen.findByText('martedì 20 ottobre')).toBeInTheDocument();
     expect(router.state.location.search).toBe('?giorno=2026-10-20');
     expect(calls.some((c) => c.path === '/api/staff/agenda?date=2026-10-20')).toBe(true);
@@ -92,15 +86,15 @@ describe('gestionale: agenda', () => {
     const calls = staffApi([agendaEntry()], {
       'POST /api/staff/bookings/b1/payments': { status: 201, body: { paymentId: 'p1', strikesCleared: 0 } },
     });
-    const { user } = renderApp(AGENDA_URL);
+    const { user } = renderApp(TODAY_URL);
     await user.click(await screen.findByRole('button', { name: /^Incassa/ }));
 
     const dialog = await screen.findByRole('dialog', { name: 'Vuoi incassare questa prenotazione?' });
     expect(dialog).toHaveTextContent('Mario Rossi, Tennis 1, 10:00–11:00');
-    expect(dialog).toHaveTextContent(/Da incassare: 12,00/);
+    expect(dialog).toHaveTextContent(/12\s€/);
     expect(calls.some((c) => c.method === 'POST')).toBe(false);
 
-    await user.click(within(dialog).getByRole('button', { name: 'Sì, incassa' }));
+    await user.click(within(dialog).getByRole('button', { name: /^Incassato · 12/ }));
     expect(await screen.findByText('Incasso registrato.')).toBeInTheDocument();
     const post = calls.find((c) => c.method === 'POST');
     expect(post?.path).toBe('/api/staff/bookings/b1/payments');
@@ -111,7 +105,7 @@ describe('gestionale: agenda', () => {
 
   it('«No, torna indietro» chiude la conferma senza incassare', async () => {
     const calls = staffApi([agendaEntry()]);
-    const { user } = renderApp(AGENDA_URL);
+    const { user } = renderApp(TODAY_URL);
     await user.click(await screen.findByRole('button', { name: /^Incassa/ }));
     await user.click(await screen.findByRole('button', { name: 'No, torna indietro' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -122,10 +116,10 @@ describe('gestionale: agenda', () => {
     staffApi([agendaEntry()], {
       'POST /api/staff/bookings/b1/payments': { status: 409, body: { error: { code: 'PAYMENT_NOT_DUE' } } },
     });
-    const { user } = renderApp(AGENDA_URL);
+    const { user } = renderApp(TODAY_URL);
     await user.click(await screen.findByRole('button', { name: /^Incassa/ }));
     const dialog = await screen.findByRole('dialog');
-    await user.click(within(dialog).getByRole('button', { name: 'Sì, incassa' }));
+    await user.click(within(dialog).getByRole('button', { name: /^Incassato · 12/ }));
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('Per questa prenotazione non c\'è nulla da incassare.');
     expect(dialog).not.toHaveTextContent('PAYMENT_NOT_DUE');
   });
@@ -196,13 +190,13 @@ describe('gestionale: interventi straordinari dell\'admin', () => {
     return { calls, user, dialog };
   }
 
-  it('il dettaglio di una prenotazione cliente non iniziata offre le due azioni all\'admin e non alla reception', async () => {
+  it('il dettaglio di una prenotazione cliente non iniziata offre le due azioni all\'admin e non al gabbiotto', async () => {
     const admin = await openDetail('admin', {});
     expect(within(admin.dialog).getByRole('button', { name: 'Cancellazione straordinaria' })).toBeInTheDocument();
     expect(within(admin.dialog).getByRole('button', { name: 'Sposta (straordinario)' })).toBeInTheDocument();
   });
 
-  it('non le offre alla reception, né per prenotazioni a etichetta, già iniziate o non attive', async () => {
+  it('non le offre al gabbiotto, né per prenotazioni a etichetta, già iniziate o non attive', async () => {
     const reception = await openDetail('reception', {});
     expect(within(reception.dialog).queryByRole('button', { name: /straordinari/ })).not.toBeInTheDocument();
   });
@@ -233,12 +227,13 @@ describe('gestionale: interventi straordinari dell\'admin', () => {
     const { calls, user, dialog } = await openDetail('admin', {}, { 'POST /api/staff/bookings/b1/admin-move': { body: { id: 'b1' } } });
     await user.click(within(dialog).getByRole('button', { name: 'Sposta (straordinario)' }));
     const picker = await screen.findByRole('dialog', { name: 'Spostamento straordinario' });
-    await user.click(within(picker).getAllByRole('button', { name: /^mar 20 ott/ })[0] ?? within(picker).getByRole('button', { name: /20 ott/ }));
-    const slots = await within(picker).findAllByRole('button', { name: /Tennis 1.*09:00/ });
-    await user.click(slots[0] as HTMLElement);
-    const confirm = await screen.findByRole('dialog', { name: 'Confermi lo spostamento?' });
-    await user.type(within(confirm).getByLabelText('Motivo'), 'lavori sul campo');
-    await user.click(within(confirm).getByRole('button', { name: 'Sì, sposta' }));
+    await user.click(within(picker).getByRole('radio', { name: /Tennis 1/ }));
+    await user.click(within(picker).getByRole('radio', { name: 'martedì 20 ottobre' }));
+    await user.click(within(picker).getByRole('radio', { name: '09:00' }));
+    expect(within(picker).getByRole('button', { name: 'Sposta' })).toBeDisabled();
+    await user.type(within(picker).getByLabelText(/Motivo/), 'lavori sul campo');
+    expect(picker).toHaveTextContent('resta il prezzo di prima');
+    await user.click(within(picker).getByRole('button', { name: 'Sposta' }));
     expect(await screen.findByText('Prenotazione spostata.')).toBeInTheDocument();
     expect(calls.find((c) => c.path.endsWith('/admin-move'))?.body).toEqual({ courtId: TENNIS_ID, startsAt: rome(TOMORROW, '09:00'), reason: 'lavori sul campo' });
   });
@@ -261,7 +256,7 @@ describe('gestionale: interventi straordinari dell\'admin', () => {
     expect(within(admin.dialog).queryByRole('button', { name: /straordinari/ })).not.toBeInTheDocument();
   });
 
-  it('non offre «Cambia prezzo» alla reception né alle prenotazioni con etichetta già pagate', async () => {
+  it('non offre «Cambia prezzo» al gabbiotto né alle prenotazioni con etichetta già pagate', async () => {
     const label = { customerId: null, label: 'Torneo scuola', kind: 'special' };
     const reception = await openDetail('reception', label);
     expect(within(reception.dialog).queryByRole('button', { name: 'Cambia prezzo' })).not.toBeInTheDocument();

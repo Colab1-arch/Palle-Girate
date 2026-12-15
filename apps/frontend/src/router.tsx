@@ -5,6 +5,9 @@ import { STAFF_ROLES } from './auth/types';
 import { RequireFeature } from './features/FeaturesContext';
 import { AppLayout } from './components/AppLayout';
 import { BoardPage } from './pages/BoardPage';
+import { BookPage } from './pages/BookPage';
+import { ProfilePage } from './pages/ProfilePage';
+import { TodayPage } from './pages/staff/TodayPage';
 import { ChangePasswordPage } from './pages/ChangePasswordPage';
 import { CustomerAreaPage } from './pages/CustomerAreaPage';
 import { LoginPage } from './pages/LoginPage';
@@ -56,6 +59,8 @@ export const routes: RouteObject[] = [
                 element: <PrivacyGate />,
                 children: [
                   { path: 'area', element: <CustomerAreaPage /> },
+                  { path: 'prenota', element: <BookPage /> },
+                  { path: 'profilo', element: <ProfilePage /> },
                   {
                     element: <RequireFeature name="disputes" />,
                     children: [{ path: 'area/assistenza', element: <SupportPage /> }],
@@ -71,7 +76,8 @@ export const routes: RouteObject[] = [
                 path: 'gestionale',
                 element: <StaffLayout />,
                 children: [
-                  { index: true, element: <AgendaPage /> },
+                  { index: true, element: <TodayPage /> },
+                  { path: 'tabellone', element: <AgendaPage /> },
                   { path: 'cerca', element: <SearchPage /> },
                   { path: 'clienti/:id', element: <CustomerPage /> },
                   { path: 'nuovo-cliente', element: <NewCustomerPage /> },

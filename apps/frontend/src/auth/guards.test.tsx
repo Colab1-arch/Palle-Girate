@@ -32,20 +32,20 @@ describe('guardie del router', () => {
   it('lascia la bacheca aperta agli anonimi', async () => {
     mockApi({ 'GET /api/auth/me': ME_ANONYMOUS });
     renderApp('/');
-    expect(await screen.findByRole('heading', { name: 'Campi liberi' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Campi liberi oggi' })).toBeInTheDocument();
   });
 
   it('rimanda ogni ruolo alla sua area', async () => {
     mockApi({ 'GET /api/auth/me': meAs('customer') });
     const customer = renderApp('/gestionale');
-    expect(await screen.findByRole('heading', { name: 'Le mie prenotazioni' })).toBeInTheDocument();
-    expect(customer.router.state.location.pathname).toBe('/area');
+    expect(await screen.findByRole('heading', { name: 'Campi liberi oggi' })).toBeInTheDocument();
+    expect(customer.router.state.location.pathname).toBe('/');
   });
 
   it('il personale non entra nell\'area cliente e un utente già dentro non vede l\'accesso', async () => {
     mockApi({ 'GET /api/auth/me': meAs('admin') });
     const staff = renderApp('/area');
-    expect(await screen.findByRole('heading', { name: 'Gestionale', level: 1 })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Oggi', level: 1 })).toBeInTheDocument();
     expect(staff.router.state.location.pathname).toBe('/gestionale');
     await staff.router.navigate('/accedi');
     await waitFor(() => { expect(staff.router.state.location.pathname).toBe('/gestionale'); });
@@ -73,7 +73,7 @@ describe('ritorno dopo l\'accesso', () => {
   it('il personale va sempre alla sua pagina, anche se arriva da un percorso del cliente', async () => {
     mockApi({ 'GET /api/auth/me': meAs('reception') });
     const { router } = renderApp('/gestionale');
-    await screen.findByRole('heading', { name: 'Gestionale', level: 1 });
+    await screen.findByRole('heading', { name: 'Oggi', level: 1 });
     await router.navigate('/accedi', { state: { from: '/' } });
     await waitFor(() => { expect(router.state.location.pathname).toBe('/gestionale'); });
   });

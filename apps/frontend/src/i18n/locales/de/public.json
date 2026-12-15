@@ -8,7 +8,9 @@
     "login": "Anmelden",
     "register": "Registrieren",
     "logout": "Abmelden",
-    "language": "Sprache"
+    "language": "Sprache",
+    "book": "Book",
+    "profile": "Profile"
   },
   "common": {
     "loading": "Wird geladen…",
@@ -39,7 +41,28 @@
     "priceLine": "{{price}} für {{duration}}",
     "hours": "Geöffnet von {{open}} bis {{close}} Uhr.",
     "horizon": "Sie können höchstens {{time}} im Voraus buchen.",
-    "infoPlaceholder": "Informationen zur Anlage folgen in Kürze."
+    "infoPlaceholder": "Informationen zur Anlage folgen in Kürze.",
+    "titleToday": "Free courts today",
+    "titleDay": "Free courts {{day}}",
+    "hint": "Click a free space to book",
+    "hintGuest": "Log in to book a free space",
+    "legend": {
+      "booked": "Gebucht",
+      "mine": "Yours",
+      "free": "Frei",
+      "past": "Vorbei",
+      "closed": "Geschlossen"
+    },
+    "inProgress": "In progress",
+    "now": "Now",
+    "courtLine": "{{duration}} · {{price}}",
+    "gapLabel": "{{court}}: free from {{from}} to {{to}}",
+    "plateLabel": "{{court}}, {{time}}: {{status}}",
+    "earlier": "Start a quarter of an hour earlier",
+    "later": "Start a quarter of an hour later",
+    "book": "Book",
+    "loginToBook": "Log in to book",
+    "pickLabel": "Booking to confirm"
   },
   "area": {
     "title": "Meine Buchungen",
@@ -49,7 +72,9 @@
       "status": "Mein Status",
       "profile": "Profil"
     },
-    "assistance": "Hilfe"
+    "assistance": "Hilfe",
+    "kicker": "Your matches and your card",
+    "activeCount": "{{count}} of {{max}} active bookings"
   },
   "fields": {
     "invalid": "Bitte prüfen Sie dieses Feld."
@@ -98,13 +123,13 @@
     "time": "Uhrzeit",
     "price": "Preis",
     "freeCancel": "Kostenlose Stornierung bis {{time}} vorher",
-    "payAtDesk": "Sie bezahlen an der Rezeption.",
+    "payAtDesk": "You pay in cash at the desk.",
     "confirm": "Ja, buchen",
     "back": "Zurück",
     "close": "Schließen",
     "unavailable": "Diese Uhrzeit ist nicht mehr frei. Bitte wählen Sie eine andere.",
     "doneTitle": "Buchung bestätigt",
-    "doneText": "Wir erwarten Sie: {{court}}, {{day}}, {{time}}. Denken Sie daran, an der Rezeption zu bezahlen.",
+    "doneText": "See you there: {{court}}, {{day}}, {{time}}. Remember to pay at the desk.",
     "goToMine": "Meine Buchungen ansehen"
   },
   "bookings": {
@@ -130,7 +155,15 @@
       "paid": "Bezahlt",
       "unpaid": "Nicht bezahlt",
       "waived": "Erlassen"
-    }
+    },
+    "freeSlot": "You can book {{count}} more matches",
+    "freeSlotOne": "You can book one more match",
+    "locked": "Less than 2 hours to go",
+    "lockedText": "It can no longer be moved or cancelled for free.",
+    "paidLocked": "Already paid: ask at the desk to change it.",
+    "movedTitle": "Moved by the club",
+    "pastShort": "Past",
+    "todayPrefix": "Today"
   },
   "cancel": {
     "title": "Möchten Sie diese Buchung stornieren?",
@@ -150,7 +183,12 @@
     "to": "Nachher",
     "confirm": "Ja, verschieben",
     "another": "Anderes Zeitfenster wählen",
-    "done": "Buchung verschoben."
+    "done": "Buchung verschoben.",
+    "now": "Now",
+    "becomes": "Becomes",
+    "before": "was {{price}}",
+    "go": "Move here",
+    "cancel": "Cancel"
   },
   "status": {
     "title": "Mein Status",
@@ -194,7 +232,18 @@
     "save": "Änderungen speichern",
     "saved": "Daten gespeichert.",
     "unchanged": "Sie haben nichts geändert.",
-    "changePassword": "Passwort ändern"
+    "changePassword": "Passwort ändern",
+    "kicker": "{{name}} · card {{number}}",
+    "pageTitle": "Profile",
+    "dataTitle": "Your details",
+    "dataHint": "the desk sees them too",
+    "cardField": "Card",
+    "cardRenew": "renew it at the desk",
+    "passwordTitle": "Password",
+    "passwordText": "To change it we ask for the current one.",
+    "privacyTitle": "Privacy",
+    "privacyText": "How we use your data and what rights you have.",
+    "privacyLink": "Read the notice"
   },
   "support": {
     "title": "Hilfe",
@@ -294,5 +343,50 @@
     "INTERNAL": "Bei uns ist etwas schiefgelaufen. Bitte versuchen Sie es gleich noch einmal.",
     "NETWORK": "Keine Verbindung. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.",
     "UNKNOWN": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
+  },
+  "dialog": {
+    "close": "Close"
+  },
+  "matches": {
+    "title": "Your matches",
+    "count": "{{count}} active bookings out of {{max}}: you can book {{left}} more.",
+    "full": "You have {{max}} active bookings out of {{max}}: cancel one to book another.",
+    "none": "No matches planned.",
+    "pay": "Pay at the desk before going in.",
+    "cta": "Book a court",
+    "today": "Today"
+  },
+  "picker": {
+    "court": "Court",
+    "day": "Day",
+    "time": "Start time",
+    "timeShort": "Time",
+    "next14": "next 14 days",
+    "morning": "Morning",
+    "afternoon": "Afternoon",
+    "evening": "Evening",
+    "full": "full",
+    "current": "Now",
+    "noTimes": "This court has no free times on this day: pick another day.",
+    "chooseCourt": "Pick the court first.",
+    "stripHint": "The bar shows the day from 8 to 23: the dark parts are already booked.",
+    "summary": "{{court}} · {{price}}"
+  },
+  "book": {
+    "kicker": "Three steps: court, day, start time",
+    "title": "Book a court",
+    "action": "Book",
+    "notEligible": "You can't book right now:"
+  },
+  "aside": {
+    "card": "Your card",
+    "number": "No. {{number}}",
+    "until": "Valid until {{date}}",
+    "canBook": "Active: you can book",
+    "due": "To pay",
+    "noDue": "Nothing to pay. Matches are paid in cash at the desk.",
+    "strikes": "Strikes",
+    "noStrikes": "No strikes. With 2 strikes the card is blocked.",
+    "someStrikes": "{{count}} strikes out of 2: at the second the card is blocked."
   }
 }

@@ -12,6 +12,8 @@ export interface AgendaEntry {
   kind: BookingKind;
   startsAt: string;
   endsAt: string;
+  /** Fine prevista prima di «Libera il campo» (M5), se il campo è stato liberato. */
+  originalEndsAt?: string | null;
   state: BookingState;
   paymentState: PaymentState;
   priceCents: number;

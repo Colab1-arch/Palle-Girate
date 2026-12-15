@@ -1,47 +1,33 @@
-import { Link, useSearchParams } from 'react-router';
+import { Link } from 'react-router';
 import { useFeature } from '../features/FeaturesContext';
 import { useAreaTranslation } from '../auth/useAreaTranslation';
-import { Button, buttonClasses } from '../components/Button';
+import { buttonClasses } from '../components/Button';
 import { BookingsSection } from './area/BookingsSection';
 import { DeletionPendingNotice } from './area/DeleteAccountSection';
 import { PaymentReminderNotice } from './area/PaymentReminderNotice';
-import { ProfileSection } from './area/ProfileSection';
-import { StatusSection } from './area/StatusSection';
+import { StatusAside } from './area/StatusAside';
+import { PageTitle } from '../components/PageTitle';
 
-const SECTIONS = ['bookings', 'status', 'profile'] as const;
-type Section = (typeof SECTIONS)[number];
-
+/** «Le mie prenotazioni» (bozza `le-mie-prenotazioni.html`): le partite a sinistra, tessera, debito e strike a destra. */
 export function CustomerAreaPage() {
   const { t } = useAreaTranslation();
   const disputes = useFeature('disputes');
-  const [params, setParams] = useSearchParams();
-  const section: Section = SECTIONS.find((s) => s === params.get('sezione')) ?? 'bookings';
-
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-3xl font-bold">{t('area.title')}</h1>
-      <nav aria-label={t('area.sections')} className="flex flex-wrap gap-2">
-        {SECTIONS.map((name) => (
-          <Button
-            key={name}
-            variant={name === section ? 'primary' : 'secondary'}
-            aria-current={name === section ? 'true' : undefined}
-            onClick={() => { setParams(name === 'bookings' ? {} : { sezione: name }, { replace: true }); }}
-          >
-            {t(`area.section.${name}`)}
-          </Button>
-        ))}
-        {disputes ? (
-          <Link to="/area/assistenza" className={buttonClasses('secondary')}>
-            {t('area.assistance')}
-          </Link>
-        ) : null}
-      </nav>
-      <DeletionPendingNotice />
-      <PaymentReminderNotice />
-      {section === 'bookings' ? <BookingsSection /> : null}
-      {section === 'status' ? <StatusSection /> : null}
-      {section === 'profile' ? <ProfileSection /> : null}
+    <div className="grid items-start gap-7 xl:grid-cols-[1fr_330px]">
+      <div className="flex min-w-0 flex-col gap-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <PageTitle title={t('area.title')} kicker={t('area.kicker')} />
+          {disputes ? (
+            <Link to="/area/assistenza" className={buttonClasses('secondary')}>
+              {t('area.assistance')}
+            </Link>
+          ) : null}
+        </div>
+        <DeletionPendingNotice />
+        <PaymentReminderNotice />
+        <BookingsSection />
+      </div>
+      <StatusAside />
     </div>
   );
 }

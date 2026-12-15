@@ -1,16 +1,17 @@
 /** Forme delle risposte dell'API usate dalla bacheca e dall'area cliente. */
 
-export type SlotStatus = 'free' | 'booked' | 'closed' | 'past';
-
-export interface BoardSlot {
+/** Una parte occupata di un campo: prenotata o chiusa, mai chi. */
+export interface BoardInterval {
   startsAt: string;
   endsAt: string;
-  status: SlotStatus;
+  status: 'booked' | 'closed';
 }
 
+/** M1: un giorno di un campo, con le parti occupate e gli inizi liberi (ogni 15 minuti, durata standard). */
 export interface BoardDay {
   date: string;
-  slots: BoardSlot[];
+  busy: BoardInterval[];
+  starts: string[];
 }
 
 export interface BoardCourt {
@@ -23,6 +24,8 @@ export interface BoardCourt {
 }
 
 export interface AvailabilityResponse {
+  /** L'ora del server: decide cosa è passato e dove sta la linea di «adesso». */
+  now: string;
   courts: BoardCourt[];
 }
 

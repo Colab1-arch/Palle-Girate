@@ -23,7 +23,7 @@ describe('interruttori delle funzioni', () => {
   it('con le funzioni spente /registrati torna alla bacheca e il link «Registrati» non c\'è', async () => {
     api(ME_ANONYMOUS, featuresOn());
     const { router } = renderApp('/registrati');
-    expect(await screen.findByRole('heading', { name: 'Campi liberi' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Campi liberi oggi' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/');
     expect(screen.queryByRole('link', { name: 'Registrati' })).not.toBeInTheDocument();
   });
@@ -33,7 +33,7 @@ describe('interruttori delle funzioni', () => {
     async (path) => {
       api(meAs('admin'), featuresOn());
       const { router } = renderApp(path);
-      expect(await screen.findByRole('heading', { name: 'Campi liberi' })).toBeInTheDocument();
+      expect(await screen.findByRole('heading', { name: 'Campi liberi oggi' })).toBeInTheDocument();
       expect(router.state.location.pathname).toBe('/');
     },
   );
@@ -43,7 +43,7 @@ describe('interruttori delle funzioni', () => {
     renderApp('/gestionale');
     const menu = await screen.findByRole('navigation', { name: 'Menu del gestionale' });
     expect(within(menu).getAllByRole('link').map((link) => link.textContent)).toEqual([
-      'Agenda', 'Cerca cliente', 'Nuovo cliente', 'Evento speciale', 'Non pagate', 'Rimborsi',
+      'Oggi', 'Tabellone', 'Clienti', 'Non pagate', 'Rimborsi',
     ]);
   });
 
@@ -53,7 +53,7 @@ describe('interruttori delle funzioni', () => {
     const menu = await screen.findByRole('navigation', { name: 'Menu del gestionale' });
     expect(await within(menu).findByRole('link', { name: 'Account reception' })).toBeInTheDocument();
     expect(within(menu).getAllByRole('link').map((link) => link.textContent)).toEqual([
-      'Agenda', 'Cerca cliente', 'Nuovo cliente', 'Evento speciale', 'Chiudi campo', 'Non pagate', 'Rimborsi', 'Richieste dei clienti',
+      'Oggi', 'Tabellone', 'Clienti', 'Chiudi campo', 'Non pagate', 'Rimborsi', 'Richieste',
       'Prezzi', 'Orari', 'Account reception',
     ]);
   });
@@ -69,7 +69,7 @@ describe('interruttori delle funzioni', () => {
     expect(screen.queryByRole('link', { name: 'Assistenza' })).not.toBeInTheDocument();
     first.router.dispose();
     const second = renderApp('/area/assistenza');
-    await screen.findAllByRole('heading', { name: 'Campi liberi' });
+    await screen.findAllByRole('heading', { name: 'Campi liberi oggi' });
     expect(second.router.state.location.pathname).toBe('/');
   });
 
@@ -91,7 +91,7 @@ describe('interruttori delle funzioni', () => {
   it('la bacheca senza facility_info non mostra il testo della struttura, ma prezzi, orari e anticipo sì', async () => {
     api(ME_ANONYMOUS, featuresOn(), { 'GET /api/public/info': { body: { ...INFO, facilityInfo: null } } });
     renderApp('/');
-    await screen.findByRole('heading', { name: 'Campi liberi' });
+    await screen.findByRole('heading', { name: 'Campi liberi oggi' });
     const info = await screen.findByRole('region', { name: 'Prezzi e informazioni' });
     expect(info).toHaveTextContent(/Tennis 1/);
     expect(info).toHaveTextContent(/12,00/);
@@ -121,7 +121,7 @@ describe('interruttori delle funzioni', () => {
   it('un cliente con profilo in francese vede l\'inglese e nel profilo la lingua selezionata è English', async () => {
     const me = { body: { user: { id: 'u1', role: 'customer', mustChangePassword: false, locale: 'fr' }, csrfToken: 'csrf-1' } };
     api(me, featuresOn(), { 'GET /api/me/status': { body: { ...STATUS_OK, locale: 'fr' } } });
-    renderApp('/area?sezione=profile');
+    renderApp('/profilo');
     const select = await screen.findByLabelText('Preferred language');
     expect(select).toHaveValue('en');
     expect(i18n.resolvedLanguage).toBe('en');
@@ -131,14 +131,14 @@ describe('interruttori delle funzioni', () => {
     api(meAs('admin'), { status: 500, body: { error: { code: 'INTERNAL' } } });
     renderApp('/gestionale');
     const menu = await screen.findByRole('navigation', { name: 'Menu del gestionale' });
-    expect(within(menu).getAllByRole('link')).toHaveLength(6);
+    expect(within(menu).getAllByRole('link')).toHaveLength(5);
     expect(screen.queryByRole('link', { name: 'Prezzi' })).not.toBeInTheDocument();
   });
 
   it('senza la route delle funzioni (404) tutto è spento', async () => {
     api(ME_ANONYMOUS, undefined);
     renderApp('/');
-    await screen.findByRole('heading', { name: 'Campi liberi' });
+    await screen.findByRole('heading', { name: 'Campi liberi oggi' });
     expect(screen.queryByRole('link', { name: 'Registrati' })).not.toBeInTheDocument();
   });
 });

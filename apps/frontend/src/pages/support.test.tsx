@@ -41,7 +41,7 @@ function supportApi(disputes: unknown[] = [], extra: Parameters<typeof mockApi>[
   });
 }
 
-const RECEIVED = 'Abbiamo ricevuto la tua richiesta. La reception ti risponderà qui.';
+const RECEIVED = 'Abbiamo ricevuto la tua richiesta. Il gabbiotto ti risponderà qui.';
 
 describe('assistenza', () => {
   it("è raggiungibile dall'area cliente", async () => {
@@ -76,12 +76,12 @@ describe('assistenza', () => {
     const select = screen.getByLabelText('Riguarda la prenotazione…');
     expect(await within(select).findByRole('option', { name: /Calcio 1.*18:00–19:30/ })).toBeInTheDocument();
     await user.selectOptions(select, within(select).getByRole('option', { name: /Tennis 1.*10:00–11:00/ }));
-    await user.type(screen.getByLabelText('Il tuo messaggio'), 'Ero in reception e ho pagato.');
+    await user.type(screen.getByLabelText('Il tuo messaggio'), 'Ero al gabbiotto e ho pagato.');
     await user.click(screen.getByRole('button', { name: 'Invia' }));
 
     await screen.findByText(RECEIVED);
     const post = calls.find((c) => c.method === 'POST' && c.path === '/api/me/disputes');
-    expect(post?.body).toEqual({ type: 'dispute', message: 'Ero in reception e ho pagato.', bookingId: BOOKING_ID });
+    expect(post?.body).toEqual({ type: 'dispute', message: 'Ero al gabbiotto e ho pagato.', bookingId: BOOKING_ID });
   });
 
   it('scegliendo di nuovo «Nessuna» il corpo non contiene bookingId', async () => {
@@ -102,7 +102,7 @@ describe('assistenza', () => {
     const calls = supportApi();
     const { user } = renderApp('/area/assistenza');
     await user.click(await screen.findByRole('button', { name: 'Invia' }));
-    expect(await screen.findByText('Scrivi un messaggio per la reception.')).toBeInTheDocument();
+    expect(await screen.findByText('Scrivi un messaggio per il gabbiotto.')).toBeInTheDocument();
     expect(screen.getByLabelText('Il tuo messaggio')).toHaveAttribute('aria-invalid', 'true');
     // Anche solo spazi non basta.
     await user.type(screen.getByLabelText('Il tuo messaggio'), '   ');
@@ -154,11 +154,11 @@ describe('assistenza', () => {
     expect(items[1]).toHaveTextContent('Richiesta di aiuto');
     expect(items[1]).toHaveTextContent('Accolta');
     expect(items[1]).toHaveTextContent(/Tennis 1.*10:00/);
-    expect(items[1]).toHaveTextContent('Risposta della reception');
+    expect(items[1]).toHaveTextContent('Risposta del gabbiotto');
     expect(items[1]).toHaveTextContent('Hai ragione, abbiamo corretto.');
     expect(items[2]).toHaveTextContent('Respinta');
     expect(items[3]).toHaveTextContent('Risolta');
-    expect(items[0]).not.toHaveTextContent('Risposta della reception');
+    expect(items[0]).not.toHaveTextContent('Risposta del gabbiotto');
   });
 
   it('senza richieste lo dice', async () => {

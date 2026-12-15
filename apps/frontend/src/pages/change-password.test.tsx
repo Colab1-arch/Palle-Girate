@@ -52,7 +52,7 @@ describe('cambio password', () => {
     await user.type(await screen.findByLabelText('Password attuale'), 'temporanea-123');
     await user.type(screen.getByLabelText('Nuova password'), 'una-password-nuova-lunga');
     await user.click(screen.getByRole('button', { name: 'Cambia password' }));
-    expect(await screen.findByRole('heading', { name: 'Gestionale', level: 1 })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Oggi', level: 1 })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/gestionale');
     expect(calls.find((c) => c.path === '/api/auth/change-password')?.body).toEqual({
       currentPassword: 'temporanea-123',
@@ -72,11 +72,11 @@ describe('cambio password', () => {
     await user.type(await screen.findByLabelText('Password attuale'), 'temporanea-123');
     await user.type(screen.getByLabelText('Nuova password'), 'una-password-nuova-lunga');
     await user.click(screen.getByRole('button', { name: 'Cambia password' }));
-    expect(await screen.findByRole('heading', { name: 'Le mie prenotazioni', level: 1 })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Campi liberi oggi', level: 1 })).toBeInTheDocument();
     expect(screen.getByText('Password cambiata.')).toBeInTheDocument();
 
-    await router.navigate('/');
-    expect(await screen.findByRole('heading', { name: 'Campi liberi' })).toBeInTheDocument();
+    await router.navigate('/area');
+    expect(await screen.findByRole('heading', { name: 'Le mie prenotazioni', level: 1 })).toBeInTheDocument();
     expect(screen.queryByText('Password cambiata.')).not.toBeInTheDocument();
   });
 

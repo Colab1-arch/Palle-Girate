@@ -16,7 +16,7 @@ export function isStaff(user: AuthUser | null): boolean {
   return user !== null && user.role !== 'customer';
 }
 
-/** Pagina iniziale di ogni ruolo dopo l'accesso. */
+/** Pagina iniziale di ogni ruolo dopo l'accesso: il socio vede subito i campi liberi (punto 7), il gestionale «Oggi». */
 export function homePathFor(role: Role): string {
-  return role === 'customer' ? '/area' : '/gestionale';
+  return role === 'customer' ? '/' : '/gestionale';
 }
