@@ -5,7 +5,7 @@
 
 Questa guida spiega il lavoro di ogni giorno nel **Gestionale**. I nomi tra grassetti sono quelli che vedi sullo schermo.
 
-Per entrare: apri il sito, premi **Accedi**, scrivi il tuo nome utente e la password. Poi premi **Gestionale**.
+Per entrare: apri il sito, premi **Accedi**, scrivi il nome utente del tuo account reception e la password. Poi premi **Gestionale**.
 Al primo accesso devi scegliere una password tua.
 A sinistra c'è il menu: **Agenda**, **Cerca cliente**, **Nuovo cliente**, **Evento speciale**, **Chiudi campo**, **Non pagate**, **Rimborsi**, **Richieste dei clienti**.
 
@@ -14,7 +14,7 @@ A sinistra c'è il menu: **Agenda**, **Cerca cliente**, **Nuovo cliente**, **Eve
 ## Cercare un cliente
 
 1. Premi **Cerca cliente**.
-2. Scrivi nome, email o numero tessera (o passa il lettore sulla tessera). Premi **Cerca**.
+2. Scrivi nome, email o numero tessera. Premi **Cerca**.
 3. Premi **Apri la scheda** sul cliente giusto.
 
 Scrivi almeno 2 caratteri.
@@ -34,10 +34,9 @@ Poi puoi premere **Apri la scheda** per stampare la tessera.
 
 Un cliente che si è registrato da solo ha una tessera «In attesa di attivazione».
 
-1. Controlla il **documento d'identità** del cliente.
-2. Apri la sua scheda. Nella parte **Tessera** premi **Attiva**, poi **Sì, attiva**.
-3. Premi **Stampa tessera**, poi **Stampa**.
-4. Stampa su un cartoncino nel formato di una tessera (85,6 × 54 mm) e consegnala.
+1. Apri la sua scheda. Nella parte **Tessera** premi **Attiva**, poi **Sì, attiva**.
+2. Premi **Stampa tessera**, poi **Stampa**.
+3. Stampa su un cartoncino nel formato di una tessera (85,6 × 54 mm) e consegnala. La tessera porta nome, cognome, data di nascita e codice (niente QR).
 
 Se la tessera è smarrita premi **Blocca** (motivo «Smarrita»). Con **Sblocca** torna attiva.
 
