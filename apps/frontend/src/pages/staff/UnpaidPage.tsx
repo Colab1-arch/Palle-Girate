@@ -5,7 +5,7 @@ import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
 import { Loading } from '../../components/Loading';
 import { useUnpaid } from '../../lib/staffQueries';
-import { isPayable } from '../../lib/staffTypes';
+import { isOpenDebt, isPayable } from '../../lib/staffTypes';
 import { useFormatters } from '../../lib/useFormatters';
 import { useStaffT } from '../../lib/useStaffT';
 import { BookingBadges } from './BookingBadges';
@@ -52,7 +52,8 @@ export function UnpaidPage() {
                 <BookingBadges state={entry.state} paymentState={entry.paymentState} priceCents={entry.priceCents} />
               </div>
               <div className="flex flex-wrap items-start gap-3">
-              {isAdmin && entry.customerId ? (
+              {/* L'avviso riguarda il debito aperto: il server rifiuta (PAYMENT_NOT_DUE) se il cliente non ne ha. */}
+              {isAdmin && entry.customerId && isOpenDebt(entry) ? (
                 <RemindButton customerId={entry.customerId} remindedAt={entry.remindedAt} label={`${t('remind.button')}: ${summary}`} />
               ) : null}
               {isPayable(entry) ? (

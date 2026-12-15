@@ -97,6 +97,14 @@ export function isPayable(b: { state: BookingState; paymentState: PaymentState; 
   return b.priceCents > 0 && (b.state === 'active' || b.state === 'late_cancelled') && (b.paymentState === 'due' || b.paymentState === 'unpaid_strike');
 }
 
+/**
+ * Debito aperto del cliente (come `getOpenDebt` del server): multe non pagate e cancellazioni tardive ancora dovute.
+ * Una fascia finita ma ancora da elaborare dal job di fine fascia non lo è ancora.
+ */
+export function isOpenDebt(b: { state: BookingState; paymentState: PaymentState }): boolean {
+  return b.paymentState === 'unpaid_strike' || (b.state === 'late_cancelled' && b.paymentState === 'due');
+}
+
 /** L'admin può condonare una multa non pagata o una cancellazione tardiva ancora dovuta. */
 export function isWaivable(b: { state: BookingState; paymentState: PaymentState }): boolean {
   return b.paymentState === 'unpaid_strike' || (b.state === 'late_cancelled' && b.paymentState === 'due');

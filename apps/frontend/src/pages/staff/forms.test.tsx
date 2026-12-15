@@ -452,6 +452,25 @@ describe('gestionale: non pagate', () => {
     expect(calls.some((c) => c.method === 'POST' && c.path.endsWith('/payment-reminder'))).toBe(true);
   });
 
+  it('«Avvisa» solo sulle righe che sono già debito aperto, non sulle fasce finite ancora da elaborare', async () => {
+    const base = {
+      courtName: 'Tennis 1', startsAt: rome(TODAY, '10:00'), priceCents: 1200,
+      customerId: CUSTOMER_ID, customerName: 'Mario Rossi', label: null, remindedAt: null,
+    };
+    staffApi({
+      'GET /api/auth/me': meAs('admin'),
+      'GET /api/staff/unpaid': { body: [
+        { ...base, bookingId: 'b1', state: 'active', paymentState: 'due' },
+        { ...base, bookingId: 'b2', state: 'late_cancelled', paymentState: 'due' },
+      ] },
+    });
+    renderApp('/gestionale/non-pagate');
+    const [ended, late] = within(await screen.findByRole('list', { name: 'Prenotazioni non pagate' })).getAllByRole('listitem');
+    expect(within(ended!).getByRole('button', { name: /^Incassa/ })).toBeInTheDocument();
+    expect(within(ended!).queryByRole('button', { name: /^Avvisa/ })).not.toBeInTheDocument();
+    expect(within(late!).getByRole('button', { name: /^Avvisa/ })).toBeInTheDocument();
+  });
+
   it('dice a parole quando non c\'è nulla da incassare', async () => {
     staffApi({ 'GET /api/staff/unpaid': { body: [] } });
     renderApp('/gestionale/non-pagate');
