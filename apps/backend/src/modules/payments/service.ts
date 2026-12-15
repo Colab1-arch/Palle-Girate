@@ -52,6 +52,8 @@ async function clearStrikesIfNoFines(
     .select('id')
     .where('customer_id', '=', customerId)
     .where('payment_state', '=', 'unpaid_strike')
+    // Una multa a 0 € non ha niente da pagare: non tiene bloccato il cliente.
+    .where('price_cents', '>', 0)
     .limit(1)
     .executeTakeFirst();
   if (remaining) return 0;
@@ -109,6 +111,7 @@ export async function settleAllDebts(
       .selectFrom('bookings')
       .selectAll()
       .where('customer_id', '=', customerId)
+      .where('price_cents', '>', 0)
       .where((eb) =>
         eb.or([
           eb('payment_state', '=', 'unpaid_strike'),
@@ -138,6 +141,7 @@ export async function getOpenDebt(db: Kysely<Database>, customerId: string): Pro
     .selectFrom('bookings')
     .select(['id', 'price_cents', 'payment_state'])
     .where('customer_id', '=', customerId)
+    .where('price_cents', '>', 0)
     .where((eb) =>
       eb.or([
         eb('payment_state', '=', 'unpaid_strike'),

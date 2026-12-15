@@ -95,6 +95,19 @@ describe('settleAllDebts e getOpenDebt', () => {
     expect(await getOpenDebt(t.appDb, customerId)).toEqual({ fineCents: 0, lateCancellationCents: 0, totalCents: 0, bookingIds: [] });
   });
 
+  it('una multa a 0 € non entra nel debito né fa fallire «Salda tutto»: si paga il resto e gli strike si azzerano', async () => {
+    const { t, ctx, reception, customerId } = await setup();
+    const zero = await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-10-29T18:00'), paymentState: 'unpaid_strike', priceCents: 0 });
+    const fine = await insertBookingRow(t.ownerDb, { customerId, startsAt: rome('2026-10-30T18:00'), paymentState: 'unpaid_strike', priceCents: 1800 });
+    await insertStrikeRow(t.ownerDb, customerId, { bookingId: zero });
+    await insertStrikeRow(t.ownerDb, customerId, { bookingId: fine });
+    expect(await getOpenDebt(t.appDb, customerId)).toMatchObject({ fineCents: 1800, totalCents: 1800, bookingIds: [fine] });
+    const result = await settleAllDebts(ctx, reception, customerId);
+    expect(result).toMatchObject({ totalCents: 1800, strikesCleared: 2 });
+    expect(result.paymentIds).toHaveLength(1);
+    expect(await checkEligibility(t.appDb, customerId, DEFAULT_RULES, NOW)).toEqual({ eligible: true });
+  });
+
   it('senza debiti non registra nulla', async () => {
     const { ctx, reception, customerId } = await setup();
     expect(await settleAllDebts(ctx, reception, customerId)).toEqual({ paymentIds: [], totalCents: 0, strikesCleared: 0 });
