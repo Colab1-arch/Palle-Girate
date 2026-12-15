@@ -75,6 +75,25 @@ describe('area cliente: prenotazioni', () => {
     expect(within(item).getByRole('button', { name: /^Cancella/ })).toBeInTheDocument();
   });
 
+  it('la prenotazione spostata dall\'ASD a meno di 2 ore dall\'inizio si cancella gratis ma non si sposta più', async () => {
+    areaApi([bookingView({
+      startsAt: rome(TODAY, '13:00'), endsAt: rome(TODAY, '14:00'), cancellation: 'free',
+      adminMove: { reason: 'lavori', fromCourtName: 'Calcio 1', fromStartsAt: rome(TODAY, '18:00') },
+    })]);
+    renderApp('/area');
+    const item = within(await screen.findByRole('list', { name: 'Prossime prenotazioni' })).getByRole('listitem');
+    expect(within(item).getByRole('button', { name: /^Cancella/ })).toBeInTheDocument();
+    expect(within(item).queryByRole('button', { name: /^Sposta/ })).not.toBeInTheDocument();
+  });
+
+  it('una prenotazione da 0 € non dice «Da pagare in reception»', async () => {
+    areaApi([bookingView({ priceCents: 0 })]);
+    renderApp('/area');
+    const item = within(await screen.findByRole('list', { name: 'Prossime prenotazioni' })).getByRole('listitem');
+    expect(item).toHaveTextContent('Confermata');
+    expect(item).not.toHaveTextContent('Da pagare');
+  });
+
   it('spiega che la cancellazione gratuita non costa nulla e la esegue dopo la conferma', async () => {
     const calls = areaApi([bookingView()], {
       'POST /api/me/bookings/b1/cancel': { body: { booking: { id: 'b1' }, kind: 'free' } },

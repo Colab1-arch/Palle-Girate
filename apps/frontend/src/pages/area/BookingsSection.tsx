@@ -1,3 +1,4 @@
+import { canModify, DEFAULT_RULES } from '@palle/shared';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { useAreaTranslation } from '../../auth/useAreaTranslation';
@@ -6,7 +7,7 @@ import { Button, buttonClasses } from '../../components/Button';
 import { Loading } from '../../components/Loading';
 import { errorMessage } from '../../lib/errors';
 import { romeDate } from '../../lib/format';
-import { useCustomerBookings } from '../../lib/queries';
+import { useCustomerBookings, usePublicInfo } from '../../lib/queries';
 import type { CustomerBooking } from '../../lib/types';
 import { useFormatters } from '../../lib/useFormatters';
 import { CancelDialog } from './CancelDialog';
@@ -21,10 +22,11 @@ const STATE_CLASSES: Record<CustomerBooking['state'], string> = {
   closure_cancelled: 'bg-closed-bg text-closed-fg',
 };
 
-/** Il pagamento si mostra solo quando c'è qualcosa da dire: «da pagare», «pagata», «non pagata»… */
+/** Il pagamento si mostra solo quando c'è qualcosa da dire: «da pagare», «pagata», «non pagata»… A 0 € non c'è niente da pagare. */
 function paymentKey(booking: CustomerBooking): 'due' | 'dueLate' | 'paid' | 'unpaid' | 'waived' | null {
   switch (booking.paymentState) {
     case 'due':
+      if (booking.priceCents === 0) return null;
       return booking.state === 'late_cancelled' ? 'dueLate' : 'due';
     case 'paid':
       return 'paid';
@@ -115,14 +117,22 @@ function canCancel(b: CustomerBooking): boolean {
   return b.kind === 'standard' && b.state === 'active' && b.paymentState === 'due' && b.cancellation !== 'not_allowed';
 }
 
-function canMove(b: CustomerBooking): boolean {
-  return canCancel(b) && b.cancellation === 'free';
+/**
+ * Lo spostamento segue anche la regola delle 2 ore del server (`canModify`): dopo uno spostamento dell'admin la
+ * cancellazione resta gratuita fino all'inizio, ma spostarla a meno di 2 ore il server lo rifiuta.
+ */
+function canMove(b: CustomerBooking, now: Date, cancellationWindowMinutes: number): boolean {
+  return canCancel(b) && b.cancellation === 'free' &&
+    canModify(new Date(b.startsAt), now, { ...DEFAULT_RULES, cancellationWindowMinutes });
 }
 
 export function BookingsSection() {
   const { t } = useAreaTranslation();
   const upcoming = useCustomerBookings('upcoming');
   const past = useCustomerBookings('past');
+  const info = usePublicInfo();
+  const windowMinutes = info.data?.rules.cancellationWindowMinutes ?? DEFAULT_RULES.cancellationWindowMinutes;
+  const now = new Date();
   const [dialog, setDialog] = useState<Dialog>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const format = useFormatters();
@@ -152,7 +162,7 @@ export function BookingsSection() {
                 key={booking.id}
                 booking={booking}
                 onCancel={canCancel(booking) ? () => { setNotice(null); setDialog({ kind: 'cancel', booking }); } : null}
-                onMove={canMove(booking) ? () => { setNotice(null); setDialog({ kind: 'move', booking }); } : null}
+                onMove={canMove(booking, now, windowMinutes) ? () => { setNotice(null); setDialog({ kind: 'move', booking }); } : null}
               />
             ))}
           </ul>
