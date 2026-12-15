@@ -178,6 +178,8 @@ export async function releaseCourt(ctx: ServiceContext, actor: Actor, input: Rel
   requireAdmin(actor);
   const now = ctx.now();
   return ctx.db.transaction().execute(async (trx) => {
+    // Basta il lock della prenotazione (non serve quello del campo né lockBookingOnCourt): la fine si accorcia soltanto, quindi
+    // nessun'altra prenotazione può entrare in conflitto. Un lock solo non ha ordine; bloccare il campo dopo invertirebbe campo → prenotazione.
     const booking = await lockBooking(trx, input.bookingId);
     if (!booking) throw new DomainError('NOT_FOUND', 'Prenotazione inesistente');
     if (booking.state !== 'active') throw new DomainError('INVALID_STATE', 'La prenotazione non è attiva');
