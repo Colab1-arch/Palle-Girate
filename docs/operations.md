@@ -72,6 +72,8 @@ ma, con l'interruttore `reception` spento, non possono entrare.
 La migrazione `0013_court_release.sql` aggiunge solo la colonna `bookings.original_ends_at` (vuota per le prenotazioni
 esistenti) e un controllo che permette di accorciare una prenotazione una volta sola, con «Libera il campo». Non cambia
 nessun dato. Le prenotazioni esistenti sono già sui quarti d'ora, quindi non serve nessun passaggio a mano.
+La `0014_court_release_insert_guard.sql` aggiunge un controllo: una prenotazione nuova nasce sempre senza
+`original_ends_at`. Anche questa non cambia nessun dato.
 
 ## Interruttori delle funzioni
 

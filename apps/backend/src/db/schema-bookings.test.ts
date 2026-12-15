@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { useTestDatabase } from '../../test/helpers/db.js';
-import { expectPgError, insertBookingRow, insertCustomer, insertStrikeRow, rome } from '../../test/helpers/fixtures.js';
+import { courtByName, expectPgError, insertBookingRow, insertCustomer, insertStrikeRow, rome } from '../../test/helpers/fixtures.js';
 
 const db = useTestDatabase();
 
@@ -128,5 +128,20 @@ describe('vincoli delle prenotazioni', () => {
     expect(byId.get(customerBooking)).toBe(1800);
     expect(byId.get(labelDue)).toBe(0);
     expect(byId.get(labelPaid)).toBe(1800);
+  });
+
+  it('una prenotazione nuova non ha mai original_ends_at: si scrive solo con «Libera il campo», per ogni ruolo', async () => {
+    const { ownerDb, appDb } = db();
+    const a = await insertCustomer(ownerDb);
+    const court = await courtByName(ownerDb, 'Tennis 1');
+    const row = (startsAt: Date, originalEndsAt: Date | null) => ({
+      court_id: court.id, customer_id: a, kind: 'standard' as const, starts_at: startsAt, ends_at: new Date(startsAt.getTime() + 60 * 60_000),
+      original_ends_at: originalEndsAt, price_cents: 1800, state: 'active' as const, payment_state: 'due' as const,
+    });
+    await expectPgError(appDb.insertInto('bookings').values(row(rome('2026-11-03T18:00'), rome('2026-11-03T20:00'))).execute(), 'PB002');
+    await expectPgError(ownerDb.insertInto('bookings').values(row(rome('2026-11-03T18:00'), rome('2026-11-03T20:00'))).execute(), 'PB002');
+    await appDb.insertInto('bookings').values(row(rome('2026-11-03T18:00'), null)).execute();
+    const rows = await ownerDb.selectFrom('bookings').select('original_ends_at').execute();
+    expect(rows).toEqual([{ original_ends_at: null }]);
   });
 });
