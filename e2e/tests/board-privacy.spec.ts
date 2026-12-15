@@ -1,19 +1,18 @@
 import { readFixtureData } from '../helpers/fixture-data.js';
 import { expect, test } from '../helpers/test.js';
 
-test('scenario 1: da anonimi la bacheca mostra campi e fasce senza dati personali, con link Privacy e senza Registrati', async ({ page }) => {
+test('scenario 1: da anonimi il tabellone mostra campi e partite senza dati personali, con link Privacy e senza Registrati', async ({ page }) => {
   const { boardDay, strikeCustomer } = readFixtureData();
 
   // Il giorno in cui il cliente E2E ha una prenotazione futura (preparata dal global-setup).
   await page.goto(`/?day=${boardDay}`);
-  await expect(page.getByRole('heading', { level: 1, name: 'Campi liberi' })).toBeVisible();
-  const table = page.getByRole('table');
-  await expect(table.getByRole('columnheader', { name: 'Orario' })).toBeVisible();
-  // Campi (colonne oltre quella degli orari) e fasce (righe con l'orario).
-  await expect(table.getByRole('columnheader')).not.toHaveCount(1);
-  await expect(table.getByRole('rowheader').first()).toHaveText(/^\d{2}:\d{2}$/);
-  // La fascia del cliente E2E c'è, ma solo come «Prenotato».
-  await expect(table.getByText('Prenotato', { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: /^Campi liberi/ })).toBeVisible();
+  const board = page.getByRole('region', { name: /^Fasce orarie di / });
+  await expect(board).toBeVisible();
+  // Gli spazi liberi sono pulsanti con campo e orari (M1, inizi ogni 15 minuti).
+  await expect(board.getByRole('button', { name: /: libero dalle \d{2}:\d{2} alle \d{2}:\d{2}$/ }).first()).toBeVisible();
+  // La partita del cliente E2E c'è, ma solo come «Prenotato» con l'orario.
+  await expect(board.getByTitle(/^Prenotato \d{2}:\d{2}–\d{2}:\d{2}$/).first()).toBeVisible();
 
   // Il fondo della bacheca ha il link Privacy e, con la registrazione spenta, nessun link Registrati.
   await expect(page.getByRole('link', { name: 'Privacy', exact: true })).toBeVisible();
