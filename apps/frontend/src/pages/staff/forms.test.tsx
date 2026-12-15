@@ -466,9 +466,9 @@ describe('gestionale: non pagate', () => {
     });
     renderApp('/gestionale/non-pagate');
     const [ended, late] = within(await screen.findByRole('list', { name: 'Prenotazioni non pagate' })).getAllByRole('listitem');
-    expect(within(ended!).getByRole('button', { name: /^Incassa/ })).toBeInTheDocument();
-    expect(within(ended!).queryByRole('button', { name: /^Avvisa/ })).not.toBeInTheDocument();
-    expect(within(late!).getByRole('button', { name: /^Avvisa/ })).toBeInTheDocument();
+    expect(within(ended as HTMLElement).getByRole('button', { name: /^Incassa/ })).toBeInTheDocument();
+    expect(within(ended as HTMLElement).queryByRole('button', { name: /^Avvisa/ })).not.toBeInTheDocument();
+    expect(within(late as HTMLElement).getByRole('button', { name: /^Avvisa/ })).toBeInTheDocument();
   });
 
   it('dice a parole quando non c\'è nulla da incassare', async () => {
@@ -495,7 +495,7 @@ describe('gestionale: rimborsi', () => {
     expect(extraordinary).toHaveTextContent('Cancellazione straordinaria dell\'ASD');
     expect(extraordinary).not.toHaveTextContent('chiusura');
 
-    await user.click(within(closure!).getByRole('button', { name: /^Rimborsato/ }));
+    await user.click(within(closure as HTMLElement).getByRole('button', { name: /^Rimborsato/ }));
     const dialog = await screen.findByRole('dialog', { name: 'Hai restituito i contanti?' });
     expect(calls.some((c) => c.method === 'POST')).toBe(false);
     await user.click(within(dialog).getByRole('button', { name: 'Sì, rimborsato' }));
