@@ -1,15 +1,17 @@
 # Palle Girate
 
 Web app per la gestione delle prenotazioni del centro sportivo Palle Girate: campi, tessere, pagamenti in contanti e strike.
-Non ci sono notifiche automatiche (né Telegram né email): è la reception ad avvisare i clienti.
+Il gestionale ha un solo account, l'admin del gabbiotto. Non ci sono notifiche automatiche (né Telegram né email): è
+l'admin ad avvisare i clienti.
 
-- Specifica: `docs/superpowers/specs/2026-10-13-palle-girate-design.md`
+- Specifica: `docs/superpowers/specs/2026-10-13-palle-girate-design.md`, aggiornata da
+  `docs/superpowers/specs/2026-12-14-allineamento-specifiche-design.md` (che prevale)
 - Piani di implementazione: `docs/superpowers/plans/`
 
 ## Documentazione
 
 - `docs/operations.md`: installazione, aggiornamento, backup e ripristino, HTTPS (per chi gestisce il server)
-- `docs/guida-admin.md` e `docs/guida-reception.md`: guide passo per passo per il gestionale
+- `docs/guida-admin.md`: guida passo per passo per il gestionale (`docs/guida-reception.md` vale solo con l'interruttore `reception` acceso)
 - `docs/checklist-rilascio.md`: controlli obbligatori prima di mettere online l'app
 
 ## Prerequisiti
@@ -22,8 +24,11 @@ Non ci sono notifiche automatiche (né Telegram né email): è la reception ad a
 ```bash
 cp .env.example .env        # poi sostituisci TUTTI i valori (vedi i commenti nel file)
 docker compose up -d --build
-docker compose exec backend npm run admin:create
+docker compose exec backend npm run admin:create     # chiede l'email dell'admin
 ```
+
+Su un'installazione che esiste già, dopo l'aggiornamento lancia **una volta** `docker compose exec backend npm run admin:set-email`:
+l'admin di prima entrava con un nome utente, ora tutti entrano con l'email (vedi `docs/operations.md`).
 
 L'app è su http://localhost:8080. Aggiornamento, backup e HTTPS sono in `docs/operations.md`.
 `.env.example` è il modello per Docker e produzione (`APP_ORIGIN=http://localhost:8080`, `TRUST_PROXY=1`).
@@ -94,7 +99,8 @@ In Docker (app completa):
 
 | Comando | Quando |
 |---|---|
-| `docker compose exec backend npm run admin:create` | Primo avvio: crea l'unico amministratore |
+| `docker compose exec backend npm run admin:create` | Primo avvio: crea l'unico amministratore (chiede la sua email) |
+| `docker compose exec backend npm run admin:set-email` | Una volta, dopo l'aggiornamento: assegna l'email all'admin che entrava con il nome utente |
 | `docker compose exec backend npm run admin:emergency-reset` | L'admin ha perso l'accesso: tre conferme, password temporanea, sessioni chiuse |
 | `docker compose exec backend npm run keys:rotate` | Dopo aver aggiunto una nuova chiave in `ENCRYPTION_KEYS` e averla resa attiva |
 
@@ -126,25 +132,30 @@ Il ripristino sovrascrive i dati attuali e chiede di scrivere `RIPRISTINA`. Dett
 
 ### Smoke test ed E2E
 
-Entrambi richiedono lo stack in esecuzione, con il database pubblicato in locale:
+Entrambi richiedono lo stack in esecuzione, con il database pubblicato in locale. Gli E2E vogliono anche l'email e la
+password dell'admin: il suo accesso deve coincidere con `E2E_ADMIN_EMAIL` (dettagli in `docs/operations.md`,
+«Sviluppo e test E2E»).
 
 ```bash
 docker compose -f compose.yaml -f compose.dev.yaml up -d --build
 npm run smoke
 npx playwright install chromium     # una volta sola
-npm run e2e
+E2E_ADMIN_EMAIL=admin@example.it E2E_ADMIN_PASSWORD='<password>' npm run e2e
 ```
 
 Attenzione ai test E2E:
 
-- ogni esecuzione lascia dati con prefisso `e2e-` nel database di sviluppo (una prenotazione futura che poi diventa uno strike e due fasce occupate);
-- due esecuzioni non devono sovrapporsi: si disturbano a vicenda (cambiano la password della reception).
+- la preparazione dei dati usa l'admin esistente (non ne cambia la password) e crea un cliente `e2e-` con tessera attiva,
+  una prenotazione futura e una fascia già finita e non pagata, che diventa uno strike; il percorso completo crea un
+  altro cliente dal gestionale. Questi dati restano nel database di sviluppo;
+- due esecuzioni non devono sovrapporsi: si contendono le fasce libere e il file delle credenziali in `e2e/.auth/`.
 
 ## Struttura
 
 - `packages/shared`: regole pure condivise (fasce orarie, finestre temporali, schemi di validazione)
 - `apps/backend`: database, migrazioni, servizi di dominio, API HTTP, job automatici e comandi di amministrazione
-- `apps/frontend`: interfaccia web (React, Vite, Tailwind), tradotta in italiano, inglese, tedesco e francese
+- `apps/frontend`: interfaccia web (React, Vite, Tailwind) in italiano e inglese; tedesco e francese solo con
+  l'interruttore `extra_languages` (spento di base)
 - `docker/`, `compose.yaml`, `compose.dev.yaml`: immagini e stack (db, migrate, backend, frontend, caddy con il profilo `production`)
 - `scripts/`: backup, ripristino, smoke test, scansione dei segreti
 - `e2e/`: test end-to-end
