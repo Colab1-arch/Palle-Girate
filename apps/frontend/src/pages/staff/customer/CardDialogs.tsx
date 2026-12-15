@@ -13,7 +13,7 @@ interface CardDialogProps {
   onDone: () => void;
 }
 
-/** Attivazione in presenza: solo dopo aver controllato un documento d'identità (spec §2.3). */
+/** Attivazione di una tessera in attesa, con la consegna della tessera stampata. Nessuna verifica del documento (spec allineamento §7.1). */
 export function ActivateCardDialog({ cardId, cardNumber, onClose, onDone }: CardDialogProps) {
   const { t } = useStaffT();
   return (
