@@ -22,6 +22,7 @@ Modo: Operate. Bozze del 2026-12-15 (l'utente ha chiesto di completarle da solo)
   neutra, «Evento» salvia), «Incassa» e «Avvisa» o «Avvisato il …».
 - Rimborsi: spiegazione in una riga, totale da restituire, righe con motivo («Chiusura del campo» grigio,
   «Cancellazione straordinaria» neutra), «Apri la scheda» e «Rimborsato» con conferma «Hai restituito i contanti?».
-- Stampa: anteprima grande della tessera bianca con fascia verde, marchio, nome, numero, scadenza e QR; accanto
+- Stampa: anteprima grande della tessera bianca con fascia verde, marchio, nome, numero e data di nascita (spec
+  §7.1: niente QR, email né scadenza); accanto
   istruzioni e «Stampa».
 - Etichette di stato che non sono una scelta: mai in oro chiaro.
