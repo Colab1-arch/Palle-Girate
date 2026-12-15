@@ -85,7 +85,8 @@
     "strikeGone": "Lo strike si toglie.",
     "method": "Pagamento",
     "confirmAmount": "Incassato · {{price}}",
-    "partial": "Incassati {{price}} della partita; il debito di {{debt}} non è stato saldato: riprova dalla scheda del cliente."
+    "partial": "L'incasso della partita ({{price}}) è registrato. Il debito di {{debt}} invece non è stato saldato: riprova qui o dalla scheda del cliente.",
+    "retrySettle": "Riprova a saldare il debito · {{price}}"
   },
   "detail": {
     "title": "Dettaglio della prenotazione",

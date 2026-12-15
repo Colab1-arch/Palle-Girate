@@ -4,7 +4,7 @@ import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
 import { Modal } from '../../components/Modal';
 import { api } from '../../lib/api';
-import { useStaffCustomer } from '../../lib/staffQueries';
+import { useRefreshStaff, useStaffCustomer } from '../../lib/staffQueries';
 import { useFormatters } from '../../lib/useFormatters';
 import { useStaffT } from '../../lib/useStaffT';
 
@@ -34,36 +34,49 @@ interface PayResult {
 export function PayDialog({ target, onClose, onPaid }: PayDialogProps) {
   const { t, errorText } = useStaffT();
   const format = useFormatters();
+  const refresh = useRefreshStaff();
   const customer = useStaffCustomer(target.customerId ?? '', Boolean(target.customerId));
   const debt = customer.data?.openDebt;
-  // Il debito che si può aggiungere: non conta la partita stessa se è già tra le multe.
-  const debtCents = debt && !debt.bookingIds.includes(target.bookingId) ? debt.totalCents : 0;
+  // Il debito che si può aggiungere: se la partita stessa è già nel debito (una cancellazione tardiva) non si conta due volte.
+  const debtCents = debt ? Math.max(0, debt.totalCents - (debt.bookingIds.includes(target.bookingId) ? target.priceCents : 0)) : 0;
   const hasFines = (debt?.fineCents ?? 0) > 0;
   const [withDebt, setWithDebt] = useState(true);
-  const [partial, setPartial] = useState<string | null>(null);
+  // Strike azzerati dall'incasso della partita, se è già registrato: il saldo del debito è fallito e si riprova solo quello.
+  const [matchPaid, setMatchPaid] = useState<number | null>(null);
   const includeDebt = debtCents > 0 && withDebt;
-  const total = target.priceCents + (includeDebt ? debtCents : 0);
+  const total = matchPaid !== null ? debtCents : target.priceCents + (includeDebt ? debtCents : 0);
 
   const pay = useMutation({
     mutationFn: async (): Promise<PayResult> => {
-      const first = await api.post<{ paymentId: string; strikesCleared: number }>(`/api/staff/bookings/${target.bookingId}/payments`);
-      if (!includeDebt || !target.customerId) return { strikesCleared: first.strikesCleared };
+      let cleared = matchPaid;
+      if (cleared === null) {
+        const first = await api.post<{ paymentId: string; strikesCleared: number }>(`/api/staff/bookings/${target.bookingId}/payments`);
+        cleared = first.strikesCleared;
+      }
+      if (!includeDebt || !target.customerId) return { strikesCleared: cleared };
       try {
         const settled = await api.post<{ strikesCleared: number }>(`/api/staff/customers/${target.customerId}/settle`);
-        return { strikesCleared: first.strikesCleared + settled.strikesCleared };
-      } catch {
-        setPartial(t('pay.partial', { price: format.price(target.priceCents), debt: format.price(debtCents) }));
-        throw new Error('partial');
+        return { strikesCleared: cleared + settled.strikesCleared };
+      } catch (error) {
+        // La partita è incassata: lo si ricorda, si aggiornano le schermate e il prossimo tentativo salda solo il debito.
+        setMatchPaid(cleared);
+        void refresh();
+        throw error;
       }
     },
-    onSuccess: (result) => { onPaid(result.strikesCleared); },
+    onSuccess: (result) => {
+      void refresh();
+      onPaid(result.strikesCleared);
+    },
   });
 
   const option = (on: boolean) => `rounded-xl border-2 px-4 py-3.5 text-left ${on ? 'chosen' : 'border-brand bg-white hover:bg-paper'}`;
   return (
     <Modal title={t('pay.title')} wide onClose={onClose}>
       <p className="text-lg font-bold">{target.summary}</p>
-      {debtCents > 0 ? (
+      {matchPaid !== null ? (
+        <p className="display text-[46px]">{format.priceShort(debtCents)}</p>
+      ) : debtCents > 0 ? (
         <div role="radiogroup" aria-label={t('pay.title')} className="grid gap-3.5 sm:grid-cols-2">
           <button type="button" role="radio" aria-checked={!withDebt} className={option(!withDebt)} onClick={() => { setWithDebt(false); }}>
             <span className="kicker">{t('pay.only')}</span>
@@ -86,13 +99,18 @@ export function PayDialog({ target, onClose, onPaid }: PayDialogProps) {
         {t('pay.method')}
         <span className="rounded-[5px] bg-free-bg px-2 py-0.5 text-sm text-free-fg">{t('pay.cash')}</span>
       </p>
-      {partial ? <Alert>{partial}</Alert> : pay.error ? <Alert>{errorText(pay.error)}</Alert> : null}
+      {matchPaid !== null ? (
+        <Alert>{t('pay.partial', { price: format.price(target.priceCents), debt: format.price(debtCents) })}</Alert>
+      ) : null}
+      {pay.error ? <Alert>{errorText(pay.error)}</Alert> : null}
       <div className="flex justify-end gap-3 border-t border-line pt-3.5">
         <Button variant="secondary" onClick={onClose}>
-          {t('pay.cancel')}
+          {matchPaid !== null ? t('common.close') : t('pay.cancel')}
         </Button>
-        <Button disabled={pay.isPending || pay.isSuccess} onClick={() => { setPartial(null); pay.mutate(); }}>
-          {pay.isPending ? t('common.wait') : t('pay.confirmAmount', { price: format.priceShort(total) })}
+        <Button disabled={pay.isPending || pay.isSuccess} onClick={() => { pay.mutate(); }}>
+          {pay.isPending
+            ? t('common.wait')
+            : t(matchPaid !== null ? 'pay.retrySettle' : 'pay.confirmAmount', { price: format.priceShort(total) })}
         </Button>
       </div>
     </Modal>
