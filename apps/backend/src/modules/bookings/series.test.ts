@@ -73,7 +73,7 @@ describe('serie ricorrenti (D9)', () => {
     const { t, ctx, reception, base } = await setup();
     await expectDomainError(createSeries(ctx, reception, { ...base, dateTo: '2028-01-01' }), 'INVALID_INPUT');
     await expectDomainError(createSeries(ctx, reception, { ...base, weekday: 8 }), 'INVALID_INPUT');
-    await expectDomainError(createSeries(ctx, reception, { ...base, startTime: '18:30' }), 'SLOT_NOT_ON_GRID');
+    await expectDomainError(createSeries(ctx, reception, { ...base, startTime: '18:10' }), 'SLOT_NOT_ON_GRID');
     const customerId = await insertCustomer(t.ownerDb);
     await expectDomainError(createSeries(ctx, customerActor(customerId), base), 'FORBIDDEN');
   });

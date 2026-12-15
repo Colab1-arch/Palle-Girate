@@ -162,3 +162,41 @@ export async function adminMoveBooking(ctx: ServiceContext, actor: Actor, input:
     }),
   );
 }
+
+export interface ReleaseCourtInput {
+  bookingId: string;
+}
+
+const QUARTER_MS = 15 * 60_000;
+
+/**
+ * «Libera il campo» (spec §9, M5): solo admin, solo a partita in corso. Il campo è libero dal quarto d'ora successivo
+ * ad adesso: la prenotazione finisce lì e la fine prevista resta in original_ends_at. La prenotazione resta dovuta:
+ * se non è pagata alla nuova fine scatta lo strike come per ogni partita finita.
+ */
+export async function releaseCourt(ctx: ServiceContext, actor: Actor, input: ReleaseCourtInput): Promise<Booking> {
+  requireAdmin(actor);
+  const now = ctx.now();
+  return ctx.db.transaction().execute(async (trx) => {
+    const booking = await lockBooking(trx, input.bookingId);
+    if (!booking) throw new DomainError('NOT_FOUND', 'Prenotazione inesistente');
+    if (booking.state !== 'active') throw new DomainError('INVALID_STATE', 'La prenotazione non è attiva');
+    if (booking.original_ends_at !== null) throw new DomainError('INVALID_STATE', 'Il campo è già stato liberato');
+    if (now.getTime() < booking.starts_at.getTime()) throw new DomainError('INVALID_STATE', 'La partita non è ancora iniziata');
+    const releasedAt = new Date(Math.floor(now.getTime() / QUARTER_MS) * QUARTER_MS + QUARTER_MS);
+    if (releasedAt.getTime() >= booking.ends_at.getTime()) {
+      throw new DomainError('INVALID_STATE', 'Mancano meno di 15 minuti alla fine: non c\'è niente da liberare');
+    }
+    const updated = await trx
+      .updateTable('bookings')
+      .set({ ends_at: releasedAt, original_ends_at: booking.ends_at })
+      .where('id', '=', booking.id)
+      .returningAll()
+      .executeTakeFirstOrThrow();
+    await writeAudit(trx, actor, now, {
+      action: 'booking.court_released', entityType: 'booking', entityId: booking.id,
+      details: { courtId: booking.court_id, releasedAt: releasedAt.toISOString(), originalEndsAt: booking.ends_at.toISOString() },
+    });
+    return updated;
+  });
+}

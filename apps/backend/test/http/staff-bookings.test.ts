@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { useTestDatabase } from '../helpers/db.js';
-import { courtByName, insertCustomer, insertStaff, insertStrikeRow, rome } from '../helpers/fixtures.js';
+import { courtByName, insertBookingRow, insertCustomer, insertStaff, insertStrikeRow, rome } from '../helpers/fixtures.js';
 import { authHeaders, makeApp, sessionFor } from '../helpers/http.js';
 
 const db = useTestDatabase();
@@ -121,6 +121,20 @@ describe('gestionale: interventi straordinari dell\'admin', () => {
 
     const detail = (await call('GET', `/api/staff/bookings/${id}`)).json<{ booking: object }>();
     expect(detail.booking).toMatchObject({ cancelReason: 'admin_cancelled', cancelNote: 'Campo allagato', moves: [] });
+  });
+
+  it('libera il campo (M5): 200 da admin con la fine nuova e quella di prima, 403 dalla reception', async () => {
+    const { t, app, call } = await setup();
+    const customerId = await insertCustomer(t.ownerDb);
+    const id = await insertBookingRow(t.ownerDb, { customerId, courtName: 'Tennis 1', startsAt: rome('2026-11-02T09:30') });
+    const admin = await sessionFor(t.appDb, await insertStaff(t.ownerDb, 'admin'), NOW);
+    expect((await call('POST', `/api/staff/bookings/${id}/release`)).statusCode).toBe(403);
+    const released = await app.inject({ method: 'POST', url: `/api/staff/bookings/${id}/release`, headers: authHeaders(admin) });
+    expect([released.statusCode, released.json()]).toEqual([200, expect.objectContaining({
+      id, endsAt: rome('2026-11-02T10:15').toISOString(), originalEndsAt: rome('2026-11-02T10:30').toISOString(), paymentState: 'due',
+    }) as unknown]);
+    const agenda = (await call('GET', '/api/staff/agenda?date=2026-11-02')).json<Array<{ bookingId: string; originalEndsAt: string | null }>>();
+    expect(agenda.find((e) => e.bookingId === id)?.originalEndsAt).toBe(rome('2026-11-02T10:30').toISOString());
   });
 
   it('spostamento straordinario: 200 da admin, 403 dalla reception, 400 senza motivo; il dettaglio riporta gli spostamenti', async () => {

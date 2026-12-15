@@ -93,3 +93,36 @@ describe('createSpecialBooking', () => {
     );
   });
 });
+
+describe('createSpecialBooking a durata libera (M1)', () => {
+  it('tennis 15:00–18:30: prezzo proposto in proporzione (3 h 30 = 3,5 × tariffa)', async () => {
+    const { t, ctx, reception } = await setup();
+    const tennis = await courtByName(t.ownerDb, 'Tennis 1');
+    const b = await createSpecialBooking(ctx, reception, { courtId: tennis.id, startsAt: rome('2026-11-07T15:00'), endsAt: rome('2026-11-07T18:30'), label: 'Corso' });
+    expect(b.ends_at.toISOString()).toBe(rome('2026-11-07T18:30').toISOString());
+    const standard = b.price_cents / 3.5;
+    expect(Number.isInteger(standard)).toBe(true);
+  });
+
+  it('inizio e fine a qualsiasi quarto d\'ora, anche fuori dalla durata standard', async () => {
+    const { ctx, reception, calcio } = await setup();
+    const b = await createSpecialBooking(ctx, reception, { courtId: calcio.id, startsAt: rome('2026-11-07T08:15'), endsAt: rome('2026-11-07T08:45'), label: 'Manutenzione', priceCents: 0, priceNote: 'Interna' });
+    expect(b).toMatchObject({ price_cents: 0 });
+  });
+
+  it('rifiuta fine non sui quarti, oltre la chiusura o senza durata', async () => {
+    const { ctx, reception, calcio } = await setup();
+    const at = (a: string, b: string) => createSpecialBooking(ctx, reception, { courtId: calcio.id, startsAt: rome(`2026-11-07T${a}`), endsAt: rome(`2026-11-07T${b}`), label: 'X' });
+    await expectDomainError(at('10:00', '10:10'), 'SLOT_NOT_ON_GRID');
+    await expectDomainError(at('22:00', '23:15'), 'SLOT_NOT_ON_GRID');
+    await expectDomainError(at('10:00', '10:00'), 'SLOT_NOT_ON_GRID');
+  });
+
+  it('serve la fine oppure il numero di durate, non tutti e due', async () => {
+    const { ctx, reception, calcio } = await setup();
+    await expectDomainError(
+      createSpecialBooking(ctx, reception, { courtId: calcio.id, startsAt: rome('2026-11-07T10:00'), endsAt: rome('2026-11-07T11:00'), slotCount: 1, label: 'X' }),
+      'INVALID_INPUT',
+    );
+  });
+});

@@ -6,7 +6,10 @@ import {
   findSlot,
   localDateOf,
   localDateTime,
+  proportionalPriceCents,
+  quarterRange,
   slotsForDay,
+  startsForDay,
 } from './slots.js';
 
 const HOURS = { open: '08:00', close: '23:00' };
@@ -75,24 +78,89 @@ describe('slotsForDay', () => {
   });
 });
 
+describe('startsForDay (M1)', () => {
+  it('calcio: inizi ogni 15 minuti, l\'ultimo alle 21:30', () => {
+    const starts = startsForDay('2026-11-02', 90, HOURS);
+    expect(starts).toHaveLength(55);
+    expect(iso(at(starts, 0).startsAt)).toBe('2026-11-02T07:00:00.000Z'); // 08:00 CET
+    expect(iso(at(starts, 1).startsAt)).toBe('2026-11-02T07:15:00.000Z');
+    expect(iso(at(starts, 54).startsAt)).toBe('2026-11-02T20:30:00.000Z'); // 21:30 CET
+    expect(iso(at(starts, 54).endsAt)).toBe('2026-11-02T22:00:00.000Z'); // 23:00 CET
+  });
+
+  it('altri campi: l\'ultimo inizio alle 22:00', () => {
+    const starts = startsForDay('2026-11-02', 60, HOURS);
+    expect(starts).toHaveLength(57);
+    expect(iso(at(starts, 56).startsAt)).toBe('2026-11-02T21:00:00.000Z'); // 22:00 CET
+  });
+
+  it('cambio d\'ora: il primo inizio resta alle 08:00 locali', () => {
+    expect(iso(at(startsForDay('2026-03-29', 60, HOURS), 0).startsAt)).toBe('2026-03-29T06:00:00.000Z'); // CEST
+    expect(startsForDay('2026-10-25', 90, HOURS)).toHaveLength(55);
+  });
+
+  it('rifiuta una durata non valida', () => {
+    expect(() => {
+      startsForDay('2026-11-02', 0, HOURS);
+    }).toThrow(RangeError);
+  });
+});
+
 describe('findSlot', () => {
-  it('riconosce solo gli inizi sulla griglia', () => {
+  it('accetta ogni quarto d\'ora che finisce entro la chiusura', () => {
     expect(findSlot(localDateTime('2026-11-03', '18:00'), 60, HOURS)).not.toBeNull();
-    expect(findSlot(localDateTime('2026-11-03', '18:30'), 60, HOURS)).toBeNull();
+    expect(findSlot(localDateTime('2026-11-03', '18:15'), 60, HOURS)).not.toBeNull();
+    expect(findSlot(localDateTime('2026-11-03', '18:45'), 90, HOURS)).not.toBeNull();
     expect(findSlot(localDateTime('2026-11-03', '22:00'), 60, HOURS)).not.toBeNull();
-    expect(findSlot(localDateTime('2026-11-03', '23:00'), 60, HOURS)).toBeNull();
+    expect(findSlot(localDateTime('2026-11-03', '22:15'), 60, HOURS)).toBeNull();
     expect(findSlot(localDateTime('2026-11-03', '21:30'), 90, HOURS)).not.toBeNull();
-    expect(findSlot(localDateTime('2026-11-03', '22:00'), 90, HOURS)).toBeNull();
-    expect(findSlot(localDateTime('2026-11-03', '07:00'), 60, HOURS)).toBeNull();
+    expect(findSlot(localDateTime('2026-11-03', '21:45'), 90, HOURS)).toBeNull();
+    expect(findSlot(localDateTime('2026-11-03', '07:45'), 60, HOURS)).toBeNull();
+  });
+
+  it('rifiuta gli inizi fuori dai quarti d\'ora', () => {
+    expect(findSlot(localDateTime('2026-11-03', '18:10'), 60, HOURS)).toBeNull();
+    expect(findSlot(new Date(localDateTime('2026-11-03', '18:00').getTime() + 1000), 60, HOURS)).toBeNull();
   });
 
   it('restituisce la fine corretta', () => {
-    const slot = findSlot(localDateTime('2026-11-03', '18:30'), 90, HOURS);
-    expect(slot && iso(slot.endsAt)).toBe('2026-11-03T19:00:00.000Z'); // 20:00 CET
+    const slot = findSlot(localDateTime('2026-11-03', '18:15'), 90, HOURS);
+    expect(slot && iso(slot.endsAt)).toBe('2026-11-03T18:45:00.000Z'); // 19:45 CET
   });
 
   it('un istante non valido non è una fascia', () => {
     expect(findSlot(new Date(Number.NaN), 60, HOURS)).toBeNull();
+  });
+});
+
+describe('quarterRange (durata libera)', () => {
+  const r = (a: string, b: string) => quarterRange(localDateTime('2026-11-03', a), localDateTime('2026-11-03', b), HOURS);
+  it('accetta inizio e fine a un quarto d\'ora, anche fuori dalla durata standard', () => {
+    expect(r('15:00', '18:30')).not.toBeNull();
+    expect(r('08:00', '08:15')).not.toBeNull();
+    expect(r('08:00', '23:00')).not.toBeNull();
+  });
+  it('rifiuta intervalli vuoti, rovesciati, fuori orario o non sui quarti', () => {
+    expect(r('15:00', '15:00')).toBeNull();
+    expect(r('16:00', '15:00')).toBeNull();
+    expect(r('07:45', '09:00')).toBeNull();
+    expect(r('22:00', '23:15')).toBeNull();
+    expect(r('15:05', '16:00')).toBeNull();
+  });
+  it('rifiuta intervalli su due giorni', () => {
+    expect(quarterRange(localDateTime('2026-11-03', '22:00'), localDateTime('2026-11-04', '09:00'), HOURS)).toBeNull();
+  });
+});
+
+describe('proportionalPriceCents', () => {
+  it('tennis 3 h 30 = 63 €; calcio 3 h = 120 €; un quarto d\'ora di bocce = 2,50 €', () => {
+    expect(proportionalPriceCents(1800, 60, 210)).toBe(6300);
+    expect(proportionalPriceCents(6000, 90, 180)).toBe(12000);
+    expect(proportionalPriceCents(1000, 60, 15)).toBe(250);
+  });
+  it('arrotonda al centesimo e non va sotto zero', () => {
+    expect(proportionalPriceCents(6000, 90, 15)).toBe(1000);
+    expect(proportionalPriceCents(2500, 60, 0)).toBe(0);
   });
 });
 
@@ -102,9 +170,10 @@ describe('consecutiveSlots', () => {
     expect(span && iso(span.endsAt)).toBe('2026-11-03T22:00:00.000Z'); // 23:00 CET
   });
 
-  it('rifiuta intervalli che escono dalla giornata o non partono sulla griglia', () => {
+  it('rifiuta intervalli che escono dalla giornata o non partono da un quarto d\'ora', () => {
     expect(consecutiveSlots(localDateTime('2026-11-03', '20:00'), 60, HOURS, 4)).toBeNull();
-    expect(consecutiveSlots(localDateTime('2026-11-03', '20:30'), 60, HOURS, 1)).toBeNull();
+    expect(consecutiveSlots(localDateTime('2026-11-03', '20:30'), 60, HOURS, 1)).not.toBeNull();
+    expect(consecutiveSlots(localDateTime('2026-11-03', '20:10'), 60, HOURS, 1)).toBeNull();
     expect(consecutiveSlots(localDateTime('2026-11-03', '20:00'), 60, HOURS, 0)).toBeNull();
   });
 

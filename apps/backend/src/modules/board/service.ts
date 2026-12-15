@@ -1,4 +1,4 @@
-import { localDateOf, slotsForDay, TIME_ZONE, type Slot, type Sport } from '@palle/shared';
+import { localDateOf, localDateTime, startsForDay, TIME_ZONE, type Slot, type Sport } from '@palle/shared';
 import type { Kysely } from 'kysely';
 import { DateTime } from 'luxon';
 import type { Database } from '../../db/database.js';
@@ -9,17 +9,20 @@ import { getSettings } from '../courts/settings.js';
 /** Oggi più le due settimane successive (spec §2.2). */
 export const MAX_BOARD_DAYS = 15;
 
-export type SlotStatus = 'free' | 'booked' | 'closed' | 'past';
+export type BusyStatus = 'booked' | 'closed';
 
-export interface BoardSlot {
+/** Un intervallo occupato del campo: prenotato o chiuso, mai chi (spec §2.2). */
+export interface BoardInterval {
   startsAt: string;
   endsAt: string;
-  status: SlotStatus;
+  status: BusyStatus;
 }
 
+/** M1: gli intervalli occupati e gli inizi liberi (ogni 15 minuti, durata standard del campo) di un giorno. */
 export interface BoardDay {
   date: string;
-  slots: BoardSlot[];
+  busy: BoardInterval[];
+  starts: string[];
 }
 
 export interface BoardCourt {
@@ -71,29 +74,34 @@ export async function getAvailability(db: Kysely<Database>, input: { from: strin
   const bookingsByCourt = groupByCourt(bookings);
   const closuresByCourt = groupByCourt(closures);
 
+  const iso = (d: Date) => d.toISOString();
   return courts.map((court) => {
     const courtBookings = bookingsByCourt.get(court.courtId) ?? [];
     const courtClosures = closuresByCourt.get(court.courtId) ?? [];
-    const statusOf = (slot: Slot): SlotStatus => {
-      if (slot.startsAt.getTime() <= now.getTime()) return 'past';
-      if (!court.active || courtClosures.some((c) => overlaps(slot, c))) return 'closed';
-      if (courtBookings.some((b) => overlaps(slot, b))) return 'booked';
-      return 'free';
-    };
+    const isFree = (slot: Slot) =>
+      slot.startsAt.getTime() > now.getTime()
+      && !courtClosures.some((c) => overlaps(slot, c))
+      && !courtBookings.some((b) => overlaps(slot, b));
     return {
       courtId: court.courtId,
       name: court.name,
       sport: court.sport,
       slotMinutes: court.slotMinutes,
       priceCents: court.priceCents,
-      days: dates.map((date) => ({
-        date,
-        slots: slotsForDay(date, court.slotMinutes, hours).map((slot) => ({
-          startsAt: slot.startsAt.toISOString(),
-          endsAt: slot.endsAt.toISOString(),
-          status: statusOf(slot),
-        })),
-      })),
+      days: dates.map((date) => {
+        const dayStart = localDateTime(date, hours.open);
+        const dayEnd = localDateTime(date, hours.close);
+        const inDay = (r: Interval) => overlaps({ startsAt: dayStart, endsAt: dayEnd }, r);
+        if (!court.active) {
+          return { date, busy: [{ startsAt: iso(dayStart), endsAt: iso(dayEnd), status: 'closed' as const }], starts: [] };
+        }
+        const busy: BoardInterval[] = [
+          ...courtBookings.filter(inDay).map((b) => ({ startsAt: iso(b.starts_at), endsAt: iso(b.ends_at), status: 'booked' as const })),
+          ...courtClosures.filter(inDay).map((c) => ({ startsAt: iso(c.starts_at), endsAt: iso(c.ends_at), status: 'closed' as const })),
+        ].sort((x, y) => x.startsAt.localeCompare(y.startsAt));
+        const starts = startsForDay(date, court.slotMinutes, hours).filter(isFree).map((slot) => iso(slot.startsAt));
+        return { date, busy, starts };
+      }),
     };
   });
 }

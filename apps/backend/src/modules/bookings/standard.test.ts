@@ -62,16 +62,33 @@ describe('createStandardBooking', () => {
     expect(count.n).toBe('0');
   });
 
-  it('solo fasce sulla griglia; l\'ultima fascia termina alle 23:00', async () => {
+  it('M1: inizi ogni 15 minuti; ogni partita finisce entro le 23:00', async () => {
     const { t, ctx, customerId, actor, tennis1 } = await setup();
     const calcio = await courtByName(t.ownerDb, 'Calcio');
     for (const [courtId, local] of [
-      [tennis1.id, '2026-11-03T18:30'], [tennis1.id, '2026-11-03T23:00'], [tennis1.id, '2026-11-03T07:00'], [calcio.id, '2026-11-03T22:00'],
+      [tennis1.id, '2026-11-03T18:10'], [tennis1.id, '2026-11-03T22:15'], [tennis1.id, '2026-11-03T23:00'], [tennis1.id, '2026-11-03T07:45'],
+      [calcio.id, '2026-11-03T21:45'],
     ] as const) {
       await expectDomainError(createStandardBooking(ctx, actor, { customerId, courtId, startsAt: rome(local) }), 'SLOT_NOT_ON_GRID');
     }
     const last = await createStandardBooking(ctx, actor, { customerId, courtId: tennis1.id, startsAt: rome('2026-11-03T22:00') });
     expect(last.ends_at.toISOString()).toBe(rome('2026-11-03T23:00').toISOString());
+    const quarter = await createStandardBooking(ctx, actor, { customerId, courtId: calcio.id, startsAt: rome('2026-11-04T18:15') });
+    expect(quarter.ends_at.toISOString()).toBe(rome('2026-11-04T19:45').toISOString());
+    const lastCalcio = await createStandardBooking(ctx, actor, { customerId, courtId: calcio.id, startsAt: rome('2026-11-05T21:30') });
+    expect(lastCalcio.ends_at.toISOString()).toBe(rome('2026-11-05T23:00').toISOString());
+  });
+
+  it('M1: i buchi tra le prenotazioni si accettano, le sovrapposizioni no', async () => {
+    const { t, ctx, actor, customerId, tennis1 } = await setup();
+    const other = await insertCustomer(t.ownerDb);
+    await createStandardBooking(ctx, actor, { customerId, courtId: tennis1.id, startsAt: rome('2026-11-04T18:00') });
+    await expectDomainError(
+      createStandardBooking(ctx, customerActor(other), { customerId: other, courtId: tennis1.id, startsAt: rome('2026-11-04T18:45') }),
+      'SLOT_TAKEN',
+    );
+    const after = await createStandardBooking(ctx, customerActor(other), { customerId: other, courtId: tennis1.id, startsAt: rome('2026-11-04T19:15') });
+    expect(after.starts_at.toISOString()).toBe(rome('2026-11-04T19:15').toISOString());
   });
 
   it('niente passato; orizzonte di 14 giorni con limite incluso', async () => {
