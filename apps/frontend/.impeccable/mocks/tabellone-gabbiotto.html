@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Gestionale: tabellone della giornata</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --g:#043725; --g2:#0a4430; --c:#FBF1D6; --s:#93A670; --o:#E2A93B; --o2:#F6E2B0; --paper:#fffaf0; --r:#7f1d12; --r2:#f6d5d0; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { width:1440px; height:900px; overflow:hidden; background:var(--c); color:var(--g); font:16px/1.35 'Atkinson Hyperlegible', sans-serif; }
+  header { height:64px; display:flex; align-items:center; gap:30px; padding:0 40px; background:var(--g); color:var(--c); }
+  .mark { font:800 28px/1 'Saira Condensed'; text-transform:uppercase; } .mark small { font:700 15px/1 'Atkinson Hyperlegible'; text-transform:none; opacity:.75; margin-left:8px; }
+  nav { display:flex; gap:4px; flex:1; } nav a { padding:9px 13px; font-weight:700; border-radius:10px; font-size:15.5px; } nav a.on { background:var(--c); color:var(--g); }
+  .who { font-weight:700; border:2px solid currentColor; border-radius:10px; padding:6px 14px; }
+  main { padding:18px 40px 0; }
+  .top { display:flex; align-items:center; gap:14px; }
+  .top h1 { font:800 34px/1 'Saira Condensed'; text-transform:uppercase; margin-right:auto; }
+  .top h1 small { font:700 17px/1 'Atkinson Hyperlegible'; text-transform:none; margin-left:10px; color:#3d5a45; }
+  .nb { border:2px solid var(--g); border-radius:10px; padding:7px 14px; font-weight:700; background:var(--paper); }
+  .nb.go { background:var(--g); color:var(--c); }
+  .band { display:grid; grid-template-columns:1.25fr 1fr; gap:16px; margin:14px 0; }
+  .list { border-radius:14px; padding:12px 14px; }
+  .list h2 { font:800 21px/1 'Saira Condensed'; text-transform:uppercase; display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  .list h2 .n { font:800 17px/1 'Saira Condensed'; border-radius:20px; padding:3px 10px; }
+  .list h2 em { font:400 14px/1 'Atkinson Hyperlegible'; text-transform:none; font-style:normal; margin-left:auto; }
+  .pay { background:var(--o2); box-shadow:inset 0 0 0 3px var(--o); } .pay .n { background:var(--o); color:#2b1d00; }
+  .ns { background:var(--r2); box-shadow:inset 0 0 0 3px #c9776b; color:var(--r); } .ns .n { background:var(--r); color:#fff; }
+  .it { display:grid; grid-template-columns:52px 1fr auto; align-items:center; gap:10px; background:#fff; border-radius:10px; padding:6px 8px 6px 12px; margin-top:6px; color:var(--g); }
+  .it .t { font:800 20px/1 'Saira Condensed'; }
+  .it b { font-weight:700; } .it span { font-size:14.5px; }
+  .acts { display:flex; gap:6px; }
+  .bt { border:2px solid var(--g); border-radius:8px; padding:5px 11px; font-weight:700; font-size:14.5px; background:var(--paper); white-space:nowrap; }
+  .bt.go { background:var(--g); color:var(--c); }
+  .bt.rd { border-color:var(--r); color:var(--r); background:#fff; }
+  .board { margin-top:16px; background:var(--g); border-radius:16px; padding:12px 20px 26px; color:var(--c); box-shadow:inset 0 0 0 5px var(--g2); }
+  .legend { display:flex; gap:18px; justify-content:flex-end; font-size:14px; margin-bottom:6px; }
+  .legend span { display:flex; gap:7px; align-items:center; } .sw { width:26px; height:16px; border-radius:4px; }
+  .hrs, .r { display:grid; grid-template-columns:140px 1170px; column-gap:10px; }
+  .hrs div { position:relative; height:24px; } .hrs span { position:absolute; transform:translateX(-50%); font:700 18px/1 'Saira Condensed'; }
+  .r { height:96px; margin-top:12px; }
+  .lbl b { font:800 21px/1 'Saira Condensed'; text-transform:uppercase; display:block; padding-top:16px; } .lbl small { font-size:13px; opacity:.8; }
+  .lane { position:relative; border-radius:6px; background:repeating-linear-gradient(90deg, rgba(251,241,214,.42) 0 2px, transparent 2px 78px), repeating-linear-gradient(90deg, rgba(251,241,214,.12) 0 1px, transparent 1px 19.5px), var(--g2); }
+  .past { position:absolute; left:0; top:0; bottom:0; width:676px; background:rgba(0,0,0,.22); border-radius:6px 0 0 6px; }
+  .p { position:absolute; z-index:2; top:12px; bottom:10px; border-radius:6px; padding:8px 7px 4px; font:700 14.5px/1.12 'Saira Condensed'; background:var(--c); color:var(--g); overflow:visible; }
+  .p::before { content:""; position:absolute; top:-3px; left:50%; width:8px; height:8px; margin-left:-4px; border-radius:50%; background:#8f7f57; }
+  .p small { display:block; font:600 12.5px/1.15 'Saira Condensed'; opacity:.85; }
+  .p i { display:inline-block; font:700 11.5px/1 'Atkinson Hyperlegible'; font-style:normal; border-radius:4px; padding:2px 4px; margin-top:3px; }
+  .ok i { background:#d9efd0; color:#14532d; }
+  .due { box-shadow:inset 4px 0 0 var(--o); } .due i { background:var(--o); color:#2b1d00; }
+  .no { background:var(--r2); color:var(--r); box-shadow:inset 4px 0 0 var(--r); } .no i { background:var(--r); color:#fff; }
+  .lab { background:var(--s); color:#0c2a1c; } .lab i { background:var(--g); color:var(--c); }
+  .old { opacity:.55; }
+  .now { position:absolute; left:676px; top:-6px; bottom:-450px; width:3px; background:var(--o); z-index:1; }
+  .now span { position:absolute; bottom:-22px; left:-21px; background:var(--o); color:#2b1d00; font:700 14px/1 'Saira Condensed'; padding:3px 6px; border-radius:5px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="mark">Palle Girate<small>Gestionale</small></div>
+  <nav><a>Oggi</a><a class="on">Tabellone</a><a>Clienti</a><a>Non pagate</a><a>Rimborsi</a></nav>
+  <span class="who">Esci</span>
+</header>
+<main>
+  <div class="top">
+    <h1>Tabellone<small>oggi, martedì 15 dicembre</small></h1>
+    <span class="nb">‹ Ieri</span><span class="nb">Domani ›</span><span class="nb">Scegli giorno</span><span class="nb go">+ Prenota per un cliente</span>
+  </div>
+  <div class="board">
+    <div class="legend">
+      <span><i class="sw" style="background:#FBF1D6"></i>Pagata</span>
+      <span><i class="sw" style="background:#FBF1D6;box-shadow:inset 4px 0 0 #E2A93B"></i>Da pagare</span>
+      <span><i class="sw" style="background:#f6d5d0;box-shadow:inset 4px 0 0 #7f1d12"></i>Non presentato</span>
+      <span><i class="sw" style="background:#93A670"></i>Etichetta</span>
+    </div>
+    <div class="hrs"><i></i><div><span style="left:0">8</span><span style="left:78px">9</span><span style="left:156px">10</span><span style="left:234px">11</span><span style="left:312px">12</span><span style="left:390px">13</span><span style="left:468px">14</span><span style="left:546px">15</span><span style="left:624px">16</span><span style="left:702px">17</span><span style="left:780px">18</span><span style="left:858px">19</span><span style="left:936px">20</span><span style="left:1014px">21</span><span style="left:1092px">22</span><span style="left:1162px">23</span></div></div>
+    <div class="r"><div class="lbl"><b>Calcio</b><small>90 min · 60 €</small></div><div class="lane"><div class="past"></div><div class="now"><span>16:40</span></div>
+      <div class="p ok old" style="left:78px;width:117px">Ferri A.<small>9:00–10:30</small><i>Pagata</i></div>
+      <div class="p due" style="left:702px;width:117px">Conti G.<small>17:00–18:30</small><i>Da pagare</i></div>
+      <div class="p lab" style="left:839px;width:117px">Torneo giovani<small>18:45–20:15</small><i>Etichetta</i></div>
+      <div class="p ok" style="left:975px;width:117px">Galli P.<small>20:30–22:00</small><i>Pagata</i></div></div></div>
+    <div class="r"><div class="lbl"><b>Tennis 1</b><small>60 min · 18 €</small></div><div class="lane"><div class="past"></div>
+      <div class="p ok old" style="left:156px;width:78px">Neri S.<small>10:00–11:00</small><i>Pagata</i></div>
+      <div class="p due" style="left:799px;width:78px">Bianchi G.<small>18:15–19:15</small><i>Da pagare</i></div>
+      <div class="p ok" style="left:897px;width:78px">Marini L.<small>19:30–20:30</small><i>Pagata</i></div></div></div>
+    <div class="r"><div class="lbl"><b>Tennis 2</b><small>60 min · 18 €</small></div><div class="lane"><div class="past"></div>
+      <div class="p no" style="left:0;width:78px">Riva C.<small>8:00–9:00</small><i>Non pres.</i></div>
+      <div class="p due" style="left:702px;width:78px">Lodi F.<small>17:00–18:00</small><i>Da pagare</i></div>
+      <div class="p due" style="left:780px;width:78px">Sala R.<small>18:00–19:00</small><i>Da pagare</i></div>
+      <div class="p ok" style="left:1014px;width:78px">Costa E.<small>21:00–22:00</small><i>Pagata</i></div></div></div>
+    <div class="r"><div class="lbl"><b>Pallacanestro</b><small>60 min · 25 €</small></div><div class="lane"><div class="past"></div>
+      <div class="p ok old" style="left:546px;width:78px">Moretti D.<small>15:00–16:00</small><i>Pagata</i></div>
+      <div class="p no" style="left:643px;width:78px">Greco T.<small>16:15–17:15</small><i>Non pres.</i></div>
+      <div class="p due" style="left:858px;width:78px">Fontana B.<small>19:00–20:00</small><i>Da pagare</i></div></div></div>
+    <div class="r"><div class="lbl"><b>Bocce</b><small>60 min · 10 €</small></div><div class="lane"><div class="past"></div>
+      <div class="p ok old" style="left:117px;width:78px">Villa M.<small>9:30–10:30</small><i>Pagata</i></div>
+      <div class="p ok" style="left:624px;width:78px">Rinaldi O.<small>16:00–17:00</small><i>In campo</i></div></div></div>
+  </div>
+</main>
+</body>
+</html>

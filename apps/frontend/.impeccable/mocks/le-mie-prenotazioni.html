@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Le mie prenotazioni</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --g:#043725; --g2:#0a4430; --c:#FBF1D6; --s:#93A670; --o:#E2A93B; --o2:#F6E2B0; --paper:#fffaf0; --line:#e3d8b8; --mu:#3d5a45; --r:#7f1d12; --r2:#f6d5d0; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { width:1440px; height:900px; overflow:hidden; background:var(--c); color:var(--g); font:17px/1.4 'Atkinson Hyperlegible', sans-serif; }
+  header { height:72px; display:flex; align-items:center; gap:40px; padding:0 40px; background:var(--g); color:var(--c); }
+  .mark { display:flex; align-items:center; gap:12px; font:800 30px/1 'Saira Condensed'; text-transform:uppercase; }
+  .balls { position:relative; width:38px; height:34px; }
+  .balls i { position:absolute; width:19px; height:19px; border-radius:50%; border:3px solid currentColor; }
+  .balls i:nth-child(1){ left:9px; top:0; background:var(--c); } .balls i:nth-child(2){ left:0; top:14px; background:var(--s); } .balls i:nth-child(3){ left:19px; top:14px; background:var(--g); }
+  nav { display:flex; gap:6px; flex:1; } nav a { padding:10px 16px; font-weight:700; border-radius:10px; } nav a.on { background:var(--c); color:var(--g); }
+  .who { display:flex; gap:22px; align-items:center; font-weight:700; } .who .btn { border:2px solid currentColor; border-radius:10px; padding:7px 16px; }
+  main { padding:24px 40px 0; display:grid; grid-template-columns:1fr 330px; gap:28px; }
+  .top { display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:16px; }
+  h1 { font:800 40px/1 'Saira Condensed'; text-transform:uppercase; }
+  h1 small { display:block; font:700 17px/1.3 'Atkinson Hyperlegible'; text-transform:none; color:var(--mu); margin-bottom:6px; }
+  .count { font-weight:700; color:var(--mu); }
+  .count b { font:800 22px/1 'Saira Condensed'; color:var(--g); }
+  .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  .bk { position:relative; background:var(--o2); box-shadow:inset 0 0 0 3px var(--o); border-radius:12px; padding:20px 18px 16px; display:flex; flex-direction:column; min-height:292px; }
+  .bk::before { content:""; position:absolute; top:-5px; left:50%; width:12px; height:12px; margin-left:-6px; border-radius:50%; background:#b07d16; box-shadow:inset 0 -2px 0 rgba(0,0,0,.25); }
+  .bk .day { font:800 26px/1 'Saira Condensed'; text-transform:uppercase; }
+  .bk .tm { font:800 40px/1 'Saira Condensed'; margin:8px 0 6px; }
+  .bk .ct { font:700 18px/1.2 'Atkinson Hyperlegible'; }
+  .tag { display:inline-block; align-self:flex-start; font:700 13px/1 'Atkinson Hyperlegible'; border-radius:5px; padding:4px 8px; margin-top:12px; }
+  .tag.due { background:var(--o); color:#2b1d00; }
+  .tag.paid { background:#d9efd0; color:#14532d; }
+  .msg { margin-top:12px; background:var(--paper); border-left:4px solid var(--g); border-radius:6px; padding:8px 10px; font-size:15.5px; }
+  .msg b { display:block; }
+  .msg.lock { border-left-color:var(--r); }
+  .acts { display:flex; gap:8px; margin-top:auto; padding-top:16px; }
+  .b { border:2px solid var(--g); border-radius:10px; padding:9px 0; flex:1; text-align:center; font-weight:700; background:var(--paper); }
+  .b.rd { border-color:var(--r); color:var(--r); background:#fff; }
+  .b.off { opacity:.4; }
+  .free { border:2px dashed var(--g); border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; min-height:292px; text-align:center; padding:20px; }
+  .free p { font:800 24px/1.1 'Saira Condensed'; text-transform:uppercase; }
+  .free .go { background:var(--g); color:var(--c); border-radius:10px; padding:11px 26px; font-weight:700; }
+  h2 { font:800 22px/1 'Saira Condensed'; text-transform:uppercase; margin:26px 0 10px; }
+  .past { background:var(--paper); border:2px solid var(--line); border-radius:12px; }
+  .pr { display:grid; grid-template-columns:150px 190px 1fr 80px 110px; align-items:center; padding:10px 16px; border-top:1px solid var(--line); color:#57503e; }
+  .pr:first-child { border-top:0; }
+  .pr b { font:800 19px/1 'Saira Condensed'; color:var(--g); opacity:.75; }
+  .pr .tag { margin:0; justify-self:end; }
+  aside { display:flex; flex-direction:column; gap:16px; padding-top:4px; }
+  .card { background:var(--g); color:var(--c); border-radius:16px; padding:18px 20px; box-shadow:inset 0 0 0 5px var(--g2); }
+  .card .k, .box .k { font:700 13px/1 'Atkinson Hyperlegible'; text-transform:uppercase; letter-spacing:.07em; opacity:.8; }
+  .card .n { font:800 34px/1 'Saira Condensed'; margin:6px 0 4px; }
+  .card p { font-size:16px; }
+  .card .ok { display:inline-block; margin-top:10px; background:#d9efd0; color:#14532d; font:700 13px/1 'Atkinson Hyperlegible'; border-radius:5px; padding:4px 8px; }
+  .box { background:var(--paper); border:2px solid var(--line); border-radius:16px; padding:16px 20px; }
+  .box .k { color:var(--mu); opacity:1; }
+  .box .v { font:800 28px/1 'Saira Condensed'; margin-top:6px; }
+  .box p { font-size:15.5px; margin-top:4px; }
+  .dots { display:flex; gap:8px; margin-top:8px; } .dots i { width:22px; height:22px; border-radius:50%; border:2px solid var(--g); }
+  .lk { font-weight:700; text-decoration:underline; text-underline-offset:3px; }
+</style>
+</head>
+<body>
+<header><div class="mark"><span class="balls"><i></i><i></i><i></i></span>Palle Girate</div><nav><a>Campi liberi</a><a>Prenota</a><a class="on">Le mie prenotazioni</a><a>Profilo</a></nav><div class="who"><span>IT · EN</span><span>Ciao, Giulia</span><span class="btn">Esci</span></div></header>
+<main>
+  <section>
+    <div class="top"><h1><small>Martedì 15 dicembre</small>Le mie prenotazioni</h1><span class="count"><b>2</b> di 3 prenotazioni attive</span></div>
+    <div class="cards">
+      <article class="bk">
+        <span class="day">Oggi · martedì 15</span>
+        <span class="tm">17:00 – 18:00</span>
+        <span class="ct">Bocce · 10 €</span>
+        <span class="tag due">Da pagare al gabbiotto</span>
+        <div class="msg lock"><b>Mancano meno di 2 ore</b>Non si può più spostare né cancellare gratis.</div>
+        <div class="acts"><span class="b off">Sposta</span><span class="b rd off">Cancella</span></div>
+      </article>
+      <article class="bk">
+        <span class="day">Giovedì 17</span>
+        <span class="tm">19:00 – 20:00</span>
+        <span class="ct">Tennis 1 · 18 €</span>
+        <span class="tag due">Da pagare al gabbiotto</span>
+        <div class="msg"><b>Spostata dal circolo</b>Prima era alle 18:00. Motivo: «Manutenzione delle reti».</div>
+        <div class="acts"><span class="b">Sposta</span><span class="b rd">Cancella</span></div>
+      </article>
+      <div class="free"><p>Puoi prenotare<br>ancora una partita</p><span class="go">Prenota</span></div>
+    </div>
+    <h2>Passate</h2>
+    <div class="past">
+      <div class="pr"><b>Sab 12 dic</b><span>18:00 – 19:00</span><span>Tennis 2</span><span>18 €</span><span class="tag paid">Pagata</span></div>
+      <div class="pr"><b>Mer 9 dic</b><span>10:00 – 11:00</span><span>Bocce</span><span>10 €</span><span class="tag paid">Pagata</span></div>
+      <div class="pr"><b>Dom 6 dic</b><span>20:30 – 22:00</span><span>Calcio</span><span>60 €</span><span class="tag paid">Pagata</span></div>
+    </div>
+  </section>
+  <aside>
+    <div class="card"><div class="k">La tua tessera</div><div class="n">N. 0142</div><p>Valida fino al 3 marzo 2027</p><span class="ok">Attiva: puoi prenotare</span></div>
+    <div class="box"><div class="k">Da pagare</div><div class="v">0 €</div><p>Nessun debito. Le partite si pagano in contanti al gabbiotto.</p></div>
+    <div class="box"><div class="k">Strike</div><div class="dots"><i></i><i></i></div><p>Nessuno strike. Con 2 strike la tessera si blocca.</p></div>
+  </aside>
+</main>
+</body>
+</html>

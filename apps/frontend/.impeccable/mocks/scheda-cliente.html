@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Gestionale: scheda del cliente</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>  :root { --g:#043725; --g2:#0a4430; --c:#FBF1D6; --s:#93A670; --o:#E2A93B; --o2:#F6E2B0; --paper:#fffaf0; --r:#7f1d12; --r2:#f6d5d0; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { width:1440px; height:900px; overflow:hidden; background:var(--c); color:var(--g); font:16px/1.35 'Atkinson Hyperlegible', sans-serif; }
+  header { height:64px; display:flex; align-items:center; gap:30px; padding:0 40px; background:var(--g); color:var(--c); }
+  .mark { font:800 28px/1 'Saira Condensed'; text-transform:uppercase; } .mark small { font:700 15px/1 'Atkinson Hyperlegible'; text-transform:none; opacity:.75; margin-left:8px; }
+  nav { display:flex; gap:4px; flex:1; } nav a { padding:9px 14px; font-weight:700; border-radius:10px; font-size:15.5px; } nav a.on { background:var(--c); color:var(--g); }
+  .who { font-weight:700; border:2px solid currentColor; border-radius:10px; padding:6px 14px; }
+
+  :root { --line:#e3d8b8; --mu:#3d5a45; }
+  main { padding:16px 40px 0; }
+  .back { font-weight:700; font-size:15px; color:var(--mu); }
+  .top { display:flex; align-items:flex-end; gap:16px; margin:4px 0 16px; }
+  h1 { font:800 38px/1 'Saira Condensed'; text-transform:uppercase; }
+  .chip { font:700 13.5px/1 'Atkinson Hyperlegible'; border-radius:6px; padding:5px 9px; margin-bottom:4px; }
+  .chip.ok { background:#d9efd0; color:#14532d; } .chip.bad { background:var(--r2); color:var(--r); }
+  .top .sp { margin-left:auto; display:flex; gap:10px; }
+  .btn { border:2px solid var(--g); border-radius:10px; padding:10px 18px; font-weight:700; background:var(--paper); white-space:nowrap; display:inline-block; }
+  .btn.go { background:var(--g); color:var(--c); } .btn.rd { border-color:var(--r); color:var(--r); background:#fff; }
+  .btn.sm { padding:5px 11px; font-size:14.5px; border-radius:8px; }
+  .grid { display:grid; grid-template-columns:1fr 400px; gap:22px; }
+  .pane { background:var(--paper); border:2px solid var(--line); border-radius:16px; padding:14px 18px 16px; margin-bottom:16px; }
+  h2 { font:800 21px/1 'Saira Condensed'; text-transform:uppercase; display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  h2 em { font:400 14.5px/1 'Atkinson Hyperlegible'; text-transform:none; font-style:normal; margin-left:auto; color:var(--mu); }
+  .bk { display:grid; grid-template-columns:120px 130px 1fr auto auto; gap:12px; align-items:center; background:#fff; border-radius:10px; padding:8px 10px 8px 14px; margin-top:7px; }
+  .bk b { font:800 19px/1 'Saira Condensed'; } .bk .t { font:800 19px/1 'Saira Condensed'; }
+  .tag { font:700 12.5px/1 'Atkinson Hyperlegible'; border-radius:5px; padding:4px 7px; white-space:nowrap; }
+  .tag.due { background:var(--o); color:#2b1d00; } .tag.paid { background:#d9efd0; color:#14532d; } .tag.no { background:var(--r); color:#fff; }
+  .acts { display:flex; gap:6px; justify-content:flex-end; }
+  .bk.old { background:transparent; border-top:1px solid var(--line); border-radius:0; margin:0; color:#57503e; }
+  .bk.old b, .bk.old .t { opacity:.8; }
+  .debt { background:var(--r2); border:3px solid #c9776b; color:var(--r); border-radius:16px; padding:14px 18px 16px; margin-bottom:16px; }
+  .debt .v { font:800 40px/1 'Saira Condensed'; margin:4px 0 4px; } .debt p { font-size:15.5px; color:var(--r); }
+  .debt .acts { justify-content:flex-start; margin-top:12px; gap:10px; }
+  .card { background:var(--g); color:var(--c); border-radius:16px; padding:14px 18px 16px; box-shadow:inset 0 0 0 5px var(--g2); margin-bottom:16px; }
+  .card .n { font:800 30px/1 'Saira Condensed'; margin:2px 0 4px; } .card p { font-size:15.5px; }
+  .card .acts { justify-content:flex-start; margin-top:12px; gap:8px; flex-wrap:wrap; }
+  .card .btn { background:transparent; color:var(--c); border-color:rgba(251,241,214,.55); }
+  .card .btn.gold { background:var(--c); color:var(--g); border-color:var(--c); }
+  .dots { display:flex; gap:8px; align-items:center; } .dots i { width:22px; height:22px; border-radius:50%; border:2px solid var(--g); } .dots i.on { background:var(--r); border-color:var(--r); }
+  .dots span { margin-left:8px; font-size:15.5px; }
+  dl { display:grid; grid-template-columns:120px 1fr; gap:6px 10px; font-size:16px; } dt { font:700 13px/1.6 'Atkinson Hyperlegible'; text-transform:uppercase; letter-spacing:.06em; color:var(--mu); } dd { font-weight:700; }
+  .row2 { display:flex; gap:8px; margin-top:12px; }
+
+  .band { display:grid; grid-template-columns:1.25fr 1fr 1fr 1.25fr; gap:0; background:var(--g); color:var(--c); border-radius:16px; box-shadow:inset 0 0 0 5px var(--g2); padding:18px 22px; margin-bottom:14px; }
+  .band > div { padding:0 18px; border-left:1px solid rgba(251,241,214,.22); } .band > div:first-child { padding-left:0; border-left:0; }
+  .band .k { font:700 12.5px/1 'Atkinson Hyperlegible'; text-transform:uppercase; letter-spacing:.07em; opacity:.75; display:block; margin-bottom:6px; }
+  .band .nm { font:800 34px/1 'Saira Condensed'; text-transform:uppercase; }
+  .band .chips { display:flex; gap:6px; margin-top:10px; }
+  .band .v { font:800 24px/1 'Saira Condensed'; }
+  .band p { font-size:15.5px; margin-top:4px; }
+  .band .dots i { border-color:var(--c); } .band .dots i.on { background:#f6d5d0; border-color:#f6d5d0; } .band .dots span { color:var(--c); }
+  .band .acts { display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-start; }
+  .band .btn { background:transparent; color:var(--c); border-color:rgba(251,241,214,.55); padding:7px 13px; font-size:15px; }
+  .band .btn.cr { background:var(--c); color:var(--g); border-color:var(--c); }
+  .strip { display:flex; align-items:center; gap:18px; background:var(--r2); border:3px solid #c9776b; color:var(--r); border-radius:14px; padding:10px 14px 10px 18px; margin-bottom:14px; }
+  .strip b { font:800 30px/1 'Saira Condensed'; } .strip h2 { margin:0; } .strip p { flex:1; font-size:15.5px; }
+  .pane .sub { font:700 13px/1 'Atkinson Hyperlegible'; text-transform:uppercase; letter-spacing:.07em; color:var(--mu); margin:16px 0 4px; }
+  .bk { grid-template-columns:140px 140px 1fr 110px auto; }
+</style>
+</head>
+<body>
+<header>
+  <div class="mark">Palle Girate<small>Gestionale</small></div>
+  <nav><a>Oggi</a><a>Tabellone</a><a class="on">Clienti</a><a>Non pagate</a><a>Rimborsi</a></nav>
+  <span class="who">Esci</span>
+</header>
+<main>
+  <div class="top" style="margin:0 0 10px"><span class="back">‹ Clienti</span><div class="sp"><span class="btn go">+ Prenota per questo cliente</span></div></div>
+  <section class="band">
+    <div><span class="k">Cliente</span><div class="nm">Conti Giorgio</div><div class="chips"><span class="chip ok">Tessera attiva</span><span class="chip bad">1 strike</span></div></div>
+    <div><span class="k">Tessera</span><div class="v">N. 0087</div><p>Valida fino al 18 gennaio 2027</p></div>
+    <div><span class="k">Strike</span><div class="dots"><i class="on"></i><i></i></div><p>Al secondo la tessera si blocca</p></div>
+    <div><span class="k">Contatti</span><p style="margin:0"><b>giorgio.conti@esempio.it</b><br>347 555 0192 · nato il 2/9/1979</p></div>
+  </section>
+  <div class="top" style="margin:-4px 0 14px;gap:8px"><span class="btn sm">Rinnova tessera</span><span class="btn sm">Stampa tessera</span><span class="btn sm">Blocca tessera</span><span class="btn sm">Password temporanea</span><span class="btn sm">Modifica dati</span></div>
+  <div class="strip"><h2>Deve pagare</h2><b>25 €</b><p>1 partita finita e non pagata: giovedì 10 dicembre, Pallacanestro.</p><span class="btn go">Salda tutto · 25 €</span><span class="btn">Condona</span></div>
+  <section class="pane"><h2>Prenotazioni<em>2 di 3 attive</em></h2>
+    <div class="sub" style="margin-top:4px">Prossime</div>
+    <div class="bk"><b>Oggi · mar 15</b><span class="t">17:00 – 18:30</span><span>Calcio · 60 €</span><span class="tag due" style="justify-self:start">Da pagare</span><div class="acts"><span class="btn sm go">Incassa</span><span class="btn sm">Sposta</span><span class="btn sm rd">Cancella</span></div></div>
+    <div class="bk"><b>Sab 19</b><span class="t">10:00 – 11:00</span><span>Tennis 2 · 18 €</span><span class="tag due" style="justify-self:start">Da pagare</span><div class="acts"><span class="btn sm">Incassa</span><span class="btn sm">Sposta</span><span class="btn sm rd">Cancella</span></div></div>
+    <div class="sub">Passate</div>
+    <div class="bk old" style="border-top:0"><b>Gio 10 dic</b><span class="t">19:00 – 20:00</span><span>Pallacanestro · 25 €</span><span class="tag no" style="justify-self:start">Non pagata</span><div class="acts"><span class="btn sm">Incassa</span></div></div>
+    <div class="bk old"><b>Lun 7 dic</b><span class="t">18:00 – 19:30</span><span>Calcio · 60 €</span><span class="tag paid" style="justify-self:start">Pagata</span><div class="acts"></div></div>
+    <div class="bk old"><b>Sab 28 nov</b><span class="t">16:00 – 17:00</span><span>Tennis 1 · 18 €</span><span class="tag paid" style="justify-self:start">Pagata</span><div class="acts"></div></div>
+  </section>
+</main>
+</body>
+</html>

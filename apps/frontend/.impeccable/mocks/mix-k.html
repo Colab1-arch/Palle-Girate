@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Mix album + tabellone (K: campo e prezzo nel carattere del testo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --g:#043725; --g2:#0a4430; --c:#FBF1D6; --s:#93A670; --o:#E2A93B; --o2:#F6E2B0; --pin:#c9b98f; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { width:1440px; height:900px; overflow:hidden; background:var(--c); color:var(--g); font:17px/1.4 'Atkinson Hyperlegible', sans-serif; }
+  .cond { font-family:'Saira Condensed', sans-serif; }
+  header { height:72px; display:flex; align-items:center; gap:40px; padding:0 40px; }
+  header.dark { background:var(--g); color:var(--c); }
+  header.light { background:var(--c); border-bottom:2px solid var(--s); }
+  .mark { display:flex; align-items:center; gap:12px; font:800 30px/1 'Saira Condensed'; text-transform:uppercase; }
+  .balls { position:relative; width:38px; height:34px; }
+  .balls i { position:absolute; width:19px; height:19px; border-radius:50%; border:3px solid currentColor; }
+  .balls i:nth-child(1){ left:9px; top:0; background:var(--c); } .balls i:nth-child(2){ left:0; top:14px; background:var(--s); } .balls i:nth-child(3){ left:19px; top:14px; background:var(--g); }
+  nav { display:flex; gap:6px; flex:1; }
+  nav a { padding:10px 16px; font-weight:700; border-radius:10px; }
+  header.dark nav a.on { background:var(--c); color:var(--g); }
+  header.light nav a.on { background:var(--g); color:var(--c); }
+  .who { display:flex; gap:22px; align-items:center; font-weight:700; }
+  .who .btn { border:2px solid currentColor; border-radius:10px; padding:7px 16px; }
+  main { display:grid; grid-template-columns:1086px 1fr; gap:26px; padding:22px 40px 0; }
+  .top { display:flex; align-items:flex-end; justify-content:space-between; }
+  h1 { font:800 40px/1 'Saira Condensed'; text-transform:uppercase; }
+  h1 small { display:block; font:700 17px/1.3 'Atkinson Hyperlegible'; text-transform:none; color:#3d5a45; margin-bottom:6px; }
+  .days { display:flex; gap:6px; margin:16px 0 14px; }
+  .day { width:66px; padding:6px 0; border-radius:10px; border:2px solid var(--g); text-align:center; font-size:14px; line-height:1.15; background:#fffaf0; }
+  .day b { display:block; font:700 22px/1 'Saira Condensed'; }
+  .day.on { background:var(--g); color:var(--c); }
+  .board { background:var(--g); border-radius:16px; padding:16px 20px 34px; color:var(--c); box-shadow:inset 0 0 0 5px var(--g2); }
+  .legend { display:flex; gap:20px; justify-content:flex-end; font-size:15px; margin-bottom:10px; }
+  .legend span { display:flex; gap:8px; align-items:center; }
+  .sw { width:28px; height:18px; border-radius:4px; }
+  .hrs, .r { display:grid; grid-template-columns:150px 886px; column-gap:10px; }
+  .hrs div { position:relative; height:26px; }
+  .hrs span { position:absolute; transform:translateX(-50%); font:700 19px/1 'Saira Condensed'; }
+  .r { height:78px; margin-top:10px; }
+  .lbl { display:flex; gap:10px; align-items:center; }
+  .lbl b { font:800 22px/1 'Saira Condensed'; text-transform:uppercase; display:block; }
+  .lbl small { font-size:13px; opacity:.8; }
+  .lane { position:relative; border-radius:6px; background:
+      repeating-linear-gradient(90deg, rgba(251,241,214,.42) 0 2px, transparent 2px 59px),
+      repeating-linear-gradient(90deg, rgba(251,241,214,.12) 0 1px, transparent 1px 14.75px), var(--g2); }
+  .past { position:absolute; left:0; top:0; bottom:0; width:511px; background:rgba(0,0,0,.22); border-radius:6px 0 0 6px; }
+  .p { position:absolute; z-index:2; top:9px; bottom:7px; border-radius:6px; padding:9px 5px 3px; font:700 14px/1.1 'Saira Condensed'; letter-spacing:.01em; }
+  .p small { display:block; font:600 13px/1.15 'Saira Condensed'; opacity:.9; }
+  .p::before { content:""; position:absolute; top:-3px; left:50%; width:8px; height:8px; margin-left:-4px; border-radius:50%; background:#8f7f57; box-shadow:inset 0 -2px 0 rgba(0,0,0,.25); }
+  .bk { background:var(--c); color:var(--g); }
+  .old { background:rgba(251,241,214,.28); color:var(--c); }
+  .old { display:flex; align-items:center; justify-content:center; padding:0; font-size:14px; } .old::before { background:rgba(251,241,214,.4); box-shadow:none; }
+  .now-p { background:var(--c); color:var(--g); box-shadow:0 0 0 2px var(--s); }
+  .mine { background:var(--o2); color:#3a2700; box-shadow:inset 0 0 0 3px var(--o); }
+  .mine::before { background:#b07d16; }
+  .free { border:3px dashed var(--o); background:rgba(226,169,59,.14); color:var(--c); }
+  .free::before { display:none; }
+  .now { position:absolute; left:511px; top:-8px; bottom:-366px; width:3px; background:var(--o); z-index:1; }
+  .now span { position:absolute; bottom:-24px; left:-21px; background:var(--o); color:#2b1d00; font:700 14px/1 'Saira Condensed'; padding:3px 6px; border-radius:5px; white-space:nowrap; }
+  .tip { position:absolute; left:420px; top:-58px; background:var(--c); color:var(--g); border-radius:12px; padding:10px 14px; white-space:nowrap; z-index:3; box-shadow:0 6px 18px rgba(0,0,0,.35); font-size:16px; }
+  .tip::before { content:""; position:absolute; left:147px; bottom:-8px; border:8px solid transparent; border-bottom:0; border-top-color:var(--c); }
+  .tip b { font:800 20px/1 'Saira Condensed'; } .tip em { font-style:normal; background:var(--g); color:var(--c); border-radius:8px; padding:5px 12px; margin-left:10px; font-weight:700; }
+  aside h2 { font:800 30px/1 'Saira Condensed'; text-transform:uppercase; margin-top:4px; }
+  aside .sub { margin:6px 0 16px; font-size:16px; }
+  .dots { display:flex; gap:6px; margin-bottom:16px; }
+  .dots i { width:24px; height:8px; border-radius:4px; background:var(--o); } .dots i.e { background:#e3d6b3; }
+  .tk { position:relative; background:var(--o2); box-shadow:inset 0 0 0 3px var(--o); border-radius:12px; padding:16px 16px 14px; margin-bottom:14px; }
+  .tk::before { content:""; position:absolute; top:-4px; left:50%; width:10px; height:10px; margin-left:-5px; border-radius:50%; background:#b07d16; box-shadow:inset 0 -2px 0 rgba(0,0,0,.25); }
+  .tk .k { font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:#7a5a12; }
+  .tk b { font:800 26px/1.05 'Saira Condensed'; text-transform:uppercase; display:block; }
+  .tk p { font-size:16px; margin-top:2px; }
+  .tk .a { display:flex; gap:8px; margin-top:10px; }
+  .tk .a span { border:2px solid var(--g); border-radius:9px; padding:5px 12px; font-weight:700; font-size:15px; background:#fffaf0; }
+  .tk .note { margin-top:8px; font-size:14px; color:#5b4a1e; }
+  .cta { display:block; text-align:center; background:var(--g); color:var(--c); font-weight:700; border-radius:12px; padding:15px; margin-top:4px; font-size:18px; }
+  .gap { position:absolute; top:5px; bottom:4px; border:2px dashed var(--o); border-radius:8px; background:rgba(226,169,59,.13); z-index:1; }
+  .pick { background:var(--o); color:#2b1d00; }
+  .pick::before { display:none; }
+  .pop { position:absolute; z-index:5; color:var(--g); box-shadow:0 10px 28px rgba(0,0,0,.45); }
+  .pop::after { content:""; position:absolute; bottom:-9px; border:9px solid transparent; border-bottom:0; }
+  .ar { width:32px; height:32px; border:2px solid var(--g); border-radius:8px; display:flex; align-items:center; justify-content:center; font:700 20px/1 'Atkinson Hyperlegible'; background:#fffaf0; }
+  .x { font-size:20px; line-height:1; opacity:.6; }
+  .go { background:var(--g); color:var(--c); font-weight:700; padding:9px 18px; border-radius:9px; font-size:16px; white-space:nowrap; }
+  .pop { left:451px; bottom:70px; width:280px; background:var(--c); border-radius:12px; padding:12px; }
+  .pop::after { left:131px; border-top-color:var(--c); }
+  .pop .k { font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:#3d5a45; margin:0 0 8px 2px; }
+  .pt { display:flex; align-items:center; justify-content:space-between; }
+  .pt b { font:800 24px/1 'Saira Condensed'; }
+  .pb { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-top:10px; }
+  .pb b { font:800 24px/1 'Saira Condensed'; padding-left:4px; }
+  .pb b.cp { font:700 18px/1.2 'Atkinson Hyperlegible'; padding-left:4px; }
+</style>
+</head>
+<body>
+<header class="dark">
+  <div class="mark"><div class="balls"><i></i><i></i><i></i></div>Palle Girate</div>
+  <nav><a class="on">Campi liberi</a><a>Prenota</a><a>Le mie prenotazioni</a></nav>
+  <div class="who"><span>IT · EN</span><span>Ciao, Giulia</span><span class="btn">Esci</span></div>
+</header>
+<main>
+  <section>
+    <div class="top"><h1><small>Martedì 15 dicembre · clicca uno spazio libero per prenotare</small>Campi liberi oggi</h1></div>
+    <div class="days"><div class="day on">Oggi<b>15</b></div><div class="day">mer<b>16</b></div><div class="day">gio<b>17</b></div><div class="day">ven<b>18</b></div><div class="day">sab<b>19</b></div><div class="day">dom<b>20</b></div><div class="day">lun<b>21</b></div><div class="day">mar<b>22</b></div><div class="day">mer<b>23</b></div><div class="day">gio<b>24</b></div><div class="day">ven<b>25</b></div><div class="day">sab<b>26</b></div><div class="day">dom<b>27</b></div><div class="day">lun<b>28</b></div></div>
+    <div class="board">
+      <div class="legend">
+        <span><i class="sw" style="background:#FBF1D6"></i>Prenotato</span>
+        <span><i class="sw" style="background:#F6E2B0;box-shadow:inset 0 0 0 3px #E2A93B"></i>La tua</span>
+        <span><i class="sw" style="border:2px dashed #E2A93B"></i>Libero: clicca per prenotare</span>
+        <span><i class="sw" style="background:rgba(0,0,0,.25);box-shadow:inset 0 0 0 1px rgba(251,241,214,.3)"></i>Passato</span>
+      </div>
+      <div class="hrs"><i></i><div>
+        <span style="left:0">8</span><span style="left:59px">9</span><span style="left:118px">10</span><span style="left:177px">11</span><span style="left:236px">12</span><span style="left:295px">13</span><span style="left:354px">14</span><span style="left:413px">15</span><span style="left:472px">16</span><span style="left:531px">17</span><span style="left:590px">18</span><span style="left:649px">19</span><span style="left:708px">20</span><span style="left:767px">21</span><span style="left:826px">22</span><span style="left:878px">23</span>
+      </div></div>
+      <div class="r"><div class="lbl"><div><b>Calcio</b><small>90 min · 60 €</small></div></div><div class="lane"><div class="past"></div><div class="now"><span>16:40</span></div><div class="p old" style="left:59px;width:88px">Passato</div><div class="p bk" style="left:531px;width:88px">Prenotato<small>17:00–18:30</small></div><div class="p bk" style="left:634px;width:88px">Prenotato<small>18:45–20:15</small></div><div class="p bk" style="left:737px;width:88px">Prenotato<small>20:30–22:00</small></div></div></div>
+      <div class="r"><div class="lbl"><div><b>Tennis 1</b><small>60 min · 18 €</small></div></div><div class="lane"><div class="past"></div><div class="p old" style="left:118px;width:59px">Passato</div><div class="p mine" style="left:604px;width:59px">La tua<small>18:15</small><small>–19:15</small></div><div class="p bk" style="left:678px;width:59px">Prenotato<small>19:30</small><small>–20:30</small></div></div></div>
+      <div class="r"><div class="lbl"><div><b>Tennis 2</b><small>60 min · 18 €</small></div></div><div class="lane"><div class="past"></div><div class="p old" style="left:0px;width:59px">Passato</div><div class="p bk" style="left:531px;width:59px">Prenotato<small>17:00</small><small>–18:00</small></div><div class="p bk" style="left:590px;width:59px">Prenotato<small>18:00</small><small>–19:00</small></div><div class="p bk" style="left:767px;width:59px">Prenotato<small>21:00</small><small>–22:00</small></div></div></div>
+      <div class="r"><div class="lbl"><div><b>Pallacanestro</b><small>60 min · 25 €</small></div></div><div class="lane"><div class="past"></div><div class="p old" style="left:413px;width:59px">Passato</div><div class="p bk" style="left:649px;width:59px">Prenotato<small>19:00</small><small>–20:00</small></div></div></div>
+      <div class="r"><div class="lbl"><div><b>Bocce</b><small>60 min · 10 €</small></div></div><div class="lane"><div class="past"></div><div class="p old" style="left:88px;width:59px">Passato</div><div class="p now-p" style="left:472px;width:59px">In corso<small>16:00</small><small>–17:00</small></div><div class="gap" style="left:531px;width:354px"></div><div class="p pick" style="left:560px;width:59px">17:30<small>–18:30</small></div><div class="pop"><div class="pt"><span class="ar">‹</span><b>17:30 – 18:30</b><span class="ar">›</span></div><div class="pb"><b class="cp">Bocce · 10 €</b><span class="go">Prenota</span></div></div></div></div>
+    </div>
+  </section>
+  <aside>
+    <h2>Le tue partite</h2>
+    <p class="sub">2 prenotazioni attive su 3: puoi prenotarne ancora 1.</p>
+    <div class="dots"><i></i><i></i><i class="e"></i></div>
+    <div class="tk"><div class="k">Oggi</div><b>Tennis 1</b><p>18:15 – 19:15 · 18 €</p><div class="note">Paga al gabbiotto prima di entrare.</div></div>
+    <div class="tk"><div class="k">Giovedì 17</div><b>Calcio</b><p>20:30 – 22:00 · 60 €</p><div class="a"><span>Sposta</span><span>Cancella</span></div></div>
+    <a class="cta">Prenota un campo</a>
+  </aside>
+</main>
+</body>
+</html>
