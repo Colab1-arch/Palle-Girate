@@ -40,7 +40,7 @@ export const specialBookingRequestSchema = z.object({
   priceNote: z.string().trim().max(500).optional(),
   ...ownerFields,
 }).strict().refine((b) => (b.endsAt === undefined) !== (b.slotCount === undefined), {
-  message: 'Serve la fine oppure il numero di durate standard',
+  error: 'Serve la fine oppure il numero di durate standard',
 });
 export const seriesRequestSchema = z.object({
   courtId: z.uuid(),
@@ -84,7 +84,7 @@ export const disputeRequestSchema = z.object({
   paymentId: z.uuid().nullish(),
   strikeId: z.uuid().nullish(),
 }).strict().refine((d) => [d.bookingId, d.paymentId, d.strikeId].filter((id) => id != null).length <= 1, {
-  message: 'Al massimo un collegamento',
+  error: 'Al massimo un collegamento',
 });
 export const disputeResolveSchema = z.object({
   outcome: z.enum(['accepted', 'rejected', 'closed']),
