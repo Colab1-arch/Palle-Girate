@@ -88,12 +88,16 @@ describe('interruttori delle funzioni', () => {
     expect(screen.queryByRole('radio', { name: 'Un cliente' })).not.toBeInTheDocument();
   });
 
-  it('la bacheca senza facility_info non mostra il riquadro delle informazioni', async () => {
+  it('la bacheca senza facility_info non mostra il testo della struttura, ma prezzi, orari e anticipo sì', async () => {
     api(ME_ANONYMOUS, featuresOn(), { 'GET /api/public/info': { body: { ...INFO, facilityInfo: null } } });
     renderApp('/');
     await screen.findByRole('heading', { name: 'Campi liberi' });
-    await screen.findAllByText('Tennis 1');
-    expect(screen.queryByRole('heading', { name: 'Prezzi e informazioni' })).not.toBeInTheDocument();
+    const info = await screen.findByRole('region', { name: 'Prezzi e informazioni' });
+    expect(info).toHaveTextContent(/Tennis 1/);
+    expect(info).toHaveTextContent(/12,00/);
+    expect(info).toHaveTextContent('Aperto dalle 09:00 alle 22:00.');
+    expect(info).toHaveTextContent(/Si può prenotare con un anticipo massimo di/);
+    expect(info).not.toHaveTextContent('Le informazioni sulla struttura saranno presto disponibili.');
   });
 
   it('con browser in tedesco e extra_languages spento la pagina è in inglese e la scelta lingua ha solo Italiano ed English', async () => {

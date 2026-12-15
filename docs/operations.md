@@ -90,7 +90,7 @@ con i nomi separati da virgole (esempio: `FEATURES=closures,disputes`).
 | `series` | Serie ricorrenti | Prenotazioni che si ripetono ogni settimana (solo API) |
 | `customer_special` | Prenotazione speciale intestata a un cliente | In «Evento speciale» compare la scelta «Cliente» |
 | `price_hours` | Prezzi e orari modificabili | Voci «Prezzi» e «Orari» per l'admin |
-| `facility_info` | Informazioni sulla struttura | Riquadro con il testo della struttura in bacheca |
+| `facility_info` | Informazioni sulla struttura | Testo della struttura nel riquadro «Prezzi e informazioni» della bacheca (prezzi, orari e anticipo ci sono sempre) |
 | `extra_languages` | Tedesco e francese | Si può scegliere DE e FR; spenta, chi li ha nel profilo o nel browser vede l'inglese |
 
 Dettagli e motivi di ogni funzione: [`proposte-per-cliente.md`](proposte-per-cliente.md).

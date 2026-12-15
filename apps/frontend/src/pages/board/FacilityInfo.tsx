@@ -18,9 +18,9 @@ export function FacilityInfo({ info }: { info: PublicInfo }) {
   const lng = useDisplayLanguage();
   const titleId = useId();
   const courts = info.courts.filter((court) => court.active);
-  // Senza la funzione «informazioni della struttura» il server non manda il testo: il riquadro non compare.
-  if (info.facilityInfo === null) return null;
-  const text = facilityText(info.facilityInfo, lng);
+  // Senza la funzione «informazioni della struttura» il server non manda il testo: manca solo quel paragrafo,
+  // prezzi, orari e anticipo restano.
+  const text = info.facilityInfo === null ? null : (facilityText(info.facilityInfo, lng) ?? t('board.infoPlaceholder'));
 
   return (
     <section aria-labelledby={titleId} className="mt-8 flex flex-col gap-3 border-t-2 border-sage pt-6">
@@ -38,7 +38,7 @@ export function FacilityInfo({ info }: { info: PublicInfo }) {
       </ul>
       <p>{t('board.hours', { open: info.hours.open, close: info.hours.close })}</p>
       <p>{t('board.horizon', { time: format.days(info.rules.bookingHorizonDays) })}</p>
-      <p>{text ?? t('board.infoPlaceholder')}</p>
+      {text === null ? null : <p>{text}</p>}
     </section>
   );
 }
