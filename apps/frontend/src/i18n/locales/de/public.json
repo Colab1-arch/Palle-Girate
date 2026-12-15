@@ -115,12 +115,14 @@
     "bookNow": "Platz buchen",
     "move": "Verschieben",
     "cancel": "Stornieren",
+    "adminMoved": "Moved by the club: {{reason}} (was: {{court}} on {{date}} at {{time}})",
     "state": {
       "confirmed": "Bestätigt",
       "cancelled": "Storniert",
       "lateCancelled": "Zu spät storniert",
       "closureCancelled": "Von der Anlage abgesagt",
-      "strikeBlocked": "Cancelled: with 2 strikes you can't book"
+      "strikeBlocked": "Cancelled: with 2 strikes you can't book",
+      "adminCancelled": "{{court}} on {{date}} at {{time}} cancelled by the club: {{reason}}"
     },
     "payment": {
       "due": "An der Rezeption zu zahlen",

@@ -5,6 +5,7 @@ import { Alert } from '../../components/Alert';
 import { Button, buttonClasses } from '../../components/Button';
 import { Loading } from '../../components/Loading';
 import { errorMessage } from '../../lib/errors';
+import { romeDate } from '../../lib/format';
 import { useCustomerBookings } from '../../lib/queries';
 import type { CustomerBooking } from '../../lib/types';
 import { useFormatters } from '../../lib/useFormatters';
@@ -43,8 +44,12 @@ const STATE_KEYS: Record<CustomerBooking['state'], string> = {
   closure_cancelled: 'closureCancelled',
 };
 
-/** La cancellazione dovuta al blocco per strike (M6) ha un testo suo, che ne spiega il motivo. */
+/**
+ * Le cancellazioni con un motivo (blocco per strike M6, intervento dell'admin M7) hanno un testo loro.
+ * La cancellazione straordinaria si riconosce dal motivo, non dallo stato: se era già pagata è «annullata dalla struttura».
+ */
 function stateKey(booking: CustomerBooking): string {
+  if (booking.cancelReason === 'admin_cancelled') return 'adminCancelled';
   if (booking.state === 'cancelled' && booking.cancelReason === 'strike_blocked') return 'strikeBlocked';
   return STATE_KEYS[booking.state];
 }
@@ -63,13 +68,30 @@ function BookingItem({ booking, onCancel, onMove }: { booking: CustomerBooking; 
         {format.range(booking.startsAt, booking.endsAt)} · {format.price(booking.priceCents)}
       </p>
       <p className="flex flex-wrap gap-2">
-        <span className={`rounded-lg px-3 py-1 font-semibold ${STATE_CLASSES[booking.state]}`}>{t(`bookings.state.${stateKey(booking)}`)}</span>
+        <span className={`rounded-lg px-3 py-1 font-semibold ${STATE_CLASSES[booking.state]}`}>
+          {t(`bookings.state.${stateKey(booking)}`, {
+            court: booking.courtName,
+            date: format.shortDate(romeDate(booking.startsAt)),
+            time: format.time(booking.startsAt),
+            reason: booking.adminNote ?? '',
+          })}
+        </span>
         {payment ? (
           <span className={`rounded-lg px-3 py-1 font-semibold ${payment === 'paid' || payment === 'waived' ? 'bg-free-bg text-free-fg' : 'bg-unpaid-bg text-unpaid-fg'}`}>
             {t(`bookings.payment.${payment}`)}
           </span>
         ) : null}
       </p>
+      {booking.adminMove ? (
+        <p>
+          {t('bookings.adminMoved', {
+            reason: booking.adminMove.reason,
+            court: booking.adminMove.fromCourtName,
+            date: format.shortDate(romeDate(booking.adminMove.fromStartsAt)),
+            time: format.time(booking.adminMove.fromStartsAt),
+          })}
+        </p>
+      ) : null}
       {onCancel || onMove ? (
         <div className="flex flex-wrap gap-2">
           {onMove ? (

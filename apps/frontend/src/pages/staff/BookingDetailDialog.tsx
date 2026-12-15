@@ -10,6 +10,7 @@ import { api } from '../../lib/api';
 import { useBookingDetail } from '../../lib/staffQueries';
 import { useFormatters } from '../../lib/useFormatters';
 import { useStaffT } from '../../lib/useStaffT';
+import { AdminMoveDialog } from './AdminMoveDialog';
 import { BookingBadges } from './BookingBadges';
 
 /** Dettaglio di una prenotazione con i movimenti di cassa (anche quelli annullati). */
@@ -20,6 +21,7 @@ export function BookingDetailDialog({ bookingId, courtName, onClose }: { booking
   const detail = useBookingDetail(bookingId);
   const [voiding, setVoiding] = useState<{ id: string; price: string } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [extra, setExtra] = useState<'cancel' | 'move' | null>(null);
 
   // Annullare un pagamento è riservato all'admin; la finestra della motivazione prende il posto del dettaglio e poi lo restituisce.
   if (voiding) {
@@ -42,6 +44,39 @@ export function BookingDetailDialog({ bookingId, courtName, onClose }: { booking
     );
   }
 
+  // Interventi straordinari (M7): la finestra prende il posto del dettaglio e poi lo restituisce.
+  if (extra === 'cancel') {
+    return (
+      <ReasonConfirmDialog
+        title={t('adminCancel.title')}
+        fieldLabel={t('reason.reasonLabel')}
+        missingHint={t('reason.missingReason')}
+        confirmLabel={t('adminCancel.confirm')}
+        cancelLabel={t('adminCancel.keep')}
+        run={(reason) => api.post(`/api/staff/bookings/${bookingId}/admin-cancel`, { reason })}
+        onDone={() => {
+          setExtra(null);
+          setNotice(t('adminCancel.done'));
+        }}
+        onClose={() => { setExtra(null); }}
+      >
+        <p>{t('adminCancel.text')}</p>
+      </ReasonConfirmDialog>
+    );
+  }
+  if (extra === 'move') {
+    return (
+      <AdminMoveDialog
+        bookingId={bookingId}
+        onClose={() => { setExtra(null); }}
+        onMoved={() => {
+          setExtra(null);
+          setNotice(t('adminMove.done'));
+        }}
+      />
+    );
+  }
+
   let body;
   if (detail.isPending) {
     body = <Loading />;
@@ -49,6 +84,8 @@ export function BookingDetailDialog({ bookingId, courtName, onClose }: { booking
     body = <Alert>{errorText(detail.error)}</Alert>;
   } else {
     const { booking, payments } = detail.data;
+    // Solo l'admin, solo per le prenotazioni dei clienti ancora attive e non iniziate.
+    const canIntervene = user?.role === 'admin' && booking.customerId !== null && booking.state === 'active' && new Date(booking.startsAt) > new Date();
     body = (
       <>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
@@ -83,6 +120,12 @@ export function BookingDetailDialog({ bookingId, courtName, onClose }: { booking
           <dd>
             <BookingBadges state={booking.state} paymentState={booking.paymentState} />
           </dd>
+          {booking.cancelReason === 'admin_cancelled' ? (
+            <>
+              <dt className="font-semibold">{t('detail.cancelReason')}</dt>
+              <dd>{t('detail.adminCancelled', { reason: booking.cancelNote ?? '' })}</dd>
+            </>
+          ) : null}
           {booking.cancelReason === 'strike_blocked' ? (
             <>
               <dt className="font-semibold">{t('detail.cancelReason')}</dt>
@@ -91,6 +134,32 @@ export function BookingDetailDialog({ bookingId, courtName, onClose }: { booking
           ) : null}
         </dl>
         {notice ? <Alert tone="info">{notice}</Alert> : null}
+        {booking.moves.length > 0 ? (
+          <>
+            <h3 className="text-xl font-bold">{t('detail.moves')}</h3>
+            <ul className="flex flex-col gap-1">
+              {booking.moves.map((move) => (
+                <li key={move.movedAt}>
+                  {t('detail.moveLine', {
+                    from: `${move.fromCourtName}, ${format.dayOfInstant(move.fromStartsAt)}, ${format.time(move.fromStartsAt)}`,
+                    to: `${move.toCourtName}, ${format.dayOfInstant(move.toStartsAt)}, ${format.time(move.toStartsAt)}`,
+                    reason: move.reason,
+                  })}
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : null}
+        {canIntervene ? (
+          <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" onClick={() => { setNotice(null); setExtra('move'); }}>
+              {t('adminMove.button')}
+            </Button>
+            <Button variant="secondary" onClick={() => { setNotice(null); setExtra('cancel'); }}>
+              {t('adminCancel.button')}
+            </Button>
+          </div>
+        ) : null}
         <h3 className="text-xl font-bold">{t('detail.movements')}</h3>
         {payments.length === 0 ? (
           <p>{t('detail.noMovements')}</p>

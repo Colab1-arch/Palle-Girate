@@ -115,12 +115,14 @@
     "bookNow": "Prenota un campo",
     "move": "Sposta",
     "cancel": "Cancella",
+    "adminMoved": "Spostata dall'ASD: {{reason}} (prima: {{court}} il {{date}} alle {{time}})",
     "state": {
       "confirmed": "Confermata",
       "cancelled": "Cancellata",
       "lateCancelled": "Cancellata in ritardo",
       "closureCancelled": "Annullata dalla struttura",
-      "strikeBlocked": "Cancellata: con 2 strike non puoi prenotare"
+      "strikeBlocked": "Cancellata: con 2 strike non puoi prenotare",
+      "adminCancelled": "{{court}} del {{date}} alle {{time}} cancellata dall'ASD: {{reason}}"
     },
     "payment": {
       "due": "Da pagare in reception",

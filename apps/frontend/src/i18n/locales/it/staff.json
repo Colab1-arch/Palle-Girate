@@ -92,7 +92,29 @@
     },
     "voided": "annullato",
     "cancelReason": "Motivo della cancellazione",
-    "strikeBlocked": "Cancellata: con 2 strike il cliente non può prenotare"
+    "strikeBlocked": "Cancellata: con 2 strike il cliente non può prenotare",
+    "adminCancelled": "Cancellata dall'ASD: {{reason}}",
+    "moves": "Spostamenti straordinari",
+    "moveLine": "Da {{from}} a {{to}}: {{reason}}"
+  },
+  "adminCancel": {
+    "button": "Cancellazione straordinaria",
+    "title": "Cancellazione straordinaria",
+    "text": "La prenotazione viene cancellata senza costi per il cliente. Se era già pagata, finisce tra i rimborsi.",
+    "confirm": "Sì, cancella",
+    "keep": "No, tieni la prenotazione",
+    "done": "Prenotazione cancellata."
+  },
+  "adminMove": {
+    "button": "Sposta (straordinario)",
+    "title": "Spostamento straordinario",
+    "intro": "Scegli il giorno e una fascia libera: il cliente non paga nulla in più.",
+    "confirmTitle": "Confermi lo spostamento?",
+    "from": "Prima",
+    "to": "Dopo",
+    "confirm": "Sì, sposta",
+    "another": "No, scelgo un'altra fascia",
+    "done": "Prenotazione spostata."
   },
   "search": {
     "title": "Cerca cliente",

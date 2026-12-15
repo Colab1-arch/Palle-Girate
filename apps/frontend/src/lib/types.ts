@@ -49,6 +49,10 @@ export interface CustomerBooking {
   cancellation: CancellationKind;
   /** Perché è stata cancellata (es. 'strike_blocked'); null se non lo è. */
   cancelReason: string | null;
+  /** Il motivo scritto dall'admin per la cancellazione straordinaria (M7); null altrimenti. */
+  adminNote: string | null;
+  /** Se l'admin ha spostato la prenotazione: il motivo e la posizione di prima. */
+  adminMove: { reason: string; fromCourtName: string; fromStartsAt: string } | null;
 }
 
 export interface CustomerStatus {

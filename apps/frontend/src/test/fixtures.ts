@@ -92,6 +92,8 @@ export function bookingView(overrides: Record<string, unknown> = {}) {
     priceCents: 1200,
     cancellation: 'free',
     cancelReason: null,
+    adminNote: null,
+    adminMove: null,
     ...overrides,
   };
 }

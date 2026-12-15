@@ -115,12 +115,14 @@
     "bookNow": "Book a court",
     "move": "Move",
     "cancel": "Cancel",
+    "adminMoved": "Moved by the club: {{reason}} (was: {{court}} on {{date}} at {{time}})",
     "state": {
       "confirmed": "Confirmed",
       "cancelled": "Cancelled",
       "lateCancelled": "Cancelled late",
       "closureCancelled": "Cancelled by the facility",
-      "strikeBlocked": "Cancelled: with 2 strikes you can't book"
+      "strikeBlocked": "Cancelled: with 2 strikes you can't book",
+      "adminCancelled": "{{court}} on {{date}} at {{time}} cancelled by the club: {{reason}}"
     },
     "payment": {
       "due": "To pay at reception",

@@ -115,12 +115,14 @@
     "bookNow": "Réserver un terrain",
     "move": "Déplacer",
     "cancel": "Annuler",
+    "adminMoved": "Moved by the club: {{reason}} (was: {{court}} on {{date}} at {{time}})",
     "state": {
       "confirmed": "Confirmée",
       "cancelled": "Annulée",
       "lateCancelled": "Annulée en retard",
       "closureCancelled": "Annulée par l'installation",
-      "strikeBlocked": "Cancelled: with 2 strikes you can't book"
+      "strikeBlocked": "Cancelled: with 2 strikes you can't book",
+      "adminCancelled": "{{court}} on {{date}} at {{time}} cancelled by the club: {{reason}}"
     },
     "payment": {
       "due": "À payer à la réception",

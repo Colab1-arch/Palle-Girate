@@ -1,7 +1,7 @@
 import { FEATURES } from '@palle/shared';
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { AVAILABILITY, rome, TODAY } from '../../test/fixtures';
+import { AVAILABILITY, rome, TENNIS_ID, TODAY, TOMORROW } from '../../test/fixtures';
 import { meAs, featuresOn, mockApi, renderApp } from '../../test/render';
 import { agendaEntry, CUSTOMER_ID } from '../../test/staffFixtures';
 
@@ -136,7 +136,7 @@ describe('gestionale: agenda', () => {
         body: {
           booking: {
             id: 'b1', courtId: 'c', customerId: CUSTOMER_ID, label: null, kind: 'standard', startsAt: rome(TODAY, '10:00'), endsAt: rome(TODAY, '11:00'),
-            state: 'active', paymentState: 'paid', priceCents: 1200, priceNote: null, cancelReason: null,
+            state: 'active', paymentState: 'paid', priceCents: 1200, priceNote: null, cancelReason: null, cancelNote: null, moves: [],
           },
           payments: [
             { id: 'p1', kind: 'payment', amountCents: 1200, receivedAt: rome(TODAY, '09:30'), note: null, voidedAt: null, voidReason: null },
@@ -158,7 +158,7 @@ describe('gestionale: agenda', () => {
         body: {
           booking: {
             id: 'b1', courtId: 'c', customerId: CUSTOMER_ID, label: null, kind: 'standard', startsAt: rome(TODAY, '10:00'), endsAt: rome(TODAY, '11:00'),
-            state: 'cancelled', paymentState: 'none', priceCents: 1200, priceNote: null, cancelReason: 'strike_blocked',
+            state: 'cancelled', paymentState: 'none', priceCents: 1200, priceNote: null, cancelReason: 'strike_blocked', cancelNote: null, moves: [],
           },
           payments: [],
         },
@@ -170,3 +170,80 @@ describe('gestionale: agenda', () => {
     expect(await within(dialog).findByText('Cancellata: con 2 strike il cliente non può prenotare')).toBeInTheDocument();
   });
 });
+
+function detailBody(overrides: Record<string, unknown> = {}) {
+  return {
+    booking: {
+      id: 'b1', courtId: 'c', customerId: CUSTOMER_ID, label: null, kind: 'standard', startsAt: rome(TOMORROW, '10:00'), endsAt: rome(TOMORROW, '11:00'),
+      state: 'active', paymentState: 'due', priceCents: 1200, priceNote: null, cancelReason: null, cancelNote: null, moves: [],
+      ...overrides,
+    },
+    payments: [],
+  };
+}
+
+describe('gestionale: interventi straordinari dell\'admin', () => {
+  async function openDetail(role: 'admin' | 'reception', booking: Record<string, unknown>, extra: Parameters<typeof mockApi>[0] = {}) {
+    const calls = staffApi([agendaEntry({ startsAt: rome(TOMORROW, '10:00'), endsAt: rome(TOMORROW, '11:00') })], {
+      'GET /api/auth/me': meAs(role),
+      'GET /api/staff/bookings/b1': { body: detailBody(booking) },
+      ...extra,
+    });
+    const { user } = renderApp(AGENDA_URL);
+    await user.click(await screen.findByRole('button', { name: /^Dettaglio/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Dettaglio della prenotazione' });
+    await within(dialog).findByText('Tipo');
+    return { calls, user, dialog };
+  }
+
+  it('il dettaglio di una prenotazione cliente non iniziata offre le due azioni all\'admin e non alla reception', async () => {
+    const admin = await openDetail('admin', {});
+    expect(within(admin.dialog).getByRole('button', { name: 'Cancellazione straordinaria' })).toBeInTheDocument();
+    expect(within(admin.dialog).getByRole('button', { name: 'Sposta (straordinario)' })).toBeInTheDocument();
+  });
+
+  it('non le offre alla reception, né per prenotazioni a etichetta, già iniziate o non attive', async () => {
+    const reception = await openDetail('reception', {});
+    expect(within(reception.dialog).queryByRole('button', { name: /straordinari/ })).not.toBeInTheDocument();
+  });
+
+  it('non le offre per una prenotazione già cancellata', async () => {
+    const cancelled = await openDetail('admin', { state: 'cancelled', cancelReason: 'admin_cancelled', cancelNote: 'campo allagato' });
+    expect(within(cancelled.dialog).queryByRole('button', { name: /straordinari/ })).not.toBeInTheDocument();
+  });
+
+  it('la cancellazione straordinaria chiede il motivo e chiama admin-cancel con { reason }', async () => {
+    const { calls, user, dialog } = await openDetail('admin', {}, { 'POST /api/staff/bookings/b1/admin-cancel': { body: { id: 'b1' } } });
+    await user.click(within(dialog).getByRole('button', { name: 'Cancellazione straordinaria' }));
+    const confirm = await screen.findByRole('dialog', { name: 'Cancellazione straordinaria' });
+    expect(within(confirm).getByRole('button', { name: 'Sì, cancella' })).toBeDisabled();
+    await user.type(within(confirm).getByLabelText('Motivo'), 'campo allagato');
+    await user.click(within(confirm).getByRole('button', { name: 'Sì, cancella' }));
+    expect(await screen.findByText('Prenotazione cancellata.')).toBeInTheDocument();
+    expect(calls.find((c) => c.path.endsWith('/admin-cancel'))?.body).toEqual({ reason: 'campo allagato' });
+  });
+
+  it('lo spostamento straordinario sceglie giorno, campo e fascia libera, chiede il motivo e chiama admin-move', async () => {
+    const { calls, user, dialog } = await openDetail('admin', {}, { 'POST /api/staff/bookings/b1/admin-move': { body: { id: 'b1' } } });
+    await user.click(within(dialog).getByRole('button', { name: 'Sposta (straordinario)' }));
+    const picker = await screen.findByRole('dialog', { name: 'Spostamento straordinario' });
+    await user.click(within(picker).getAllByRole('button', { name: /^mar 20 ott/ })[0] ?? within(picker).getByRole('button', { name: /20 ott/ }));
+    const slots = await within(picker).findAllByRole('button', { name: /Tennis 1.*09:00/ });
+    await user.click(slots[0] as HTMLElement);
+    const confirm = await screen.findByRole('dialog', { name: 'Confermi lo spostamento?' });
+    await user.type(within(confirm).getByLabelText('Motivo'), 'lavori sul campo');
+    await user.click(within(confirm).getByRole('button', { name: 'Sì, sposta' }));
+    expect(await screen.findByText('Prenotazione spostata.')).toBeInTheDocument();
+    expect(calls.find((c) => c.path.endsWith('/admin-move'))?.body).toEqual({ courtId: TENNIS_ID, startsAt: rome(TOMORROW, '09:00'), reason: 'lavori sul campo' });
+  });
+
+  it('il dettaglio mostra «Cancellata dall\'ASD: motivo» anche se la prenotazione era pagata, e l\'elenco degli spostamenti', async () => {
+    const { dialog } = await openDetail('admin', {
+      state: 'closure_cancelled', paymentState: 'paid', cancelReason: 'admin_cancelled', cancelNote: 'campo allagato',
+      moves: [{ fromCourtName: 'Calcio 1', fromStartsAt: rome(TOMORROW, '09:00'), toCourtName: 'Tennis 1', toStartsAt: rome(TOMORROW, '10:00'), reason: 'lavori', movedAt: rome(TODAY, '11:00') }],
+    });
+    expect(within(dialog).getByText("Cancellata dall'ASD: campo allagato")).toBeInTheDocument();
+    expect(within(dialog).getByText(/Da Calcio 1, .* 09:00 a Tennis 1, .* 10:00: lavori/)).toBeInTheDocument();
+  });
+});
+

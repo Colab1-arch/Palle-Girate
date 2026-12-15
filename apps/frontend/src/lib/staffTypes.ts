@@ -56,6 +56,10 @@ export interface BookingDetail {
     priceNote: string | null;
     /** Perché è stata cancellata (es. 'strike_blocked'); null se non lo è. */
     cancelReason: string | null;
+    /** Il motivo scritto dall'admin per la cancellazione straordinaria; null altrimenti. */
+    cancelNote: string | null;
+    /** Gli spostamenti straordinari fatti dall'admin, dal più vecchio. */
+    moves: Array<{ fromCourtName: string; fromStartsAt: string; toCourtName: string; toStartsAt: string; reason: string; movedAt: string }>;
   };
   payments: Array<{
     id: string;
