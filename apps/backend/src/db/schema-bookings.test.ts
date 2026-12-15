@@ -96,12 +96,37 @@ describe('vincoli delle prenotazioni', () => {
     await expectPgError(appDb.deleteFrom('bookings').where('id', '=', booking).execute(), '42501');
     await expectPgError(appDb.updateTable('payments').set({ amount_cents: 0 }).where('id', '=', payment.id).execute(), '42501');
     await expectPgError(appDb.updateTable('bookings').set({ customer_id: null }).where('id', '=', booking).execute(), '42501');
-    // Il prezzo lo cambia l'admin con traccia (E7): il grant c'è, il vincolo è nel servizio.
-    await appDb.updateTable('bookings').set({ price_cents: 0 }).where('id', '=', booking).execute();
     await appDb
       .updateTable('payments')
       .set({ voided_at: new Date(), voided_by: staff.id, void_reason: 'errore' })
       .where('id', '=', payment.id)
       .execute();
+  });
+
+  it("il prezzo si cambia solo sulle prenotazioni con etichetta attive e da pagare: quello dei clienti resta l'originario", async () => {
+    const { ownerDb, appDb } = db();
+    const a = await insertCustomer(ownerDb);
+    const setPrice = (id: string, cents: number) =>
+      appDb.updateTable('bookings').set({ price_cents: cents }).where('id', '=', id).execute();
+
+    const customerBooking = await insertBookingRow(ownerDb, { customerId: a, startsAt: rome('2026-11-03T18:00') });
+    await expectPgError(setPrice(customerBooking, 0), 'PB001');
+    // Lo stesso valore non è un cambio: l'aggiornamento passa.
+    await setPrice(customerBooking, 1800);
+
+    const labelDue = await insertBookingRow(ownerDb, { label: 'Torneo', startsAt: rome('2026-11-04T18:00') });
+    await setPrice(labelDue, 0);
+    const labelPaid = await insertBookingRow(ownerDb, { label: 'Torneo', startsAt: rome('2026-11-05T18:00'), paymentState: 'paid' });
+    await expectPgError(setPrice(labelPaid, 0), 'PB001');
+    const labelCancelled = await insertBookingRow(ownerDb, {
+      label: 'Torneo', startsAt: rome('2026-11-06T18:00'), state: 'cancelled', paymentState: 'none',
+    });
+    await expectPgError(setPrice(labelCancelled, 0), 'PB001');
+
+    const prices = await ownerDb.selectFrom('bookings').select(['id', 'price_cents']).execute();
+    const byId = new Map(prices.map((p) => [p.id, p.price_cents]));
+    expect(byId.get(customerBooking)).toBe(1800);
+    expect(byId.get(labelDue)).toBe(0);
+    expect(byId.get(labelPaid)).toBe(1800);
   });
 });
