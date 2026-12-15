@@ -193,6 +193,28 @@ describe('gestionale: prenotazione per un evento (durata libera, M1)', () => {
     });
   });
 
+  it('cercare un cliente (pulsante «Cerca» o Invio) cerca soltanto: non crea e non segnala campi mancanti', async () => {
+    const { calls, user } = await open({ 'GET /api/staff/customers?q=rossi': { body: [ROSSI] } }, featuresOn(...FEATURES));
+    await user.click(screen.getByRole('radio', { name: 'Cliente' }));
+    const field = screen.getByLabelText('Nome, email o numero tessera');
+    await user.type(field, 'rossi');
+    await user.click(screen.getByRole('button', { name: 'Cerca' }));
+    expect(await screen.findByRole('button', { name: 'Scegli: Mario Rossi' })).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    await user.clear(field);
+    await user.type(field, 'rossi{Enter}');
+    expect(await screen.findByRole('button', { name: 'Scegli: Mario Rossi' })).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(calls.some((c) => c.method === 'POST')).toBe(false);
+  });
+
+  it("tra i campi non compaiono quelli non attivi", async () => {
+    await open({ 'GET /api/public/info': { body: inactiveCalcio } });
+    expect(screen.getByRole('button', { name: /^Tennis 1/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Calcio 1/ })).not.toBeInTheDocument();
+  });
+
   it('senza la funzione «cliente» non c\'è la scelta: solo il nome dell\'evento', async () => {
     await open();
     expect(screen.queryByRole('radio', { name: 'Cliente' })).not.toBeInTheDocument();
