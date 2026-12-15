@@ -100,8 +100,8 @@ describe('createSpecialBooking a durata libera (M1)', () => {
     const tennis = await courtByName(t.ownerDb, 'Tennis 1');
     const b = await createSpecialBooking(ctx, reception, { courtId: tennis.id, startsAt: rome('2026-11-07T15:00'), endsAt: rome('2026-11-07T18:30'), label: 'Corso' });
     expect(b.ends_at.toISOString()).toBe(rome('2026-11-07T18:30').toISOString());
-    const standard = b.price_cents / 3.5;
-    expect(Number.isInteger(standard)).toBe(true);
+    // Tariffa del tennis 18 € l'ora (seed): 3,5 × 1800 = 6300 centesimi (spec §7.4).
+    expect(b.price_cents).toBe(6300);
   });
 
   it('inizio e fine a qualsiasi quarto d\'ora, anche fuori dalla durata standard', async () => {
