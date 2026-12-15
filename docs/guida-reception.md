@@ -1,5 +1,8 @@
 # Guida per la reception
 
+> **Valida solo con l'interruttore `reception` acceso** (vedi [`operations.md`](operations.md), «Interruttori delle funzioni»).
+> Con l'interruttore spento esiste solo l'account amministratore: usa la [guida dell'amministratore](guida-admin.md).
+
 Questa guida spiega il lavoro di ogni giorno nel **Gestionale**. I nomi tra grassetti sono quelli che vedi sullo schermo.
 
 Per entrare: apri il sito, premi **Accedi**, scrivi il tuo nome utente e la password. Poi premi **Gestionale**.

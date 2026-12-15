@@ -32,7 +32,7 @@ I comandi vanno lanciati dalla **cartella del progetto**. Sul server è una shel
    Aspetta che `db`, `backend` e `frontend` siano `healthy`. L'app è su http://localhost:8080.
    Nel browser scrivi **esattamente** l'indirizzo di `APP_ORIGIN` (qui `http://localhost:8080`, non `http://127.0.0.1:8080`):
    con un indirizzo diverso l'accesso non riesce. Vale anche in LAN e con il dominio.
-4. Crea l'amministratore. Il comando chiede il nome utente e **mostra una password temporanea**: annotala, si vede una sola volta.
+4. Crea l'amministratore. Il comando chiede l'**email** (è il suo accesso) e **mostra una password temporanea**: annotala, si vede una sola volta.
    Al primo accesso l'admin deve scegliere una password sua.
 
    ```bash
@@ -52,6 +52,48 @@ I comandi vanno lanciati dalla **cartella del progetto**. Sul server è una shel
    ```
 
 3. Le migrazioni partono da sole. Controlla con `docker compose ps` che tutto sia `healthy`.
+
+### Passaggio all'accesso con email (una volta sola)
+
+Fino a questa versione l'admin entrava con un nome utente. Ora tutti entrano con l'**email**. Dopo il primo aggiornamento a questa versione,
+assegna l'email all'admin che esiste già (il comando la chiede e non tocca la password):
+
+```bash
+docker compose exec backend npm run admin:set-email
+```
+
+Da fuori Docker (sviluppo): `npm run admin:set-email -w @palle/backend`.
+Va lanciato **una volta**. Se l'email è già di un altro account, il comando si ferma senza cambiare niente.
+Finché non lo fai l'admin non può entrare con l'email. Gli account reception già esistenti restano nel database
+ma, con l'interruttore `reception` spento, non possono entrare.
+
+## Interruttori delle funzioni
+
+Le funzioni che non erano nelle richieste del cliente sono **spente**. Si accendono nella variabile `FEATURES` del `.env`,
+con i nomi separati da virgole (esempio: `FEATURES=closures,disputes`).
+
+- **Vuota = tutte spente.** È il valore da usare in produzione, salvo funzioni concordate col cliente.
+- Dopo ogni modifica **riavvia il backend**: `docker compose up -d` (se hai cambiato solo `FEATURES`, Compose lo ricrea da solo).
+- Un nome sbagliato **blocca l'avvio** del backend e il messaggio elenca i nomi ammessi.
+- Spenta, una funzione sparisce dai menu **e** il server rifiuta le sue richieste (come se non esistessero, errore 404).
+- I dati creati quando la funzione era accesa (prenotazioni, chiusure, serie) restano validi; da spenta non se ne creano di nuovi.
+- «Rimborsi da effettuare» resta sempre acceso.
+
+| Nome | Funzione | Effetto quando è accesa |
+|---|---|---|
+| `registration` | Registrazione online | Pagina `/registrati` e link «Registrati»; i clienti si creano anche da casa |
+| `reception` | Account reception | L'admin crea altri account di staff (`/gestionale/account`); gli account esistenti possono entrare |
+| `disputes` | Contestazioni e assistenza | Il cliente scrive dall'area; lo staff risponde da «Richieste dei clienti» |
+| `closures` | Chiusura dei campi | Voce «Chiudi campo»; le prenotazioni coinvolte si annullano (i rimborsi restano sempre accesi) |
+| `manual_strikes` | Strike manuali | Lo staff assegna uno strike a mano (solo API, nessuna schermata) |
+| `card_replacement` | Sostituzione della tessera | Nuova tessera al posto di una smarrita (solo API) |
+| `series` | Serie ricorrenti | Prenotazioni che si ripetono ogni settimana (solo API) |
+| `customer_special` | Prenotazione speciale intestata a un cliente | In «Evento speciale» compare la scelta «Cliente» |
+| `price_hours` | Prezzi e orari modificabili | Voci «Prezzi» e «Orari» per l'admin |
+| `facility_info` | Informazioni sulla struttura | Riquadro con il testo della struttura in bacheca |
+| `extra_languages` | Tedesco e francese | Si può scegliere DE e FR; spenta, chi li ha nel profilo o nel browser vede l'inglese |
+
+Dettagli e motivi di ogni funzione: [`proposte-per-cliente.md`](proposte-per-cliente.md).
 
 ## Arresto e riavvio
 
@@ -253,7 +295,8 @@ Con Caddy e HTTPS (profilo `production`) lascia `FRONTEND_BIND=127.0.0.1`: Caddy
 Il backend esegue ogni minuto questi lavori (con un blocco nel database: una sola istanza alla volta):
 
 - **fine fascia**: assegna lo strike alle prenotazioni finite e non pagate;
-- **cancellazioni di account**: anonimizza gli account che hanno chiesto la cancellazione e non hanno più debiti;
+- **cancellazioni di account**: completa le richieste rimaste in attesa da prima dell'aggiornamento, quando il debito è saldato
+  (le nuove richieste con un debito aperto sono rifiutate subito);
 - **pulizia**: toglie le sessioni scadute o revocate da più di 30 giorni e le righe dell'outbox più vecchie di 90 giorni.
 
 Le query al database hanno un limite di 30 secondi (10 per i blocchi): una query bloccata non ferma l'app.
@@ -265,7 +308,28 @@ Con `JOBS_ENABLED=false` nel `.env` i lavori si spengono.
 - `CREATE EXTENSION` richiede il ruolo proprietario: per questo le migrazioni usano `POSTGRES_OWNER_USER`.
 - Il file `.env` contiene tutti i segreti: permessi stretti, mai in git, mai in una chat.
 
+## Sviluppo e test E2E
+
+Solo per chi lavora al codice. Il database di sviluppo gira in Docker (`compose.dev.yaml` lo pubblica su `127.0.0.1:5432`).
+
+> **Se sul computer c'è un PostgreSQL installato che ascolta sulla porta 5432, il container `db` non riesce a pubblicare la porta**:
+> resta in stato «Created» e il backend resta `unhealthy`. Mentre lavori a questo progetto **ferma quel servizio**.
+
+Gli E2E (`npm run e2e`) richiedono lo stack costruito dal ramo che stai provando, con **`FEATURES` vuota** (come in produzione),
+e due variabili d'ambiente:
+
+- `E2E_ADMIN_EMAIL`: l'email dell'amministratore. Il suo accesso deve **coincidere** con questa email: se serve,
+  impostala con `npm run admin:set-email -w @palle/backend`.
+- `E2E_ADMIN_PASSWORD`: la password dell'admin. La preparazione dei dati (`e2e/helpers/prepare-data.ts`) scrive le credenziali
+  in `e2e/.auth/`, cartella ignorata da git.
+
+```bash
+docker compose -f compose.yaml -f compose.dev.yaml up -d --build
+E2E_ADMIN_EMAIL=admin@example.it E2E_ADMIN_PASSWORD='<password>' npm run e2e
+```
+
 ## Notifiche
 
 **Non ci sono Telegram né email.** I clienti non ricevono avvisi automatici: in caso di chiusura di un campo
-è la reception ad avvisarli (vedi la guida della reception).
+è l'admin ad avvisarli (vedi la guida dell'amministratore). Per i mancati pagamenti c'è il pulsante «Avvisa», che scrive
+un messaggio dentro l'app.
