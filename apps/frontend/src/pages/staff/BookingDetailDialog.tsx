@@ -102,6 +102,8 @@ export function BookingDetailDialog({ bookingId, courtName, onClose }: { booking
     const { booking, payments } = detail.data;
     // Solo l'admin, solo per le prenotazioni dei clienti ancora attive e non iniziate.
     const canIntervene = user?.role === 'admin' && booking.customerId !== null && booking.state === 'active' && new Date(booking.startsAt) > new Date();
+    // Lo spostamento straordinario il server lo accetta solo per le prenotazioni standard.
+    const canMove = canIntervene && booking.kind === 'standard';
     // Solo l'admin, solo per le prenotazioni con etichetta attive e ancora da pagare.
     const canChangePrice = user?.role === 'admin' && booking.customerId === null && booking.state === 'active' && booking.paymentState === 'due';
     body = (
@@ -195,9 +197,11 @@ export function BookingDetailDialog({ bookingId, courtName, onClose }: { booking
         ) : null}
         {canIntervene ? (
           <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" onClick={() => { setNotice(null); setExtra('move'); }}>
-              {t('adminMove.button')}
-            </Button>
+            {canMove ? (
+              <Button variant="secondary" onClick={() => { setNotice(null); setExtra('move'); }}>
+                {t('adminMove.button')}
+              </Button>
+            ) : null}
             <Button variant="secondary" onClick={() => { setNotice(null); setExtra('cancel'); }}>
               {t('adminCancel.button')}
             </Button>

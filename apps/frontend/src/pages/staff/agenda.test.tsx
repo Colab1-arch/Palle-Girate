@@ -207,6 +207,12 @@ describe('gestionale: interventi straordinari dell\'admin', () => {
     expect(within(reception.dialog).queryByRole('button', { name: /straordinari/ })).not.toBeInTheDocument();
   });
 
+  it('per una prenotazione speciale di un cliente offre la cancellazione straordinaria ma non lo spostamento', async () => {
+    const special = await openDetail('admin', { kind: 'special' });
+    expect(within(special.dialog).getByRole('button', { name: 'Cancellazione straordinaria' })).toBeInTheDocument();
+    expect(within(special.dialog).queryByRole('button', { name: 'Sposta (straordinario)' })).not.toBeInTheDocument();
+  });
+
   it('non le offre per una prenotazione già cancellata', async () => {
     const cancelled = await openDetail('admin', { state: 'cancelled', cancelReason: 'admin_cancelled', cancelNote: 'campo allagato' });
     expect(within(cancelled.dialog).queryByRole('button', { name: /straordinari/ })).not.toBeInTheDocument();

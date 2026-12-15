@@ -53,7 +53,7 @@ export async function adminCancelBooking(ctx: ServiceContext, actor: Actor, inpu
     let next: { state: BookingState; paymentState: PaymentState };
     if (booking.payment_state === 'due') next = { state: 'cancelled', paymentState: 'none' };
     else if (booking.payment_state === 'paid') next = { state: 'closure_cancelled', paymentState: 'paid' };
-    else throw new DomainError('INVALID_STATE');
+    else throw new DomainError('INVALID_STATE', 'Solo le prenotazioni da pagare o già pagate');
 
     const updated = await trx
       .updateTable('bookings')
@@ -112,7 +112,7 @@ export async function adminMoveBooking(ctx: ServiceContext, actor: Actor, input:
       if (!booking) throw new DomainError('NOT_FOUND', 'Prenotazione inesistente');
       if (booking.state !== 'active') throw new DomainError('INVALID_STATE', 'La prenotazione non è attiva');
       if (now.getTime() >= booking.starts_at.getTime()) throw new DomainError('MODIFY_NOT_ALLOWED');
-      if (booking.payment_state !== 'due' && booking.payment_state !== 'paid') throw new DomainError('INVALID_STATE');
+      if (booking.payment_state !== 'due' && booking.payment_state !== 'paid') throw new DomainError('INVALID_STATE', 'Solo le prenotazioni da pagare o già pagate');
 
       const { hours } = await getSettings(trx);
       const slot = findSlot(input.startsAt, court.slot_minutes, hours);

@@ -257,6 +257,9 @@ describe('adminMoveBooking', () => {
         'INVALID_STATE',
       );
     }
+    await expect(
+      adminMoveBooking(ctx, admin, { bookingId: strike, courtId: tennis2.id, startsAt: rome('2026-11-04T18:00'), reason: 'Rete rotta' }),
+    ).rejects.toMatchObject({ code: 'INVALID_STATE', message: 'Solo le prenotazioni da pagare o già pagate' });
   });
 
   it('in concorrenza con una nuova prenotazione sulla stessa fascia: ne vince una sola (SLOT_TAKEN)', async () => {
